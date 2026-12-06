@@ -1,6 +1,6 @@
 {
   "name": "qanoun-tahiro",
-  "version": "8.3.0",
+  "version": "8.7.0",
   "private": true,
   "description": "قانون تاهيرو — بنك أسئلة القانون المغربي ونصوصه، وTAHIRO AI (تطبيق أندرويد وiPhone بـ Capacitor 8 + موقع + Supabase)",
   "license": "UNLICENSED",
@@ -12,7 +12,7 @@
     "capacitor:copy:after": "node scripts/qt-android-hook.cjs && node scripts/qt-ios-hook.cjs"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.4.0",
+    "@capacitor-community/admob": "~8.5.1",
     "@capacitor-firebase/analytics": "^8.0.0",
     "@capacitor/android": "^8.5.0",
     "@capacitor/app": "^8.0.0",

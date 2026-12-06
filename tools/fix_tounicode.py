@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """يصلح طبقة النص في ملفات PDF التي تفسد فيها خرائط ToUnicode، فيخرج النص منها حروفاً مُبدلة أو ناقصة.
 
-علتان رأيناهما في ملفات القوانين المرفوعة:
+ثلاث علل رأيناها في ملفات القوانين المرفوعة:
   • «font»: علة Word 2010 مع خط Times New Roman: الخريطة مدى متزايد على أشكال الحرف الواحد (أول الكلمة ووسطها وآخرها)،
     فتصير «إحداث الوكالة الوطنية» «إحذاث الىكالة الىطنٍة»، وتصير الأرقام 58.00 «36.55». العلاج من الخط المضمَّن نفسه:
     جدول cmap فيه يربط كل شكل بحرفه الصحيح (FExx)، فنعيد بناء الخريطة منه ثم نرد الأشكال إلى حروفها (NFKC).
   • «map»: خطوط Sakkal Majalla مقتطعة بلا جدول cmap، وخريطتها تغفل الأشكال البديلة (تر، لخ، في، ني…)، فتسقط حروف من الكلمات.
     العلاج خريطة صريحة لتلك الأشكال (رقم الشكل ← حروفه) تُستخرج مرة واحدة بمحاذاة طبقة النص مع التعرف الضوئي للصفحات
     ثم تُراجع بالعين على صور الأشكال نفسها، وتُحفظ مع مصدرها في tools/build_corpus.py.
+  • «lamalef»: علة Word مع خط Microsoft Uighur (نشرات رئاسة النيابة العامة): شكل «لا» المفرد (FEFB) خريطته «ل» وحدها،
+    وعلامتا المد والهمزة فوق الألف (0653، 0654) خريطتهما «آ» أو «أ» أو مسافة؛ فتصير «الأعمال» «العمال» و«لأي» «لي»
+    و«لا سيما» «ل سيما» و«أحد» «ا حد»، وتظهر «آ» شاردة. العلاج من جدول cmap في الخط المضمَّن كما في «font»، لكن لهذه
+    الأشكال وحدها، فتبقى خريطة الأقواس (المعكوسة عمداً في النص العربي) وسائر الحروف كما هي. والعلامتان تُحذفان مع التشكيل
+    عند الاستخراج، ثم يرد الإصلاح المعجمي (quirk «hamza») الهمزة إلى ألفها: «الاعمال» ← «الأعمال».
 
-الاستعمال:  python3 tools/fix_tounicode.py in.pdf out.pdf      (الوضع font)
+  • «agl»: خط بلا خريطة أصلاً وأسماء أشكاله على قائمة Adobe (Nadeem في ج.ر 2006): تُبنى الخريطة من أسماء الأشكال.
+
+الاستعمال:  python3 tools/fix_tounicode.py in.pdf out.pdf [font|lamalef|agl]      (الوضع الافتراضي font)
 """
 import collections
 import io
@@ -41,6 +48,16 @@ def parse_tu(tu):
                     if last < 0x110000:
                         m[k] = s[:-1] + chr(last)
     return m
+
+
+# أشكال «lamalef»: لام ألف بأنواعها، وعلامات المد والهمزة فوق الألف وتحتها
+LAMALEF = {"لا", "لأ", "لإ", "لآ", "\u0653", "\u0654", "\u0655"}
+
+
+# أشكال خاصة بخط Nadeem ليست في قائمة Adobe: خانات «…hack» فيه أربطة حرفين لا أرقام، عُرفت من سياقها في ج.ر 5404 (القانون 54.05):
+# «ا□ادة» المادة، «□كن» يمكن، «□وجب» بموجب، «ب□» بين، «تقد□» تقديم، «□وذجية» نموذجية، «إذا □ الإذن» إذا تم، «الممولة»؛ والياء المهموزة
+AGL_EXTRA = {"multiplyhack": "لم", "onehack": "يم", "zerohack": "بم", "fivehack": "ين", "periodhack": "يم", "slashhack": "نم",
+             "minushack": "تم", "twohack": "مم", "yahamzaabovearabic": "ئ"}
 
 
 def build_tu(m):
@@ -83,7 +100,39 @@ def fix_pdf(src, dst, mode="font", cidmap=None, families=None):
     pdf = pikepdf.open(str(src))
     stats = collections.Counter()
     fonts = list(_type0_fonts(pdf))
-    if mode == "map":
+    if mode == "agl":
+        # خط عربي قديم (Nadeem في ملفات Nitro، ج.ر 2006) بلا خريطة ToUnicode، وأسماء أشكاله وصفية على قائمة Adobe
+        # («behinitialarabic»، «lamalefisolatedarabic»): CID = رقم الشكل (Identity-H) ← اسمه ← حرفه (agl) ← صورته الأساسية (NFKC)
+        from fontTools import agl
+        for f in fonts:
+            d = f.DescendantFonts[0]
+            fd = d.get("/FontDescriptor")
+            if fd is None or "/FontFile2" not in fd:
+                continue
+            tt = TTFont(io.BytesIO(fd.FontFile2.read_bytes()))
+            order = tt.getGlyphOrder()
+            c2g = d.get("/CIDToGIDMap")
+            raw = c2g.read_bytes() if isinstance(c2g, pikepdf.Stream) else None
+            g2c = {}
+            if raw:
+                for cid in range(len(raw) // 2):
+                    g2c.setdefault(int.from_bytes(raw[2 * cid:2 * cid + 2], "big"), cid)
+            new = {}
+            for gid, name in enumerate(order):
+                base = re.sub(r"(?:\.[A-Za-z0-9_]+|\d+)$", "", name)
+                u = agl.toUnicode(name) or agl.toUnicode(base) or AGL_EXTRA.get(name)
+                m = re.fullmatch(r"unicode([0-9a-fA-F]{4,5})", name)
+                if m:
+                    u = chr(int(m.group(1), 16))
+                if not u or name in (".notdef", ".null", "nonmarkingreturn"):
+                    continue
+                new[g2c.get(gid, gid) if raw else gid] = unicodedata.normalize("NFKC", u)
+            for cid, txt in (cidmap or {}).items():
+                new[int(cid)] = txt
+                stats["mapped"] += 1
+            stats["agl"] += len(new)
+            f.ToUnicode = pdf.make_stream(build_tu(new))
+    elif mode == "map":
         union = collections.defaultdict(dict)
         for f in fonts:
             if "/ToUnicode" in f:
@@ -127,18 +176,34 @@ def fix_pdf(src, dst, mode="font", cidmap=None, families=None):
                     stats["kept"] += 1
                     continue
                 forms = {unicodedata.normalize("NFKC", chr(x)) for x in us}
+                if mode == "lamalef":
+                    hit = forms & LAMALEF
+                    if hit and u not in hit:
+                        new[cid] = sorted(hit, key=len)[-1]
+                        stats["fixed"] += 1
+                    else:
+                        new[cid] = u
+                        stats["kept"] += 1
+                    continue
                 if nu in forms:
                     new[cid] = nu
                     stats["ok"] += 1
                 else:
                     new[cid] = sorted(forms, key=lambda s: (len(s) != len(nu), s))[0]
                     stats["fixed"] += 1
+            # أشكال لا مدخل لها في جدول cmap وخريطتها خاطئة، تُسمّى صراحة: شكل المدّ الذي يرسمه Word لتسوية السطر
+            # (glyph01127 في Arabic Transparent، خريطته «ا» فتصير «يكون» «يكاون») يُرد إلى وصلة صفرية العرض (200D):
+            # تبقى حرفاً عند تجميع السطر فلا يُفتح مكانها فراغ وسط الكلمة («تطب يق»)، ثم يحذفها تطبيع السطر (BIDI)
+            for cid, txt in (cidmap or {}).items():
+                if int(cid) in new and new[int(cid)] != txt:
+                    new[int(cid)] = txt
+                    stats["mapped"] += 1
             f.ToUnicode = pdf.make_stream(build_tu(new))
     pdf.save(str(dst), deterministic_id=True)
     return dict(stats)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    print(fix_pdf(sys.argv[1], sys.argv[2]))
+    print(fix_pdf(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else "font"))

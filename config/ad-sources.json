@@ -1,0 +1,39 @@
+{
+  "_note": "خريطة مصادر الإعلان (v8.7) — مرجع لا يُشحن في التطبيق ولا في الموقع. نسخة Google Play: AdMob وسيطٌ، وUnity Ads وPangle يزايدان داخل مزاده (In-App Bidding)؛ والربط بهذه المعرّفات يُدخَل في لوحة AdMob (Mediation ← مجموعة وساطة لكل صيغة)، لا في الشيفرة. نسخة AppGallery (هواوي): Unity Ads مباشرة بلا AdMob، ومعرّفاتها في config/cloud.json ← unity. يقرأ build.py حقل appAdsTxt من هنا ليتحقق أن config/app-ads.txt يحوي سطري Unity وPangle المباشرين.",
+  "admob": {
+    "_note": "مفاتيح الوحدات في config/cloud.json ← admob (المصدر الوحيد لمعرّفاتها).",
+    "publisherId": "pub-1725525147318224",
+    "app": "ca-app-pub-1725525147318224~9300192286"
+  },
+  "unity": {
+    "_note": "gameId: معرّف اللعبة (Game ID) لأندرويد في لوحة Unity، ويطابق config/cloud.json ← unity.game. مواضع BP_* مواضع مزايدة (Bidding) أنشأها Unity تلقائياً لمشروع وسيطه AdMob. orgCoreId: معرّف المؤسسة في سطر app-ads.txt.",
+    "gameId": "800489955",
+    "orgCoreId": "23777771",
+    "appAdsTxt": "unity.com, 23777771, DIRECT, 96cabb5fbdde37a7",
+    "placements": {
+      "banner": "BP_Banner_Android",
+      "interstitial": "BP_Interstitial_Android",
+      "rewarded": "BP_Rewarded_Android"
+    }
+  },
+  "pangle": {
+    "_note": "appId: معرّف تطبيق قانون تاهيرو في لوحة Pangle (Applications)، ويُدخَل في AdMob مع كل معرّف موضع (App ID + Placement ID). accountId: معرّف الحساب في سطر app-ads.txt. المواضع يجب أن يكون نوع تسعيرها In-App Bidding وتابعة للتطبيق 8951252 (ومنها موضع شاشة الفتح 890208401 المختلف ترقيمه: تحقّق منه). المغرب ضمن مصدر «Pangle ROW» في AdMob.",
+    "accountId": "5047808",
+    "appId": "8951252",
+    "appAdsTxt": "pangleglobal.com, 5047808, DIRECT",
+    "placements": {
+      "banner": "983993231",
+      "interstitial": "983993240",
+      "rewarded": "983993230",
+      "native": "983993232",
+      "appOpen": "890208401"
+    }
+  },
+  "mediation": [
+    { "format": "banner",       "admob": "banner",       "unity": "BP_Banner_Android",       "pangle": "983993231" },
+    { "format": "interstitial", "admob": "interstitial", "unity": "BP_Interstitial_Android", "pangle": "983993240" },
+    { "format": "rewarded",     "admob": "rewarded",     "unity": "BP_Rewarded_Android",     "pangle": "983993230" },
+    { "format": "appOpen",      "admob": "appOpen",      "unity": null,                      "pangle": "890208401", "_note": "Unity Ads لا يقدّم شاشة الفتح عبر AdMob: Pangle وحده مع AdMob." },
+    { "format": "native",       "admob": "native",       "unity": null,                      "pangle": "983993232", "_note": "التطبيق لا يعرض إعلانات أصلية (Native): لا حاجة إلى مجموعة وساطة لها الآن." }
+  ]
+}

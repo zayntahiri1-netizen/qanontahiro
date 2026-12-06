@@ -1,16 +1,32 @@
 # قانون تاهيرو — بناء تطبيق أندرويد (Capacitor 8) عند كل دفع إلى main، أو يدوياً من تبويب Actions.
 #
 # مجلد android/ لا يُلتزم: يولَّد هنا من قالب Capacitor، ثم يطبّق عليه scripts/qt-android-hook.cjs
-# كل ما يخص التطبيق (رابط Google، الأيقونات، الإحصاءات بموافقة، الإصدار والتوقيع).
+# كل ما يخص التطبيق (رابط Google، الأيقونات، الإحصاءات بموافقة، الإصدار والتوقيع، والإعلانات).
 #
-# التوقيع (اختياري، لازم لـ Google Play): أضف في Settings → Secrets and variables → Actions:
+# نكهتان من المصدر نفسه (v8.7)، في مهمتين متوازيتين، لكلٍّ منهما مشروعها المولَّد وملفاتها المستقلة:
+#   gms    (الافتراضية) ← Google Play: AdMob مع الموافقة (UMP)، ووساطة AdMob بالمزايدة: Unity Ads وPangle
+#                         المُخرَج: AAB لـ Google Play، ومعه APK للاختبار المباشر على الهاتف
+#   huawei               ← AppGallery (هواوي): Unity Ads مباشرة، دون AdMob ولا Firebase ولا google-services
+#                         (android.includePlugins يُقصي إضافتي AdMob وFirebase قبل توليد المشروع)
+#                         المُخرَج: APK لـ AppGallery، بعد فحص آلي يؤكد خلوه من مكتبات إعلانات Google
+# كل ملف في Artifacts مستقل باسم يقول وجهته (لا خلط بين المسارين):
+#   gms-google-play-aab-<الإصدار>   ← يُرفع إلى Google Play Console
+#   gms-test-apk-<الإصدار>          ← للتثبيت المباشر والاختبار فقط (لا يُرفع إلى أي متجر)
+#   huawei-appgallery-apk-<الإصدار> ← يُرفع إلى AppGallery Connect
+#   (دون أسرار التوقيع: gms-debug-apk وhuawei-debug-apk بإعلانات تجريبية، للاختبار وحده)
+# متغيرات المستودع (Settings → Secrets and variables → Actions → Variables)، وكلها اختيارية:
+#   QT_HUAWEI    = off ← لا تُبنى نكهة huawei عند الدفع (تبقى متاحة يدوياً من Run workflow)
+#   QT_MEDIATION = off ← إطفاء طارئ للوساطة في نكهة gms (AdMob وحده) دون تعديل الشيفرة
+#   QT_ADS_MODE  = test أو live ← إجبار وضع الإعلانات
+#   QT_VERSION_OFFSET ← لرفع رقم الإصدار فوق إصدار سابق في المتجر
+#
+# التوقيع (اختياري، لازم للمتجرين): أضف في Settings → Secrets and variables → Actions:
 #   ANDROID_KEYSTORE_BASE64   محتوى ملف ‎.jks بترميز base64 (base64 -w0 upload.jks)
 #   ANDROID_KEYSTORE_PASSWORD كلمة سر الملف
 #   ANDROID_KEY_ALIAS         اسم المفتاح داخله
 #   ANDROID_KEY_PASSWORD      كلمة سر المفتاح (إن تُركت فارغة استُعملت كلمة سر الملف)
-# بوجودها: APK موقّع للتثبيت المباشر + AAB لـ Google Play. وبدونها: APK تجريبي (debug) فقط.
-# رقم الإصدار يزيد دائماً (دقائق منذ 1970)؛ ولرفعه فوق إصدار سابق في Play أضف المتغير QT_VERSION_OFFSET.
-# الإعلانات: حقيقية في النسخة الموقَّعة فقط، وتجريبية في النسخة debug (لا نقرات باطلة على حساب AdMob).
+# رقم الإصدار يزيد دائماً (دقائق منذ 1970)؛ واسم الإصدار من package.json (الرئيسي.الفرعي.رقم البناء).
+# الإعلانات: حقيقية في النسخة الموقَّعة فقط، وتجريبية في النسخة debug (لا نقرات باطلة على حسابي AdMob وUnity).
 name: Android
 
 on:
@@ -23,6 +39,12 @@ on:
       - ".github/workflows/bank.yml"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: "النكهة: both (الاثنتان) أو gms (Google Play) أو huawei (AppGallery)"
+        type: choice
+        options: [both, gms, huawei]
+        default: both
 
 permissions:
   contents: read
@@ -33,11 +55,17 @@ concurrency:
 
 jobs:
   build:
-    name: APK / AAB
+    name: ${{ matrix.flavor == 'huawei' && 'huawei — APK (AppGallery)' || 'gms — AAB (Google Play) + APK' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ${{ fromJSON(inputs.flavor == 'gms' && '["gms"]' || inputs.flavor == 'huawei' && '["huawei"]' || vars.QT_HUAWEI == 'off' && '["gms"]' || '["gms","huawei"]') }}
     env:
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      QT_STORE: ${{ matrix.flavor }}
+      QT_MEDIATION: ${{ vars.QT_MEDIATION }}
     steps:
       - uses: actions/checkout@v7
 
@@ -54,10 +82,22 @@ jobs:
 
       - name: Prepare www/ (app + capacitor.js + native bridge)
         env:
-          # إعلانات حقيقية في النسخة الموقَّعة لـ Google Play وحدها؛ والنسخة التجريبية (debug) بإعلانات Google التجريبية.
+          # إعلانات حقيقية في النسخة الموقَّعة وحدها؛ والنسخة التجريبية (debug) بإعلانات تجريبية.
           # ولإجبار وضع بعينه: متغير المستودع QT_ADS_MODE = test أو live
           QT_ADS: ${{ vars.QT_ADS_MODE || (env.HAS_KEYSTORE == 'true' && 'live' || 'test') }}
         run: node tools/cap-web.mjs
+
+      - name: huawei — Capacitor plugins without Google (no AdMob, no Firebase)
+        if: matrix.flavor == 'huawei'
+        run: |
+          node -e '
+            const fs = require("fs"), f = "capacitor.config.json", c = JSON.parse(fs.readFileSync(f, "utf8"));
+            const deps = Object.keys(require("./package.json").dependencies || {});
+            // كل إضافات Capacitor في package.json ما عدا ما يعتمد على خدمات Google (AdMob وFirebase)
+            const keep = deps.filter(d => !/^@capacitor\/(core|android|ios|cli)$/.test(d) && !/admob|firebase/i.test(d));
+            c.android = Object.assign({}, c.android, { includePlugins: keep });
+            fs.writeFileSync(f, JSON.stringify(c, null, 2) + "\n");
+            console.log("android.includePlugins =", JSON.stringify(keep));'
 
       - name: Generate the Android project (Capacitor template + qt-android-hook)
         run: npx cap add android
@@ -71,7 +111,7 @@ jobs:
       - name: Version
         run: |
           echo "QT_VERSION_CODE=$(( $(date +%s) / 60 + ${{ vars.QT_VERSION_OFFSET || 0 }} ))" >> "$GITHUB_ENV"
-          echo "QT_VERSION_NAME=8.3.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "QT_VERSION_NAME=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Signing key
         if: env.HAS_KEYSTORE == 'true'
@@ -90,10 +130,12 @@ jobs:
           QT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          if [ "$HAS_KEYSTORE" = "true" ]; then
-            ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease
+          if [ "$HAS_KEYSTORE" != "true" ]; then
+            ./gradlew --no-daemon --stacktrace assembleDebug              # APK تجريبي للاختبار وحده
+          elif [ "$QT_STORE" = "huawei" ]; then
+            ./gradlew --no-daemon --stacktrace assembleRelease            # APK موقّع لـ AppGallery
           else
-            ./gradlew --no-daemon --stacktrace assembleDebug
+            ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease  # AAB لـ Google Play + APK للاختبار
           fi
 
       - name: Verify the package
@@ -101,9 +143,9 @@ jobs:
           set -e
           APK=$(find android/app/build/outputs/apk -name '*.apk' ! -name '*unsigned*' | sort | head -1)
           test -n "$APK" || { echo "::error::no APK produced"; exit 1; }
-          echo "APK: $APK"
+          echo "APK: $APK ($QT_STORE)"
           unzip -l "$APK" > "$RUNNER_TEMP/apk-list.txt"
-          for f in assets/public/index.html assets/public/questions.json assets/public/capacitor.js assets/public/native.js assets/capacitor.config.json; do
+          for f in assets/public/index.html assets/public/questions.json assets/public/capacitor.js assets/public/native.js assets/capacitor.config.json assets/capacitor.plugins.json; do
             grep -q " $f\$" "$RUNNER_TEMP/apk-list.txt" || { echo "::error::missing $f in APK"; exit 1; }
           done
           unzip -p "$APK" assets/public/index.html > "$RUNNER_TEMP/index.html"
@@ -113,25 +155,108 @@ jobs:
           echo "merged manifest: $MAN"
           grep -q 'android:host="auth-callback"' "$MAN" || { echo "::error::Google sign-in deep link missing"; exit 1; }
           grep -q 'android:scheme="com.qanontahiro.app"' "$MAN" || { echo "::error::deep link scheme missing"; exit 1; }
-          grep -q 'com.google.android.gms.permission.AD_ID' "$MAN" || { echo "::error::AD_ID permission missing (AdMob needs it)"; exit 1; }
           grep -q 'android.permission.RECORD_AUDIO' "$MAN" || { echo "::error::RECORD_AUDIO permission missing (voice oral answers)"; exit 1; }
           test -s www/lib/index.json && test -s www/lib/labour.json || { echo "::error::law texts library missing from www/lib"; exit 1; }
           grep -q " assets/public/lib/index.json\$" "$RUNNER_TEMP/apk-list.txt" || { echo "::error::law texts library missing from APK"; exit 1; }
-          APPID=$(python3 -c "import json;print(json.load(open('config/cloud.json'))['admob']['app'])")
-          grep -q "android:value=\"$APPID\"" "$MAN" || { echo "::error::AdMob APPLICATION_ID missing from manifest"; exit 1; }
+          # ما يُشحن فعلاً: الشيفرة المترجمة (dex) وقائمة الإضافات في الحزمة، لا ما يُفترض أنه يُشحن
+          unzip -p "$APK" 'classes*.dex' > "$RUNNER_TEMP/all.dex"
+          unzip -p "$APK" assets/capacitor.plugins.json > "$RUNNER_TEMP/plugins.json"
+          has(){ grep -a -q -F "$1" "$RUNNER_TEMP/all.dex"; }
+          cat "$RUNNER_TEMP/plugins.json"; echo
           grep -o 'QT_ADS_MODE="[a-z]*"' www/native.js
+          grep -o 'QT_STORE="[a-z]*"' www/native.js
+          grep -q "window.QT_STORE=\"$QT_STORE\"" www/native.js || { echo "::error::native.js built for another flavor"; exit 1; }
+          if [ "$QT_STORE" = "huawei" ]; then
+            # (1) شجرة التبعيات: لا مكتبة إعلانات من Google ولا Firebase (فحص صارم يوقف البناء)
+            (cd android && ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath) > "$RUNNER_TEMP/deps.txt"
+            echo "Google artifacts in the huawei flavor (any found here come from Unity Ads itself):"
+            grep -oE 'com\.google\.[a-z.]+:[a-z0-9-]+' "$RUNNER_TEMP/deps.txt" | sort -u || true
+            BAD=$(grep -oE 'com\.google\.android\.gms:play-services-ads(-lite|-base|-api)?:|com\.google\.android\.ump:[a-z-]+|com\.google\.android\.libraries\.ads\.mobile\.sdk:[a-z-]+|com\.google\.ads\.mediation:[a-z-]+|com\.google\.firebase:firebase-[a-z-]+|com\.google\.android\.gms:play-services-measurement[a-z-]*' "$RUNNER_TEMP/deps.txt" | sort -u || true)
+            [ -z "$BAD" ] || { echo "::error::Google ads/Firebase libraries in the huawei flavor: $BAD"; exit 1; }
+            # (2) محتوى الحزمة نفسها: Unity Ads والإضافة الأصلية موجودتان، ولا صنف واحد من إعلانات Google أو UMP أو Firebase
+            has 'Lcom/qanontahiro/app/UnityAdsPlugin;' || { echo "::error::UnityAdsPlugin missing from the huawei APK"; exit 1; }
+            has 'Lcom/unity3d/ads/UnityAds;' || { echo "::error::Unity Ads SDK missing from the huawei APK"; exit 1; }
+            grep -qF 'window.QT_UNITY = function' www/native.js || { echo "::error::Unity Ads driver missing from native.js"; exit 1; }
+            ! grep -qiE 'admob|firebase' "$RUNNER_TEMP/plugins.json" || { echo "::error::AdMob/Firebase plugin in the huawei APK"; exit 1; }
+            for cls in 'Lcom/google/android/gms/ads/MobileAds;' 'Lcom/google/android/gms/ads/AdRequest;' 'Lcom/google/android/ump/' 'Lcom/google/android/libraries/ads/mobile/sdk/' 'Lcom/google/ads/mediation/' 'Lcom/google/firebase/analytics/' 'Lcom/getcapacitor/community/admob/'; do
+              ! has "$cls" || { echo "::error::$cls found in the huawei APK"; exit 1; }
+            done
+            ! grep -qE 'com\.google\.android\.gms\.ads\.APPLICATION_ID|firebase_analytics_collection_enabled' "$MAN" || { echo "::error::AdMob/Firebase metadata in the huawei manifest"; exit 1; }
+            echo "✓ huawei: Unity Ads only — no Google ads, UMP, mediation or Firebase libraries (dependency tree + APK)"
+          else
+            # gms: AdMob (المعرّف وإذن AD_ID) ومحوّلا الوساطة ما لم تُطفأ
+            grep -q 'com.google.android.gms.permission.AD_ID' "$MAN" || { echo "::error::AD_ID permission missing (AdMob needs it)"; exit 1; }
+            APPID=$(python3 -c "import json;print(json.load(open('config/cloud.json'))['admob']['app'])")
+            grep -q "android:value=\"$APPID\"" "$MAN" || { echo "::error::AdMob APPLICATION_ID missing from manifest"; exit 1; }
+            has 'Lcom/google/android/gms/ads/MobileAds;' || { echo "::error::Google Mobile Ads SDK missing"; exit 1; }
+            grep -qi 'admob' "$RUNNER_TEMP/plugins.json" || { echo "::error::AdMob plugin missing from capacitor.plugins.json"; exit 1; }
+            ! grep -qF 'window.QT_UNITY = function' www/native.js || { echo "::error::Unity direct driver leaked into the gms flavor"; exit 1; }
+            ! has 'Lcom/qanontahiro/app/UnityAdsPlugin;' || { echo "::error::UnityAdsPlugin leaked into the gms flavor"; exit 1; }
+            if echo "${QT_MEDIATION:-on}" | grep -qiE '^(off|false|0|no)$'; then
+              echo "mediation: off (QT_MEDIATION) — AdMob only"
+            else
+              for cls in 'Lcom/google/ads/mediation/unity/UnityMediationAdapter;' 'Lcom/google/ads/mediation/pangle/PangleMediationAdapter;' 'Lcom/unity3d/ads/UnityAds;'; do
+                has "$cls" || { echo "::error::mediation class $cls missing"; exit 1; }
+              done
+              echo "✓ gms: AdMob + Unity Ads + Pangle adapters present"
+            fi
+          fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" > "$RUNNER_TEMP/badging.txt" || true
           grep -E "^package:|^application-label:|targetSdkVersion|^sdkVersion" "$RUNNER_TEMP/badging.txt" || true
+          # أذونات الحزمة كما تُشحن (ومنها ما تعلنه مكتبات الإعلان)، ولا إذن حساساً بينها (الخطاف يحذفها من البيان المدموج)
+          if grep -q "^package:" "$RUNNER_TEMP/badging.txt"; then
+            echo "Permissions in the $QT_STORE APK:"; grep -E "^uses-permission:" "$RUNNER_TEMP/badging.txt" | sed "s/^uses-permission: //" || true
+            for p in READ_PHONE_STATE ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION QUERY_ALL_PACKAGES REQUEST_INSTALL_PACKAGES GET_ACCOUNTS CAMERA; do
+              ! grep -q "name='android.permission.$p'" "$RUNNER_TEMP/badging.txt" || { echo "::error::sensitive permission $p in the $QT_STORE APK"; exit 1; }
+            done
+          else
+            echo "::warning::aapt2 badging unavailable: permissions not listed"
+          fi
           "$BT/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/certs.txt" 2>&1 || true
           grep -E "Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/certs.txt" || true
-          echo "✓ versionCode $QT_VERSION_CODE · versionName $QT_VERSION_NAME"
+          echo "✓ $QT_STORE · versionCode $QT_VERSION_CODE · versionName $QT_VERSION_NAME"
 
-      - uses: actions/upload-artifact@v7
+      # كل مُخرَج في مجلد باسم وجهته، واسم الملف نفسه يقول النكهة والوجهة؛ وبجانبه SHA256SUMS.txt
+      - name: Collect the outputs (one artifact per destination)
+        run: |
+          set -e
+          V="$QT_VERSION_NAME"; O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          APK=$(find android/app/build/outputs/apk -name '*.apk' ! -name '*unsigned*' | sort | head -1)
+          AAB=$(find android/app/build/outputs/bundle -name '*.aab' 2>/dev/null | sort | head -1 || true)
+          put(){ mkdir -p "$O/$1"; cp "$2" "$O/$1/$3"; (cd "$O/$1" && sha256sum "$3" > SHA256SUMS.txt); echo "$4=$1" >> "$GITHUB_ENV"; \
+                 echo "| \`$1\` | \`$3\` | $(du -h "$O/$1/$3" | cut -f1) | $5 |" >> "$RUNNER_TEMP/rows.md"; }
+          if [ "$HAS_KEYSTORE" != "true" ]; then
+            put "$QT_STORE-debug-apk-$V" "$APK" "qanoun-tahiro-$V-$QT_STORE-debug.apk" ART_APK "اختبار فقط (إعلانات تجريبية، غير موقّع للمتجر)"
+          elif [ "$QT_STORE" = "huawei" ]; then
+            put "huawei-appgallery-apk-$V" "$APK" "qanoun-tahiro-$V-huawei-appgallery.apk" ART_APK "يُرفع إلى AppGallery Connect"
+          else
+            test -n "$AAB" || { echo "::error::no AAB produced for Google Play"; exit 1; }
+            put "gms-google-play-aab-$V" "$AAB" "qanoun-tahiro-$V-gms-google-play.aab" ART_AAB "يُرفع إلى Google Play Console"
+            put "gms-test-apk-$V" "$APK" "qanoun-tahiro-$V-gms-test.apk" ART_APK "تثبيت مباشر للاختبار (لا يُرفع إلى أي متجر)"
+          fi
+          {
+            echo "### قانون تاهيرو $V — النكهة $QT_STORE"
+            echo
+            echo "| Artifact | الملف | الحجم | الوجهة |"
+            echo "|---|---|---|---|"
+            cat "$RUNNER_TEMP/rows.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          find "$O" -type f | sort
+
+      - name: Upload — AAB for Google Play (gms)
+        if: env.ART_AAB != ''
+        uses: actions/upload-artifact@v7
         with:
-          name: qanoun-tahiro-${{ env.QT_VERSION_NAME }}
-          path: |
-            android/app/build/outputs/apk/**/*.apk
-            android/app/build/outputs/bundle/**/*.aab
+          name: ${{ env.ART_AAB }}
+          path: ${{ runner.temp }}/out/${{ env.ART_AAB }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload — APK (${{ matrix.flavor == 'huawei' && 'AppGallery' || 'test' }})
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ART_APK }}
+          path: ${{ runner.temp }}/out/${{ env.ART_APK }}
           if-no-files-found: error
           retention-days: 30

@@ -13,6 +13,7 @@
 #   6ج) tests/browser/e2e_layout.js: كل المقاسات (280px إلى الحاسوب، أفقياً، وبخط النظام المكبَّر)، والخطان المضمَّنان والأيقونات
 #   7) tests/browser/e2e_native.js: نسخة أندرويد (www/) بـ capacitor.js الحقيقي وبيئة أصلية محاكاة
 #   8) tests/browser/e2e_ads.js   : الإعلانات في نسخة أندرويد بمحاكٍ لـ AdMob: الموافقة، والشريط، والبيني، وساعة دون إعلانات، وشاشة الفتح، والفقاعة فوق الشريط
+#   8ب) tests/browser/e2e_huawei.js: نسخة AppGallery (v8.7): Unity Ads مباشرة بمحاكٍ لإضافته الأصلية، والسياسة نفسها، ولا AdMob ولا Firebase
 #   (ومعها tests/sql/behave_v5.sql: الترتيب العالمي وأسماء Google وحصص المساعد، وbehave_v6.sql: مكافآت الإعلانات،
 #    وbehave_v7.sql: مكتبة القوانين — التحميل والبحث بالجذور والمطابقة الدقيقة والصلاحيات،
 #    وbehave_v8.sql: أدوات المساعد الجديدة — المواد المجاورة، والنازلة التدريبية، وإبطال الذاكرة، والحذف،
@@ -72,4 +73,10 @@ if [ -f www/native.js ]; then
   until curl -s -o /dev/null http://127.0.0.1:8771/; do :; done
   node tests/browser/e2e_native.js | grep -E "^(✗)|لا أخطاء|FAIL"
   node tests/browser/e2e_ads.js | grep -E "^(✗)|لا أخطاء|FAIL"
-else echo "· e2e_native وe2e_ads متروكان: شغّل npm install && node tools/cap-web.mjs أولاً"; fi
+  # نسخة AppGallery من البناء نفسه، في مجلد مؤقت (Capacitor يقرأ www/ وحده، فلا تمسّه)
+  WH=$(mktemp -d); QT_STORE=huawei QT_WWW="$WH/www" node tools/cap-web.mjs >/dev/null
+  ( cd "$WH/www" && exec python3 -m http.server 8772 --bind 127.0.0.1 >/dev/null 2>&1 ) & M=$!
+  trap 'kill $A $B $N $M 2>/dev/null; rm -rf "$WH"' EXIT
+  until curl -s -o /dev/null http://127.0.0.1:8772/; do :; done
+  node tests/browser/e2e_huawei.js | grep -E "^(✗)|لا أخطاء|FAIL"
+else echo "· e2e_native وe2e_ads وe2e_huawei متروكة: شغّل npm install && node tools/cap-web.mjs أولاً"; fi

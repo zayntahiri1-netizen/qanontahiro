@@ -163,7 +163,8 @@ def check_laws(bank):
     for name, L in reg.items():
         held = L.get("held")
         cons = held.get("consolidated") if held else None
-        later = [a for a in L.get("amendments", []) if cons and a["date"] > cons]
+        # التعديل المدموج نصه في المكتبة («merged»، tools/build_corpus.py) لا يُعدّ فائتاً
+        later = [a for a in L.get("amendments", []) if cons and a["date"] > cons and not a.get("merged")]
         if later:
             stale.append((name, cons, later))
         elif not held:
@@ -646,6 +647,62 @@ def load_cloud():
     return cfg
 
 
+APPADS = ROOT / "config" / "app-ads.txt"
+ADSRC = ROOT / "config" / "ad-sources.json"
+# سجل app-ads.txt بصيغة IAB: النطاق، معرّف حساب البائع، DIRECT أو RESELLER، ومعرّف جهة الشهادة اختيارياً
+ADS_REC = re.compile(r"([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}), "
+                     r"([A-Za-z0-9._-]+), (DIRECT|RESELLER)(?:, ([A-Za-z0-9]+))?")
+
+
+def app_ads_txt(cloud, text=None, sources=None):
+    """app-ads.txt (v8.7): الملف الكامل من config/app-ads.txt بعد تدقيقه، ويُنشر في جذر موقع المطوّر.
+    يُرفض: سطر خارج صيغة IAB أو بمسافات زائدة، وسجل مكرر (النطاق والحساب والنوع)، وحساب واحد مباشر وموزّع معاً،
+    ومحارف غير لاتينية، وغياب أحد الحسابات المباشرة الثلاثة: AdMob (cloud.json) وUnity Ads وPangle (ad-sources.json).
+    ملف ناقص في جذر الموقع لا يكسر شيئاً ظاهراً، لكنه يُضيّع إيراد الإعلانات بصمت؛ فخطأ واحد يوقف البناء."""
+    admob = ((cloud or {}).get("admob") or {}).get("appAdsTxt", "").strip()
+    fail = lambda m: sys.exit("✗ app-ads.txt: " + m)
+    if admob and not re.fullmatch(r"google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0", admob):
+        fail("سطر AdMob في config/cloud.json غير صالح (google.com, pub-…, DIRECT, f08c47fec0942fa0)")
+    if text is None:
+        if not APPADS.exists():
+            return admob + "\n" if admob else ""
+        text = APPADS.read_text(encoding="utf-8")
+    if sources is None:
+        sources = json.loads(ADSRC.read_text(encoding="utf-8")) if ADSRC.exists() else {}
+    if not text.isascii():
+        fail("محارف غير لاتينية (السجلات والتعليقات بالإنجليزية وحدها)")
+    if not text.endswith("\n"):
+        fail("ينقصه سطر جديد في آخره")
+    seen, kinds = {}, collections.defaultdict(set)
+    for n, raw in enumerate(text.split("\n"), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = ADS_REC.fullmatch(raw)
+        if not m:
+            fail(f"السطر {n} خارج الصيغة «النطاق, الحساب, DIRECT|RESELLER[, معرّف الشهادة]»: {raw!r}")
+        key = m.group(1, 2, 3)
+        if key in seen:
+            fail(f"السطر {n} مكرر (سبق في السطر {seen[key]}): {line}")
+        seen[key] = n
+        kinds[m.group(1, 2)].add(m.group(3))
+    both = [f"{d}, {a}" for (d, a), k in kinds.items() if len(k) > 1]
+    if both:
+        fail("حساب واحد مباشر وموزّع معاً: " + "؛ ".join(both))
+    want = {"unity": r"unity\.com, \d+, DIRECT, 96cabb5fbdde37a7", "pangle": r"pangleglobal\.com, \d+, DIRECT"}
+    need = [admob] if admob else []
+    for k, pat in want.items():
+        line = ((sources.get(k) or {}).get("appAdsTxt") or "").strip()
+        if not re.fullmatch(pat, line):
+            fail(f"config/ad-sources.json ← {k}.appAdsTxt غير صالح: {line!r}")
+        need.append(line)
+    have = {l for l in text.split("\n")}
+    missing = [x for x in need if x not in have]
+    if missing:
+        fail("ينقصه سطر حساب مباشر: " + "؛ ".join(missing))
+    return text
+
+
 def js_hash(s):
     """مطابقة لدالة hash في التطبيق: h = h*33 + رمز الحرف، في 32 بتاً بلا إشارة."""
     h = 0
@@ -714,12 +771,11 @@ def write_site(out, cloud, version):
         '<p><a style="color:#3E9DB1" href="/">الرئيسية</a> · <a style="color:#3E9DB1" href="/app/">التطبيق</a></p></div></body></html>',
         encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {site_url}/sitemap.xml\n", encoding="utf-8")
-    # app-ads.txt في جذر موقع المطوّر كما يطلب AdMob (الموقع نفسه المذكور في صفحة التطبيق على Google Play)
-    appads = ((cloud or {}).get("admob") or {}).get("appAdsTxt", "").strip()
+    # app-ads.txt في جذر موقع المطوّر (الموقع المذكور في صفحة التطبيق على Google Play وAppGallery):
+    # AdMob وUnity Ads وPangle مباشرةً، وموزعو الشبكات — من config/app-ads.txt بعد تدقيقه (v8.7)
+    appads = app_ads_txt(cloud)
     if appads:
-        if not re.fullmatch(r"google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0", appads):
-            sys.exit("✗ config/cloud.json: سطر app-ads.txt غير صالح (google.com, pub-…, DIRECT, f08c47fec0942fa0)")
-        (SITE / "app-ads.txt").write_text(appads + "\n", encoding="utf-8")
+        (SITE / "app-ads.txt").write_text(appads, encoding="utf-8")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/app/", "/privacy", "/terms", "/delete-data"))

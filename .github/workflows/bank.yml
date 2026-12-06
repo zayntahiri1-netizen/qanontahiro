@@ -40,6 +40,12 @@ jobs:
       - name: App icons and bundled fonts (resources/)
         run: python3 -m pip install --quiet --break-system-packages pillow && python3 tests/test_icons.py
 
+      - name: Ads — app-ads.txt, ad sources map, AppGallery path (tests/test_ads.py)
+        run: python3 tests/test_ads.py
+
+      - name: Android hook — Google Play mediation and AppGallery build (tests/test_android_hook.cjs)
+        run: node tests/test_android_hook.cjs
+
   cloud:
     name: Supabase SQL + qt-pulse + qt-ai (with the law library)
     runs-on: ubuntu-latest

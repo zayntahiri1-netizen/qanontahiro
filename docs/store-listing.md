@@ -21,7 +21,7 @@
 
 ### العربية (اللغة الافتراضية)
 - **App name** (≤30): `قانون تاهيرو: القانون المغربي`
-- **Short description** (≤80): `7408 أسئلة و30 قانوناً مغربياً بنصوصها، وTAHIRO AI يشرح ويصحّح ويحل النوازل`
+- **Short description** (≤80): `7408 أسئلة و60 قانوناً مغربياً بنصوصها، وTAHIRO AI يشرح ويصحّح ويحل النوازل`
 - **Full description**:
 
 ```
@@ -32,7 +32,7 @@
 لكل خيار شرحه ومرجعه في القانون، ومراجعة متباعدة تعيد إليك ما أخطأت فيه في الوقت المناسب، وامتحانات بتوقيت، وتحديات مع الأصدقاء، ولوحة ترتيب.
 
 ◆ النصوص القانونية داخل التطبيق
-30 قانوناً مغربياً و7478 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
+60 قانوناً مغربياً و11398 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
 
 ◆ TAHIRO AI: ذكاؤك القانوني، من النصوص أولاً
 فقاعة عائمة تفتح دردشة كاملة مع TAHIRO AI: يجيبك من نصوص المكتبة أولاً فيذكر المادة ويعرض نصها، ثم يتوسّع بالشرح، ثم يبحث في الإنترنت عن آخر المستجدات بمصادرها.
@@ -54,7 +54,7 @@
 
 ### Français
 - **App name**: `Qanoun Tahiro : droit marocain`
-- **Short description**: `7408 QCM, 30 lois marocaines en texte intégral et TAHIRO AI, votre IA juridique`
+- **Short description**: `7408 QCM, 50 lois marocaines en texte intégral et TAHIRO AI, votre IA juridique`
 - **Full description**:
 
 ```
@@ -65,7 +65,7 @@ Qanoun Tahiro : votre compagnon pour étudier le droit marocain et préparer con
 Chaque option est expliquée avec sa référence légale ; révision espacée, examens chronométrés, défis entre amis et classement.
 
 ◆ Les textes de loi dans l’application
-30 lois marocaines et 7 478 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
+60 lois marocaines et 11 398 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
 
 ◆ TAHIRO AI : votre IA juridique, d’abord à partir des textes
 Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes de la bibliothèque (il cite l’article et en affiche le texte), puis approfondit, puis cherche sur le web les dernières nouveautés avec leurs sources. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
@@ -83,7 +83,7 @@ Conditions d’utilisation : https://qanon-47831.web.app/terms
 
 ### English
 - **App name**: `Qanoun Tahiro: Moroccan Law`
-- **Short description**: `7,408 questions, 30 Moroccan laws in full, and TAHIRO AI, your legal AI`
+- **Short description**: `7,408 questions, 50 Moroccan laws in full, and TAHIRO AI, your legal AI`
 - **Full description**:
 
 ```
@@ -94,7 +94,7 @@ Qanoun Tahiro: your companion for studying Moroccan law and preparing for compet
 Every option is explained with its legal reference; spaced review, timed exams, challenges with friends and a leaderboard.
 
 ◆ The law texts inside the app
-30 Moroccan laws and 7,478 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
+60 Moroccan laws and 11,398 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
 
 ◆ TAHIRO AI: your legal AI, texts first
 A floating bubble opens a full chat: TAHIRO AI answers first from the library texts (citing the article and showing its text), then explains further, then searches the web for the latest updates with their sources. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.
@@ -140,6 +140,36 @@ Terms of use: https://qanon-47831.web.app/terms
 | Device or other IDs (معرّف الإعلانات، AdMob) | Yes | Yes | No | Required | Advertising or marketing, Analytics, Fraud prevention |
 
 ملاحظة: إرسال النصوص والصور والتسجيلات إلى خدمات الذكاء الاصطناعي من Google لمعالجتها نيابةً عنك هو «مقدم خدمة»، فلا يُعدّ «مشاركة» في تعريف Google Play.
+
+**v8.7 — ما يتغير في Data safety لنسخة Google Play (نكهة gms) بسبب Unity Ads وPangle** (من إرشاد الشبكتين نفسيهما لهذه الاستمارة:
+[Unity](https://docs.unity.com/en-us/grow/ads/privacy/google-data-safety) و[Pangle](https://www.pangleglobal.com/integration/app-privacy-details-gp)).
+الأنواع الأربعة الأخيرة في الجدول أعلاه (App interactions وApproximate location وDiagnostics وDevice or other IDs) تبقى كما هي، فهي تشمل الشبكتين الآن.
+وأضف أو عدّل:
+
+| النوع في Play | Collected | Shared | Processed ephemerally | Required? | Purposes |
+|---|---|---|---|---|---|
+| Personal info → User IDs | Yes | **Yes** (Unity Ads) | No | Required | App functionality, Account management |
+| Financial info → Purchase history (Unity Ads؛ لا مشتريات في التطبيق) | Yes | Yes | No | Required | Advertising or marketing, Analytics |
+| App activity → Other actions (أوقات الاستعمال، Unity Ads) | Yes | Yes | No | Required | Advertising or marketing, Analytics, Fraud prevention, security, and compliance |
+| App info and performance → Crash logs (Pangle) | Yes | Yes | No | Required | Analytics |
+| App info and performance → Other app performance data (Pangle) | Yes | Yes | No | Required | Advertising or marketing, Analytics |
+
+وفي **App content** ← **Ads** يبقى الجواب: Yes, my app contains ads.
+
+---
+
+## AppGallery (هواوي) — نكهة huawei (v8.7)
+
+نسخة مستقلة بإعلانات Unity Ads وحدها، دون AdMob ولا Firebase ولا أي مكتبة إعلانات من Google، ودون إحصاءات استعمال.
+- **اسم التطبيق**: قانون تاهيرو · **الفئة**: Education (التعليم) · **السعر**: مجاني · **الإعلانات**: نعم (Unity Ads).
+- **الوصف القصير والطويل**: كما في Google Play أعلاه (العربية والفرنسية والإنجليزية)، دون تغيير: لا يذكران متجراً بعينه.
+- **Privacy policy URL**: `https://qanon-47831.web.app/privacy` (فيها فقرة نسخة AppGallery بلغاتها الأربع) — وحذف البيانات:
+  `https://qanon-47831.web.app/delete-data`.
+- **موقع المطوّر** (إن طُلب): `https://qanon-47831.web.app` (وفيه `app-ads.txt`).
+- **تقييم المحتوى**: أجوبة IARC أعلاه نفسها (تعليمي، لا عنف ولا قمار ولا مشتريات؛ تحديات بأسماء مستعارة دون رسائل حرة).
+- **ما يُجمع**: معرّف الإعلانات (إن وُجد) وعنوان IP والتفاعل مع الإعلانات وأوقات الاستعمال ومعلومات تشخيصية — لدى Unity Ads لعرض الإعلانات وقياسها
+  ومنع الاحتيال؛ والحساب والتقدم كما في Google Play. ولا إحصاءات استعمال، ولا بيع لأي معطيات.
+- **الحزمة**: ملف APK من Artifact `huawei-appgallery-apk-…` (`docs/v8-guide.md` القسم 12 هـ).
 
 ---
 
