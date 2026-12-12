@@ -7,7 +7,9 @@
 // 2) التوقيع ECDSA P-256 / SHA-256 بترميز DER في base64 الآمن للروابط، ومفاتيح Google العامة من gstatic
 //    (تُحفظ في الذاكرة 12 ساعة، وتُجلب من جديد عند ظهور مفتاح لا نعرفه)
 // 3) وحدة الإعلان يجب أن تكون وحدة المكافأة في تطبيقنا (QT_ADS_REWARDED_UNITS)، فلا يمنح تطبيقُ غيرنا رصيداً
-// 4) qt_ad_grant: مرة واحدة لكل transaction_id، و3 مكافآت في اليوم على الأكثر لكل مستخدم
+// 4) qt_ad_grant: مرة واحدة لكل transaction_id، و3 مكافآت في اليوم على الأكثر لكل مستخدم (إصدارات ≤ 8.7)
+// 5) v8.8 — محفظة التوكن: custom_data = tok:p:<المحطة>:<yyyymmdd> (مسار المكافآت) أو tok:d (مضاعفة هدية الترحيب)،
+//    فيُمنح من الخادم ما شوهد إعلانه ولو أُغلق التطبيق قبل أن يطالب به؛ وqt_tok_ssv يمنع المنح مرتين (رقم المعاملة، والمحطة نفسها)
 // يجيب بـ 200 على كل استدعاء صحيح التوقيع (ولو لم يُمنح شيء)، كي لا يعيد AdMob المحاولة بلا فائدة؛
 // وبـ 403 على التوقيع الباطل، و400 على الطلب الناقص.
 // =========================================================================
@@ -112,6 +114,12 @@ export async function verifyQuery(rawQuery: string): Promise<{ ok: boolean; why?
   return ok ? { ok: true, params } : { ok: false, why: "sig" };
 }
 
+// بيانات مكافأة المحفظة: tok:p:3:20261212 ← المحطة 3 من مسار يوم 12/12/2026، وtok:d ← مضاعفة هدية الترحيب
+export function tokData(s: string): { what: "path" | "double"; n: number | null; day: string | null } | null {
+  if (s === "tok:d") return { what: "double", n: null, day: null };
+  const m = /^tok:p:([1-5]):(\d{4})(\d{2})(\d{2})$/.exec(s);
+  return m ? { what: "path", n: Number(m[1]), day: `${m[2]}-${m[3]}-${m[4]}` } : null;
+}
 const unitOk = (u: string) => !!u && UNITS.some((x) => x === u || x.endsWith("/" + u) || u.endsWith("/" + x.split("/").pop()));
 
 Deno.serve(async (req) => {
@@ -126,6 +134,13 @@ Deno.serve(async (req) => {
   const tx = p.get("transaction_id") ?? "", uid = p.get("user_id") ?? "", kind = p.get("custom_data") || "ai";
   if (!unitOk(p.get("ad_unit") ?? "")) return reply({ ok: true, ignored: "unit" });   // موقَّع لكن لغير تطبيقنا
   if (!tx || !UUID.test(uid)) return reply({ ok: true, ignored: "user" });           // مثل استدعاء الاختبار من لوحة AdMob
+  const tk = tokData(kind);
+  if (kind.startsWith("tok:")) {
+    if (!tk) return reply({ ok: true, ignored: "data" });
+    const { data, error } = await sb.rpc("qt_tok_ssv", { p_uid: uid, p_what: tk.what, p_n: tk.n, p_day: tk.day, p_tx: tx });
+    if (error) return reply({ ok: false, error: "db" }, 500);                          // يعيد AdMob المحاولة
+    return reply({ ok: true, tok: { ok: !!data?.ok, got: Number(data?.got ?? 0), why: data?.why ?? null, dup: !!data?.dup } });
+  }
   const { data, error } = await sb.rpc("qt_ad_grant", { p_tx: tx, p_uid: uid, p_kind: kind, p_via: "ssv" });
   if (error) return reply({ ok: false, error: "db" }, 500);                            // يعيد AdMob المحاولة
   return reply({ ok: true, grant: data });

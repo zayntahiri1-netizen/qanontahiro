@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), APP = path.join(ROOT, 'dist', 
 const errs = [];
 const ok = (c, m) => { if (!c) { errs.push('FAIL: ' + m); console.log('✗', m); } else console.log('✓', m); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.woff': 'font/woff',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(APP, p); if (!f.startsWith(APP) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -70,6 +70,23 @@ const OVER = () => { const W = document.documentElement.clientWidth, bad = [];
       await page.click('#txv .li[data-law="registry_fees"]'); await page.waitForTimeout(500); await check('قانون');
       await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.keyboard.press('Escape').catch(() => {});
       await page.evaluate(() => openSettings()); await check('الإعدادات');
+      // v8.8: محفظة التوكن (محقونة: لا شبكة هنا) — الشارة، ومسار المكافآت، وهدية الترحيب، ونفاد الرصيد، و«ملاحظاتي»، وشريط الدردشة برصيده
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.started = true; TOK.off = false;
+        tokTake({ ok: true, bal: 12500, gift: false, dbl: true, earned: 0, spent: 0, hist: [{ at: new Date().toISOString(), d: -14, why: 'ai:chat' }, { at: new Date().toISOString(), d: 250, why: 'ad2' }],
+          path: { day: '2026-12-12', n: 2, rewards: [100, 250, 450, 700, 1000], wait: 12, reset: 3600 } }); fabSync(); });
+      await check('شارة التوكن');
+      await page.evaluate(() => { openPath({}); document.querySelectorAll('.tokp details').forEach(d => { d.open = true; }); }); await check('مسار المكافآت');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); openGift(); }); await check('هدية الترحيب');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.emptyAt = 0; tokDepleted({ bal: 3, need: 30 }); }); await check('نفاد الرصيد');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove());
+        S.p.aiNotes = [{ id: 'n1', h: 'x', k: 'case', ti: 'عنوان ملاحظة طويل '.repeat(6), t: 'نص الملاحظة '.repeat(120), r: '', at: Date.now() }]; openNotes(); });
+      await page.waitForTimeout(300); await page.evaluate(() => { const d = document.querySelector('.anote'); if (d) d.open = true; }); await check('ملاحظاتي');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); S.cfg.age18 = true; return openTahiro({}); });
+      await page.waitForSelector('#taiF .tokpill', { timeout: 5000 }).catch(() => null); await check('الدردشة برصيدها');
+      const tf = await page.evaluate(() => { const r = document.querySelector('#taiF .taitools').getBoundingClientRect(), pl = document.querySelector('#taiF .tokpill').getBoundingClientRect();
+        return pl.width > 30 && pl.right <= r.right + 1 && pl.left >= r.left - 1; });
+      ok(tf, `${tag}: رصيد التوكن في شريط الدردشة داخل الشاشة`);
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); openSettings(); });   // كما كانت قبلها (فحص الخطوط بعدها)
       ok(!Object.keys(bad).length, `${tag}: لا تمرير أفقي ولا عنصر خارج الشاشة` + (Object.keys(bad).length ? ' — ' + JSON.stringify(bad) : ''));
       if (name === 'phone' && !big) {
         const F = await page.evaluate(async () => { await document.fonts.ready;

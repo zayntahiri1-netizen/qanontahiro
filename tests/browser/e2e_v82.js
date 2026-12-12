@@ -50,7 +50,8 @@ async function loadAI() {
   fs.copyFileSync(path.join(ROOT, 'tests', 'fn', 'mock-sb-ai.mjs'), path.join(T, 'mock-sb-ai.mjs'));
   fs.writeFileSync(path.join(T, 'fn-ai.mts'), fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'qt-ai', 'index.ts'), 'utf8')
     .replace('import { createClient } from "npm:@supabase/supabase-js@2";', 'import { createClient } from "./mock-sb-ai.mjs";'));
-  const ENV = { GEMINI_API_KEY: 'AQ.e2e-test-key-0123456789', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', QT_AI_PER_MIN: '1000', QT_AI_PER_HOUR: '5000', QT_AI_TTS_PER_MIN: '1000' , QT_AI_TIER: 'paid' };
+  const ENV = { GEMINI_API_KEY: 'AQ.e2e-test-key-0123456789', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', QT_AI_PER_MIN: '1000', QT_AI_PER_HOUR: '5000', QT_AI_TTS_PER_MIN: '1000' , QT_AI_TIER: 'paid',
+    QT_TOK: 'off' };   // v8.8: محفظة التوكن معطلة هنا (لها e2e_v88)، فتبقى فحوص ما قبلها كما هي
   globalThis.__QT_ENV = ENV;    // لتبديل مستوى الخدمة أثناء الاختبار
   globalThis.Deno = { env: { get: k => ENV[k] }, serve: h => { AIH = h; } };
   const real = globalThis.fetch;
@@ -150,6 +151,9 @@ const lastGem = () => GEM[GEM.length - 1];
 // انتظار طلب بعينه إلى بديل Gemini (الطلبات تخرج غير متزامنة بعد النقر)
 const waitGem = async (from, pred, ms = 8000) => { const t0 = Date.now(); for (;;) { const c = GEM.slice(from).find(pred); if (c || Date.now() - t0 > ms) return c || null; await sleep(60); } };
 const isTts = c => c.url.endsWith('/interactions') && !!c.body.response_format;
+// v8.8: الجواب على سلسلة المزوّدين (هنا Gemini وحده، دون أداة بحث)، وبالتوازي باحث مستقل بأداة بحث Google
+const isMain = c => c.url.endsWith('/interactions') && !c.body.response_format && !(c.body.tools || []).length;
+const isSide = c => c.url.endsWith('/interactions') && (c.body.tools || []).some(t => t.type === 'google_search');
 const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, b: innerHeight - r.bottom }; });
 
 (async () => {
@@ -162,7 +166,7 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.waitForSelector('#tgate #tgC', { timeout: 15000 });
   const terms = await P.textContent('#tgate');
   ok(/TAHIRO AI/.test(terms) && /الإنترنت/.test(terms) && !/أسماء حقيقية|معطيات شخصية|Gemini/.test(terms), 'البنود: TAHIRO AI والإنترنت، دون تنبيه «لا تُدخل معطيات حقيقية» ودون اسم النموذج');
-  ok(await P.evaluate(() => TERMS_V) === '2026-11-24', 'نسخة البنود الجديدة تُعرض على الجميع للموافقة');
+  ok(await P.evaluate(() => TERMS_V >= '2026-11-24'), 'نسخة البنود الجديدة تُعرض على الجميع للموافقة');
   await acceptTerms(P); await skipOnb(P);
   await P.waitForSelector('.sheet .code', { timeout: 12000 }).catch(() => null); if (await P.$('#rcx')) await P.click('#rcx');
 
@@ -211,8 +215,9 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.waitForSelector('.tm.a[data-m] .tsec.lib', { timeout: 15000 });
   const secs = await P.$$eval('.tm.a[data-m] .tsec', x => x.map(e => e.className.replace('tsec ', '')));
   ok(secs.join() === 'lib,ai,web', 'الجواب في أقسام: «من مكتبة التطبيق» ثم «شرح وتوسّع» ثم «آخر المستجدات من الإنترنت»');
-  const ixc = GEM.slice(g0).find(c => c.url.endsWith('/interactions'));
-  ok(ixc && ixc.body.tools[0].type === 'google_search' && /<user>ما هي مدة فترة الاختبار/.test(JSON.stringify(ixc.body.input)), 'السؤال إلى الخادم ثم Interactions مع البحث في الإنترنت');
+  const ixc = GEM.slice(g0).find(isMain), ixw = GEM.slice(g0).find(isSide);
+  ok(ixc && ixw && /<user>ما هي مدة فترة الاختبار/.test(JSON.stringify(ixc.body.input)) && /ما هي مدة فترة الاختبار/.test(JSON.stringify(ixw.body.input)),
+    'السؤال إلى الخادم: الجواب على السلسلة، وبالتوازي باحث مستقل بأداة البحث في الإنترنت');
   ok(await P.$$eval('.tm.a[data-m] .tsec.lib .ak', x => x.length) >= 1, 'مفتاح المادة زر باسمها');
   await P.click('.tm.a[data-m] .tsec.lib .ak');
   ok(await P.$eval('.tm.a[data-m] details.art', d => d.open) && /فترة الاختبار/.test(await P.textContent('.tm.a[data-m] details.art .at')), 'الزر يفتح نص المادة من المكتبة تحت الجواب');
@@ -226,7 +231,7 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   g0 = GEM.length;
   await P.click('.tm.a[data-m] .tnext .chip');
   await P.waitForFunction(() => document.querySelectorAll('.tm.a[data-m]').length === 2, null, { timeout: 15000 });
-  const ix2 = GEM.slice(g0).find(c => c.url.endsWith('/interactions'));
+  const ix2 = GEM.slice(g0).find(isMain);
   ok(ix2 && ix2.body.input.length === 3 && ix2.body.input[1].type === 'model_output', 'السؤال التابع يُرسل بسياق المحادثة (سؤال، جواب، السؤال الحالي)');
   // البحث في الإنترنت يُطفأ من المفتاح
   await P.click('[data-tweb]');
@@ -235,7 +240,7 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.fill('#taiQ', 'وما هو أجل الإخطار؟'); await P.press('#taiQ', 'Enter');
   await P.waitForFunction(() => document.querySelectorAll('.tm.a[data-m]').length === 3, null, { timeout: 15000 });
   const ix3 = GEM.slice(g0).find(c => c.url.endsWith('/interactions'));
-  ok(ix3 && !ix3.body.tools && !(await P.$('.tm.a[data-m="5"] .tsec.web')), 'دون بحث: لا أداة بحث ولا قسم مستجدات، وEnter يرسل');
+  ok(ix3 && !ix3.body.tools && !GEM.slice(g0).some(isSide) && !(await P.$('.tm.a[data-m="5"] .tsec.web')), 'دون بحث: لا أداة بحث ولا قسم مستجدات، وEnter يرسل');
   await P.click('[data-tweb]');
   // الاستماع لجواب
   g0 = GEM.length;
@@ -441,10 +446,11 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.evaluate(() => { speechSynthesis.getVoices = window.__ss.gv; speechSynthesis.speak = window.__ss.sp; speechSynthesis.cancel = window.__ss.ca;
     window.aiTts = window.__aiTts0; VOX.devUntil = 0; S.cfg.vrate = 1; });
 
-  // ===== لا رصيد ولا مكافآت إعلانية =====
+  // ===== لا رصيد ولا مكافآت إعلانية (والمحفظة معطلة في الخادم: QT_TOK=off) =====
   ok(!/رصيدك اليوم/.test(await P.evaluate(() => document.body.innerHTML)) && !(await P.evaluate(() => typeof adsRewardAI !== 'undefined')), 'لا «رصيدك اليوم» ولا إعلان مكافأة للذكاء الاصطناعي');
-  const r = await P.evaluate(async () => (await aiCall('quota')).unlimited);
-  ok(r === true, 'الخادم: لا رصيد للمستخدم');
+  const r = await P.evaluate(async () => (await aiCall('quota')).tokens);
+  ok(r === false && await P.evaluate(() => TOK.off && !document.querySelector('.tokpill:not(.hidden)') && document.querySelector('#tokfab').classList.contains('hidden')),
+    'الخادم: المحفظة معطلة، فلا رصيد ولا شارة «عروض التوكن» في التطبيق');
   ok(await noModelName(P), 'لا ذكر لاسم النموذج في أي واجهة');
 
   // ===== الإنجليزية والفرنسية =====

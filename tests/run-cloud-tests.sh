@@ -7,9 +7,12 @@
 #   4) tests/fn/run.mjs           : دالة النبض بشيفرتها نفسها
 #   5) tests/fn/run-ai.mjs        : «TAHIRO AI» بشيفرته نفسها، ونموذج بديل، والبنك كاملاً في قاعدة المعرفة ومكتبة القوانين كاملة،
 #                                   ثم أداة الفحص الذاتي tools/ai-selftest.mjs على خادم محلي يلف الدالة نفسها
-#   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)
+#   5أ) tests/fn/run-ai88.mjs     : v8.8 — توليفة المزوّدين (Groq ثم Mistral ثم OpenRouter ثم Cloudflare، وGemini أخيراً) ومحفظة التوكن
+#   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)، ومكافآت المحفظة
 #   6) tests/browser/e2e_v5.js    : الدخول بـ Google، والترتيب العالمي، وأدوات TAHIRO AI في متصفح حقيقي
 #   6ب) tests/browser/e2e_v82.js  : فقاعة TAHIRO AI والدردشة والأصوات التسعة والأدوات السبع الجديدة بثلاث لغات
+#   6ب2) tests/browser/e2e_v88.js : محفظة التوكن بدالة qt-ai نفسها: الهدية ومضاعفتها، والشارة، ومسار المحطات الخمس، والخصم، ونفاد الرصيد،
+#                                   والإعلان بالتحقق الموقَّع أو المعلومة القانونية مكانه، والموجز والمفصّل، و«أضف إلى ملاحظاتي»
 #   6ج) tests/browser/e2e_layout.js: كل المقاسات (280px إلى الحاسوب، أفقياً، وبخط النظام المكبَّر)، والخطان المضمَّنان والأيقونات
 #   7) tests/browser/e2e_native.js: نسخة أندرويد (www/) بـ capacitor.js الحقيقي وبيئة أصلية محاكاة
 #   8) tests/browser/e2e_ads.js   : الإعلانات في نسخة أندرويد بمحاكٍ لـ AdMob: الموافقة، والشريط، والبيني، وساعة دون إعلانات، وشاشة الفتح، والفقاعة فوق الشريط
@@ -18,7 +21,8 @@
 #    وbehave_v7.sql: مكتبة القوانين — التحميل والبحث بالجذور والمطابقة الدقيقة والصلاحيات،
 #    وbehave_v8.sql: أدوات المساعد الجديدة — المواد المجاورة، والنازلة التدريبية، وإبطال الذاكرة، والحذف،
 #    وbehave_v81.sql: مولّد التمارين — عينة المواد العشوائية ومواد الآجال والمقادير والصلاحيات،
-#    وbehave_v82.sql: TAHIRO AI دون رصيد يومي — نافذتا الدقيقة والساعة، والصمامات اليومية، والردّ، والحذف، والصلاحيات)
+#    وbehave_v82.sql: TAHIRO AI دون رصيد يومي — نافذتا الدقيقة والساعة، والصمامات اليومية، والردّ، والحذف، والصلاحيات،
+#    وbehave_v88.sql: محفظة التوكن — هدية الترحيب ومضاعفتها، ومسار المحطات الخمس، والتحقق الموقَّع، والحجز والتسوية، والصلاحيات)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -41,6 +45,7 @@ $P -d qt -t -f tests/sql/behave_v7.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { e
 $P -d qt -t -f tests/sql/behave_v8.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v81.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.1"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v82.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.2"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v88.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.8"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -52,6 +57,9 @@ fresh
 echo "== TAHIRO AI =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.8: توليفة المزوّدين ومحفظة التوكن =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
+( cd "$T" && node run-ai88.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )
@@ -65,6 +73,7 @@ node tests/browser/e2e_cloud.js | grep -E "^(✓|✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_site.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v88.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_layout.js | grep -E "^(✗)|لا أخطاء|FAIL"
 # نسخة أندرويد: تحتاج www/ من node tools/cap-web.mjs (بعد npm install)، وإلا تُترك
 if [ -f www/native.js ]; then

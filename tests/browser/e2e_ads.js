@@ -45,7 +45,7 @@ function rpc(uid, fn, args) {
 }
 // TAHIRO AI البديل (v8.2): دون رصيد للمستخدم
 function aiReply(uid, body) {
-  if (body.kind === 'quota') return { ok: true, kind: 'quota', unlimited: true, ready: true, google: false };
+  if (body.kind === 'quota') return { ok: true, kind: 'quota', tokens: false, ready: true, google: false };
   return { ok: true, kind: body.kind, data: { title: 'شرح', options: [] } };
 }
 

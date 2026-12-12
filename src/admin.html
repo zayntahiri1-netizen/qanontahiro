@@ -50,7 +50,7 @@ code{direction:ltr;unicode-bidi:embed}
 <div class="row"><button class="b2" id="rep">جلب آخر البلاغات</button><button class="b2" id="tsv">نسخها جدولاً (TSV)</button></div>
 <div id="o2"></div>
 
-<h2>أرقام عامة وTAHIRO AI والإعلانات</h2>
+<h2>أرقام عامة وTAHIRO AI ومحفظة التوكن والإعلانات</h2>
 <button class="b2" id="st">جلب الأرقام</button>
 <div id="o3"></div>
 
@@ -98,6 +98,23 @@ $('#tsv').onclick=async()=>{
   try{ await navigator.clipboard.writeText(txt); }catch(e){}
   $('#o2').insertAdjacentHTML('beforeend', `<div class="out">${esc(txt)}</div>`);
 };
+// v8.8: من أجاب فعلاً اليوم في سلسلة المزوّدين (الأجوبة الناجحة دون الذاكرة)؛ ونماذج Gemini تُجمع تحت اسمه.
+// كل المزوّدين بمستوياتهم المجانية، فلا كلفة تُقدَّر هنا؛ وحصصهم في لوحاتهم (الدليل، القسم 13)
+const PROV_NAMES={ groq:'Groq', mistral:'Mistral', openrouter:'OpenRouter', cloudflare:'Cloudflare', gemini:'Gemini' };
+function provRow(p){
+  if(!p || !Object.keys(p).length) return '';
+  const n={};
+  for(const [k,c] of Object.entries(p)){ const key=/^gemini|^models\//i.test(k) ? 'gemini' : k; n[key]=(n[key]||0)+Number(c||0); }
+  const order=['groq','mistral','openrouter','cloudflare','gemini'];
+  const keys=Object.keys(n).sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));
+  return `<tr><td>من أجاب اليوم في سلسلة المزوّدين (أجوبة ناجحة)</td><td>${keys.map(k=>esc(PROV_NAMES[k]||k)+': '+n[k]).join(' · ')}</td></tr>`;
+}
+function tokRows(t){
+  if(!t) return '';
+  return `<tr><td>محفظة التوكن: المحافظ كلها / هدايا ترحيب اليوم / مضاعفات اليوم</td><td>${t.wallets||0} / ${t.gifts||0} / ${t.doubles||0}</td></tr>
+      <tr><td>محطات «عروض التوكن» اليوم / مكافآت موثّقة من AdMob (محطات ومضاعفات)</td><td>${t.ads||0} / ${t.ssv||0}</td></tr>
+      <tr><td>توكن اليوم: مكتسب / مُنفق / طلبات خُصمت</td><td>${t.earned||0} / ${t.spent||0} / ${t.charges||0}</td></tr>`;
+}
 $('#st').onclick=async()=>{
   try{ const j=await call({ type:'stats' });
     $('#o3').innerHTML=`<table><tr><td>الأسماء المستعارة المسجلة</td><td>${j.profiles}</td></tr><tr><td>الحسابات المزامَنة</td><td>${j.synced}</td></tr>
@@ -109,7 +126,8 @@ $('#st').onclick=async()=>{
       <tr><td>القراءة بالصوت اليوم: مقاطع / رموز صوتية</td><td>${j.ai.tts||0} / ${j.ai.tts_out||0}</td></tr>
       ${j.ai.valves && Object.keys(j.ai.valves).length?`<tr><td>الصمامات اليومية (ai / web / tts)</td><td>${j.ai.valves.ai||0} / ${j.ai.valves.web||0} / ${j.ai.valves.tts||0}</td></tr>`:''}
       <tr><td>الرموز اليوم (دخل / خرج)</td><td>${j.ai.in_tok} / ${j.ai.out_tok}</td></tr>
-      <tr><td>تقدير أعلى للكلفة اليوم (أجوبة بسعر النموذج الأقوى 3.8 Flash${new Date()<new Date('2027-01-01')?'، 0.75$ و3.75$ للمليون حتى 31 دجنبر 2026':'، 1.50$ و7.50$ للمليون'}؛ وصوت بـ6$ للمليون؛ وبحث بـ14$ للألف بعد 5000 مجانية في الشهر، فلا يُحتسب هنا)</td><td>$${((new Date()<new Date('2027-01-01') ? j.ai.in_tok/1e6*0.75 + j.ai.out_tok/1e6*3.75 : j.ai.in_tok/1e6*1.5 + j.ai.out_tok/1e6*7.5) + (j.ai.tts_out||0)/1e6*6).toFixed(2)}</td></tr>
+      ${provRow(j.ai.providers)}
+      ${tokRows(j.ai.tok)}
       ${j.ai.kinds && Object.keys(j.ai.kinds).length?`<tr><td>الطلبات حسب الأداة</td><td>${Object.entries(j.ai.kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({why:'لماذا أخطأت',twin:'توأم',ask:'اسأل',case:'نازلة',scan:'صورة',explain:'شرح مادة',compare:'قارن',essay:'موضوع',drill:'نازلة تدريبية',cards:'بطاقات',oral:'شفوي',plan:'خطة',gen:'اطلب تمارين',chat:'دردشة',stt:'سؤال بالصوت',tts:'قراءة بالصوت',map:'خريطة ذهنية',weak:'دفتر أخطائي'}[k]||k)+': '+n).join(' · ')}</td></tr>`:''}
       <tr><td>أسئلة قاعدة المعرفة</td><td>${j.ai.kb}</td></tr>
       ${j.ai.laws!=null?`<tr><td>مكتبة القوانين: قوانين / مواد</td><td>${j.ai.laws} / ${j.ai.articles}</td></tr>

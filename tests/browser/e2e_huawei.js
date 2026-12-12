@@ -41,7 +41,7 @@ function rpc(uid, fn, args) {
   try { const out = sql(who + body).split('\n').pop(); return { data: out === '' ? null : JSON.parse(out), error: null }; }
   catch (e) { return { data: null, error: { message: String(e.stderr || e.message).split('\n').find(l => /ERROR/.test(l)) || 'sql error' } }; }
 }
-const aiReply = (uid, body) => body.kind === 'quota' ? { ok: true, kind: 'quota', unlimited: true, ready: true, google: false }
+const aiReply = (uid, body) => body.kind === 'quota' ? { ok: true, kind: 'quota', tokens: false, ready: true, google: false }
   : { ok: true, kind: body.kind, data: { title: 'شرح', options: [] } };
 
 /* ---------- حزم بديلة ---------- */

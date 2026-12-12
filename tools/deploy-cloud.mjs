@@ -24,6 +24,12 @@
 //     QT_AI_TTS (gemini-3.8-flash-lite-tts) QT_AI_TTS_FMT (mp3 أو wav) QT_AI_IX_REV (2026-05-20)
 //     واحتياط السلاسل: QT_AI_SMART2 (gemini-3.6-flash) QT_AI_LITE2 (gemini-3.1-flash-lite) QT_AI_TTS2 (gemini-3.8-flash-tts)
 //   مستوى خدمة Google: ai.tier في config/cloud.json (free أو paid)، أو المتغير QT_AI_TIER — يُضبط في كل نشر
+// v8.8 — توليفة المزوّدين ومحفظة التوكن:
+//   مفاتيح GROQ_API_KEY وMISTRAL_API_KEY وOPENROUTER_API_KEY وCLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_AI_TOKEN تُضبط في أسرار Supabase
+//   من لوحتها (Edge Functions ← Secrets): هذه الأداة لا تطلبها ولا تقرأ قيمها ولا تطبعها، بل تعرض أيها موجود بالاسم، ثم تفحص
+//   كل مزوّد حياً بطلب قصير بعد النشر. والسلسلة: Groq ثم Mistral ثم OpenRouter ثم Cloudflare، وGemini أخيراً دائماً.
+//   اختيارية تُمرَّر هنا إن شئت: QT_AI_ORDER (ترتيب الأربعة الأولى، مثل mistral,groq,cloudflare,openrouter) وQT_AI_TTS_ORDER
+//   (gemini,groq) وQT_TOK (off يوقف المحفظة، on يعيدها) ونماذج المسارات QT_AI_<مزوّد>_<LIGHT|STRONG|VISION|STT>
 // =========================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -126,7 +132,8 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     say('\nمفتاح Gemini لـ TAHIRO AI: أنشئه من https://aistudio.google.com/apikey (يبدأ بـ AQ. أو AIza)،'
       + (TIER0 === 'paid' ? '\nوفعّل الفوترة المدفوعة (Prepay) للمشروع نفسه في AI Studio (المستوى المضبوط: مدفوع).'
                           : '\n(المستوى المضبوط في config/cloud.json: مجاني — يكفي المفتاح دون فوترة؛ والفرق في docs/v8-guide.md القسم 1)')
-      + (have.has('GEMINI_API_KEY') ? '\n(Enter وحده يُبقي المفتاح المحفوظ)' : '\n(Enter وحده يؤجل تفعيل TAHIRO AI)'));
+      + (have.has('GEMINI_API_KEY') ? '\n(Enter وحده يُبقي المفتاح المحفوظ)'
+        : '\n(Enter وحده: يعمل TAHIRO AI بالمزوّدين الآخرين إن كانت مفاتيحهم في أسرار Supabase، دون Gemini احتياطاً أخيراً ولا أصواته التسعة)'));
     gem = await ask('GEMINI_API_KEY: ', true);
   }
   if (gem && !/^(AQ\.|AIza)[\w.-]{20,}$/.test(gem)) fail('مفتاح Gemini يبدأ بـ AQ. أو AIza (انسخه كاملاً من AI Studio ← API keys)');
@@ -258,16 +265,38 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   if (process.env.QT_AI_SMART) secrets.push({ name: 'QT_AI_SMART', value: AI_SMART });
   for (const n of ['QT_AI_TTS', 'QT_AI_TTS_FMT', 'QT_AI_IX_REV', 'QT_AI_SMART2', 'QT_AI_LITE2', 'QT_AI_TTS2', 'QT_AI_WEB_MODEL', 'QT_AI_WEB_FREE', 'QT_AI_TAVILY_DAILY'])
     if (process.env[n]) secrets.push({ name: n, value: String(process.env[n]).trim() });
+  // v8.8: ترتيب المزوّدين والقراءة بالصوت والمحفظة ونماذج المسارات (أسماء وقيم عامة، لا مفاتيح)
+  const ord = String(process.env.QT_AI_ORDER ?? '').trim().toLowerCase();
+  if (ord) {
+    if (!ord.split(',').every(p => ['groq', 'mistral', 'openrouter', 'cloudflare'].includes(p.trim()))) fail('QT_AI_ORDER من groq وmistral وopenrouter وcloudflare مفصولة بفواصل (وGemini أخيراً دائماً)');
+    secrets.push({ name: 'QT_AI_ORDER', value: ord.replace(/\s+/g, '') });
+  }
+  const tord = String(process.env.QT_AI_TTS_ORDER ?? '').trim().toLowerCase();
+  if (tord) {
+    if (!tord.split(',').every(p => ['gemini', 'groq'].includes(p.trim()))) fail('QT_AI_TTS_ORDER من gemini وgroq مفصولين بفاصلة');
+    secrets.push({ name: 'QT_AI_TTS_ORDER', value: tord.replace(/\s+/g, '') });
+  }
+  const tk = String(process.env.QT_TOK ?? '').trim().toLowerCase();
+  if (tk) { if (!/^(on|off)$/.test(tk)) fail('QT_TOK إما on أو off'); secrets.push({ name: 'QT_TOK', value: tk }); }
+  for (const [n, v] of Object.entries(process.env))
+    if (/^QT_AI_(GROQ|MISTRAL|OPENROUTER|CLOUDFLARE)_(LIGHT|STRONG|VISION|STT|TTS_AR|TTS_EN)$/.test(n) && String(v).trim()) secrets.push({ name: n, value: String(v).trim() });
   if (CFG.admob && CFG.admob.rewarded) secrets.push({ name: 'QT_ADS_REWARDED_UNITS', value: CFG.admob.rewarded });
   const se = await call('POST', API + '/secrets', { token, json: secrets });
   if (!se.ok) fail(`تعذّر ضبط الأسرار (${se.status}): ${short(se.data)}`);
   say('  ✓ ' + secrets.map(x => x.name).join('، ') + ' — على الخادم وحده');
   if (valves.length) say('  · صمامات TAHIRO AI: ' + valves.join('، '));
+  // v8.8: مفاتيح المزوّدين بالاسم وحده (قيمها لا تُقرأ ولا تُطبع)؛ ومن لا مفتاح له يُتخطّى في السلسلة
+  const PROVS = [['Groq', ['GROQ_API_KEY']], ['Mistral', ['MISTRAL_API_KEY']], ['OpenRouter', ['OPENROUTER_API_KEY']],
+                 ['Cloudflare', ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_AI_TOKEN']], ['Gemini', ['GEMINI_API_KEY']]];
+  const hasKey = k => have.has(k) || (k === 'GEMINI_API_KEY' && !!gem);
+  say('  · مزوّدو TAHIRO AI بالترتيب (مفاتيحهم في أسرار Supabase): ' + PROVS.map(([n, ks]) => `${n} ${ks.every(hasKey) ? '✓' : '✗'}`).join(' ← '));
+  if (!PROVS.some(([, ks]) => ks.every(hasKey)))
+    say('  ⚠ لا مفتاح لأي مزوّد بعد: أضف GROQ_API_KEY أو MISTRAL_API_KEY أو غيرهما في لوحة Supabase ← Edge Functions ← Secrets (docs/v8-guide.md القسم 13)');
   say(tier === 'free'
-    ? '  · TAHIRO AI على خدمة Google المجانية: نحو 20 جواباً في اليوم بالنموذج الأقوى ثم نحو 500 لكل نموذج خفيف،\n'
-      + `    والبحث في الإنترنت ${tav || have.has('TAVILY_API_KEY') ? 'بمفتاح Tavily (30 بحثاً في اليوم)، ثم بحث Google المجاني إن تعذّر' : 'ببحث Google المجاني إن كان متاحاً لمشروعك (وإلا أضف مفتاح Tavily: أعد الأمر)'}،\n`
-      + '    وGoogle قد تستعمل ما يُرسل لتحسين منتجاتها (الخصوصية تقول ذلك). للانتقال إلى المدفوع: docs/v8-guide.md القسم 7'
-    : '  · TAHIRO AI على المستوى المدفوع: البحث في الإنترنت مفعّل، ولا تستعمل Google ما يُرسل لتحسين منتجاتها');
+    ? '  · Gemini (آخر السلسلة، وأول القراءة بالصوت) بخدمته المجانية،'
+      + ` والبحث في الإنترنت ${tav || have.has('TAVILY_API_KEY') ? 'بمفتاح Tavily (30 بحثاً في اليوم)، ثم بحث Google المجاني إن تعذّر' : 'ببحث Google المجاني إن كان متاحاً لمشروعك (وإلا أضف مفتاح Tavily: أعد الأمر)'}؛\n`
+      + '    وبعض الخدمات المجانية قد تستعمل ما يُرسل لتحسين منتجاتها (الخصوصية تقول ذلك؛ وإعدادات الخصوصية لدى المزوّدين في docs/v8-guide.md القسم 13)'
+    : '  · Gemini (آخر السلسلة، وأول القراءة بالصوت) بالمستوى المدفوع: البحث في الإنترنت مفعّل، ولا تستعمل Google ما يُرسل لتحسين منتجاتها');
   // ما لم يعد مستعملاً: مفتاح Claude ونماذجه (قبل v8)، وحصتا المستخدم اليوميتان (قبل v8.2: لا رصيد للمستخدم الآن)
   const old = ['ANTHROPIC_API_KEY', 'QT_AI_MODEL_FAST', 'QT_AI_MODEL_SMART', 'QT_AI_CAP_ANON', 'QT_AI_CAP_GOOGLE'].filter(n => have.has(n));
   if (old.length) {
@@ -376,10 +405,20 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     let qa = null;
     for (let i = 0; i < 6; i++) { qa = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'quota' }, headers: ai }); if (qa.ok) break; await wait(4000); }
     if (!(qa && qa.ok && qa.data && qa.data.ok)) say(`  ✗ دالة TAHIRO AI: ${qa && qa.status} ${short(qa && qa.data)}`);
-    else if (!qa.data.ready) say('  · دالة TAHIRO AI تعمل، وتنتظر GEMINI_API_KEY (أعد الأمر وأدخله)');
+    else if (!qa.data.ready) say('  · دالة TAHIRO AI تعمل، وتنتظر مفتاح مزوّد واحد على الأقل في أسرار Supabase (GROQ_API_KEY أو MISTRAL_API_KEY أو OPENROUTER_API_KEY أو CLOUDFLARE_* أو GEMINI_API_KEY)');
     else {
       const cf = qa.data.cfg;
-      if (cf) say(`  · المستوى: ${cf.tier === 'paid' ? 'مدفوع' : 'مجاني'} — النماذج: ${[cf.smart, cf.smart2, cf.fast, cf.lite2].filter(Boolean).join(' ثم ')}، والصوت ${cf.tts} ثم ${cf.tts2 || '-'} — صمامات اليوم: ${cf.budget || '∞'} جواباً، ${cf.web || '∞'} بحثاً، ${cf.ttsDaily || '∞'} مقطعاً صوتياً`);
+      if (cf) say(`  · السلسلة: ${(cf.order || []).join(' ← ') || 'gemini'} (ومن لا مفتاح له يُتخطّى) — القراءة بالصوت: ${(cf.ttsOrder || []).join(' ← ') || 'gemini'} ثم صوت الجهاز`
+        + ` — Gemini ${cf.tier === 'paid' ? 'مدفوع' : 'مجاني'} — محفظة التوكن: ${qa.data.tokens ? 'مفعّلة' : 'موقوفة (QT_TOK=off)'}`
+        + `\n  · صمامات اليوم: ${cf.budget || '∞'} جواباً، ${cf.web || '∞'} بحثاً، ${cf.ttsDaily || '∞'} مقطعاً صوتياً`);
+      // فحص حي لكل مزوّد بنموذجه الخفيف الأول (كلمة واحدة)، بسر المؤلف
+      const pr = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'quota', probe: true }, headers: ai });
+      const NAMES = { groq: 'Groq', mistral: 'Mistral', openrouter: 'OpenRouter', cloudflare: 'Cloudflare', gemini: 'Gemini' };
+      if (pr.ok && pr.data && Array.isArray(pr.data.probe)) for (const x of pr.data.probe)
+        say(!x.on ? `  · ${NAMES[x.p] || x.p}: لا مفتاح في الأسرار (يُتخطّى)`
+          : x.ok ? `  ✓ ${NAMES[x.p] || x.p} يجيب (${x.model}، ${x.ms} م.ث)`
+          : `  ✗ ${NAMES[x.p] || x.p} (${x.model || '-'}): ${String(x.why || '').slice(0, 160)}${/^key|401|403/i.test(String(x.why || '')) ? '\n    ← المفتاح مرفوض: أنشئ مفتاحاً جديداً من لوحة المزوّد وضعه في أسرار Supabase بالاسم نفسه' : /429|busy|quota|rate/i.test(String(x.why || '')) ? '\n    ← حصة مجانية مستنفدة أو ضغط عابر: تتجدد وحدها، والسلسلة تنتقل إلى التالي' : ''}`);
+      else say(`  ⚠ تعذّر الفحص الحي للمزوّدين الآن (${pr.status || 'الشبكة'})`);
       const wy = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'chat', q: 'ما هي فترة الاختبار بالنسبة للأطر في مدونة الشغل؟', web: false }, headers: ai });
       const d = wy.ok && wy.data && wy.data.ok && wy.data.data, arts = (d && d.articles) || [];
       if (d) say(arts.length ? `  ✓ TAHIRO AI أجاب من المكتبة، ومعه نص ${arts.map(a => a.label + ' من ' + a.title).slice(0, 2).join(' و')}`
@@ -387,13 +426,11 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
       else {
         let err = String((wy.data && wy.data.why) || '');
         if (!err) { const lg = await sqlq(token, "select err from public.qt_ai_log order by id desc limit 1"); err = String((lg.ok && Array.isArray(lg.data) && lg.data[0] && lg.data[0].err) || ''); }
-        const hint = /^credits:/.test(err) ? 'رصيد Gemini المدفوع فارغ: AI Studio ← Billing ← Buy credits'
-          : /^key:/.test(err) ? 'مفتاح Gemini مرفوض: أنشئ مفتاحاً جديداً من AI Studio وأعد الأمر'
-          : /^model:/.test(err) ? 'النموذج غير متاح: عيّن QT_AI_SMART / QT_AI_FAST بنموذج متاح'
-          : /^busy:/.test(err) ? (cf && cf.tier !== 'paid'
-            ? 'ضغط مؤقت عند Google (high demand) أو حصة مستنفدة في المستوى المجاني: لا خلل في الإعداد، أعد الفحص بعد دقائق'
-            : 'ضغط مؤقت أو حصة مستنفدة عند Google: أعد المحاولة بعد دقائق، وتحقق أن الفوترة مفعّلة')
-          : /^net:/.test(err) ? 'انقطع اتصال خادم Supabase بـ Google لحظتها (عابر): أعد الفحص بعد دقيقة' : '';
+        const hint = /^credits:/.test(err) ? 'رصيد مدفوع فارغ لدى أحد المزوّدين: انظر الفحص الحي للمزوّدين أعلاه'
+          : /^key:/.test(err) ? 'مفتاح أحد المزوّدين مرفوض: انظر الفحص الحي للمزوّدين أعلاه، وجدّد المفتاح المرفوض في أسرار Supabase'
+          : /^model:/.test(err) ? 'نموذج غير متاح: عيّن QT_AI_<مزوّد>_<مسار> (أو QT_AI_SMART / QT_AI_FAST لـ Gemini) بنموذج متاح'
+          : /^busy:/.test(err) ? 'ضغط مؤقت أو حصص مجانية مستنفدة لدى المزوّدين كلهم لحظتها: لا خلل في الإعداد، أعد الفحص بعد دقائق'
+          : /^net:/.test(err) ? 'انقطع اتصال خادم Supabase بالمزوّدين لحظتها (عابر): أعد الفحص بعد دقيقة' : '';
         say(`  ✗ TAHIRO AI: ${short(wy.data)} ${err ? '— ' + err : ''}${hint ? '\n    ← ' + hint : ''}`);
       }
       // القراءة بالصوت (ثنائية: application/octet-stream ونوع الصوت في الترويسة X-QT-Audio)
@@ -410,7 +447,9 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
       } catch (e) { say(`  ⚠ تعذّر فحص القراءة بالصوت الآن: ${(e && e.message) || e}`); }
       say('  · الفحص الشامل لكل وظائف TAHIRO AI (ومعه عينات الأصوات التسعة): node tools/ai-selftest.mjs --voices');
     }
-    if (uid && /^[0-9a-f-]{36}$/.test(uid)) await sqlq(token, `delete from public.qt_ai_usage where uid = '${uid}'; delete from public.qt_ai_rate where uid = '${uid}'; delete from auth.users where id = '${uid}';`);
+    if (uid && /^[0-9a-f-]{36}$/.test(uid)) await sqlq(token, `delete from public.qt_ai_usage where uid = '${uid}'; delete from public.qt_ai_rate where uid = '${uid}';`
+      + ` delete from public.qt_ai_log where uid = '${uid}'; delete from public.qt_tok_ledger where uid = '${uid}'; delete from public.qt_tok_path where uid = '${uid}';`
+      + ` delete from public.qt_tok_tx where uid = '${uid}'; delete from public.qt_tok_wallet where uid = '${uid}'; delete from auth.users where id = '${uid}';`);
   }
 
   // دالة التحقق من مكافآت AdMob: تُستدعى بلا مفتاح (verify_jwt=false)، وترفض التوقيع الباطل

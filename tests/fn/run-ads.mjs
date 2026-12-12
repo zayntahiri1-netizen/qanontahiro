@@ -67,5 +67,28 @@ for (let i = 0; i < 200; i++) {
 ok(good === 200, `تحويل التوقيع من DER سليم في كل الأطوال (${good}/200)`);
 ok(mod.derToRaw(new Uint8Array([0x31, 0x02, 0x02, 0x00])) === null, 'توقيع DER مشوَّه يُرفض دون استثناء');
 
+// v8.8 — محفظة التوكن: custom_data = tok:p:<المحطة>:<يوم المسار> أو tok:d، بالتحقق الموقَّع نفسه
+const U3 = sqlRaw(`insert into auth.users(id) values (gen_random_uuid()) returning id`).split('\n').pop();
+const DAY = sql(`select to_char(qt_tok_day(), 'YYYYMMDD')`).split('\n').pop();
+const tb = (tx, cd) => ({ ...base(tx, { custom_data: cd }), user_id: U3 });
+const bal = () => +sql(`select coalesce((select bal from qt_tok_wallet where uid = '${U3}'), -1)`).split('\n').pop();
+const ads0 = rows();
+r = await get(callback(tb('t-1', `tok:p:1:${DAY}`)));
+ok(r.s === 200 && r.b.tok && r.b.tok.ok && r.b.tok.got === 100 && bal() === 1100, 'محطة المسار الأولى بالتحقق الموقَّع: 100 توكن فوق هدية الترحيب');
+r = await get(callback(tb('t-1', `tok:p:1:${DAY}`)));
+ok(r.s === 200 && r.b.tok.dup === true && bal() === 1100, 'المعاملة نفسها مرة واحدة');
+r = await get(callback(tb('t-2', `tok:p:2:${DAY}`)));
+ok(r.b.tok.got === 250 && bal() === 1350, 'المحطة الثانية فوراً (التوقيع يثبت مشاهدة الإعلان، فلا فاصل)');
+r = await get(callback(tb('t-3', `tok:p:4:${DAY}`)));
+ok(r.b.tok.ok === false && r.b.tok.why === 'order' && bal() === 1350, 'لا قفز على المحطات: الرابعة قبل الثالثة مرفوضة');
+r = await get(callback(tb('t-4', 'tok:d')));
+ok(r.b.tok.got === 1000 && bal() === 2350, 'مضاعفة هدية الترحيب بالتحقق الموقَّع');
+r = await get(callback(tb('t-5', 'tok:p:9:2026')));
+ok(r.s === 200 && r.b.ignored === 'data' && bal() === 2350, 'بيانات مكافأة غير صالحة: لا منح');
+r = await get(callback(tb('t-6', 'tok:p:3:20200101')));
+ok(r.s === 200 && r.b.tok.ok === false && r.b.tok.why === 'old' && bal() === 2350, 'مسار يوم قديم: لا منح');
+ok(rows() === ads0, 'مكافآت المحفظة لا تمس سجل مكافآت الإصدارات السابقة');
+ok(mod.tokData('tok:d').what === 'double' && mod.tokData('tok:p:5:20261212').day === '2026-12-12' && mod.tokData('tok:p:0:20261212') === null, 'قراءة بيانات المكافأة');
+
 console.log(fails.length ? `\n✗ ${fails.length} فشل` : '\n✓ مكافآت الإعلانات: كل الفحوص نجحت');
 process.exit(fails.length ? 1 : 0);

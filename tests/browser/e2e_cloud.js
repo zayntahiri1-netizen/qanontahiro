@@ -89,6 +89,8 @@ async function setup(ctx) {
   await ctx.exposeBinding('__sbSignIn', () => { const id = crypto.randomUUID(); sql(`insert into auth.users(id) values ('${id}')`); return id; });
   await ctx.exposeBinding('__sbRpc', (src, uid, fn, args) => rpc(uid, fn, args));
   await ctx.exposeBinding('__sbFn', async (src, uid, name, body) => {
+    // v8.8: التطبيق يسأل TAHIRO AI أول الجلسة هل محفظة التوكن مفعّلة؛ معطلة هنا (لها e2e_v88)
+    if (name === 'qt-ai' && body && body.kind === 'quota') return { data: { ok: true, kind: 'quota', tokens: false, ready: true }, error: null };
     if (name !== 'qt-pulse' || !body || body.type !== 'daily') return { data: null, error: { message: 'bad fn' } };
     const r = rpc(null, 'qt_daily_stats', { p_day: body.day });
     await ablyAll('daily', { day: body.day, n: r.data.n, ok: r.data.ok });

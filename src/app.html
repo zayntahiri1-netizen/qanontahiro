@@ -550,6 +550,8 @@ td.rk .medal{margin:0 auto}
 .tgate .chk{display:flex;gap:11px;align-items:flex-start;margin:16px 0 14px;font-size:16px;line-height:1.6;cursor:pointer}
 .tgate .chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--brass)}
 .tgate .legal{padding:2px 0 0;justify-content:flex-start}
+/* v8.8: لمن وافق على نسخة أقدم من البنود */
+.tgate .tgupd{margin:10px 0 2px;padding:10px 13px;border:1px solid var(--brass-faint);border-inline-start:3px solid var(--brass);border-radius:12px;color:var(--jibs);font-size:15px;line-height:1.75}
 .aisub{font-size:13.5px;color:var(--muted);margin:0 0 10px;line-height:1.75}
 .inrow{display:flex;gap:8px;align-items:center;margin:0 0 8px}
 .inp,.sel{min-width:0;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--jibs);font:inherit;font-size:15.5px}
@@ -836,6 +838,130 @@ body.vox-on .sheet:not(.tai)>div{padding-bottom:calc(86px + env(safe-area-inset-
 .ntlist .hit.m1{border-inline-start-color:var(--brass)}.ntlist .hit.m2{border-inline-start-color:var(--fes)}
 .ntlist .hit.m3{border-inline-start-color:#3FA46A}.ntlist .hit.m4{border-inline-start-color:var(--qirmiz)}
 .txga{margin:-4px 0 12px}.txga .aib{font-size:13.5px;padding:3px 11px}
+/* =================== محفظة التوكن (v8.8) =================== */
+/* عملة صغيرة مرسومة بالألوان بجانب كل رصيد */
+.tkc{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;flex:none;vertical-align:-.17em;
+  background:radial-gradient(circle at 34% 30%,#FFF3C4 0 14%,#F2C65A 34%,#C98F25 72%,#8C5E12 100%);
+  box-shadow:inset 0 0 0 1.5px rgba(255,236,170,.75),inset 0 -2px 3px rgba(90,55,5,.45),0 1px 2px rgba(0,0,0,.3)}
+.tokpill{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--brass-dim);border-radius:999px;padding:3px 11px 3px 8px;
+  background:var(--brass-wash);color:var(--brass);font-family:var(--display);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tokpill b{font-weight:600}
+.tokpill.low{border-color:var(--qirmiz);color:var(--qirmiz);background:var(--qirmiz-wash)}
+.tokpill.up{animation:tkUp .7s}.tokpill.down{animation:tkDown .5s}
+@keyframes tkUp{30%{transform:scale(1.14);box-shadow:0 0 0 6px var(--brass-wash)}}
+@keyframes tkDown{30%{transform:scale(.92)}}
+.aihd .tokpill,.taitools .tokpill{margin-inline-start:auto}
+/* شارة «عروض التوكن» العائمة: أسفل اليمين في الردهة، مقابل فقاعة TAHIRO AI، وفوق المكان المحجوز للشريط الإعلاني */
+#tokfab{position:fixed;z-index:45;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + var(--adh,0px) + env(safe-area-inset-bottom));
+  width:66px;height:66px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:bottom .3s cubic-bezier(.2,.8,.3,1);animation:tfIn .5s cubic-bezier(.2,.8,.3,1)}
+#tokfab.hidden{display:none}
+#tokfab .tkfi{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));animation:tkBob 3.4s ease-in-out infinite;transition:transform .18s}
+#tokfab .tkfi img,#tokfab .tkfi .tkci{width:100%;height:100%;display:block;object-fit:contain}
+#tokfab .tkdot{position:absolute;top:3px;left:5px;width:13px;height:13px;border-radius:50%;background:var(--qirmiz);border:2px solid var(--ink);display:none}
+#tokfab.ready .tkdot{display:block;animation:tkPing 1.8s ease-out infinite}
+#tokfab:active .tkfi{transform:scale(.92)}
+#tokfab:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bottom))}
+@keyframes tkPing{0%{box-shadow:0 0 0 0 rgba(196,67,79,.6)}70%,100%{box-shadow:0 0 0 9px rgba(196,67,79,0)}}
+@keyframes tkBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+/* بديل الصور إن غابت: عملة مرسومة بقيمتها */
+.tkci{display:grid;place-items:center;border-radius:50%;font-family:var(--display);font-weight:700;color:#4A2F05;font-size:15px;line-height:1.1;text-align:center;
+  background:radial-gradient(circle at 34% 30%,#FFF3C4 0 12%,#F2C65A 36%,#C98F25 74%,#8C5E12 100%);box-shadow:inset 0 0 0 3px rgba(255,236,170,.8),inset 0 -5px 8px rgba(90,55,5,.4)}
+/* مسار المكافآت: الصورة بنسبة 3:4 والمحطات في مواضعها منها (حشوة علوية بدل aspect-ratio لأنظمة WebView القديمة) */
+.tkph{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
+.tkph>div:first-child{flex:1;min-width:0}
+.tkph h2{margin:0 0 3px}
+.tkph .meta{margin:0;line-height:1.75;font-size:13.5px}
+.tkbal{flex:none;text-align:center;border:1px solid var(--brass-dim);border-radius:14px;padding:5px 12px;background:var(--brass-wash)}
+.tkbal small{display:block;font-size:11.5px;color:var(--muted);font-family:var(--display)}
+.tkbal b{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:20px;color:var(--brass);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tkmap{position:relative;width:100%;max-width:440px;margin:4px auto 0;border-radius:18px;overflow:hidden;
+  background:var(--ink2) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}
+.tkmap::before{content:"";display:block;padding-top:133.334%}
+.tkmap.nimg{background:radial-gradient(ellipse at 50% 30%,#3B5B3E,#22382A 70%)}
+.tkst{position:absolute;width:21%;height:15.75%;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:50%;cursor:pointer;
+  transition:filter .3s;-webkit-tap-highlight-color:transparent}
+.tkst img,.tkst .tkci{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5));pointer-events:none;transition:filter .4s}
+.tkst.lock img,.tkst.lock .tkci{filter:grayscale(1) brightness(.58) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.tkst.wait img,.tkst.wait .tkci{filter:grayscale(.6) brightness(.8) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.tkst.done img,.tkst.done .tkci{filter:saturate(.35) brightness(.82) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.tkst.next{z-index:2;animation:tkNext 1.6s ease-in-out infinite}
+.tkst.next::before{content:"";position:absolute;inset:-5%;border-radius:50%;border:3px solid #FFE08A;box-shadow:0 0 18px 4px rgba(255,214,102,.6);
+  animation:tkRing 1.6s ease-out infinite;pointer-events:none}
+@keyframes tkNext{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+@keyframes tkRing{0%{opacity:.95;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+.tkst .tkb{position:absolute;top:1%;right:1%;min-width:25px;height:25px;border-radius:13px;padding:0 6px;display:grid;place-items:center;font-style:normal;
+  font-family:var(--display);font-weight:700;font-size:13px;line-height:1;color:#1B1305;background:#FFE08A;border:2px solid #7A5410;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.tkst.done .tkb{background:#3FA46A;color:#fff;border-color:#1E5E3A}
+.tkst.lock .tkb{background:#2B3A44;color:#CFD8DC;border-color:#16232B}
+.tkst.wait .tkb{background:var(--fes);color:#fff;border-color:#123842;font-variant-numeric:tabular-nums}
+.tkst .tkb svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tkst:focus-visible{outline:3px solid #FFE08A;outline-offset:2px}
+.tkst.pop{animation:tkPop .7s cubic-bezier(.2,.8,.3,1.4)}
+@keyframes tkPop{0%,100%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.28)}}
+.tkfly{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:5;font-family:var(--display);font-weight:700;font-size:23px;color:#FFE9A8;
+  text-shadow:0 2px 0 #7A5410,0 0 12px rgba(255,200,80,.9);animation:tkFly 1.6s ease-out forwards;white-space:nowrap;direction:ltr}
+@keyframes tkFly{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-90px}}
+.tkday{text-align:center;font-family:var(--display);font-size:14.5px;color:var(--txt2);margin:12px 0 2px;line-height:1.6}
+.tkday small{display:block;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tkhow,.tkhist{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+.tkhow summary,.tkhist summary{cursor:pointer;font-family:var(--display);font-size:14px;color:var(--fes);padding:5px 0}
+.tkhow p{font-size:14px;line-height:1.85;color:var(--txt2);margin:4px 0 0}
+.tkrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.tkrow span{flex:1;min-width:0;color:var(--txt2)}
+.tkrow b{font-family:var(--display);font-variant-numeric:tabular-nums;direction:ltr}
+.tkrow b.p{color:#3FA46A}.tkrow b.m{color:var(--muted)}
+.tkrow small{color:var(--muted);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+/* هدية الترحيب ونفاد الرصيد */
+.tkpop>div,.tkout>div{text-align:center;position:relative;overflow-x:hidden}
+.tkgbox{width:96px;height:96px;margin:4px auto 0;animation:tkGift 1s cubic-bezier(.2,.8,.3,1.3)}
+.tkgbox svg{width:100%;height:100%;display:block;overflow:visible}
+.tkgbox .sp{transform-box:fill-box;transform-origin:center;animation:tfStar 2.2s ease-in-out infinite}
+@keyframes tkGift{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
+.tkpop h2,.tkout h2{margin:6px 0 2px}
+.tkgn{font-family:var(--display);color:var(--brass);margin:0 0 4px;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.tkgn b{font-size:46px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(211,163,78,.45);direction:ltr}
+.tkgn span{font-size:18px}
+.tkpop p,.tkout p{line-height:1.85;color:var(--txt2);margin:6px auto;max-width:420px}
+.tkx2{display:flex;align-items:center;gap:12px;text-align:start;border:1px solid var(--brass-dim);border-radius:16px;padding:10px 12px;margin:14px 0 10px;background:var(--brass-wash)}
+.tkx2 img,.tkx2 .tkci{width:78px;height:78px;flex:none;object-fit:contain}
+.tkx2 b{display:block;font-family:var(--display);font-size:16px;font-weight:500;color:var(--jibs)}
+.tkx2 small{display:block;color:var(--txt2);font-size:13.5px;line-height:1.65}
+.tkpop .btn,.tkout .btn{max-width:none}
+.tkconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tkconf i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:tkConf 2.6s ease-in forwards}
+@keyframes tkConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(440px) rotate(560deg)}}
+.tkeimg{width:112px;height:112px;margin:4px auto 2px}
+.tkeimg img,.tkeimg .tkci{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+/* المعلومة القانونية مقابل التوكن (حيث لا إعلانات) */
+.tkcardv .stem{font-size:calc(17px * var(--fz));line-height:1.9;margin:8px 0}
+.tkcardv .lbl{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:13px;color:var(--brass)}
+.tkcardv .lbl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+.tkcardv .box{border-inline-start:3px solid var(--brass);padding:6px 10px;margin:8px 0;background:var(--brass-wash);border-radius:4px;color:var(--jibs);line-height:1.85}
+.tkcardv p{line-height:1.9;color:var(--txt2)}
+.tkbar{height:6px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:10px}
+.tkbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass),#FFE08A);transition:width .25s linear}
+.still #tokfab *,.still .tokp *,.still .tkpop *{animation:none!important}
+/* الأجوبة الموجزة أو المفصّلة، وعدّاد النص، وكلفة الجواب */
+.aimode{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-4px 0 10px}
+.aimode>span{font-family:var(--display);font-size:13.5px;color:var(--muted)}
+.aimode .chip{font-size:13.5px;padding:3px 12px}
+.aicnt{display:block;text-align:end;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px;min-height:1.2em;direction:ltr}
+.aicnt.near{color:var(--brass)}.aicnt.over{color:var(--qirmiz);font-weight:600}
+.taitools .aicnt{display:inline;margin:0;min-height:0;flex:none}
+.taitools .taihint{flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkcost{display:inline-flex;align-items:center;gap:4px;font-family:var(--display);font-size:12.5px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* «أضف إلى ملاحظاتي» وشاشة «ملاحظاتي» */
+.ansr{margin-top:10px}
+.anote{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--ink2)}
+.anote>summary{cursor:pointer;list-style:none;padding:9px 12px;display:flex;flex-direction:column;gap:1px}
+.anote>summary::-webkit-details-marker{display:none}
+.anote>summary b{font-family:var(--display);font-weight:500;font-size:15px;color:var(--jibs);line-height:1.55;overflow-wrap:anywhere}
+.anote>summary small{color:var(--muted);font-size:12.5px}
+.ant{white-space:pre-line;padding:6px 12px 8px;font-size:calc(15px * var(--fz));line-height:1.9;color:var(--txt2);border-top:1px dashed var(--line);overflow-wrap:anywhere}
+.anote .aiRow{padding:0 12px 10px;margin-top:0}
+.aib.dang{color:var(--qirmiz);border-color:var(--qirmiz)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -899,6 +1025,8 @@ body.vox-on .sheet:not(.tai)>div{padding-bottom:calc(86px + env(safe-area-inset-
 <div id="quiz" class="hidden" tabindex="-1"></div>
 <!-- TAHIRO AI (v8.2): الفقاعة العائمة أسفل اليسار فوق الشريط الإعلاني، ومشغّل القراءة بالصوت -->
 <button id="tfab" class="hidden" type="button" dir="ltr"><span class="tfr" aria-hidden="true"></span><span class="tfo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.6 10.4h12.8a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-5.3l-4.1 3.2v-3.2H9.6a2 2 0 0 1-2-2v-6.6a2 2 0 0 1 2-2z"/><path class="sp" d="M16 12.1l.95 2.35 2.35.95-2.35.95L16 18.7l-.95-2.35-2.35-.95 2.35-.95z"/></svg></span><span class="tft"></span></button>
+<!-- v8.8: شارة «عروض التوكن» أسفل اليمين، مقابل الفقاعة: تفتح مسار المكافآت؛ والنقطة الحمراء محطة متاحة اليوم -->
+<button id="tokfab" class="hidden" type="button"><span class="tkfi" aria-hidden="true"></span><i class="tkdot" aria-hidden="true"></i></button>
 <div id="vox" class="hidden" role="region" aria-label="TAHIRO AI"><button data-vxb aria-label="&#8249;"><svg viewBox="0 0 24 24"><path d="M17.5 6 9.5 12l8 6zM6.5 6v12"/></svg></button><button data-vxp class="vxp"></button><button data-vxn aria-label="&#8250;"><svg viewBox="0 0 24 24"><path d="M6.5 6l8 6-8 6zM17.5 6v12"/></svg></button><div class="vxm"><b class="vxl"></b><small class="vxs"></small></div><button data-vxr class="vxr">1×</button><button data-vxx aria-label="&#10005;"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <script>
@@ -914,6 +1042,8 @@ const INLINE = !!BANK;
 const SUPPORT_EMAIL = '';
 // الخدمات السحابية: يُحقن عند البناء من config/cloud.json (مفاتيح عامة آمنة للعميل فقط)؛ وnull يعني تطبيقاً محلياً بالكامل
 const CLOUD = /*__CLOUD__*/null;
+// صور محفظة التوكن (v8.8): مسارات img/tok-*.webp في البناء المقسوم، أو الصور نفسها في النسخة ذات الملف الواحد؛ وnull يرسم بدائلها بالألوان
+const IMG = /*__IMG__*/null || {};
 
 /* ---------- التخزين: مخزن المنصة ← الجسر الأصلي ← ذاكرة المتصفح ← الذاكرة المؤقتة ---------- */
 const mem = new Map();
@@ -1084,6 +1214,7 @@ const T = {
     terms4:'«TAHIRO AI» لمن بلغ 18 سنة فأكثر.',
     termsChk:'قرأت البنود والشروط وسياسة الخصوصية، وأوافق عليها.', termsOk:'أوافق وأدخل', termsNo:'لا أوافق',
     termsNeed:'لا يمكن استعمال التطبيق دون الموافقة على البنود والشروط.', termsAt:'وافقت على البنود والشروط في {d}',
+    termsUpd:'حدّثنا البنود في 12 دجنبر 2026: رصيد التوكن لـ TAHIRO AI وعروضه (البنود 5 و7 و9). اقرأها، ثم وافق لتتابع.',
     aiBusy:'TAHIRO AI مزدحم الآن. أعد المحاولة بعد دقيقة.', aiBlocked:'تعذّر الجواب عن هذا الطلب. أعد صياغته.', aiInput:'المدخل ناقص أو قصير جداً.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'المكتبة أولاً · ثم الشرح · ثم آخر المستجدات', tSubL:'المكتبة أولاً · ثم الشرح والتوسّع', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة، ثم أبحث لك في الإنترنت عن آخر المستجدات. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من مكتبة التطبيق', tAI:'شرح وتوسّع', tWebSec:'آخر المستجدات من الإنترنت', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من الإنترنت: العبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة: يقرأ به TAHIRO AI أجوبته والمواد والأسئلة. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كأستاذ يشرح', v_Sadaltager:'خبير', vd_Sadaltager:'واثق متمكّن', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
   fr:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Banque de QCM du droit marocain',
@@ -1218,6 +1349,7 @@ const T = {
     terms4:'TAHIRO AI est réservé aux 18 ans et plus.',
     termsChk:'J’ai lu les conditions d’utilisation et la politique de confidentialité, et je les accepte.', termsOk:'J’accepte et j’entre', termsNo:'Je refuse',
     termsNeed:'L’application ne peut pas être utilisée sans accepter les conditions d’utilisation.', termsAt:'Conditions acceptées le {d}',
+    termsUpd:'Conditions mises à jour le 12 décembre 2026 : le solde de jetons de TAHIRO AI et ses offres (sections 5, 7 et 9). Lisez-les, puis acceptez pour continuer.',
     aiBusy:'TAHIRO AI est saturé. Réessayez dans une minute.', aiBlocked:'Impossible de répondre à cette demande. Reformulez-la.', aiInput:'Saisie incomplète ou trop courte.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'La bibliothèque d’abord · puis l’explication · puis les nouveautés', tSubL:'La bibliothèque d’abord · puis l’explication', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples, puis je cherche pour vous les dernières nouveautés sur Internet. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Bibliothèque de l’application', tAI:'Explication et approfondissement', tWebSec:'Dernières nouveautés (Internet)', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis Internet : seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture des réponses, des articles et des questions. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme un professeur', v_Sadaltager:'Expert', vd_Sadaltager:'assuré et maîtrisé', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
   en:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Moroccan law MCQ bank',
@@ -1352,9 +1484,92 @@ const T = {
     terms4:'TAHIRO AI is for people aged 18 or over.',
     termsChk:'I have read the terms of use and the privacy policy, and I accept them.', termsOk:'Accept and enter', termsNo:'I decline',
     termsNeed:'The app cannot be used without accepting the terms of use.', termsAt:'Terms accepted on {d}',
+    termsUpd:'Terms updated on 12 December 2026: the TAHIRO AI token balance and its offers (sections 5, 7 and 9). Read them, then accept to continue.',
     aiBusy:'TAHIRO AI is busy right now. Try again in a minute.', aiBlocked:'Could not answer this request. Please rephrase it.', aiInput:'Input missing or too short.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI is very busy right now. Please come back shortly.', aiRate:'Too many requests in a short time. Wait a minute, then try again.', tSub:'The library first · then the explanation · then the latest', tSubL:'The library first · then the explanation', tHello:'Hi, I’m TAHIRO AI', tHelloS:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples, then search the web for the latest updates. Type your question or tap the mic to ask out loud.', tHelloSL:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples. Type your question or tap the mic to ask out loud.', tSug1:'What is the difference between absolute and relative nullity?', tSug2:'When does a mother lose custody (hadana)?', tSug3:'What is the deadline to appeal in civil procedure?', tSug4:'Explain unfair dismissal and its effects', tNewsChip:'Latest updates in Moroccan law', tPh:'Ask TAHIRO AI…', tMic:'Ask by voice', tSend:'Send', tWeb:'Web', tWebOn:'Searches the web for the latest updates', tWebOff:'App library and knowledge only', tNoWeb:'Answers from the app library first, then from its knowledge', tvDev:'The service voice is busy right now, so your device’s voice reads instead.', tLib:'From the app library', tAI:'Explanation and context', tWebSec:'Latest updates from the web', tSources:'Sources', tAINote:'An explanation by TAHIRO AI beyond the library texts: check it before relying on it.', tWebNote:'From the web: the text published in the Official Bulletin prevails.', tGuard:'Note: this section contains a number or reference not found in the library texts; check it.', tWebBudget:'Web search is paused for today; this answer comes from the library and TAHIRO AI’s knowledge.', tWebDown:'Web search didn’t go through this time; this answer comes from the library and TAHIRO AI’s knowledge. Ask again shortly to get the latest updates.', tS1:'Searching the law library…', tS2:'Reading the relevant articles…', tS3:'Searching the web for the latest updates…', tS4:'Writing the answer…', tS5:'Still working; complex questions take longer…', tListen:'Listen', tStopL:'Stop', tCopy:'Copy', tRetry:'Try again', tReadAll:'Read the whole conversation', tNew:'New conversation', tNewQ:'A new conversation starts and this one is erased from your device. Continue?', tClose:'Close', tRecCancel:'Cancel recording', tRecSend:'Send recording', tHeard:'I didn’t hear anything clear. Please try again.', tTranscribing:'Turning your voice into text…', tVoiceMsg:'By voice', tRecMax:'One minute at most · tap ✓ to send', tNewsQ:'Updates: {l}', tNewsAll:'Latest updates in Moroccan law', tFab:'Ask TAHIRO AI', tvT:'TAHIRO AI voice', tvSub:'Choose the voice that reads answers, articles and questions. Tap ▶ to hear a sample.', tvSpeed:'Reading speed', tvAuto:'Read answers automatically', tvSample:'Hello, I’m TAHIRO AI. This is the voice I will use to read you articles and answers.', tvM:'Male', tvF:'Female', tvErr:'Couldn’t read aloud right now. Try again shortly.', v_Charon:'Steady', vd_Charon:'calm and informative, like a teacher', v_Sadaltager:'Expert', vd_Sadaltager:'confident and knowledgeable', v_Iapetus:'Clear', vd_Iapetus:'crisp, precise diction', v_Algieba:'Smooth', vd_Algieba:'soft, for long listening', v_Puck:'Lively', vd_Puck:'upbeat and energetic', v_Kore:'Firm', vd_Kore:'clear and assured', v_Sulafat:'Warm', vd_Sulafat:'friendly and close', v_Vindemiatrix:'Gentle', vd_Vindemiatrix:'calm and soft', v_Zephyr:'Bright', vd_Zephyr:'clear and full of energy', voxPlaying:'Now reading', aiChatT:'Ask TAHIRO AI', aiNews:'Updates radar', aiNewsSub:'TAHIRO AI searches the web for the latest in Morocco: Official Bulletin amendments, new laws and decrees, bills under review and Court of Cassation rulings, compared with the text in the library.', aiNewsGo:'Search for updates', aiNewsAll:'All laws (overview)', txNews:'Updates on this law', updAI:'Search for the latest with TAHIRO AI', aiMap:'Mind map', aiMapSub:'TAHIRO AI draws a mind map of a topic or a chapter of a law from the library texts: short branches and nodes, each with its article, for quick revision before the exam.', aiMapPh:'Map topic… e.g. appeal deadlines in civil procedure', aiMapGo:'Draw the map', aiMapLib:'For a whole chapter: open the law in “Legal texts” and tap “Mind map” under the chapter.', mapHook:'Remember', mapListen:'Listen to the map', mapGen:'Request exercises on this law', txMap:'Mind map', txListenCh:'Listen to the chapter', aiWeak:'Mistakes notebook', aiWeakSub:'TAHIRO AI groups your mistakes into themes, diagnoses the recurring confusion in each, writes you a mini-lesson and a memory trick, then drills you on that theme.', aiWeakN:'{n} questions you have not fixed yet (the latest 40 are analysed).', aiWeakFew:'Not enough mistakes yet (at least 3). Answer more questions, then come back.', aiWeakGo:'Diagnose my mistakes', weakWhy:'The confusion', weakLesson:'Mini-lesson', weakTip:'Memory trick', weakTrain:'Practise this theme ({n})', weakMore:'Request similar exercises', weakListen:'Listen to the lesson', spT:'Minute sprint', spSub:'60 seconds: statement after statement from the bank — judge fast: is the option a correct answer to the question? Each right call is 1 point, then 2 after five in a row.', spGo:'Start the sprint', spTrue:'True', spFalse:'False', spAsk:'Is this a correct answer to the question?', spBest:'Your best: {n}', spScore:'Your score', spNewBest:'New record!', spAcc:'Accuracy {p}%', spAgain:'Play again', spMiss:'Review your mistakes', spOpen:'Open the full question', spCombo:'Streak ×{n}', spShare:'Share my score', spShareT:'I scored {n} in the “Minute sprint” on Qanoun Tahiro. Can you beat me?', spWas:'Correct answer to the question: {a}', exT:'My exam', exSet:'Set your exam or competition date', exSub:'Enter your exam or competition and its date: the app counts the days left, suggests a matching daily question goal, and “My plan” takes it into account.', exName:'Exam or competition name', exNamePh:'e.g. judicial attachés competition', exDate:'Date', exTarget:'My daily goal (questions)', exSuggest:'Suggested: {n} questions a day to cover what is left before the date.', exSave:'Save', exDel:'Remove the date', exPlan:'Request a plan for this date', exLeft:'in {d}', exToday:'It’s the day — good luck!', exPast:'The date has passed: set a new one', exGoal:'Today {a}/{b}', exDone:'Today’s goal reached', exBad:'Pick a future date.', ntT:'My note', ntAdd:'Add a note', ntEdit:'Edit', ntPh:'Your note on this article: an idea, a memory trick, a link to another article…', ntSave:'Save', ntDel:'Delete', ntSaved:'Note saved', ntMine:'My notes', ntCopyAll:'Copy all my notes', ntMark:'Mark', ntM1:'Important', ntM2:'To review', ntM3:'Understood', ntM4:'Hard', ntM0:'Note', }
 };
+// v8.8: محفظة التوكن ومسار المكافآت، واقتصاد الطلبات (الموجز والمفصّل، وحدّ النص)، و«أضف إلى ملاحظاتي»
+Object.assign(T.ar, {
+  tkUnit:'توكن', tkOffers:'عروض التوكن', tkBal:'رصيدك', tkPathT:'عروض التوكن',
+  tkPathSub:'شاهد إعلاناً قصيراً عند كل محطة واحصل على توكن لـ TAHIRO AI. تُفتح المحطات بالترتيب، وتتجدد كل يوم.',
+  tkPathSubC:'اقرأ معلومة قانونية قصيرة عند كل محطة واحصل على توكن لـ TAHIRO AI. تُفتح المحطات بالترتيب، وتتجدد كل يوم.',
+  tkSt:'المحطة {n}: {a} توكن', tkStDone:'تمّت', tkStNext:'اضغط للمشاهدة', tkStNextC:'اضغط للقراءة', tkStLock:'تُفتح بعد المحطة {n}', tkStWait:'تُفتح بعد {s} ث',
+  tkToday:'ربحت اليوم {a} من {b} توكن', tkAllDone:'أنهيت محطات اليوم. تتجدد بعد {t}.', tkReset:'تتجدد المحطات بعد {t}',
+  tkGotT:'حصلت على {n} توكن', tkClaimFail:'تعذّر تسجيل المكافأة الآن، وستُضاف تلقائياً حين يعود الاتصال.', tkOrder:'تحدّث المسار؛ تابع من المحطة التالية.',
+  tkLoadFail:'تعذّر تحميل رصيدك. تحقق من الاتصال ثم أعد المحاولة.',
+  tkHist:'آخر الحركات', tkH_gift:'هدية الترحيب', tkH_gift2:'مضاعفة الهدية', tkH_ad:'المحطة {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'تسوية',
+  tkHow:'كيف يُحسب الاستهلاك؟',
+  tkHowS:'يُخصم من رصيدك عند كل طلب إلى TAHIRO AI بقدر طول السؤال والجواب: السؤال القصير بضع توكنات، والتحليل الطويل أكثر. والجواب المحفوظ مسبقاً والطلب الذي يتعذّر لا يُخصم منهما شيء، والأجوبة الموجزة أوفر من المفصّلة.',
+  tkGiftT:'هدية ترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها.',
+  tkGiftX2:'ضاعفها مرة واحدة', tkGiftX2S:'شاهد إعلاناً قصيراً واحصل على {n} توكن أخرى.', tkGiftX2SC:'اقرأ معلومة قانونية قصيرة واحصل على {n} توكن أخرى.',
+  tkGiftGo:'شاهد وضاعف', tkGiftGoC:'اقرأ وضاعف', tkGiftOk:'رائع', tkDoubled:'تضاعفت هديتك: +{n} توكن',
+  tkEmptyT:'نفد رصيدك', tkEmptyS:'يمكنك مشاهدة الإعلان مقابل توكن، ثم تتابع من حيث توقفت.',
+  tkEmptySC:'يمكنك قراءة معلومة قانونية قصيرة مقابل توكن، ثم تتابع من حيث توقفت.',
+  tkEmptyNeed:'يحتاج هذا الطلب نحو {n} توكن، ورصيدك {b}.', tkEmptyDone:'أنهيت محطات اليوم، وتتجدد بعد {t}. والأجوبة الموجزة أوفر لرصيدك.',
+  tkEmptyGo:'شاهد الإعلان مقابل توكن', tkEmptyGoC:'احصل على توكن', tkLater:'لاحقاً', tkGet:'احصل على توكن',
+  tkCardT:'معلومة قانونية', tkCardS:'اقرأها على مهل؛ تُمنح المكافأة بعد {s} ثانية.', tkCardWait:'المكافأة بعد {s} ث', tkCardGo:'استلم {n} توكن', tkCardAns:'الجواب',
+  tkNoFill2:'لا إعلان متاح الآن؛ اقرأ معلومة قانونية بدلاً منه.', tkCostT:'ما خُصم من رصيدك لهذا الجواب',
+  aiTokens:'رصيدك من التوكن لا يكفي لهذا الطلب.', aiLong:'النص أطول من الحد ({n} حرف). اختصره ثم أعد الإرسال.', aiWait:'انتظر حتى ينتهي الطلب الحالي.',
+  aiModeT:'الأجوبة', aiBrief:'موجزة', aiDetail:'مفصّلة', aiDetailS:'المفصّلة أطول وتستهلك توكن أكثر.', tDetail:'مفصّل',
+  anSave:'أضف إلى ملاحظاتي', anSaved:'أُضيف إلى ملاحظاتي', anIn:'في ملاحظاتي', anFull:'ملاحظاتك ممتلئة ({n}). احذف بعضها لتضيف غيرها.',
+  anT:'ملاحظاتي', anSub:'ما حفظته من أجوبة TAHIRO AI، وملاحظاتك على مواد القوانين.', anAI:'من TAHIRO AI ({n})', anArts:'على المواد ({n})',
+  anEmpty:'لا ملاحظات بعد. اضغط «أضف إلى ملاحظاتي» تحت أي جواب من TAHIRO AI، أو أضف ملاحظتك على أي مادة في النصوص القانونية.',
+  anDelQ:'تُحذف هذه الملاحظة نهائياً. هل تتابع؟', anShare:'شارك', anCopyAll:'انسخ كل الملاحظات',
+});
+Object.assign(T.fr, {
+  tkUnit:'jetons', tkOffers:'Offres de jetons', tkBal:'Votre solde', tkPathT:'Offres de jetons',
+  tkPathSub:'Regardez une courte publicité à chaque étape pour gagner des jetons TAHIRO AI. Les étapes s’ouvrent dans l’ordre et se renouvellent chaque jour.',
+  tkPathSubC:'Lisez une courte fiche juridique à chaque étape pour gagner des jetons TAHIRO AI. Les étapes s’ouvrent dans l’ordre et se renouvellent chaque jour.',
+  tkSt:'Étape {n} : {a} jetons', tkStDone:'Terminée', tkStNext:'Touchez pour regarder', tkStNextC:'Touchez pour lire', tkStLock:'S’ouvre après l’étape {n}', tkStWait:'S’ouvre dans {s} s',
+  tkToday:'Gagnés aujourd’hui : {a} sur {b} jetons', tkAllDone:'Étapes du jour terminées. Renouvellement dans {t}.', tkReset:'Renouvellement des étapes dans {t}',
+  tkGotT:'Vous avez gagné {n} jetons', tkClaimFail:'Récompense non enregistrée pour l’instant ; elle sera ajoutée automatiquement au retour de la connexion.', tkOrder:'Parcours actualisé : continuez à l’étape suivante.',
+  tkLoadFail:'Impossible de charger votre solde. Vérifiez la connexion puis réessayez.',
+  tkHist:'Derniers mouvements', tkH_gift:'Cadeau de bienvenue', tkH_gift2:'Cadeau doublé', tkH_ad:'Étape {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Ajustement',
+  tkHow:'Comment la consommation est-elle calculée ?',
+  tkHowS:'Chaque demande à TAHIRO AI est déduite de votre solde selon la longueur de la question et de la réponse : une question courte coûte quelques jetons, une longue analyse davantage. Une réponse déjà enregistrée ou une demande qui échoue ne coûte rien, et les réponses concises sont plus économiques que les détaillées.',
+  tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils.',
+  tkGiftX2:'Doublez-le une fois', tkGiftX2S:'Regardez une courte publicité et recevez {n} jetons de plus.', tkGiftX2SC:'Lisez une courte fiche juridique et recevez {n} jetons de plus.',
+  tkGiftGo:'Regarder et doubler', tkGiftGoC:'Lire et doubler', tkGiftOk:'Super', tkDoubled:'Cadeau doublé : +{n} jetons',
+  tkEmptyT:'Solde épuisé', tkEmptyS:'Vous pouvez regarder une publicité contre des jetons, puis reprendre là où vous en étiez.',
+  tkEmptySC:'Vous pouvez lire une courte fiche juridique contre des jetons, puis reprendre là où vous en étiez.',
+  tkEmptyNeed:'Cette demande nécessite environ {n} jetons ; votre solde : {b}.', tkEmptyDone:'Étapes du jour terminées ; renouvellement dans {t}. Les réponses concises ménagent votre solde.',
+  tkEmptyGo:'Regarder une publicité contre des jetons', tkEmptyGoC:'Obtenir des jetons', tkLater:'Plus tard', tkGet:'Obtenir des jetons',
+  tkCardT:'Fiche juridique', tkCardS:'Lisez-la tranquillement : la récompense arrive après {s} secondes.', tkCardWait:'Récompense dans {s} s', tkCardGo:'Recevoir {n} jetons', tkCardAns:'Réponse',
+  tkNoFill2:'Aucune publicité disponible : lisez une fiche juridique à la place.', tkCostT:'Déduit de votre solde pour cette réponse',
+  aiTokens:'Votre solde de jetons ne suffit pas pour cette demande.', aiLong:'Texte trop long (limite : {n} caractères). Raccourcissez-le puis renvoyez.', aiWait:'Patientez jusqu’à la fin de la demande en cours.',
+  aiModeT:'Réponses', aiBrief:'Concises', aiDetail:'Détaillées', aiDetailS:'Les réponses détaillées sont plus longues et consomment plus de jetons.', tDetail:'Détaillé',
+  anSave:'Ajouter à mes notes', anSaved:'Ajouté à mes notes', anIn:'Dans mes notes', anFull:'Vos notes sont pleines ({n}). Supprimez-en pour en ajouter d’autres.',
+  anT:'Mes notes', anSub:'Les réponses de TAHIRO AI que vous avez gardées, et vos notes sur les articles de loi.', anAI:'De TAHIRO AI ({n})', anArts:'Sur les articles ({n})',
+  anEmpty:'Aucune note pour l’instant. Touchez « Ajouter à mes notes » sous une réponse de TAHIRO AI, ou ajoutez votre note à un article dans les Textes juridiques.',
+  anDelQ:'Cette note sera supprimée définitivement. Continuer ?', anShare:'Partager', anCopyAll:'Copier toutes les notes',
+});
+Object.assign(T.en, {
+  tkUnit:'tokens', tkOffers:'Token offers', tkBal:'Your balance', tkPathT:'Token offers',
+  tkPathSub:'Watch a short ad at each stop to earn tokens for TAHIRO AI. Stops open in order and renew every day.',
+  tkPathSubC:'Read a short legal fact at each stop to earn tokens for TAHIRO AI. Stops open in order and renew every day.',
+  tkSt:'Stop {n}: {a} tokens', tkStDone:'Done', tkStNext:'Tap to watch', tkStNextC:'Tap to read', tkStLock:'Opens after stop {n}', tkStWait:'Opens in {s}s',
+  tkToday:'Earned today: {a} of {b} tokens', tkAllDone:'You’ve finished today’s stops. They renew in {t}.', tkReset:'Stops renew in {t}',
+  tkGotT:'You got {n} tokens', tkClaimFail:'Couldn’t record the reward right now; it will be added automatically when you’re back online.', tkOrder:'The path was updated; continue from the next stop.',
+  tkLoadFail:'Couldn’t load your balance. Check your connection and try again.',
+  tkHist:'Recent activity', tkH_gift:'Welcome gift', tkH_gift2:'Gift doubled', tkH_ad:'Stop {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Adjustment',
+  tkHow:'How is usage counted?',
+  tkHowS:'Each TAHIRO AI request is deducted from your balance according to the length of the question and the answer: a short question costs a few tokens, a long analysis more. A previously saved answer or a failed request costs nothing, and concise answers are cheaper than detailed ones.',
+  tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools.',
+  tkGiftX2:'Double it once', tkGiftX2S:'Watch a short ad and get {n} more tokens.', tkGiftX2SC:'Read a short legal fact and get {n} more tokens.',
+  tkGiftGo:'Watch & double', tkGiftGoC:'Read & double', tkGiftOk:'Great', tkDoubled:'Gift doubled: +{n} tokens',
+  tkEmptyT:'You’re out of tokens', tkEmptyS:'You can watch an ad for tokens, then pick up where you left off.',
+  tkEmptySC:'You can read a short legal fact for tokens, then pick up where you left off.',
+  tkEmptyNeed:'This request needs about {n} tokens; your balance is {b}.', tkEmptyDone:'You’ve finished today’s stops; they renew in {t}. Concise answers save tokens.',
+  tkEmptyGo:'Watch an ad for tokens', tkEmptyGoC:'Get tokens', tkLater:'Later', tkGet:'Get tokens',
+  tkCardT:'Legal fact', tkCardS:'Take your time: the reward comes after {s} seconds.', tkCardWait:'Reward in {s}s', tkCardGo:'Collect {n} tokens', tkCardAns:'Answer',
+  tkNoFill2:'No ad available right now; read a legal fact instead.', tkCostT:'Deducted from your balance for this answer',
+  aiTokens:'Your token balance isn’t enough for this request.', aiLong:'The text is over the limit ({n} characters). Shorten it and send again.', aiWait:'Wait for the current request to finish.',
+  aiModeT:'Answers', aiBrief:'Concise', aiDetail:'Detailed', aiDetailS:'Detailed answers are longer and use more tokens.', tDetail:'Detailed',
+  anSave:'Add to my notes', anSaved:'Added to my notes', anIn:'In my notes', anFull:'Your notes are full ({n}). Delete some to add more.',
+  anT:'My notes', anSub:'TAHIRO AI answers you kept, and your notes on law articles.', anAI:'From TAHIRO AI ({n})', anArts:'On articles ({n})',
+  anEmpty:'No notes yet. Tap “Add to my notes” under any TAHIRO AI answer, or add your note to any article in Legal texts.',
+  anDelQ:'This note will be deleted permanently. Continue?', anShare:'Share', anCopyAll:'Copy all notes',
+});
 const LEVELS = {
   ar:['مبتدئ','طالب','متمرّن','باحث','مستشار','فقيه'],
   fr:['Débutant','Étudiant','Stagiaire','Chercheur','Conseiller','Juriste'],
@@ -1669,7 +1884,7 @@ async function start(){
     p = upgrade(await Store.get('p:'+alias) || blank());
     // البنود والشروط (v8.1): بعد التسجيل وقبل الدخول، مرة لكل نسخة منها، وتُحفظ مع التقدم فتنتقل بالمزامنة
     if(!termsOk(p)){
-      if(!(await termsGate())) return;
+      if(!(await termsGate(!!(p.terms && p.terms.v)))) return;
       p.terms={ v:TERMS_V, at:new Date().toISOString() };
       await Store.set('p:'+alias, p);
       track('terms_ok', { v:TERMS_V });
@@ -1742,9 +1957,13 @@ function paintTools(){
     {k:'bm',     ic:ICO.bm,     b:t('bmT'),     n:bm}
   ];
   if(CLOUD && CLOUD.supabase) tiles.splice(1, 0, {k:'ai', ic:ICO.ai, b:t('aiTile'), tc:'var(--fes)'});
+  // «ملاحظاتي» (v8.8): تظهر حين توجد ملاحظة واحدة على الأقل، من أجوبة TAHIRO AI أو على المواد
+  const nn=(Array.isArray(p.aiNotes) ? p.aiNotes.length : 0) + Object.keys(p.notes||{}).length;
+  if(nn) tiles.push({k:'notes', ic:ICO.pen, b:t('anT'), n:nn});
   $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}>${x.ic}<span>${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
-    due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), duel:openDuel, bm:openBookmarks, ai:()=>openAI() })[el.dataset.k]());
+    due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
+    notes:()=>openNotes() })[el.dataset.k]());
 }
 
 function cardHTML(b){
@@ -2394,9 +2613,11 @@ function bindLegal(root){ root.querySelectorAll('[data-page]').forEach(a=>a.oncl
 function paintLegal(el){ if(!el) return; el.innerHTML=legalHTML(); el.classList.toggle('hidden', !el.innerHTML); bindLegal(el); }
 
 // البنود والشروط: موافقة صريحة بعد التسجيل وقبل الدخول. تغيير TERMS_V (تاريخ نسختها) يعيد طلبها من الجميع.
-const TERMS_V = '2026-11-24';
+// v8.8: نسخة 12 دجنبر 2026 (محفظة التوكن وعروضها في البندين 5 و9، والتحايل على المكافآت في البند 7)
+const TERMS_V = '2026-12-12';
 const termsOk = p => !!(p && p.terms && p.terms.v===TERMS_V);
-function termsGate(){
+// upd: وافق المستخدم على نسخة أقدم، فيُقال له لماذا تُعرض عليه البنود ثانية
+function termsGate(upd){
   return new Promise(res=>{
     const old=$('#tgate'); if(old) old.remove();
     const g=document.createElement('section');
@@ -2404,6 +2625,7 @@ function termsGate(){
     g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); g.setAttribute('aria-labelledby','tgT');
     g.innerHTML=`<div class="tbox"><div class="seal">${seal(7, 64, 'var(--brass)')}</div><h2 id="tgT">${esc(t('termsT'))}</h2>
       <p class="meta" style="font-size:15.5px;line-height:1.8;text-align:center">${esc(t('termsS'))}</p>
+      ${upd?`<p class="tgupd" role="status">${esc(t('termsUpd'))}</p>`:''}
       <ul>${[1,2,3,4].map(i=>`<li>${esc(t('terms'+i))}</li>`).join('')}</ul>
       ${legalHTML()?`<nav class="legal">${legalHTML()}</nav>`:''}
       <label class="chk"><input type="checkbox" id="tgC"><span>${esc(t('termsChk'))}</span></label>
@@ -2564,16 +2786,18 @@ function openLinks(){
 }
 function openMore(){
   const items=[
-    ['upd',ICO.upd,t('updT'),hasNewUpd()], ['lib',ICO.lib,t('libT')], ['custom',ICO.custom,t('customT')],
+    ['upd',ICO.upd,t('updT'),hasNewUpd()], ['lib',ICO.lib,t('libT')], ['notes',ICO.pen,t('anT')], ['custom',ICO.custom,t('customT')],
     ['duel',ICO.duel,t('duelT')], ['analytics',ICO.chart,t('analytics')], ['links',ICO.links,t('links')],
     ['settings',ICO.gear,t('settings')], ['backup',ICO.save,t('backup')], ['reports',ICO.flag,t('reportsT')], ['help',ICO.help,t('helpT')]
   ];
   if(CLOUD) items.unshift(['cloud',ICO.cloud,t('cloudT')]);
+  if(tokKnown()) items.splice(CLOUD ? 1 : 0, 0, ['tok',ICO.coin,t('tkOffers')]);
   if(ADS.on) items.splice(items.length-1, 0, ['ads',ICO.ad,t('adsT')]);
   const w=sheet(`<h2>${t('more')}</h2>${items.map(([k,ic,l,dot])=>
-    `<button class="li" data-k="${k}">${ic}<span class="nm">${esc(l)}</span>${dot?`<span class="newtag">${t('updNew')}</span>`:''}</button>`).join('')}`);
+    `<button class="li" data-k="${k}">${ic}<span class="nm">${esc(l)}</span>${k==='tok' ? `<span class="tokpill"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${fmtN(TOK.w.bal)}</b></span>` : ''}${dot?`<span class="newtag">${t('updNew')}</span>`:''}</button>`).join('')}`);
   w.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{ w.remove(); ({ upd:openUpdates, lib:openLibrary, custom:openBuilder, cloud:openCloud,
-    duel:openDuel, analytics:openAnalytics, links:openLinks, settings:openSettings, backup:openBackup, reports:openReports, help:onboarding, ads:openAds })[el.dataset.k](); });
+    duel:openDuel, analytics:openAnalytics, links:openLinks, settings:openSettings, backup:openBackup, reports:openReports, help:onboarding, ads:openAds,
+    notes:openNotes, tok:()=>openPath({ from:'more' }) })[el.dataset.k](); });
 }
 $('#openMore').onclick=openMore;
 $('#openLang').onclick=()=>{
@@ -2839,7 +3063,7 @@ async function cloudStart(){
   try{ await sbClient(); }catch(e){ return cs('sb','err',errMsg(e)); }
   annLast(); dailyStats();
   if(S.cfg.noCloud) return cs('sb','ok');
-  try{ await sbAuth(); await claim(); cs('sb','ok'); }
+  try{ await sbAuth(); await claim(); cs('sb','ok'); tokStart(); }
   catch(e){ cs('sb','err',errMsg(e)); }
 }
 async function cloudRetry(){
@@ -2857,7 +3081,7 @@ async function claim(){
     if(rc){ const ad=await rpc('qt_adopt', { p_alias:a, p_code:rc }); if(ad && ad.status==='ok') r={ status:'mine' }; }
   }
   const st = r && r.status;
-  if(st==='new'){ const code=r.code; await Store.set('rc:'+a, code); if(!CS.google) whenIdle(()=>showRecovery(code), 900); track('sign_up', { method:CS.google?'google':'alias' }); }
+  if(st==='new'){ const code=r.code; await Store.set('rc:'+a, code); if(!CS.google){ CS.recWait=true; whenIdle(()=>{ CS.recWait=false; showRecovery(code); }, 900); } track('sign_up', { method:CS.google?'google':'alias' }); }
   if(st==='new' || st==='mine'){ CS.mine=true; CS.taken=false; await cloudPull(); return; }
   if(st==='taken'){ CS.mine=false; CS.taken=true; if(!(S.cfg.loc||{})[a]) whenIdle(aliasTaken, 900); return; }
   throw new Error('claim: '+st);
@@ -3311,18 +3535,66 @@ function nativeAuthListen(){
 }
 
 /* ---------- «TAHIRO AI»: ذكاء اصطناعي مؤسَّس على نصوص القوانين وبنك الأسئلة (دالة qt-ai) ---------- */
-const AI = { drill:null, drillAns:'', drillLaw:'', lvl:'medium' };
+const AI = { drill:null, drillAns:'', drillLaw:'', lvl:'medium', busy:false };
+/* اقتصاد الطلبات (v8.8): نص المستخدم منظَّفاً قبل الإرسال (التشكيل إلا إن طُلب صراحة، والمسافات والأسطر الفارغة الزائدة)،
+   والجواب الموجز افتراضياً (والمفصّل باختيار المستخدم)، وطلب مطابق لطلب جارٍ لا يُرسل مرتين، والمطابق لطلب سابق قريب
+   يُقرأ من ذاكرة الجهاز (ربع ساعة) فلا يكلّف شيئاً. والمطابقة كما في الخادم (qt-ai: tidy وwantsDia) */
+const AI_DIA = /[ً-ْٰـ]/g;
+const aiNoDia = s => String(s||'').normalize('NFC').replace(AI_DIA, '');
+const aiWantsDia = s => /(?:بالتشكيل|مع التشكيل|التشكيل الكامل|التشكيل التام|مشكول|بالحركات|ضع الحركات|اضبط(?:ها|ه)? بالشكل|vocalis|diacriti|tashkeel|harakat)/i.test(aiNoDia(s))
+  || /شك[َ-ْ]*ّ[َ-ْ]*ل/.test(String(s||'').normalize('NFC'));
+const aiTidy = (s, keep) => (keep ? String(s||'').normalize('NFC') : aiNoDia(s)).replace(/\r\n?/g, '\n').replace(/[ \t ]+/g, ' ')
+  .replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const AI_FREE = ['q', 'answer', 'text', 'topic', 'a', 'b'];
+// حدّ النص في الطلب الواحد كما في الخادم (LIMITS في qt-ai)
+const AI_MAX = { chat:1500, case:1500, essay:6000, drill:4000, oral:1500 };
+const AI_MEMO = /^(why|twin|explain|compare|cards|map|weak|essay|case)$/, AIC = new Map(), AIF = new Map();
 async function aiCall(kind, payload){
   if(!CLOUD || !CLOUD.supabase) throw Object.assign(new Error('off'), { code:'off' });
-  await sbClient(); if(!CS.auth) await sbAuth();
-  const r=await within(SB.functions.invoke('qt-ai', { body:Object.assign({ kind, lang:S.lang }, payload||{}) }), kind==='gen' ? 120000 : kind==='chat' ? 110000 : 70000, 'ai timeout');
-  let d=r.data;
-  if(r.error){ try{ d=await r.error.context.json(); }catch(e){ d=null; } }
-  if(!d || !d.ok) throw Object.assign(new Error((d && d.error) || 'ai'), { code:(d && d.error) || 'ai' });
-  return d;
+  const body=Object.assign({ kind, lang:S.lang }, payload||{});
+  if(!/^(quota|tts|stt)$/.test(kind)){
+    const keep=AI_FREE.some(k=>typeof body[k]==='string' && aiWantsDia(body[k]));
+    for(const k of AI_FREE) if(typeof body[k]==='string') body[k]=aiTidy(body[k], keep);
+    if(S.cfg.aiDetail) body.detail=true;
+  }
+  const key=AI_MEMO.test(kind) ? JSON.stringify(body) : '';
+  if(key){ const c=AIC.get(key); if(c && Date.now()-c.at<15*60e3) return c.d; if(AIF.has(key)) return AIF.get(key); }
+  const p=(async()=>{
+    await sbClient(); if(!CS.auth) await sbAuth();
+    const r=await within(SB.functions.invoke('qt-ai', { body }), kind==='gen' ? 120000 : kind==='chat' ? 110000 : 70000, 'ai timeout');
+    let d=r.data;
+    if(r.error){ try{ d=await r.error.context.json(); }catch(e){ d=null; } }
+    if(!d || !d.ok){
+      const code=(d && d.error) || 'ai';
+      if(d && d.tok) tokSaw(d.tok);
+      if(code==='tokens') tokDepleted(d && d.tok);
+      throw Object.assign(new Error(code), { code, tok:d && d.tok, max:d && d.max });
+    }
+    if(kind!=='quota') tokSaw(d.tok);
+    if(key){ AIC.set(key, { at:Date.now(), d }); if(AIC.size>40) AIC.delete(AIC.keys().next().value); }
+    return d;
+  })();
+  if(key){ AIF.set(key, p); p.then(()=>AIF.delete(key), ()=>AIF.delete(key)); }
+  return p;
 }
-const aiErr = e => t({ quota:'aiBudget', budget:'aiBudget', rate:'aiRate', config:'aiCfg', off:'aiOff', auth:'aiOff', busy:'aiBusy', blocked:'aiBlocked', input:'aiInput',
-                       notfound:'genNoArt', empty:'genEmpty' }[e && e.code] || 'aiFail');
+const aiErr = e => e && e.code==='long' ? t('aiLong').replace('{n}', fmtN(e.max||0))
+  : t({ quota:'aiBudget', budget:'aiBudget', rate:'aiRate', config:'aiCfg', off:'aiOff', auth:'aiOff', busy:'aiBusy', blocked:'aiBlocked', input:'aiInput',
+        notfound:'genNoArt', empty:'genEmpty', tokens:'aiTokens' }[e && e.code] || 'aiFail');
+const aiLen = s => aiTidy(s, aiWantsDia(s)).length;     // الطول كما يحسبه الخادم بعد التنظيف
+// عدّاد النص تحت الحقل الطويل: يظهر قرب الحد، ويحمرّ بعده، ولا يُرسل نص أطول من الحد (والحقل لا يقصّه في صمت)
+function aiCounter(el, max, host){
+  if(!el || el.dataset.cnt) return; el.dataset.cnt=String(max); el.removeAttribute('maxlength');
+  let c=host; if(!c){ c=document.createElement('div'); el.insertAdjacentElement('afterend', c); }
+  c.classList.add('aicnt');
+  const upd=()=>{ const n=aiLen(el.value); c.textContent = n>max*.7 ? fmtN(n)+' / '+fmtN(max) : '';
+    c.classList.toggle('over', n>max); c.classList.toggle('near', n>max*.9 && n<=max); };
+  el.addEventListener('input', upd); upd();
+}
+function aiFits(el, max){
+  if(!el || aiLen(el.value)<=max) return true;
+  toast(t('aiLong').replace('{n}', fmtN(max))); try{ el.focus(); }catch(e){}
+  return false;
+}
 const shimHTML = () => `<div class="aiCard"><span class="lbl">${esc(t('aiThink'))}</span><div class="shim"></div><div class="shim" style="width:82%"></div><div class="shim" style="width:58%"></div></div>`;
 // [LAB-012] سؤال من البنك يُفتح، و[labour:41] مادة من المكتبة تُفتح بطاقتها تحت الجواب
 const citeHTML = (s, arts) => { const byK={}; (arts||[]).forEach(a=>{ byK[a.key]=a; });
@@ -3342,7 +3614,7 @@ function bindArts(root){
     d.open=true; d.scrollIntoView({ behavior:'smooth', block:'nearest' }); });
   root.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{ const [slug,n]=b.dataset.tx.split('|'); if(slug) openTexts(slug, n); });
 }
-function failHTML(e){ return `<div class="aiCard">${esc(aiErr(e))}</div>`; }
+function failHTML(e){ return `<div class="aiCard">${esc(aiErr(e))}${e && e.code==='tokens' && tokOn() ? `<div class="aiRow"><button class="aib" data-tokopen="fail">${ICO.coin}${esc(t('tkGet'))}</button></div>` : ''}</div>`; }
 function bindCommon(root, close){
   bindArts(root);
   root.querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>{ const q=IDX[b.dataset.cite]; if(!q) return; if(close) close(); studyList([q], q.id); });
@@ -3391,7 +3663,7 @@ async function aiWhy(q, sel){
       ${x.check?`<span class="lbl">${t('aiCheck')}</span><p>${md(x.check.q||'')} <button class="linkbtn" data-ck>${t('aiShow')}</button></p><p class="hidden" data-ca>${md(x.check.a||'')}</p>`:''}
       ${artsHTML(x.articles, t('aiLibArt'))}
       ${x.guard===false?`<p class="warn">${t('aiGuard')}</p>`:''}
-      <div class="meta2">${t('aiNote')} · ${aiFlagBtn('why', q.id)}</div></div>`;
+      ${metaHTML('why', q.id)}</div>`;
     bindCommon(out);
     const ck=out.querySelector('[data-ck]'); if(ck) ck.onclick=()=>{ out.querySelector('[data-ca]').classList.remove('hidden'); ck.remove(); };
     track('ai', { kind:'why' });
@@ -3404,7 +3676,7 @@ async function aiTwin(q, n){
     out.innerHTML=`<div class="aiCard tq"><span class="lbl">${t('aiTwinNote')}</span><p class="stem" dir="rtl" style="font-size:calc(18px * var(--fz));margin:6px 0 10px">${md(x.stem)}</p>
       ${x.options.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="ltr">${lt[i]}</span><span class="tx">${md(o)}</span></button>`).join('')}
       <div class="duo" style="margin-top:8px"><button class="btn" data-go>${t('confirm')}</button>${n<2?`<button class="btn2" data-more>${t('aiTwinMore')}</button>`:''}</div>
-      <div data-res></div><div class="meta2">${esc(x.law)}، ${esc(x.ref)} · ${t('aiNote')} · ${aiFlagBtn('twin', q.id)}</div></div>`;
+      <div data-res></div>${saveRow('twin', q.id)}<div class="meta2">${esc(x.law)}، ${esc(x.ref)} · ${t('aiNote')} · ${aiFlagBtn('twin', q.id)}</div></div>`;
     bindCommon(out);
     const card=out.querySelector('.aiCard'), sel=new Set();
     card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; sel.has(i)?sel.delete(i):sel.add(i); b.setAttribute('aria-pressed', sel.has(i)); });
@@ -3463,7 +3735,9 @@ function startGen(x){
   startSess({ bid:'gen', mode:'practice', queue, gen:true, title:t('genTitle') });
   track('gen_start', { type:x.type, n:queue.length });
 }
-const metaHTML = (kind, ref) => `<div class="meta2">${t('aiNote')} · ${aiFlagBtn(kind, ref)}</div>`;
+// «أضف إلى ملاحظاتي» (v8.8) تحت كل جواب من TAHIRO AI: يحفظ نص البطاقة كما تظهر في «ملاحظاتي»
+const saveRow = (kind, ref) => `<div class="aiRow ansr"><button class="aib" data-aisave="${esc(kind)}|${esc(ref||'')}">${ICO.pen}<span>${esc(t('anSave'))}</span></button></div>`;
+const metaHTML = (kind, ref) => `${saveRow(kind, ref)}<div class="meta2">${t('aiNote')} · ${aiFlagBtn(kind, ref)}</div>`;
 const guardHTML = x => x && x.guard===false ? `<p class="warn">${t('aiGuard')}</p>` : '';
 const fuHTML = x => (x.followups||[]).length ? `<div class="aiRow">${x.followups.slice(0,2).map(f=>`<button class="aib" data-fu="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : '';
 function askHTML(x){
@@ -3544,7 +3818,7 @@ function oralHTML(x, q){
     ${scoreHTML(x.score, 10, [[t('aiC1'),x.rule,4],[t('aiC2'),x.basis,3],[t('aiC3'),x.application,3]])}
     <p><b>${esc(x.verdict||'')}</b></p>${ulHTML('aiStrong', x.strengths)}${ulHTML('aiGaps', x.gaps)}
     <span class="lbl">${t('aiModel')}</span><div class="box">${md(x.model||'')}</div>
-    <div class="meta2">${esc(q.source.law)}، ${esc(q.source.ref)} · ${t('aiNote')} · ${aiFlagBtn('oral', q.id)}</div>
+    ${saveRow('oral', q.id)}<div class="meta2">${esc(q.source.law)}، ${esc(q.source.ref)} · ${t('aiNote')} · ${aiFlagBtn('oral', q.id)}</div>
     <button class="linkbtn" data-cite="${q.id}">${t('aiSeeQ')}</button></div>`;
 }
 
@@ -3618,16 +3892,27 @@ async function openAI(tab, pre){
   // «اسأل» صار الدردشة الكاملة (v8.2): تُفتح مباشرة، ومعها السؤال المقترح إن وُجد
   if(tab==='ask' || tab==='chat') return openTahiro(Object.assign({ from:'tools' }, pre && pre.q ? { q:pre.q, send:!!pre.send } : {}));
   if(!(await ageGate())) return;
-  const w=sheet(`<div class="aihd"><span class="tav" aria-hidden="true">${ORB}</span><div><h2>${t('aiT')}</h2></div></div><p class="meta sub" style="line-height:1.8">${t('aiSub')}</p>
+  if(!TOK.started) tokStart();
+  const w=sheet(`<div class="aihd"><span class="tav" aria-hidden="true">${ORB}</span><div><h2>${t('aiT')}</h2></div>${tokPillHTML('tools')}</div><p class="meta sub" style="line-height:1.8">${t('aiSub')}</p>
+    <div class="aimode" role="group" aria-label="${esc(t('aiModeT'))}"><span>${esc(t('aiModeT'))}:</span>
+      <button class="chip" data-md="0" aria-pressed="${!S.cfg.aiDetail}">${esc(t('aiBrief'))}</button>
+      <button class="chip" data-md="1" aria-pressed="${!!S.cfg.aiDetail}" title="${esc(t('aiDetailS'))}">${esc(t('aiDetail'))}</button></div>
     <div class="aitools" id="aitabs">${AITOOLS.map(([k,l,ic])=>`<button class="aitool${k==='gen'?' wide':''}" data-k="${k}" aria-pressed="false">${ICO[ic]}<span>${t(l)}</span></button>`).join('')}</div>
     <div id="aiv" style="margin-top:12px"></div>`);
   const close=()=>w.remove(), v=w.querySelector('#aiv'), box=w.firstElementChild;
-  // تشغيل طلب وعرض نتيجته في out، مع الأخطاء والإحصاء
+  // الأجوبة موجزة افتراضياً (أوفر)، والمفصّلة باختيار المستخدم: إعداد واحد للدردشة والأدوات
+  w.querySelectorAll('[data-md]').forEach(c=>c.onclick=()=>{ S.cfg.aiDetail=c.dataset.md==='1'; saveCfg();
+    w.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed', x===c)); toast(aiModeMsg()); });
+  // تشغيل طلب وعرض نتيجته في out، مع الأخطاء والإحصاء. طلب واحد في كل مرة: أزرار الأداة معطلة حتى يصل الجواب
   const run=async(out, kind, payload, render, after)=>{
+    if(AI.busy){ toast(t('aiWait')); return null; }
+    AI.busy=true;
+    const off=[...v.querySelectorAll('button.btn,button.btn2')].filter(b=>!b.disabled); off.forEach(b=>{ b.disabled=true; });
     out.innerHTML=shimHTML(); out.scrollIntoView({ behavior:'smooth', block:'nearest' });
     try{ const d=await aiCall(kind, payload); out.innerHTML=render(d.data); bindCommon(out, close); bindTools(out); if(after) after(d.data);
          track('ai', { kind }); return d.data; }
     catch(e){ out.innerHTML=failHTML(e); bindCommon(out, close); return null; }
+    finally{ AI.busy=false; off.forEach(b=>{ if(b.isConnected) b.disabled=false; }); }
   };
   const bindTools=root=>{
     root.querySelectorAll('[data-xcards]').forEach(b=>b.onclick=()=>{ const [slug,n]=b.dataset.xcards.split('|'); pick('cards', { slug, n }); });
@@ -3706,7 +3991,8 @@ async function openAI(tab, pre){
       v.innerHTML=`<textarea class="ta" id="act" maxlength="1500" placeholder="${esc(t('aiCasePh'))}" style="min-height:130px"></textarea>
         <button class="btn" id="acs" style="max-width:none;margin-top:8px">${t('aiCaseGo')}</button><div id="aca"></div>`;
       const out=v.querySelector('#aca'), ta=v.querySelector('#act');
-      v.querySelector('#acs').onclick=()=>{ const q=ta.value.trim(); if(q.length<40){ toast(t('aiCaseShort')); return; } run(out, 'case', { q }, caseHTML); };
+      aiCounter(ta, AI_MAX.case);
+      v.querySelector('#acs').onclick=()=>{ const q=ta.value.trim(); if(q.length<40){ toast(t('aiCaseShort')); return; } if(!aiFits(ta, AI_MAX.case)) return; run(out, 'case', { q }, caseHTML); };
     },
     explain:p=>{
       v.innerHTML=`<p class="aisub">${esc(t('aiExplainSub'))}</p>
@@ -3736,9 +4022,11 @@ async function openAI(tab, pre){
         <button class="btn" id="ess" style="max-width:none;margin-top:6px">${t('aiEssayGrade')}</button></div><div id="eso"></div>`;
       const out=v.querySelector('#eso'), topic=()=>v.querySelector('#est').value.trim();
       v.querySelector('#esp').onclick=()=>{ if(topic().length<8){ toast(t('aiEssayShort')); return; } run(out, 'essay', { topic:topic() }, essayHTML); };
+      aiCounter(v.querySelector('#esx'), AI_MAX.essay);
       v.querySelector('#esg').onclick=()=>{ v.querySelector('#esw').classList.remove('hidden'); v.querySelector('#esx').focus(); };
       v.querySelector('#ess').onclick=()=>{ const tx=v.querySelector('#esx').value.trim();
         if(topic().length<8){ toast(t('aiEssayShort')); return; } if(tx.length<200){ toast(t('aiEssayTextShort')); return; }
+        if(!aiFits(v.querySelector('#esx'), AI_MAX.essay)) return;
         run(out, 'essay', { topic:topic(), mode:'grade', text:tx }, essayHTML); };
     },
     drill:()=>{
@@ -3759,9 +4047,10 @@ async function openAI(tab, pre){
           ${guardHTML(x)}</div>
           <textarea class="ta" id="dra" maxlength="4000" placeholder="${esc(t('aiDrillPh'))}" style="min-height:150px;margin-top:10px">${esc(AI.drillAns||'')}</textarea>
           <div class="duo" style="margin-top:6px"><button class="btn" id="drs">${t('aiDrillGrade')}</button><button class="btn2" id="drn">${t('aiDrillNew')}</button></div><div id="drr"></div>`;
-        const ta=out.querySelector('#dra'); ta.oninput=()=>{ AI.drillAns=ta.value; };
+        const ta=out.querySelector('#dra'); ta.addEventListener('input', ()=>{ AI.drillAns=ta.value; });
+        aiCounter(ta, AI_MAX.drill);
         out.querySelector('#drn').onclick=gen;
-        out.querySelector('#drs').onclick=()=>{ const ans=ta.value.trim(); if(ans.length<30){ toast(t('aiDrillShort')); return; }
+        out.querySelector('#drs').onclick=()=>{ const ans=ta.value.trim(); if(ans.length<30){ toast(t('aiDrillShort')); return; } if(!aiFits(ta, AI_MAX.drill)) return;
           run(out.querySelector('#drr'), 'drill', { id:x.id, answer:ans }, g=>`<div class="aiCard">
             ${scoreHTML(g.score, 20, [[t('aiC1'),g.rule,8],[t('aiC2'),g.basis,6],[t('aiC3'),g.application,6]])}
             <p><b>${md(g.verdict||'')}</b></p>${ulHTML('aiStrong', g.strengths, g.articles)}${ulHTML('aiGaps', g.gaps, g.articles)}
@@ -3818,7 +4107,9 @@ async function openAI(tab, pre){
         <button class="btn" id="aog" style="max-width:none;margin-top:8px">${t('aiGrade')}</button><div id="aor"></div>`;
       v.querySelector('#aon').onclick=()=>tabs.oral();
       const out=v.querySelector('#aor');
+      aiCounter(v.querySelector('#aoa'), AI_MAX.oral);
       v.querySelector('#aog').onclick=()=>{ const ans=v.querySelector('#aoa').value.trim(); if(ans.length<15){ toast(t('aiInput')); return; }
+        if(!aiFits(v.querySelector('#aoa'), AI_MAX.oral)) return;
         run(out, 'oral', { id:q.id, answer:ans }, x=>oralHTML(x, q)); };
       const rb=v.querySelector('#arb'); if(!rb) return;
       let rec=null, blob=null, timer=0;
@@ -3847,7 +4138,7 @@ async function openAI(tab, pre){
           ${(d.steps||[]).map((s,j)=>{ const nm = s.kind==='law' ? lawTitle(s.ref) : s.kind==='branch' && byId(s.ref) ? bName(byId(s.ref)) : '';
             const k=d.day+'.'+j; return `<div class="pstep"><span class="nm"><b>${esc(t('aiS_'+s.kind))}${nm?' · '+esc(nm):''}</b> · ${s.n} ${esc(t('qs'))}<br>${esc(s.why||'')}</span>
             <button class="aib" data-st="${k}">${done[k]?'✓':esc(t('aiStart'))}</button></div>`; }).join('')}</div>`).join('')}
-          <button class="btn2" id="apn" style="width:100%;margin-top:6px">${t('aiPlanNew')}</button><div class="meta2" style="font-size:12.5px;color:var(--muted);margin-top:8px">${t('aiNote')} · ${aiFlagBtn('plan', '')}</div>`;
+          <button class="btn2" id="apn" style="width:100%;margin-top:6px">${t('aiPlanNew')}</button>${saveRow('plan', '')}<div class="meta2" style="font-size:12.5px;color:var(--muted);margin-top:8px">${t('aiNote')} · ${aiFlagBtn('plan', '')}</div>`;
         bindCommon(v, close);
         v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [di,j]=b.dataset.st.split('.'), d=pl.days.find(x=>String(x.day)===di), s=d && d.steps[+j];
           if(!s) return; (S.p.plan.done=S.p.plan.done||{})[b.dataset.st]=1; save(); close(); runStep(s); });
@@ -3908,11 +4199,15 @@ async function aiTts(text, voice){
   if(!cloudAI()) throw Object.assign(new Error('off'), { code:'off' });
   await sbClient(); if(!CS.auth) await sbAuth();
   const r=await within(SB.functions.invoke('qt-ai', { body:{ kind:'tts', text, voice, lang:S.lang } }), 70000, 'tts timeout');
-  if(r.error){ let d=null; try{ d=await r.error.context.json(); }catch(e){} throw Object.assign(new Error((d&&d.error)||'ai'), { code:(d&&d.error)||'ai' }); }
+  if(r.error){ let d=null; try{ d=await r.error.context.json(); }catch(e){} if(d && d.tok) tokSaw(d.tok);
+    throw Object.assign(new Error((d&&d.error)||'ai'), { code:(d&&d.error)||'ai', tok:d && d.tok, max:d && d.max }); }
   let b=r.data;
-  if(b && !(b instanceof Blob) && b.ok===false) throw Object.assign(new Error(b.error||'ai'), { code:b.error||'ai' });
+  if(b && !(b instanceof Blob) && b.ok===false){ if(b.tok) tokSaw(b.tok); throw Object.assign(new Error(b.error||'ai'), { code:b.error||'ai', tok:b.tok, max:b.max }); }
   if(b instanceof ArrayBuffer || ArrayBuffer.isView(b)) b=new Blob([b]);
   if(!(b instanceof Blob) || b.size<64) throw Object.assign(new Error('tts'), { code:'ai' });
+  // كلفة الصوت ورصيده في ترويسة X-QT-Tok (الجواب نفسه صوت)؛ وإن لم تصل الترويسة يُحدَّث الرصيد بعد قليل
+  let tk=null; try{ const hv=r.response && r.response.headers && r.response.headers.get('X-QT-Tok'); if(hv) tk=JSON.parse(hv); }catch(e){}
+  if(tk) tokSaw(tk); else tokSoon();
   const h=new Uint8Array(await b.slice(0,4).arrayBuffer());
   const mime = h[0]===0x52 && h[1]===0x49 ? 'audio/wav' : h[0]===0x4F && h[1]===0x67 ? 'audio/ogg' : 'audio/mpeg';
   return b.type===mime ? b : new Blob([b], { type:mime });
@@ -3984,9 +4279,11 @@ async function voxChunk(tok){
     try{ blob=await voxAudio(text, it.v||voiceOf()); }
     catch(e){
       if(tok!==VOX.token) return;
+      // نفد رصيد التوكن (v8.8): نافذة النفاد ومنها مسار المكافآت، ويتابع صوت الجهاز حيث يتوفر
+      if(e && e.code==='tokens') tokDepleted(e.tok);
       // صوت الخدمة غير متاح الآن (حصة اليوم أو الشبكة): يقرأ صوت الجهاز ما بقي حيث يتوفر (المتصفح وiPhone)، ويُعاد صوت الخدمة بعد ربع ساعة
       if(!(e && /^(off|auth)$/.test(e.code)) && voxDevVoice(text)){ VOX.devUntil=Date.now()+15*60e3; toast(t('tvDev')); }
-      else { VOX.loading=false; toast(e && /^(rate|budget|busy|off|auth)$/.test(e.code) ? aiErr(e) : t('tvErr')); return voxStop(); }
+      else { VOX.loading=false; toast(e && /^(rate|budget|busy|off|auth|tokens|long)$/.test(e.code) ? aiErr(e) : t('tvErr')); return voxStop(); }
     }
   }
   if(tok!==VOX.token) return;
@@ -4104,11 +4401,12 @@ async function taiLoad(){
 }
 const taiSave = () => Store.set(TAI.key, TAI.msgs.slice(-40));
 const taiPlain = d => ((d && d.blocks) || []).map(b=>b.t).join('\n\n');
-// سياق المحادثة للخادم: آخر ستة أدوار (سؤال ثم جواب)، نصوصاً فقط
+// سياق المحادثة للخادم (v8.8): آخر أربع رسائل وحدها (سؤالان وجواباهما)، نصوصاً مختصرة منظَّفة؛
+// والخادم يقرر بعدها هل يحتاجها السؤال الجديد (المتابعة) أم هو سؤال مستقل لا يُرسل معه شيء
 function taiHist(){
   const out=[];
-  for(const m of TAI.msgs.slice(-12)){ if(m.r==='u') out.push({ r:'u', t:String(m.t||'').slice(0,800) }); else if(m.d && (m.d.blocks||[]).length) out.push({ r:'a', t:taiPlain(m.d).slice(0,1500) }); }
-  return out.slice(-12);
+  for(const m of TAI.msgs.slice(-4)){ if(m.r==='u') out.push({ r:'u', t:aiTidy(m.t).slice(0,800) }); else if(m.d && (m.d.blocks||[]).length) out.push({ r:'a', t:aiTidy(taiPlain(m.d)).slice(0,900) }); }
+  return out.slice(-4);
 }
 // Markdown خفيف للأجوبة: فقرات وقوائم وإبراز، ومفاتيح المواد أزرار تفتح نصها، ومعرّفات البنك أسئلة تُفتح، والروابط تُفتح في المتصفح
 function mdx(s, byK={}){
@@ -4167,7 +4465,9 @@ function taiAiHTML(m, i){
     ${(d.suggest||[]).length ? `<div class="tsug" data-sug></div>` : ''}
     ${(d.next||[]).length ? `<div class="tnext">${d.next.map(f=>`<button class="chip" data-tq="${esc(f)}" dir="auto">${esc(f)}</button>`).join('')}</div>` : ''}
     <div class="tact"><button class="aib" data-tl="${i}" data-vo="tai:${i}" data-vl="tListen">${ICO.speak}<span class="vl">${esc(t('tListen'))}</span></button>
-      <button class="aib" data-tc="${i}">${ICO.copy}<span>${esc(t('tCopy'))}</span></button>${aiFlagBtn('chat', d.mode==='news' ? 'news' : String(i))}</div>
+      <button class="aib" data-tc="${i}">${ICO.copy}<span>${esc(t('tCopy'))}</span></button>
+      <button class="aib" data-tsv="${i}">${ICO.pen}<span>${esc(t('anSave'))}</span></button>${aiFlagBtn('chat', d.mode==='news' ? 'news' : String(i))}
+      ${m.c>0 ? `<span class="tkcost" title="${esc(t('tkCostT'))}"><span class="tkc" aria-hidden="true"></span>−${fmtN(m.c)}</span>` : ''}</div>
   </div></div>`;
 }
 const taiWelcome = () => `<div class="twel"><span class="twor">${ORB}</span><h3>${esc(t('tHello'))}</h3><p>${esc(t(S.cfg.tnoweb ? 'tHelloSL' : 'tHelloS'))}</p>
@@ -4208,6 +4508,7 @@ async function taiSend(q, o={}){
   const news=o.news!==undefined;
   q=String(q||'').trim();
   if(TAI.busy || (!news && !q)) return;
+  if(!news && aiLen(q)>AI_MAX.chat){ toast(t('aiLong').replace('{n}', fmtN(AI_MAX.chat))); return; }
   TAI.busy=true; taiBusy(true);
   const hist=taiHist();
   const um=news ? { r:'u', t:o.label||t('tNewsAll'), n:o.news||'' } : { r:'u', t:q.slice(0,1500), ...(o.voice ? { v:1 } : {}) };
@@ -4215,19 +4516,19 @@ async function taiSend(q, o={}){
   const think=taiThinking();
   try{
     const body=news ? { mode:'news', slug:o.news||undefined, web:S.cfg.tweb!==false } : { q:um.t, hist, web:S.cfg.tweb!==false };
-    const d=(await aiCall('chat', body)).data;
+    const res=await aiCall('chat', body), d=res.data, cost=(res.tok && res.tok.cost)|0;
     think.remove();
     // الخدمة دون بحث حيّ في الإنترنت (المستوى المجاني): يُخفى زر «الإنترنت»، ويعود إن صار البحث متاحاً
     const nw=d && d.web==='tier'; if(!!S.cfg.tnoweb!==nw){ S.cfg.tnoweb=nw; saveCfg(); const keep=($('#taiQ')||{}).value||''; taiFoot(); const n=$('#taiQ'); if(n) n.value=keep;
       const sb=$('#taiSub'); if(sb) sb.textContent=t(nw ? 'tSubL' : 'tSub'); }
-    const am={ r:'a', d }; TAI.msgs.push(am); TAI.msgs=TAI.msgs.slice(-40);
+    const am={ r:'a', d, ...(cost>0 ? { c:cost } : {}) }; TAI.msgs.push(am); TAI.msgs=TAI.msgs.slice(-40);
     taiSave(); taiPaintLast();
     if(S.cfg.vauto) taiListen(TAI.msgs.length-1);
     track('ai', { kind:'chat', web:d.web||'', news:news?1:0, voice:o.voice?1:0 });
   }catch(e){
     think.remove();
     TAI.list && TAI.list.insertAdjacentHTML('beforeend', `<div class="tm a err"><span class="tav" aria-hidden="true">${ORB}</span><div class="tb"><p>${esc(aiErr(e))}</p>
-      <button class="aib" data-tretry>${ICO.due}${esc(t('tRetry'))}</button></div></div>`);
+      <div class="tact">${e && e.code==='tokens' && tokOn() ? `<button class="aib" data-tokopen="chat">${ICO.coin}${esc(t('tkGet'))}</button>` : ''}<button class="aib" data-tretry>${ICO.due}${esc(t('tRetry'))}</button></div></div></div>`);
     const r=TAI.list && TAI.list.querySelector('.tm.err:last-child [data-tretry]');
     if(r) r.onclick=()=>{ r.closest('.tm').remove(); const k=TAI.msgs.lastIndexOf(um); if(k>=0) TAI.msgs.splice(k,1); taiPaint(); taiSend(q, o); };
     taiScroll();
@@ -4262,18 +4563,24 @@ function waveStart(stream, canvas){
 }
 function taiFoot(){
   const f=$('#taiF'); if(!f) return;
-  f.innerHTML=`<div class="taitools">${S.cfg.tnoweb ? `<span class="taihint">${esc(t('tNoWeb'))}</span>` : `<button class="chip tweb" data-tweb aria-pressed="${S.cfg.tweb!==false}">${ICO.globe}<span>${esc(t('tWeb'))}</span></button>
-      <span class="taihint">${esc(t(S.cfg.tweb!==false ? 'tWebOn' : 'tWebOff'))}</span>`}</div>
+  const hint=t(S.cfg.tnoweb ? 'tNoWeb' : S.cfg.tweb!==false ? 'tWebOn' : 'tWebOff');
+  f.innerHTML=`<div class="taitools">${S.cfg.tnoweb ? '' : `<button class="chip tweb" data-tweb aria-pressed="${S.cfg.tweb!==false}" title="${esc(hint)}">${ICO.globe}<span>${esc(t('tWeb'))}</span></button>`}
+      <button class="chip" data-tdet aria-pressed="${!!S.cfg.aiDetail}" title="${esc(t('aiDetailS'))}">${ICO.detail}<span>${esc(t('tDetail'))}</span></button>
+      <span class="taihint" title="${esc(hint)}">${esc(hint)}</span><span id="taiCnt"></span>${tokPillHTML('chat')}</div>
     <div class="taiin">${canRec() ? `<button class="taimic" data-tmic aria-label="${esc(t('tMic'))}" title="${esc(t('tMic'))}">${ICO.mic}</button>` : ''}
-      <textarea id="taiQ" rows="1" maxlength="1500" enterkeyhint="send" dir="auto" placeholder="${esc(t('tPh'))}" aria-label="${esc(t('tPh'))}"></textarea>
+      <textarea id="taiQ" rows="1" enterkeyhint="send" dir="auto" placeholder="${esc(t('tPh'))}" aria-label="${esc(t('tPh'))}"></textarea>
       <button class="taisend" data-tsend aria-label="${esc(t('tSend'))}" title="${esc(t('tSend'))}">${ICO.send}</button></div>`;
   const ta=f.querySelector('#taiQ');
   const fit=()=>{ ta.style.height='auto'; ta.style.height=Math.min(140, ta.scrollHeight+2)+'px'; };
-  ta.oninput=fit;
+  ta.addEventListener('input', fit);
+  aiCounter(ta, AI_MAX.chat, f.querySelector('#taiCnt'));
   ta.onkeydown=e=>{ if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); go(); } };
-  const go=()=>{ const q=ta.value.trim(); if(!q){ ta.focus(); return; } ta.value=''; fit(); taiSend(q); };
+  const go=()=>{ const q=ta.value.trim(); if(!q){ ta.focus(); return; } if(TAI.busy){ toast(t('aiWait')); return; } if(!aiFits(ta, AI_MAX.chat)) return;
+    ta.value=''; ta.dispatchEvent(new Event('input')); taiSend(q); };
   f.querySelector('[data-tsend]').onclick=go;
-  const tw=f.querySelector('[data-tweb]'); if(tw) tw.onclick=()=>{ S.cfg.tweb=S.cfg.tweb===false; saveCfg(); const keep=ta.value; taiFoot(); const n=$('#taiQ'); if(n) n.value=keep; };
+  const keepRe=()=>{ const keep=ta.value; taiFoot(); const n=$('#taiQ'); if(n){ n.value=keep; n.dispatchEvent(new Event('input')); } };
+  const tw=f.querySelector('[data-tweb]'); if(tw) tw.onclick=()=>{ S.cfg.tweb=S.cfg.tweb===false; saveCfg(); keepRe(); };
+  f.querySelector('[data-tdet]').onclick=()=>{ S.cfg.aiDetail=!S.cfg.aiDetail; saveCfg(); keepRe(); toast(aiModeMsg()); };
   const mic=f.querySelector('[data-tmic]'); if(mic) mic.onclick=taiRec;
   taiBusy(TAI.busy);
 }
@@ -4312,6 +4619,7 @@ function taiCancelRec(){ if(!TAI.rec) return; const r=TAI.rec; TAI.rec=null; if(
 async function openTahiro(o={}){
   if(!cloudAI()){ toast(t('aiOff')); return; }
   if(!(await ageGate())) return;
+  if(!TOK.started) tokStart();
   await taiLoad();
   // قبل أول جواب: مستوى الخدمة من إعداد البناء (المجاني دون بحث في الإنترنت)؛ ثم يصححه كل جواب من الخادم
   if(S.cfg.tnoweb===undefined) S.cfg.tnoweb=!!(CLOUD && CLOUD.ai && CLOUD.ai.web==='off');   // v8.3: البحث في الإنترنت متاح في المجاني أيضاً، والخادم يصحح إن تعذّر
@@ -4333,6 +4641,10 @@ async function openTahiro(o={}){
     if(b.dataset.tnews!==undefined){ taiNews(''); return; }
     if(b.dataset.tl!==undefined){ taiListen(+b.dataset.tl); return; }
     if(b.dataset.tc!==undefined){ const m=TAI.msgs[+b.dataset.tc]; if(m) copyText(taiPlain(m.d)); return; }
+    if(b.dataset.tsv!==undefined){ const i=+b.dataset.tsv, m=TAI.msgs[i]; if(!m || m.r!=='a') return;
+      const u=TAI.msgs.slice(0, i).reverse().find(x=>x.r==='u');
+      if(aiNoteAdd('chat', u ? u.t : 'TAHIRO AI', taiNoteText(m.d), m.d && m.d.mode==='news' ? 'news' : '')) aiSavedBtn(b);
+      return; }
   };
   w.querySelector('[data-tclose]').onclick=()=>w.remove();
   w.querySelector('[data-tvoice]').onclick=openVoices;
@@ -4353,6 +4665,10 @@ function fabSync(){
   const on=!!(cloudAI() && S.user && S.p && termsOk(S.p) && !$('#lobby').classList.contains('hidden') && $('#quiz').classList.contains('hidden')
              && !$('#sheets').children.length && !$('#tgate'));
   f.classList.toggle('hidden', !on); document.body.classList.toggle('tfab-on', on);
+  // شارة «عروض التوكن» (v8.8): في الردهة نفسها، متى عُرفت المحفظة؛ ونقطتها حمراء ما بقيت محطة اليوم
+  const g=$('#tokfab');
+  if(g){ const show=on && tokKnown(); g.classList.toggle('hidden', !show); g.classList.toggle('ready', tokKnown() && tokN()<5);
+    if(show && g.getAttribute('aria-label')!==t('tkOffers')){ g.setAttribute('aria-label', t('tkOffers')); g.title=t('tkOffers'); } }
   if(on){ const l=f.querySelector('.tft'); if(l.textContent!==t('tFab')){ l.textContent=t('tFab'); f.setAttribute('aria-label', t('tFab')); f.title=t('tFab'); } }
   if(on && !TAI.hinted){
     TAI.hinted=true;
@@ -4366,7 +4682,7 @@ function fabBoot(){
   mo.observe($('#sheets'), { childList:true });
   mo.observe($('#quiz'), { attributes:true, attributeFilter:['class'] });
   mo.observe($('#lobby'), { attributes:true, attributeFilter:['class'] });
-  voxBind(); fabSync();
+  voxBind(); tokBoot(); fabSync();
 }
 
 /* ---------- الخريطة الذهنية (v8.2): خريطة شعاعية للنظرة الأولى، ثم فروع بعُقدها ومفاتيح موادها ---------- */
@@ -4614,11 +4930,15 @@ function bindNote(root, fk, repaint){
     box.querySelector('[data-nc]').onclick=repaint;
   };
 }
-function notesHTML(ix){
+function notesList(ix, max=60){
   const N=notes(), ks=Object.keys(N).sort((a,b)=>(N[b].at||0)-(N[a].at||0));
-  if(!ks.length) return '';
-  return `<h3>${t('ntMine')} (${ks.length})</h3><div class="ntlist">${ks.slice(0,60).map(k=>{ const [sl,n]=k.split('|'), L=(ix.laws||[]).find(l=>l.slug===sl), x=N[k];
-      return L ? `<button class="hit nt m${x.c||0}" data-a="${esc(k)}"><b>${esc((L.word||'المادة')+' '+n)}</b> <small><bdi>${esc(L.short||L.title)}</bdi></small>${x.t ? `<span dir="auto">${esc(x.t.slice(0,140))}</span>` : `<span>${esc(t('ntM'+x.c))}</span>`}</button>` : ''; }).join('')}</div>
+  return `<div class="ntlist">${ks.slice(0,max).map(k=>{ const [sl,n]=k.split('|'), L=(ix.laws||[]).find(l=>l.slug===sl), x=N[k];
+      return L ? `<button class="hit nt m${x.c||0}" data-a="${esc(k)}"><b>${esc((L.word||'المادة')+' '+n)}</b> <small><bdi>${esc(L.short||L.title)}</bdi></small>${x.t ? `<span dir="auto">${esc(x.t.slice(0,140))}</span>` : `<span>${esc(t('ntM'+x.c))}</span>`}</button>` : ''; }).join('')}</div>`;
+}
+function notesHTML(ix){
+  const n=Object.keys(notes()).length;
+  if(!n) return '';
+  return `<h3>${t('ntMine')} (${n})</h3>${notesList(ix)}
     <button class="linkbtn" data-ncopy>${t('ntCopyAll')}</button>`;
 }
 function notesText(ix){
@@ -4826,7 +5146,8 @@ async function openTexts(slug0, n0){
    القواعد: لا إعلان يقطع سؤالاً أبداً؛ الشريط في الردهة وحدها (ويُحجز مكانه فلا يغطي شيئاً)؛ الإعلان البيني
    بعد جلسة مكتملة فقط (5 أجوبة على الأقل)، بفاصل 4 دقائق، و8 في اليوم على الأكثر، ولا شيء في الدقائق الثلاث الأولى
    ولا في اليوم الأول؛ وإعلان شاشة الفتح لمن غاب ساعة فأكثر، مرة كل 4 ساعات، ولا يظهر فوق جلسة قائمة.
-   وإعلان المكافأة باختيار المستخدم وحده: ساعة دون إعلانات (TAHIRO AI دون رصيد منذ v8.2، فلا مكافأة له).
+   وإعلان المكافأة باختيار المستخدم وحده: ساعة دون إعلانات، أو توكن لـ TAHIRO AI من مسار المكافآت (v8.8)، مع التحقق
+   الموقَّع من AdMob (SSV: معرّف المستخدم ونوع المكافأة) فتصل المكافأة من الخادم ولو انقطع التطبيق.
    الموافقة (UMP) أولاً، ولا طلب إعلان قبل canRequestAds. والنسخة غير الموقَّعة لا ترى إلا إعلانات تجريبية
    (وحدات Google التجريبية، أو وضع الاختبار في Unity Ads). */
 const ADP = { startGraceMs:3*60e3, interGapMs:4*60e3, minAnswers:5, interPerDay:8, afterRewardMs:10*60e3,
@@ -4834,7 +5155,7 @@ const ADP = { startGraceMs:3*60e3, interGapMs:4*60e3, minAnswers:5, interPerDay:
 const TEST_UNITS = { banner:'ca-app-pub-3940256099942544/9214589741', interstitial:'ca-app-pub-3940256099942544/1033173712',
                      rewarded:'ca-app-pub-3940256099942544/5224354917', appOpen:'ca-app-pub-3940256099942544/9257395921' };
 const ADS = { on:false, net:'', ready:false, test:true, privacy:false, units:{}, st:null, full:false, lastFull:0, lastReward:0,
-              bootAt:Date.now(), awayAt:0, bootFailed:false, listening:false,
+              bootAt:Date.now(), awayAt:0, bootFailed:false, booting:false, listening:false,
               banner:{ shown:false, created:false, h:0, retry:0 }, inter:{ loaded:false, loading:false, retry:0 },
               reward:{ busy:false, earned:false, settle:null }, open:{ loaded:false, loading:false } };
 // وصول متزامن إلى الإضافة (لا تُعاد من دالة async ولا يُنتظر الكائن نفسه: الوكيل يبدو «thenable»)
@@ -4849,7 +5170,11 @@ const adsLobbyCtx = () => !!(S.user && !$('#lobby').classList.contains('hidden')
 const adsLobby = () => adsLobbyCtx() && $('#quiz').classList.contains('hidden');             // الردهة ظاهرة فعلاً
 
 async function adsBoot(){
-  const A=adsP(), U=adsUnity() ? unityCfg() : null; if(!A || !CLOUD || !(U || (!adsUnity() && CLOUD.admob)) || ADS.ready) return;
+  const A=adsP(), U=adsUnity() ? unityCfg() : null; if(!A || !CLOUD || !(U || (!adsUnity() && CLOUD.admob)) || ADS.ready || ADS.booting) return;
+  ADS.booting=true;
+  try{ await adsBootNow(A, U); } finally { ADS.booting=false; }
+}
+async function adsBootNow(A, U){
   ADS.on=true; ADS.bootFailed=false; ADS.net = U ? 'unity' : 'admob';
   ADS.test = window.QT_CAP.adsMode!=='live';
   // Unity Ads: المواضع نفسها في الاختبار والإنتاج (وضع الاختبار علمٌ عند التهيئة)، ولا شاشة فتح
@@ -4974,13 +5299,14 @@ async function adsResume(){
   A.showAppOpen().catch(()=>{ ADS.full=false; ADS.lastFull=Date.now(); adsSync(); });
 }
 
-// إعلان المكافأة: يُحمَّل عند الطلب ← true إن شوهد حتى آخره
-async function adsReward(kind){
+// إعلان المكافأة: يُحمَّل عند الطلب ← true إن شوهد حتى آخره (null: لا إعلان متاح، false: أُغلق قبل آخره).
+// ssv { userId, customData }: للتحقق الموقَّع من AdMob (لا تدعمه Unity Ads، فيكتفي التطبيق بالمطالبة بعد المشاهدة)
+async function adsReward(kind, ssv){
   const A=adsP(); if(!A || !ADS.ready || ADS.full || ADS.reward.busy) return null;
   ADS.reward.busy=true; ADS.reward.earned=false; adsSync();   // لا شريط أثناء التحميل والعرض
   const tst=toastHold(t('adLoading'));
   try{
-    const o={ adId:ADS.units.rewarded, isTesting:ADS.test };
+    const o={ adId:ADS.units.rewarded, isTesting:ADS.test, ...(ssv && !adsUnity() ? { ssv } : {}) };
     try{ await within(A.prepareRewardVideoAd(o), 20000, 'load'); }catch(e){ return null; }
     tst(); await adsSyncNow();
     const done=new Promise(r=>{ ADS.reward.settle=r; });
@@ -5004,6 +5330,8 @@ function openAds(){
   const hm=ts=>new Date(ts).toLocaleTimeString(S.lang==='ar'?'ar-MA':S.lang, { hour:'2-digit', minute:'2-digit' });
   const w=sheet(`<h2>${t('adsT')}</h2><p class="meta sub" style="line-height:1.8">${esc(t('adsIntro'))}</p>
     ${ADS.test?`<p class="meta" style="color:var(--brass)">${esc(t(ADS.net==='unity'?'adTestU':'adTest'))}</p>`:''}
+    ${tokKnown() ? `<div class="aiCard"><b>${esc(t('tkOffers'))}</b><p class="meta" style="margin:4px 0 10px">${esc(t(tokMode()!=='ad' ? 'tkPathSubC' : 'tkPathSub'))}</p>
+      <button class="btn2" data-tokopen="ads" style="width:100%">${ICO.coin} ${esc(t('tkOffers'))} · <span data-tokbal>${fmtN(TOK.w.bal)}</span></button></div>` : ''}
     <div class="aiCard"><b>${esc(t('adFreeT'))}</b><p class="meta" style="margin:4px 0 10px">${esc(adsFree() ? t('adFreeLeft').replace('{t}', hm(ADS.st.free)) : t('adFreeS'))}</p>
       <button class="btn2" id="adfree" style="width:100%" ${adsFree()||!ADS.ready?'disabled':''}>${ICO.ad} ${esc(t('adFreeT'))}</button></div>
     ${ADS.privacy?`<button class="li" id="adpriv">${ICO.gear}<span class="nm">${esc(t('adPriv'))}</span></button>`:''}`);
@@ -5013,6 +5341,450 @@ function openAds(){
     try{ await A.showPrivacyOptionsForm(); const i=await A.requestConsentInfo({}); ADS.privacy=i.privacyOptionsRequirementStatus==='REQUIRED'; }catch(e){}
     adsSync();
   };
+}
+
+/* =========================================================================
+   محفظة التوكن (v8.8): رصيد لكل مستخدم لـ TAHIRO AI، وهدية ترحيب (1000) تُضاعَف مرة واحدة بإعلان مكافأة،
+   ومسار مكافآت بخمس محطات يومية بالترتيب (100 ثم 250 ثم 450 ثم 700 ثم 1000)، لكل محطة إعلان مكافأة واحد.
+   الحساب كله في الخادم (qt_tok_* وqt-ai): التطبيق يعرض الرصيد ويطالب بالمكافأة بعد مشاهدة إعلانها، ويرسل مع الإعلان
+   معرّف المستخدم ونوع المكافأة (SSV) فتصل من خادم AdMob نفسه ولو انقطع التطبيق. وحيث لا إعلانات (iPhone والويب،
+   أو رفض الموافقة على الإعلانات، أو تعذّر الإعلان مرتين) تُقرأ معلومة قانونية نصف دقيقة مكانه، بالحدود نفسها في الخادم.
+   ========================================================================= */
+const TOK = { w:null, at:0, uid:'', off:false, err:false, started:false, loading:null, giftShown:false, busy:false, claiming:0,
+              nofill:0, nofillAt:0, cardMs:30000, subs:new Set(), emptyAt:0, soonT:0, syncAt:0, pendBusy:false };
+const TOK_GIFT = 1000;
+// مراكز المحطات في صورة المسار (٪ من العرض والارتفاع): على لافتاتها المرقّمة من 1 إلى 5
+const TOK_ST = [[44.7,91.1],[45.4,76.4],[29.4,57.3],[23.4,44.1],[64.4,28.6]];
+Object.assign(ICO, {
+  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5.4"/><path d="M9.7 10h4.6M12 10v4.4"/></svg>',
+  detail:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h16M4 15h16M4 19.5h10"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+});
+const GIFT_SVG = `<svg viewBox="0 0 96 96"><defs>
+  <linearGradient id="tkgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DB2C6"/><stop offset="1" stop-color="#1B5866"/></linearGradient>
+  <linearGradient id="tkgL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62C6D9"/><stop offset="1" stop-color="#2A7C8E"/></linearGradient>
+  <linearGradient id="tkgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#E2B04A"/><stop offset="1" stop-color="#9C6A16"/></linearGradient></defs>
+  <ellipse cx="48" cy="88.5" rx="31" ry="4" fill="rgba(0,0,0,.28)"/>
+  <rect x="16" y="44" width="64" height="42" rx="5" fill="url(#tkgA)"/>
+  <rect x="11" y="32" width="74" height="15" rx="4" fill="url(#tkgL)"/>
+  <rect x="42" y="32" width="12" height="54" fill="url(#tkgB)"/><rect x="16" y="47" width="64" height="3" fill="rgba(0,0,0,.18)"/>
+  <path d="M48 32C43 20 27 13 24 22c-2.6 8 11 11 24 10z" fill="url(#tkgB)" stroke="#8C5E12" stroke-width="1.2"/>
+  <path d="M48 32c5-12 21-19 24-10 2.6 8-11 11-24 10z" fill="url(#tkgB)" stroke="#8C5E12" stroke-width="1.2"/>
+  <circle cx="48" cy="31" r="5.2" fill="#FFE08A" stroke="#8C5E12" stroke-width="1.2"/>
+  <path class="sp" d="M14 12l1.6 4.4L20 18l-4.4 1.6L14 24l-1.6-4.4L8 18l4.4-1.6z" fill="#FFE08A"/>
+  <path class="sp" style="animation-delay:.7s" d="M83 8l1.2 3.3 3.3 1.2-3.3 1.2L83 17l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#FFE08A"/>
+  <path class="sp" style="animation-delay:1.3s" d="M87 52l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#FFF3C4"/></svg>`;
+// أعداد التوكن: أرقام لاتينية بفاصل آلاف ضيّق (لا «1.250» المغربية التي تُقرأ كسراً عشرياً)
+const fmtN = n => String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, S.lang==='en' ? ',' : ' ');
+const tokSleep = ms => new Promise(r=>setTimeout(r, ms));
+const tokOn = () => !!(cloudAI() && !TOK.off);
+const tokKnown = () => !!(tokOn() && TOK.w);
+const tokRew = () => { const r=TOK.w && TOK.w.path && TOK.w.path.rewards; return Array.isArray(r) && r.length===5 ? r.map(x=>x|0) : [100,250,450,700,1000]; };
+const tokN = () => ((TOK.w && TOK.w.path && TOK.w.path.n)|0);
+// ما بقي من «wait» (الفاصل بين محطتين) أو «reset» (تجدد المسار عند منتصف الليل بتوقيت المغرب) منذ آخر قراءة
+const tokLeft = k => { const p=TOK.w && TOK.w.path; return p ? Math.max(0, Math.ceil((p[k]|0) - (Date.now()-TOK.at)/1000)) : 0; };
+// الكسب بإعلان مكافأة حيث تعمل الإعلانات، وإلا بمعلومة قانونية (وكذلك بعد تعذّر الإعلان مرتين، عشر دقائق)
+const tokMode = () => (adsP() && ADS.ready && !(TOK.nofill>=2 && Date.now()-TOK.nofillAt<10*60e3)) ? 'ad' : 'card';
+const tokImg = (k, label) => IMG[k] ? `<img src="${esc(IMG[k])}" alt="" decoding="async" draggable="false">` : `<span class="tkci" aria-hidden="true">${esc(label||'')}</span>`;
+const tokPillHTML = from => tokOn() ? `<button class="tokpill${tokKnown() ? (TOK.w.bal<60 ? ' low' : '') : ' hidden'}" data-tokopen="${esc(from||'pill')}" title="${esc(t('tkOffers'))}" aria-label="${esc(t('tkBal'))}"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</b></button>` : '';
+const aiModeMsg = () => t('aiModeT')+': '+t(S.cfg.aiDetail ? 'aiDetail' : 'aiBrief')+(S.cfg.aiDetail ? ' — '+t('aiDetailS') : '');
+
+function tokTake(r){
+  if(!r || typeof r.bal!=='number') return;
+  const prev=TOK.w ? TOK.w.bal : null;
+  TOK.w={ bal:Math.max(0, r.bal|0), gift:!!r.gift, dbl:!!r.dbl, earned:r.earned|0, spent:r.spent|0, hist:Array.isArray(r.hist) ? r.hist : [],
+          path:Object.assign({ day:'', n:0, rewards:[100,250,450,700,1000], wait:0, reset:0 }, r.path||{}) };
+  TOK.at=Date.now(); TOK.err=false;
+  tokPaint(prev);
+}
+// كل ما يعرض الرصيد: الأقراص، والشارة العائمة، ونافذة المسار المفتوحة
+function tokPaint(prev){
+  const k=tokKnown(), bal=k ? TOK.w.bal : 0;
+  document.querySelectorAll('[data-tokbal]').forEach(el=>{ const v=k ? fmtN(bal) : '…'; if(el.textContent!==v) el.textContent=v; });
+  document.querySelectorAll('.tokpill').forEach(el=>{
+    el.classList.toggle('hidden', !k); el.classList.toggle('low', k && bal<60);
+    if(k && prev!=null && prev!==bal){ el.classList.remove('up','down'); void el.offsetWidth; el.classList.add(bal>prev ? 'up' : 'down'); }
+  });
+  TOK.subs.forEach(f=>{ try{ f(); }catch(e){} });
+  fabSync();
+}
+async function tokSync(force){
+  if(!tokOn()) return null;
+  if(TOK.loading) return TOK.loading;
+  if(!force && TOK.w && Date.now()-TOK.at<30e3) return TOK.w;
+  TOK.syncAt=Date.now();
+  TOK.loading=(async()=>{
+    try{
+      await sbClient(); if(!CS.auth) await sbAuth();
+      const r=await rpc('qt_tok_me');
+      if(r && r.ok){ TOK.uid=CS.uid||''; tokTake(r); tokPendRun(); }
+      else if(r && r.why==='auth'){ CS.auth=false; }
+    }catch(e){
+      const m=String((e && ((e.code||'')+' '+(e.message||''))) || e);
+      // قاعدة لم تُرحَّل بعد (الدالة غير موجودة): لا محفظة في هذا الخادم، فتختفي واجهتها
+      if(/PGRST202|42883|qt_tok_me|Could not find the function/i.test(m)){ TOK.off=true; tokPaint(); }
+      else TOK.err=true;
+    }
+    return TOK.w;
+  })();
+  try{ return await TOK.loading; } finally { TOK.loading=null; TOK.subs.forEach(f=>{ try{ f(); }catch(e){} }); }
+}
+// تحديث قريب بعد طلب لم يحمل رصيده (الصوت حين لا تصل ترويسته): مرة كل عشرين ثانية على الأكثر
+function tokSoon(){
+  if(!tokKnown() || TOK.soonT || Date.now()-TOK.syncAt<20e3) return;
+  TOK.soonT=setTimeout(()=>{ TOK.soonT=0; tokSync(true); }, 3000);
+}
+// رد الخادم على طلب ذكاء اصطناعي: الرصيد بعد الخصم والكلفة؛ وجواب ناجح بلا رصيد = المحفظة معطلة في الخادم
+function tokSaw(tk){
+  if(!tk){ if(!TOK.off && cloudAI()){ TOK.off=true; tokPaint(); } return; }
+  if(TOK.off) TOK.off=false;
+  if(typeof tk.bal!=='number') return;
+  if(TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, tk.bal|0); TOK.w.spent+=Math.max(0, tk.cost|0); tokPaint(prev); }
+  else tokSync(true);
+}
+// أول الجلسة: هل الرصيد مفعَّل في الخادم؟ ثم المحفظة، ثم إشعار الهدية لمن لم يره
+async function tokStart(){
+  if(!cloudAI()) return;
+  if(TOK.started && (!CS.uid || !TOK.uid || TOK.uid===CS.uid)) return;
+  if(TOK.started){ TOK.w=null; TOK.giftShown=false; tokPaint(); }           // حساب آخر على الجهاز نفسه (Google مثلاً)
+  TOK.started=true; TOK.uid=CS.uid||'';
+  try{ const q=await aiCall('quota'); TOK.off=!(q && q.tokens===true); }catch(e){}
+  if(TOK.off){ tokPaint(); return; }
+  await tokSync(true);
+  tokGiftSoon();
+}
+
+/* ---------- هدية الترحيب ---------- */
+function tokGiftSoon(){
+  if(!tokKnown() || !TOK.w.gift || TOK.giftShown) return;
+  TOK.giftShown=true;
+  // بعد رمز الاسترجاع لا قبله (أهم منه في أول دخول)، وحين تهدأ الردهة
+  const go=()=>{ if(CS.recWait) return whenIdle(go, 1500); if(tokKnown() && TOK.w.gift && !$('#tgate')) openGift(); else TOK.giftShown=false; };
+  whenIdle(go, 1800);
+}
+const tokConfetti = () => { const C=['#D3A34E','#3E9DB1','#FFE08A','#C4434F','#3FA46A','#F2C65A']; let h='';
+  for(let i=0;i<22;i++) h+=`<i style="left:${(Math.random()*96+2).toFixed(1)}%;background:${C[i%C.length]};animation-delay:${(Math.random()*.8).toFixed(2)}s;animation-duration:${(2+Math.random()*1.4).toFixed(2)}s"></i>`;
+  return h; };
+function tokCount(el, a, b, ms){
+  if(!el) return;
+  if(!S.cfg.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ el.textContent=fmtN(b); return; }
+  const t0=performance.now();
+  const step=now=>{ const k=Math.min(1, (now-t0)/ms), e=1-Math.pow(1-k, 3); el.textContent=fmtN(Math.round(a+(b-a)*e)); if(k<1 && el.isConnected) requestAnimationFrame(step); };
+  el.textContent=fmtN(a); requestAnimationFrame(step);
+}
+function openGift(){
+  if(!tokKnown()) return;
+  const card=tokMode()!=='ad', x2=!!TOK.w.dbl;
+  TOK.w.gift=false;
+  rpc('qt_tok_seen').catch(()=>{});            // يُرى مرة واحدة على كل الأجهزة
+  const w=sheet(`<div class="tkconf" aria-hidden="true">${tokConfetti()}</div>
+    <div class="tkgbox" aria-hidden="true">${GIFT_SVG}</div>
+    <h2 id="tkgH">${esc(t('tkGiftT'))}</h2>
+    <div class="tkgn"><b data-cnt>${fmtN(TOK_GIFT)}</b><span>${esc(t('tkUnit'))}</span></div>
+    <p>${esc(t('tkGiftS').replace('{n}', fmtN(TOK_GIFT)))}</p>
+    ${x2 ? `<div class="tkx2">${tokImg('s5', fmtN(TOK_GIFT))}<div><b>${esc(t('tkGiftX2'))}</b><small>${esc(t(card ? 'tkGiftX2SC' : 'tkGiftX2S').replace('{n}', fmtN(TOK_GIFT)))}</small></div></div>
+      <button class="btn" data-x2>${card ? ICO.book : ICO.play} ${esc(t(card ? 'tkGiftGoC' : 'tkGiftGo'))}</button>` : ''}
+    <button class="btn2" data-ok style="width:100%;margin-top:8px">${esc(t('tkGiftOk'))}</button>`);
+  w.classList.add('tkpop'); w.firstElementChild.setAttribute('aria-labelledby', 'tkgH');
+  tokCount(w.querySelector('[data-cnt]'), 0, TOK_GIFT, 1200);
+  w.querySelector('[data-ok]').onclick=()=>w.remove();
+  const x=w.querySelector('[data-x2]');
+  if(x) x.onclick=async()=>{ w.remove(); const r=await tokEarn('double'); if(r) toast(t('tkDoubled').replace('{n}', fmtN(r.got))); };
+  track('tok_gift', { x2:x2 ? 1 : 0 });
+}
+
+/* ---------- كسب التوكن: إعلان المكافأة أو المعلومة القانونية، ثم المطالبة ---------- */
+async function tokEarn(what, n){
+  if(TOK.busy){ toast(t('aiWait')); return null; }
+  TOK.busy=true;
+  try{
+    if(!tokKnown()) await tokSync(true);
+    if(!tokKnown()){ toast(t('tkLoadFail')); return null; }
+    const amt=what==='double' ? TOK_GIFT : tokRew()[n-1];
+    if(what==='path'){
+      if(n!==tokN()+1){ toast(t('tkOrder')); return null; }
+      const ws=tokLeft('wait'); if(ws>0){ toast(t('tkStWait').replace('{s}', ws)); return null; }
+    } else if(!TOK.w.dbl) return null;
+    // الإعلانات ما زالت تُهيَّأ (أول دقائق التطبيق): انتظار قصير قبل البديل
+    for(let i=0;i<10 && adsP() && ADS.booting && !ADS.ready;i++) await tokSleep(500);
+    let seen=false;
+    if(tokMode()==='ad'){
+      const day=String((TOK.w.path && TOK.w.path.day) || '').replace(/-/g, '');
+      const ssv=CS.uid ? { userId:CS.uid, customData:what==='double' ? 'tok:d' : `tok:p:${n}:${day}` } : null;
+      const got=await adsReward('tok', ssv);
+      if(got===true){ seen=true; TOK.nofill=0; }
+      else if(got===false){ toast(t('adNoReward')); return null; }
+      else { TOK.nofill++; TOK.nofillAt=Date.now(); if(TOK.nofill<2){ toast(t('adNoFill')); return null; } toast(t('tkNoFill2')); }
+    }
+    if(!seen && !(await tokCard(amt))) return null;
+    const r=await tokClaim(what, n);
+    if(r) track('tok_earn', { what, n:n||0, via:seen ? 'ad' : 'card', dup:r.dup ? 1 : 0 });
+    return r;
+  } finally { TOK.busy=false; }
+}
+// المطالبة بعد المشاهدة: معرّف واحد للمحاولات كلها (فلا تُمنح مرتين)، وانتظار الفاصل إن طُلب، ثم الحفظ للمحاولة لاحقاً
+async function tokClaim(what, n){
+  const tx='c'+Date.now().toString(36)+Math.random().toString(36).slice(2, 10);
+  const day=(TOK.w && TOK.w.path && TOK.w.path.day) || '', amt=what==='double' ? TOK_GIFT : tokRew()[n-1];
+  for(let i=0;i<5;i++){
+    let r=null;
+    try{ await sbClient(); if(!CS.auth) await sbAuth(); r=await rpc('qt_tok_claim', { p_what:what, p_n:what==='path' ? n : null, p_tx:tx }); }catch(e){ r=null; }
+    if(r && typeof r.bal==='number') tokTake(r);
+    if(r && r.ok){ tokPendDrop(tx); return { got:(r.got|0) || amt, dup:!!r.dup }; }
+    if(r && r.why==='soon'){ await tokSleep(1000*(Math.max(2, what==='double' ? 8 : tokLeft('wait'))+1)); continue; }
+    if(r && /^(order|bad|old)$/.test(r.why||'')){ toast(t('tkOrder')); return null; }
+    if(r && r.why==='auth'){ CS.auth=false; continue; }
+    await tokSleep([1500, 4000, 8000, 12000][i] || 12000);
+  }
+  tokPendAdd({ what, n:n||0, tx, day, at:Date.now() });
+  toast(t('tkClaimFail'));
+  return null;
+}
+const tokPendKey = () => 'tokpend:'+(CS.uid||'');
+async function tokPendAdd(x){ try{ const L=(await Store.get(tokPendKey()))||[]; L.push(x); await Store.set(tokPendKey(), L.slice(-6)); }catch(e){} }
+async function tokPendDrop(tx){ try{ const L=(await Store.get(tokPendKey()))||[]; const M=L.filter(x=>x.tx!==tx); if(M.length!==L.length) await Store.set(tokPendKey(), M); }catch(e){} }
+// مكافآت شوهدت ولم تُسجَّل (انقطاع): تُعاد بمعرّفها نفسه عند أول اتصال؛ ومحطة يوم مضى لا تُعاد
+async function tokPendRun(){
+  if(TOK.pendBusy || !CS.uid) return;
+  TOK.pendBusy=true;
+  try{
+    const L=(await Store.get(tokPendKey()))||[]; if(!L.length) return;
+    const day=TOK.w && TOK.w.path && TOK.w.path.day, keep=[];
+    for(const x of L){
+      if(Date.now()-(x.at||0)>36*3600e3 || (x.what==='path' && x.day && day && x.day!==day)) continue;
+      let r=null; try{ r=await rpc('qt_tok_claim', { p_what:x.what, p_n:x.what==='path' ? x.n : null, p_tx:x.tx }); }catch(e){ keep.push(x); continue; }
+      if(r && typeof r.bal==='number') tokTake(r);
+      if(r && r.why==='soon') keep.push(x);
+      else if(r && r.ok && (r.got|0)>0) toast(t('tkGotT').replace('{n}', fmtN(r.got)));
+    }
+    await Store.set(tokPendKey(), keep);
+  }catch(e){} finally { TOK.pendBusy=false; }
+}
+// البديل حيث لا إعلانات: سؤال محقَّق من البنك بجوابه وتعليله، والمكافأة بعد نصف دقيقة من القراءة (يتوقف العدّ خارج التطبيق)
+function tokCard(amount){
+  return new Promise(res=>{
+    const pool=VERIFIED.filter(q=>(q.correct||[]).length && q.explain && q.explain.length>60 && q.explain.length<700);
+    const q=pool[Math.floor(Math.random()*pool.length)] || VERIFIED[0];
+    if(!q){ res(false); return; }
+    const lt=lts(), ans=(q.correct||[]).map(i=>`${lt[i]}) ${q.options[i]}`), S0=Math.round(TOK.cardMs/1000);
+    const w=sheet(`<div class="tkcardv"><span class="lbl">${ICO.book}<bdi>${esc(t('tkCardT'))} · ${esc(q.source.law)}، ${esc(q.source.ref)}</bdi></span>
+      <p class="stem" dir="auto">${md(q.stem)}</p>
+      <div class="box"><b>${esc(t('tkCardAns'))}:</b> ${ans.map(md).join('<br>')}</div>
+      <p dir="auto">${md(q.explain)}</p>
+      <p class="meta">${esc(t('tkCardS').replace('{s}', S0))}</p>
+      <div class="tkbar" aria-hidden="true"><i></i></div>
+      <button class="btn" data-go disabled style="max-width:none;margin-top:12px">${esc(t('tkCardWait').replace('{s}', S0))}</button></div>`);
+    w.classList.add('tkcard');
+    let left=TOK.cardMs, last=Date.now(), done=false;
+    const bar=w.querySelector('.tkbar i'), go=w.querySelector('[data-go]');
+    const tick=setInterval(()=>{ const now=Date.now(); if(!document.hidden) left-=now-last; last=now;
+      bar.style.width=Math.min(100, (1-Math.max(0, left)/TOK.cardMs)*100)+'%';
+      if(left<=0){ clearInterval(tick); if(go.disabled){ go.disabled=false; go.textContent=t('tkCardGo').replace('{n}', fmtN(amount)); } }
+      else go.textContent=t('tkCardWait').replace('{s}', Math.ceil(left/1000)); }, 250);
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(false); });
+    const fin=v=>{ if(done) return; done=true; clearInterval(tick); mo.disconnect(); w.remove(); res(v); };
+    go.onclick=()=>fin(true);
+    mo.observe($('#sheets'), { childList:true });
+  });
+}
+
+/* ---------- مسار المكافآت ---------- */
+const tokWhy = w => { const m=String(w||'').match(/^ad(\d)$/), a=String(w||'').match(/^ai:(\w+)$/);
+  return w==='gift' ? t('tkH_gift') : w==='gift2' ? t('tkH_gift2') : m ? t('tkH_ad').replace('{n}', m[1]) : a ? t('tkH_ai').replace('{k}', aiKindLabel(a[1])) : t('tkH_admin'); };
+const tokWhen = at => { const d=new Date(at); if(isNaN(d)) return '';
+  return today(d)===today() ? z2(d.getHours())+':'+z2(d.getMinutes()) : fmtDate(today(d)); };
+async function openPath(o={}){
+  if(!cloudAI()){ toast(t('aiOff')); return; }
+  if(!TOK.started) tokStart();
+  document.querySelectorAll('.sheet.tokp').forEach(x=>x.remove());
+  const R0=tokRew();
+  const w=sheet(`<div class="tkph"><div><h2 id="tkpH">${esc(t('tkPathT'))}</h2><p class="meta" data-sub></p></div>
+      <div class="tkbal"><small>${esc(t('tkBal'))}</small><b><span class="tkc" aria-hidden="true"></span><span data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</span></b></div></div>
+    <div class="tkmap${IMG.path ? '' : ' nimg'}" data-map${IMG.path ? ` style="background-image:url('${esc(IMG.path)}')"` : ''}>
+      ${TOK_ST.map(([x,y],i)=>`<button class="tkst lock" data-st="${i+1}" style="left:${x}%;top:${y}%">${tokImg('s'+(i+1), fmtN(R0[i]))}<i class="tkb"></i></button>`).join('')}</div>
+    <p class="tkday" data-day aria-live="polite"></p>
+    <details class="tkhow"><summary>${esc(t('tkHow'))}</summary><p>${esc(t('tkHowS'))}</p></details>
+    <details class="tkhist hidden" data-hist><summary>${esc(t('tkHist'))}</summary><div data-hl></div></details>`);
+  w.classList.add('tokp'); w.firstElementChild.setAttribute('aria-labelledby', 'tkpH');
+  const map=w.querySelector('[data-map]'), sub=w.querySelector('[data-sub]'), day=w.querySelector('[data-day]'), hl=w.querySelector('[data-hl]'), hd=w.querySelector('[data-hist]');
+  const paint=()=>{
+    if(!w.isConnected) return;
+    const k=tokKnown(), n=tokN(), ws=tokLeft('wait'), R=tokRew(), card=tokMode()!=='ad';
+    const s0=t(card ? 'tkPathSubC' : 'tkPathSub'); if(sub.textContent!==s0) sub.textContent=s0;
+    map.querySelectorAll('.tkst').forEach(b=>{
+      const s=+b.dataset.st, st=!k ? 'lock' : s<=n ? 'done' : s===n+1 ? (ws>0 ? 'wait' : 'next') : 'lock';
+      if(!b.classList.contains(st)){ b.classList.remove('done','next','wait','lock'); b.classList.add(st); }
+      const badge=TOK.claiming===s ? '…' : st==='done' ? '✓' : st==='lock' && k ? ICO.lock : st==='wait' ? String(ws) : String(s);
+      const bi=b.querySelector('.tkb'); if(bi.dataset.v!==badge){ bi.dataset.v=badge; bi.innerHTML=badge; }
+      const lab=t('tkSt').replace('{n}', s).replace('{a}', fmtN(R[s-1]))+(k ? ' — '+(st==='done' ? t('tkStDone') : st==='next' ? t(card ? 'tkStNextC' : 'tkStNext')
+        : st==='wait' ? t('tkStWait').replace('{s}', ws) : t('tkStLock').replace('{n}', s-1)) : '');
+      if(b.getAttribute('aria-label')!==lab){ b.setAttribute('aria-label', lab); b.title=lab; }
+      b.setAttribute('aria-disabled', st==='next' ? 'false' : 'true');
+    });
+    const sum=R.reduce((a,b)=>a+b, 0), got=R.slice(0, n).reduce((a,b)=>a+b, 0);
+    const dh=!k ? esc(TOK.err ? t('tkLoadFail') : '…')
+      : n>=5 ? esc(t('tkAllDone').replace('{t}', fmtSecs(tokLeft('reset'))))
+      : `${esc(t('tkToday').replace('{a}', fmtN(got)).replace('{b}', fmtN(sum)))}<small>${esc(t('tkReset').replace('{t}', fmtSecs(tokLeft('reset'))))}</small>`;
+    if(day.innerHTML!==dh) day.innerHTML=dh;
+    const H=(k && TOK.w.hist) || [], hk=JSON.stringify(H);
+    if(hl.dataset.k!==hk){ hl.dataset.k=hk;
+      hl.innerHTML=H.map(h=>{ const d=h.d|0; return `<div class="tkrow"><span>${esc(tokWhy(h.why))}</span><b class="${d>0 ? 'p' : 'm'}">${d>0 ? '+' : '−'}${fmtN(Math.abs(d))}</b><small>${esc(tokWhen(h.at))}</small></div>`; }).join(''); }
+    hd.classList.toggle('hidden', !H.length);
+    if(k && tokLeft('reset')<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true);       // تجدد اليوم والنافذة مفتوحة
+  };
+  map.onclick=async e=>{
+    const b=e.target.closest && e.target.closest('.tkst'); if(!b) return;
+    const s=+b.dataset.st, n=tokN();
+    if(!tokKnown()){ toast(t('tkLoadFail')); tokSync(true); return; }
+    if(s<=n) return toast(t('tkStDone'));
+    if(s>n+1) return toast(t('tkStLock').replace('{n}', s-1));
+    const ws=tokLeft('wait'); if(ws>0) return toast(t('tkStWait').replace('{s}', ws));
+    TOK.claiming=s; paint();
+    let r=null; try{ r=await tokEarn('path', s); } finally { TOK.claiming=0; paint(); }
+    if(r){ tokCelebrate(map, s, r.got); toast(t('tkGotT').replace('{n}', fmtN(r.got))); }
+  };
+  TOK.subs.add(paint);
+  const tick=setInterval(paint, 1000);
+  const mo=new MutationObserver(()=>{ if(w.isConnected) return; mo.disconnect(); clearInterval(tick); TOK.subs.delete(paint); });
+  mo.observe($('#sheets'), { childList:true });
+  paint(); tokSync(true);
+  track('tok_path', { from:o.from||'' });
+}
+function tokCelebrate(map, s, got){
+  const b=map && map.querySelector(`.tkst[data-st="${s}"]`); if(!b) return;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'), 800);
+  const f=document.createElement('span'); f.className='tkfly'; f.textContent='+'+fmtN(got);
+  f.style.left=b.style.left; f.style.top=b.style.top; map.appendChild(f);
+  setTimeout(()=>f.remove(), 1700);
+}
+// نفاد الرصيد: نافذة تقول ذلك، ومنها إلى مسار المكافآت (مرة كل بضع ثوان على الأكثر، ولا فوق المسار نفسه)
+function tokDepleted(tk){
+  if(!tokOn()) return;
+  if(tk && typeof tk.bal==='number' && TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, tk.bal|0); tokPaint(prev); }
+  if(Date.now()-TOK.emptyAt<5000 || document.querySelector('.sheet.tkout,.sheet.tokp')) return;
+  TOK.emptyAt=Date.now();
+  const card=tokMode()!=='ad', done=tokKnown() && tokN()>=5;
+  const w=sheet(`<div class="tkeimg">${tokImg('badge', '')}</div><h2 id="tkeH">${esc(t('tkEmptyT'))}</h2>
+    ${tk && tk.need ? `<p class="meta">${esc(t('tkEmptyNeed').replace('{n}', fmtN(tk.need)).replace('{b}', fmtN(tk.bal|0)))}</p>` : ''}
+    <p>${esc(done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t(card ? 'tkEmptySC' : 'tkEmptyS'))}</p>
+    ${done ? '' : `<button class="btn" data-go>${card ? ICO.book : ICO.play} ${esc(t(card ? 'tkEmptyGoC' : 'tkEmptyGo'))}</button>`}
+    <button class="btn2" data-later style="width:100%;margin-top:8px">${esc(t('tkLater'))}</button>`);
+  w.classList.add('tkout'); w.firstElementChild.setAttribute('aria-labelledby', 'tkeH');
+  const go=w.querySelector('[data-go]'); if(go) go.onclick=()=>{ w.remove(); openPath({ from:'empty' }); };
+  w.querySelector('[data-later]').onclick=()=>w.remove();
+  track('tok_empty', { need:(tk && tk.need)|0 });
+}
+function tokBoot(){
+  const g=$('#tokfab'); if(!g || g.dataset.b) return; g.dataset.b='1';
+  g.querySelector('.tkfi').innerHTML=tokImg('badge', '+');
+  g.onclick=()=>openPath({ from:'fab' });
+  // أي زر يحمل data-tokopen يفتح المسار، وdata-aisave يحفظ بطاقة جواب في «ملاحظاتي»
+  document.addEventListener('click', e=>{
+    const b=e.target && e.target.closest && e.target.closest('[data-tokopen],[data-aisave]'); if(!b || b.disabled) return;
+    if(b.hasAttribute('data-aisave')){ aiSaveCard(b); return; }
+    e.preventDefault(); openPath({ from:b.dataset.tokopen||'' });
+  });
+  // صور المسار تُجلب مسبقاً بعد هدوء الردهة (من ذاكرة التطبيق في الهاتف، ومن الشبكة مرة واحدة في الويب)
+  setTimeout(()=>{ if(tokKnown()) ['path','s1','s2','s3','s4','s5'].forEach(k=>{ if(IMG[k]){ const i=new Image(); i.decoding='async'; i.src=IMG[k]; } }); }, 9000);
+}
+
+/* ---------- «ملاحظاتي» من TAHIRO AI (v8.8): زر تحت كل جواب يحفظ نصه، وشاشة تجمعها مع ملاحظات المواد ---------- */
+const AN_MAX = 40, AN_LEN = 3500;
+const aiNotes = () => Array.isArray(S.p.aiNotes) ? S.p.aiNotes : (S.p.aiNotes=[]);
+const AI_KIND = { why:'aiMore', twin:'aiTwin', chat:'aiAsk', ask:'aiAsk', case:'aiCase', scan:'aiScan', explain:'aiExplain', compare:'aiCompare',
+  essay:'aiEssay', drill:'aiDrill', cards:'aiCards', oral:'aiOral', plan:'aiPlan', gen:'aiGen', map:'aiMap', weak:'aiWeak', news:'aiNews', stt:'tMic', tts:'tListen' };
+const aiKindLabel = k => AI_KIND[k] ? t(AI_KIND[k]) : 'TAHIRO AI';
+function aiNoteAdd(kind, title, text, ref){
+  text=String(text||'').replace(/\n{3,}/g, '\n\n').trim();
+  if(!text || !S.p) return false;
+  const L=aiNotes(), h=hash(kind+'|'+text).toString(36);
+  if(L.some(n=>n.h===h)){ toast(t('anIn')); return true; }
+  if(L.length>=AN_MAX){ toast(t('anFull').replace('{n}', AN_MAX)); return false; }
+  L.unshift({ id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2, 6), h, k:String(kind||'').slice(0, 12),
+              ti:String(title||'').replace(/\s+/g, ' ').trim().slice(0, 140), t:text.slice(0, AN_LEN), r:String(ref||'').slice(0, 60), at:Date.now() });
+  save(); paintTools(); toast(t('anSaved')); track('ai_note', { kind });
+  return true;
+}
+function aiSavedBtn(b){ if(!b) return; b.disabled=true; b.innerHTML=`${ICO.pen}<span>${esc(t('anIn'))} ✓</span>`; }
+function aiSaveCard(b){
+  const [kind, ref]=String(b.dataset.aisave||'').split('|');
+  const card=b.closest('.aiCard') || b.closest('#aiv') || b.parentNode;
+  const h=card && card.querySelector('h4');
+  const title=((h && h.textContent) || '').replace(/\s+/g, ' ').trim() || aiKindLabel(kind);
+  if(aiNoteAdd(kind, title, aiCardText(card), ref)) aiSavedBtn(b);
+}
+// نص البطاقة كما تُقرأ: الفقرات أسطراً، والقوائم بنقاطها، والخيارات بحروفها وعلامتي الصواب والخطأ،
+// والمواد بعناوينها دون نصوصها الكاملة، ودون الأزرار والحقول والرسوم (عدا النقطة في دائرتها)
+function aiCardText(el){
+  if(!el) return '';
+  const c=el.cloneNode(true);
+  c.querySelectorAll('.meta2,.ansr,.aiRow,.duo,.tact,.grab,textarea,input,select,audio,video,canvas,script,style,.hidden,[hidden],.shim,.mmsvg').forEach(x=>x.remove());
+  c.querySelectorAll('details.art').forEach(d=>{ const s=d.querySelector('summary'), p=document.createElement('p');
+    p.textContent='▸ '+(s ? [...s.children].map(x=>x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' — ') || s.textContent.trim() : ''); d.replaceWith(p); });
+  c.querySelectorAll('.ol>i').forEach(i=>{ i.textContent=(i.classList.contains('y') ? '✓ ' : i.classList.contains('n') ? '✗ ' : '')+i.textContent+' '; });
+  c.querySelectorAll('button.opt').forEach(o=>{ const p=document.createElement('p'), m=o.classList.contains('ok') || o.classList.contains('miss') ? '✓ ' : o.classList.contains('bad') ? '✗ ' : '';
+    p.textContent=m+(o.textContent||'').replace(/\s+/g, ' ').trim(); o.replaceWith(p); });
+  c.querySelectorAll('button.ak,button[data-cite],button[data-artk]').forEach(b=>b.replaceWith(document.createTextNode(b.textContent)));
+  c.querySelectorAll('button').forEach(b=>b.remove());
+  c.querySelectorAll('svg').forEach(s=>{ const tx=s.classList.contains('ring') ? [...s.querySelectorAll('text')].map(x=>x.textContent.trim()).filter(Boolean).join(' ') : '';
+    s.replaceWith(document.createTextNode(tx ? ' '+tx+' ' : '')); });
+  // كل كتلة سطر، وسطر فارغ قبل العناوين والتسميات وحدها (\u0001 علامة ذلك)
+  const out=[], BLK=/^(P|DIV|H1|H2|H3|H4|H5|H6|LI|UL|OL|SECTION|DETAILS|SUMMARY|TABLE|TR|BLOCKQUOTE)$/;
+  const walk=n=>{
+    if(n.nodeType===3){ out.push(n.nodeValue.replace(/\s+/g, ' ')); return; }
+    if(n.nodeType!==1) return;
+    if(n.tagName==='BR'){ out.push('\n'); return; }
+    const head=/^H[1-6]$/.test(n.tagName) || n.classList.contains('lbl');
+    const blk=head || BLK.test(n.tagName) || n.classList.contains('box');
+    if(blk) out.push(head ? '\n\u0001' : '\n');
+    if(n.tagName==='LI') out.push(n.parentNode && n.parentNode.tagName==='OL' ? ([...n.parentNode.children].indexOf(n)+1)+'. ' : '• ');
+    n.childNodes.forEach(walk);
+    if(blk) out.push('\n');
+  };
+  walk(c);
+  return out.join('').split('\n').map(l=>l.replace(/[ \t ]+/g, ' ').trim()).filter(l=>l && l!=='\u0001').join('\n')
+    .replace(/\u0001\s*/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+// جواب الدردشة نصاً للملاحظات: أقسامه بعناوينها، والمواد بأسمائها، والمصادر بروابطها
+function taiNoteText(d){
+  const lab=taiKeyLabel(d);
+  const body=((d && d.blocks) || []).map(x=>`${t(SECT[x.k]||'tAI')}:\n${String(x.t||'').replace(/\[\[(?:LIB|AI|WEB|NEXT)\]\]/g, '')
+    .replace(/\[([a-z_]{2,40}:[^\]\s][^\]]{0,30})\]/g, (m, k)=>{ const l=lab(k); return l ? '('+l+')' : ''; }).replace(/\*\*/g, '').trim()}`).join('\n\n');
+  const src=((d && d.sources) || []).map(s=>`- ${s.title||s.host||''}: ${s.url}`).join('\n');
+  return body+(src ? `\n\n${t('tSources')}:\n${src}` : '');
+}
+async function openNotes(){
+  const w=sheet(`<div id="anv"></div>`), v=w.querySelector('#anv');
+  const paint=async()=>{
+    const L=aiNotes(), nArt=Object.keys(notes()).length;
+    let ix=null; if(nArt){ try{ ix=await txIndex(); }catch(e){ ix=null; } }
+    if(!w.isConnected) return;
+    v.innerHTML=`<h2>${esc(t('anT'))}</h2><p class="meta sub">${esc(t('anSub'))}</p>
+      ${!L.length && !nArt ? `<div class="empty" style="padding:18px 6px;line-height:1.9">${esc(t('anEmpty'))}</div>` : ''}
+      ${L.length ? `<h3>${esc(t('anAI').replace('{n}', L.length))}</h3>${L.map(n=>`<details class="anote" data-id="${esc(n.id)}"><summary><b dir="auto">${esc(n.ti || aiKindLabel(n.k))}</b>
+          <small>${esc(aiKindLabel(n.k))} · ${fmtDate(today(new Date(n.at)))}</small></summary>
+          <div class="ant" dir="auto">${esc(n.t)}</div>
+          <div class="aiRow"><button class="aib" data-ac>${ICO.copy}<span>${esc(t('tCopy'))}</span></button>
+            <button class="aib" data-al data-vo="an:${esc(n.id)}" data-vl="tListen">${ICO.speak}<span class="vl">${esc(t('tListen'))}</span></button>
+            ${navigator.share ? `<button class="aib" data-as>${ICO.share}<span>${esc(t('anShare'))}</span></button>` : ''}
+            <button class="aib dang" data-ad>${ICO.x}<span>${esc(t('ntDel'))}</span></button></div></details>`).join('')}` : ''}
+      ${nArt && ix ? `<h3>${esc(t('anArts').replace('{n}', nArt))}</h3>${notesList(ix)}` : ''}
+      ${L.length || nArt ? `<button class="linkbtn" data-acopy style="margin-top:12px">${esc(t('anCopyAll'))}</button>` : ''}`;
+    voxPaint();
+    v.querySelectorAll('.anote').forEach(d=>{
+      const n=aiNotes().find(x=>x.id===d.dataset.id); if(!n) return;
+      const full=`${n.ti}\n\n${n.t}`;
+      d.querySelector('[data-ac]').onclick=()=>copyText(full);
+      d.querySelector('[data-al]').onclick=()=>voxOwn('an:'+n.id, [{ t:voxText(n.t), l:n.ti }]);
+      const sh=d.querySelector('[data-as]'); if(sh) sh.onclick=()=>{ navigator.share({ title:n.ti, text:full }).catch(()=>{}); };
+      d.querySelector('[data-ad]').onclick=()=>{ if(!confirm(t('anDelQ'))) return; const i=aiNotes().indexOf(n); if(i>=0) aiNotes().splice(i, 1);
+        if(VOX.owner==='an:'+n.id) voxStop(); save(); paintTools(); paint(); };
+    });
+    v.querySelectorAll('.ntlist [data-a]').forEach(b=>b.onclick=()=>{ const [sl,n]=b.dataset.a.split('|'); w.remove(); openTexts(sl, n); });
+    const ca=v.querySelector('[data-acopy]'); if(ca) ca.onclick=()=>copyText([...aiNotes().map(n=>`${n.ti}\n${n.t}`), ...(ix ? [notesText(ix)] : [])].filter(Boolean).join('\n\n— — —\n\n'));
+  };
+  await paint();
+  track('notes_open', {});
 }
 
 /* ---------- الروابط المباشرة والخلفية ---------- */

@@ -49,7 +49,8 @@ async function loadAI() {
   fs.copyFileSync(path.join(ROOT, 'tests', 'fn', 'mock-sb-ai.mjs'), path.join(T, 'mock-sb-ai.mjs'));
   fs.writeFileSync(path.join(T, 'fn-ai.mts'), fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'qt-ai', 'index.ts'), 'utf8')
     .replace('import { createClient } from "npm:@supabase/supabase-js@2";', 'import { createClient } from "./mock-sb-ai.mjs";'));
-  const ENV = { GEMINI_API_KEY: 'AQ.e2e-test-key-0123456789', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', QT_AI_PER_MIN: '1000', QT_AI_PER_HOUR: '5000', QT_AI_TTS_PER_MIN: '1000' , QT_AI_TIER: 'paid' };
+  const ENV = { GEMINI_API_KEY: 'AQ.e2e-test-key-0123456789', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', QT_AI_PER_MIN: '1000', QT_AI_PER_HOUR: '5000', QT_AI_TTS_PER_MIN: '1000' , QT_AI_TIER: 'paid',
+    QT_TOK: 'off' };   // v8.8: محفظة التوكن معطلة هنا (لها e2e_v88)، فتبقى فحوص ما قبلها كما هي
   globalThis.Deno = { env: { get: k => ENV[k] }, serve: h => { AIH = h; } };
   const real = globalThis.fetch;
   require('./ai_mock.js').install(GEM, real);
@@ -361,7 +362,8 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   const nMe = await B.$$eval('.sheet.tai .tm.u', x => x.length);
   await B.fill('#taiQ', 'وما مدتها بالنسبة للأطر وأشباههم؟'); await B.click('[data-tsend]');
   await B.waitForFunction(n => document.querySelectorAll('.sheet.tai .tm.a[data-m]').length === n + 1 && !document.querySelector('.tm.think'), nMe, { timeout: 15000 }).catch(() => null);
-  const chatReq = GEM.filter(g => g.url.endsWith('/interactions') && !g.body.response_format).pop();
+  // v8.8: الجواب على السلسلة (دون أداة بحث)، والباحث المستقل بأداة البحث طلب آخر بالتوازي
+  const chatReq = GEM.filter(g => g.url.endsWith('/interactions') && !g.body.response_format && !(g.body.tools || []).length).pop();
   ok(nMe >= 1 && chatReq && chatReq.body.input.length >= 3 && chatReq.body.input[0].type === 'user_input' && chatReq.body.input[1].type === 'model_output', 'المحادثة المتصلة: السؤال التابع يُرسل بسياق ما قبله');
   await sleep(200); await B.screenshot({ path: OUT + '/v8-chat.png' });
   await B.click('[data-tclose]');

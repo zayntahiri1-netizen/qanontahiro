@@ -38,3 +38,5 @@ echo "✓ انتهى. الموقع: https://qanon-47831.web.app  ·  التطب�
 echo "  تطبيق أندرويد: https://github.com/${GH_USER:-zayntahiri1-netizen}/${GH_REPO:-qanontahiro}/actions ← آخر تشغيل ← Artifacts"
 echo "    gms-google-play-aab ← Google Play · gms-test-apk ← اختبار · huawei-appgallery-apk ← AppGallery"
 echo "    أو بعد انتهاء البناء: bash tools/fetch-builds.sh (ينزّلها إلى Download/qanoun-tahiro-builds)"
+echo "  v8.8 (مرة واحدة): عنوان التحقق من المكافآت في وحدة AdMob «بمكافأة» (طُبع في خطوة الخادم أعلاه)،"
+echo "    وإعدادات الخصوصية لدى Mistral وOpenRouter وGroq — الخطوات في docs/v8-guide.md القسم 13"

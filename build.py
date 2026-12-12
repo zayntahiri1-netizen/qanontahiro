@@ -25,7 +25,7 @@ SITE = ROOT / "dist" / "site"
 # ما لا يجوز أن يصل إلى أي ملف يُشحن للعميل: أسرار الخوادم. مفتاح Ably الجذر يُعرف باسمه (لا بسره).
 SECRET_MARKERS = [r"sb_secret_", r"service_role", r"bjCE2A\.7YUitA", r"-----BEGIN [A-Z ]*PRIVATE KEY",
                   r"\"type\"\s*:\s*\"service_account\"", r"\bsbp_[0-9a-f]{20,}", r"\bAQ\.[A-Za-z0-9_-]{30,}",
-                  r"\btvly-[A-Za-z0-9_-]{20,}"]
+                  r"\btvly-[A-Za-z0-9_-]{20,}", r"\bgsk_[A-Za-z0-9]{20,}", r"\bsk-or-v1-[0-9a-f]{20,}"]
 
 # الحصة المستهدفة لكل فرع من أصل 10.000
 TARGET = {
@@ -533,6 +533,47 @@ def write_fonts():
             shutil.copyfile(f, APP / "fonts" / f.name)
 
 
+TOKDIR = ROOT / "resources" / "tok"
+# صور محفظة التوكن (v8.8): مسار المكافآت، وأيقونات محطاته الخمس، وشارة «عروض التوكن» — WebP صغيرة تُلتزم في المستودع
+TOK_IMGS = (("path", "path.webp"), ("s1", "s1.webp"), ("s2", "s2.webp"), ("s3", "s3.webp"), ("s4", "s4.webp"),
+            ("s5", "s5.webp"), ("badge", "badge.webp"))
+
+
+def img_map(inline=False):
+    """خريطة صور التطبيق: مسارات نسبية في img/ للبناء المقسوم (الويب وتطبيقا الهاتف)، أو الصور نفسها (data URI)
+    للنسخة ذات الملف الواحد. صورة ناقصة تُترك، فيرسم التطبيق بديلها بالألوان."""
+    import base64
+    m = {}
+    for k, name in TOK_IMGS:
+        f = TOKDIR / name
+        if f.exists():
+            m[k] = ("data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()) if inline else f"img/tok-{name}"
+    return m
+
+
+def img_sig():
+    import hashlib
+    h = hashlib.sha1()
+    for _, name in TOK_IMGS:
+        f = TOKDIR / name
+        if f.exists():
+            h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+def write_imgs():
+    import shutil
+    d = APP / "img"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    for _, name in TOK_IMGS:
+        f = TOKDIR / name
+        if f.exists():
+            shutil.copyfile(f, d / f"tok-{name}")
+    return sum(1 for _ in d.iterdir())
+
+
 def write_pwa(version):
     """ملفات التثبيت: الأيقونات من resources/pwa (تولّدها tools/make-pwa-icons.py من شارة التطبيق، وتُلتزم في المستودع
     فلا يحتاج البناء إلى مكتبة صور)، والبيان، وعامل الخدمة."""
@@ -555,7 +596,9 @@ def write_pwa(version):
     core = ["./", "./index.html", "./questions.json", "./manifest.webmanifest", "./icon.svg"] + \
            [f"./fonts/{n}" for _, n in FONT_FACES if (APP / "fonts" / n).exists()] + \
            (["./lib/index.json"] if (APP / "lib" / "index.json").exists() else []) + \
+           (["./img/tok-badge.webp"] if (APP / "img" / "tok-badge.webp").exists() else []) + \
            [f"./{i['src']}" for i in icons if i["src"] == "icon-192.png"]     # الأيقونات الكبيرة يجلبها المتصفح عند التثبيت وحده
+    # صور مسار المكافآت تُخزَّن عند أول فتح له (لا في التثبيت: لا يحتاجها إلا من يفتحه)
     (APP / "sw.js").write_text(f"""// قانون تاهيرو — عامل الخدمة: يُخزّن القشرة والبنك فيعمل التطبيق دون اتصال.
 // الإصدار يتغير مع كل بناء، فيُجلب البنك الجديد مرة واحدة ثم يُقرأ من الذاكرة.
 const V = 'qt-{version}';
@@ -826,13 +869,16 @@ def main():
     cloud_js = json.dumps(cloud, ensure_ascii=False, separators=(",", ":")) if cloud else "null"
     import hashlib
     lib_files, lib_sig = lib_payload()
-    version = hashlib.sha1((payload + tpl + cloud_js + lib_sig).encode("utf-8")).hexdigest()[:10]
+    version = hashlib.sha1((payload + tpl + cloud_js + lib_sig + img_sig()).encode("utf-8")).hexdigest()[:10]
     tpl = tpl.replace("/*__CLOUD__*/null", cloud_js)
+    if tpl.count("/*__IMG__*/null") != 1:
+        sys.exit("✗ src/app.html: يُنتظر موضع واحد لصور التطبيق (/*__IMG__*/null)")
+    img_js = lambda inline: json.dumps(img_map(inline), separators=(",", ":"))
 
-    # (1) بناء مستقل: البنك محقون كنص يُمرَّر لـ JSON.parse — أسرع تحليلاً من كائن JS
+    # (1) بناء مستقل: البنك محقون كنص يُمرَّر لـ JSON.parse — أسرع تحليلاً من كائن JS؛ والصور داخله
     literal = "JSON.parse(" + json.dumps(payload, ensure_ascii=False) + ")"
     OUT.write_text(tpl.replace("<!--__PWA__-->", "").replace("<!--__FONTS__-->", fonts_html(inline=True))
-                   .replace("/*__BANK__*/null", literal), encoding="utf-8")
+                   .replace("/*__IMG__*/null", img_js(True)).replace("/*__BANK__*/null", literal), encoding="utf-8")
 
     # (2) بناء مقسوم: قشرة خفيفة + بنك مستقل، لـ Capacitor والبنوك الكبيرة، ومعه ملفات التثبيت
     APP.mkdir(parents=True, exist_ok=True)
@@ -841,13 +887,14 @@ def main():
            '<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">'
            '<link rel="apple-touch-icon" href="icon-180.png">')
     write_fonts()
+    n_imgs = write_imgs()
     (APP / "index.html").write_text(tpl.replace("<!--__PWA__-->", pwa).replace("<!--__FONTS__-->", fonts_html("fonts/"))
-                                    .replace("/*__BANK__*/null", "null"), encoding="utf-8")
+                                    .replace("/*__IMG__*/null", img_js(False)).replace("/*__BANK__*/null", "null"), encoding="utf-8")
     (APP / "questions.json").write_text(payload, encoding="utf-8")
     lib_bytes = write_lib(lib_files) if lib_files else 0
     n_icons = write_pwa(version)
     print(f"\nسجل النصوص في التطبيق: {len(laws)} نصاً، {sum(len(L['a']) for L in laws)} تعديلاً معتبراً، "
-          f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version}")
+          f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version} · صور محفظة التوكن: {n_imgs}")
     if lib_files:
         print(f"مكتبة النصوص القانونية في التطبيق: {len(lib_files) - 1} قانوناً في app/lib/ ({lib_bytes / 1048576:.1f} م.ب، تُجلب عند الحاجة)")
     print("الخدمات السحابية: " + ("، ".join(k for k in ("supabase", "pubnub", "ably", "firebase") if cloud and cloud.get(k))

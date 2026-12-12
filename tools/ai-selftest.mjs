@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // =========================================================================
 // فحص TAHIRO AI الحي — يستدعي كل وظائف الدالة qt-ai على مشروعك الحقيقي، ويطبع لكل وظيفة ✓ أو ✗ مع الزمن والسبب.
+// v8.8: ومعه (بسر المؤلف) فحص كل مزوّد من التوليفة بطلب قصير: Groq ثم Mistral ثم OpenRouter ثم Cloudflare ثم Gemini.
 //
 //   node tools/ai-selftest.mjs            ← الفحص الكامل (22 فحصاً تقريباً، بصوت واحد)
 //   node tools/ai-selftest.mjs --voices   ← ومعه عينة من كل صوت من الأصوات التسعة لتسمعها وتقارن
@@ -103,11 +104,13 @@ async function ai(body, { lane = 'ai', timeout = 150000 } = {}) {
 }
 
 const HINT = {
-  config: 'مفتاح الذكاء الاصطناعي غير مضبوط في أسرار الدالة: أعد النشر وأدخل GEMINI_API_KEY حين يُطلب.',
+  config: 'لا مفتاح ذكاء اصطناعي في أسرار الدالة: أضف GROQ_API_KEY أو MISTRAL_API_KEY أو OPENROUTER_API_KEY أو CLOUDFLARE_ACCOUNT_ID مع CLOUDFLARE_AI_TOKEN أو GEMINI_API_KEY (docs/v8-guide.md، القسم 13).',
+  tokens: 'نفد رصيد مستخدم الفحص في محفظة التوكن: ضع سر المؤلف في ~/.qanoun-tahiro-admin (لا يُخصم معه شيء) ثم أعد.',
+  long: 'النص أطول من الحد المسموح في الطلب الواحد.',
   key: 'رفضت Google المفتاح: أنشئ مفتاحاً جديداً في aistudio.google.com/apikey ثم أعد النشر بإدخاله.',
   credits: 'رصيد الفوترة في Google AI Studio نفد أو لم تُفعَّل الفوترة: aistudio.google.com ← Billing.',
   model: 'أسماء نماذج السلسلة كلها غير متاحة لمفتاحك: اضبط QT_AI_SMART وQT_AI_SMART2 وQT_AI_FAST وQT_AI_LITE2 وQT_AI_TTS بأسماء متاحة ثم أعد النشر.',
-  busy: 'ضغط مؤقت عند Google (أو حصة الدقيقة في المستوى المجاني) على كل نماذج السلسلة: لا خلل في الإعداد، أعد الفحص بعد دقائق.',
+  busy: 'ضغط مؤقت أو حصة مستنفدة عند كل مزوّدي السلسلة: لا خلل في الإعداد، أعد الفحص بعد دقائق.',
   blocked: 'رفضت فلاتر الأمان هذا الطلب بعينه (لا خلل في الإعداد).',
   budget: 'بلغ الصمام اليومي لهذا المسار حده: ارفعه (QT_AI_DAILY_BUDGET أو QT_AI_TTS_DAILY) في أسرار الدالة، أو انتظر الغد.',
   rate: 'نافذة الإغراق: ضع سر المؤلف في ~/.qanoun-tahiro-admin ليتجاوزها الفحص، أو أعد بعد دقيقة.',
@@ -185,12 +188,17 @@ if (q0.error === 'auth' || q0.status === 401) {
   die('الجلسة مرفوضة؛ حذفتها — أعد تشغيل الفحص.');
 }
 line('حالة الخدمة', q0, (r) => ({
-  pass: r.ready === true && Array.isArray(r.kinds) && r.unlimited === true,
-  note: r.ready ? `${r.kinds?.length} وظيفة · ${r.voices?.length} أصوات · دون رصيد يومي للمستخدم` : 'المفتاح غير مضبوط (ready=false)',
+  pass: r.ready === true && Array.isArray(r.kinds),
+  note: r.ready ? `${r.kinds?.length} وظيفة · ${r.voices?.length} أصوات · ${r.tokens ? 'محفظة التوكن مفعّلة' : 'دون محفظة توكن (QT_TOK=off)'}` : 'لا مفتاح مضبوط لأي مزوّد (ready=false)',
 }));
+const PN = { groq: 'Groq', mistral: 'Mistral', openrouter: 'OpenRouter', cloudflare: 'Cloudflare', gemini: 'Gemini' };
 if (q0.cfg) {
   const d = q0.cfg;
-  console.log(`    النماذج بالترتيب: ${d.smart} ← ${d.smart2 || '-'} ← ${d.fast} ← ${d.lite2 || '-'} · الصوت: ${d.tts} ← ${d.tts2 || '-'} · مراجعة ${d.rev}`);
+  if (Array.isArray(d.providers)) {
+    console.log(`    التوليفة: ${d.providers.map((x) => `${PN[x.p] || x.p} ${x.on ? (x.off ? '⏸' : '✓') : '–'}`).join(' ← ')}   (✓ مفتاحه مضبوط، – لا مفتاح، ⏸ معطّل مؤقتاً)`);
+    for (const x of d.providers.filter((y) => y.on && y.p !== 'gemini')) console.log(`      ${PN[x.p]}: خفيف ${x.light.join('، ') || '—'} · أقوى ${x.strong.join('، ') || '—'}${x.off ? ` · معطّل ${x.off.min} د: ${x.off.why}` : ''}`);
+  }
+  console.log(`    نماذج Gemini بالترتيب: ${d.smart} ← ${d.smart2 || '-'} ← ${d.fast} ← ${d.lite2 || '-'} · الصوت: ${d.tts} ← ${d.tts2 || '-'} · مراجعة ${d.rev}`);
   if (d.spent && d.spent.length) console.log(`    مستنفد الآن (حتى تتجدد حصته): ${d.spent.map((x) => `${x.m} (${x.min} د)`).join('، ')}`);
   if (d.cool && d.cool.length) console.log(`    مؤخَّر الآن لضغط عند Google: ${d.cool.map((x) => `${x.m} (${x.s} ث)`).join('، ')}`);
   console.log(`    الصمامات اليومية: أجوبة ${d.budget || '∞'} · بحث ${d.web || '∞'} · صوت ${d.ttsDaily || '∞'} — النافذتان: ${d.rate?.join('/')} (صوت ${d.rateTts?.join('/')})`);
@@ -211,6 +219,24 @@ if (q0.ok) console.log(FREE
 if (!q0.ok || !q0.ready) {
   console.log('\nلا فائدة من بقية الفحوص قبل إصلاح ما سبق.');
   process.exit(1);
+}
+
+// ---------- 0) كل مزوّد وحده (بسر المؤلف): طلب قصير بنموذجه الخفيف الأول ----------
+if (ADM) {
+  const pr = await ai({ kind: 'quota', probe: true }, { lane: 'none', timeout: 60000 });
+  for (const x of (pr.probe || [])) {
+    const name = `مزوّد ${PN[x.p] || x.p}`;
+    if (!x.on) { console.log(`– ${pad(name, 22)} لا مفتاح في أسرار Supabase (يُتخطّى)`); results.push({ name, mark: '–' }); continue; }
+    if (x.ok) { console.log(`✓ ${pad(name, 22)} ${pad(sec(x.ms || 0), 7)} · ${x.model}`); results.push({ name, mark: '✓' }); continue; }
+    const why = String(x.why || '');
+    const h = /\b401\b|\b403\b|key|unauthori[sz]ed|invalid api/i.test(why) ? `المفتاح مرفوض: أعد ضبطه في أسرار Supabase (${({ groq: 'GROQ_API_KEY', mistral: 'MISTRAL_API_KEY', openrouter: 'OPENROUTER_API_KEY', cloudflare: 'CLOUDFLARE_AI_TOKEN وCLOUDFLARE_ACCOUNT_ID', gemini: 'GEMINI_API_KEY' })[x.p]}) ثم أعد النشر.`
+      : /\b429\b|quota|rate limit/i.test(why) ? 'حصته المجانية ممتلئة الآن: لا خلل، والطلبات تنتقل إلى المزوّد التالي حتى تتجدد.'
+      : /\b404\b|model/i.test(why) ? `النموذج ${x.model} غير متاح لهذا المفتاح: غيّره من الأسرار (QT_AI_${String(x.p).toUpperCase()}_LIGHT).`
+      : 'تعذّر الآن (ضغط أو مهلة): لا يوقف الخدمة، والطلبات تنتقل إلى التالي.';
+    console.log(`⚠ ${pad(name, 22)} ${pad(sec(x.ms || 0), 7)} · ${x.model || ''}\n    ${why.slice(0, 220)}\n    ← ${h}`);
+    results.push({ name, mark: '⚠' });
+  }
+  console.log('—'.repeat(60));
 }
 
 // ---------- 1) الدردشة ----------
@@ -342,6 +368,6 @@ if (saved.length) console.log(`عينات الصوت (افتحها لتسمعه�
 const failed = results.filter((r) => r.mark === '✗');
 if (fail && failed.every((r) => QUIET.includes(r.code))) {
   console.log('كل ما فشل «ضغط مؤقت» عند Google أو مهلة، لا خلل في الإعداد: يرى الطالب حينها «مشغول، أعد بعد لحظات»،\n'
-    + 'والخادم ينقل الطلب تلقائياً بين أربعة نماذج. أعد الفحص بعد ساعة أو في وقت أهدأ: node tools/ai-selftest.mjs --quick');
+    + 'والخادم ينقل الطلب تلقائياً بين المزوّدين ونماذجهم. أعد الفحص بعد ساعة أو في وقت أهدأ: node tools/ai-selftest.mjs --quick');
 } else if (fail) console.log('اتبع الإرشاد تحت كل ✗، ثم أعد: node tools/ai-selftest.mjs');
 process.exit(fail ? 1 : 0);

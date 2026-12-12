@@ -41,6 +41,7 @@
 • رادار المستجدات: آخر التعديلات والقوانين والمشاريع وقرارات محكمة النقض لأي قانون.
 • خريطة ذهنية لأي باب أو موضوع، ودفتر أخطائي الذكي يشخّص ما تخطئ فيه ويدرّبك عليه.
 • صوّر سؤالاً فيُحل، وحلّل نازلة، واشرح مادة، وقارن بين مفهومين، وصمّم موضوعاً أو صحّح تحريرك على 20، ونوازل تدريبية، وبطاقات مراجعة، وامتحان شفوي، وخطتي حتى موعد امتحانك.
+• رصيد توكن مجاني يبدأ بهدية ترحيب ويتجدد كل يوم من «عروض التوكن»، وأجوبة موجزة أو مفصّلة كما تختار، و«أضف إلى ملاحظاتي» تحت كل جواب.
 
 ◆ تدرّب بذكاء
 تحدي الدقيقة (60 ثانية من العبارات: صحيحة أم خاطئة؟)، وموعد امتحاني بعدّ تنازلي وهدف يومي، وملاحظاتي وعلاماتي على كل مادة.
@@ -54,7 +55,7 @@
 
 ### Français
 - **App name**: `Qanoun Tahiro : droit marocain`
-- **Short description**: `7408 QCM, 50 lois marocaines en texte intégral et TAHIRO AI, votre IA juridique`
+- **Short description**: `7408 QCM, 60 lois marocaines en texte intégral et TAHIRO AI, votre IA juridique`
 - **Full description**:
 
 ```
@@ -70,6 +71,7 @@ Chaque option est expliquée avec sa référence légale ; révision espacée, e
 ◆ TAHIRO AI : votre IA juridique, d’abord à partir des textes
 Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes de la bibliothèque (il cite l’article et en affiche le texte), puis approfondit, puis cherche sur le web les dernières nouveautés avec leurs sources. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
 • Exercices à la demande (questions, problèmes, cas, énigmes) • Radar des nouveautés • Carte mentale d’un chapitre • Carnet d’erreurs intelligent • Photo d’une question • Cas pratique • Explication d’un article • Comparaison • Dissertation • Cas corrigés sur 20 • Fiches • Oral • Plan jusqu’à la date de votre examen
+• Un solde de jetons gratuit, qui commence par un cadeau de bienvenue et se renouvelle chaque jour avec les « Offres de jetons » ; réponses concises ou détaillées au choix ; « Ajouter à mes notes » sous chaque réponse.
 
 ◆ S’entraîner autrement
 Défi minute (60 secondes : vrai ou faux ?), compte à rebours de votre examen avec objectif quotidien, et vos notes sur chaque article.
@@ -83,7 +85,7 @@ Conditions d’utilisation : https://qanon-47831.web.app/terms
 
 ### English
 - **App name**: `Qanoun Tahiro: Moroccan Law`
-- **Short description**: `7,408 questions, 50 Moroccan laws in full, and TAHIRO AI, your legal AI`
+- **Short description**: `7,408 questions, 60 Moroccan laws in full, and TAHIRO AI, your legal AI`
 - **Full description**:
 
 ```
@@ -99,6 +101,7 @@ Every option is explained with its legal reference; spaced review, timed exams, 
 ◆ TAHIRO AI: your legal AI, texts first
 A floating bubble opens a full chat: TAHIRO AI answers first from the library texts (citing the article and showing its text), then explains further, then searches the web for the latest updates with their sources. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.
 • Exercises on request (questions, problems, cases, riddles) • Updates radar • Mind map of any chapter • Smart mistakes notebook • Photograph a question • Case analysis • Explain an article • Compare • Essays • Practice cases graded out of 20 • Review cards • Oral exam • A study plan up to your exam date
+• A free token balance that starts with a welcome gift and renews every day with “Token offers”; concise or detailed answers as you prefer; “Add to my notes” under every answer.
 
 ◆ Train smarter
 Minute sprint (60 seconds: true or false?), an exam countdown with a daily goal, and your own notes on every article.
@@ -196,13 +199,37 @@ Terms of use: https://qanon-47831.web.app/terms
    - وبدل بند «رادار المستجدات»: `• رادار المستجدات: تاريخ الصيغة المعتمدة لكل قانون والتعديلات المسجلة بعدها، مع الإحالة على الجريدة الرسمية.`
    - Français, au lieu de « Une bulle flottante… » : `Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes de la bibliothèque (il cite l’article et en affiche le texte), puis approfondit avec explications et exemples. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.`
    - English, instead of “A floating bubble…”: `A floating bubble opens a full chat: TAHIRO AI answers first from the library texts (citing the article and showing its text), then explains further with examples. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.`
-   - **Promotional Text** في App Store: `جديد: TAHIRO AI في فقاعة عائمة: يجيب من نصوص القوانين أولاً ثم يشرح، تسأله بصوتك ويقرأ لك بتسعة أصوات، دون رصيد يومي.`
+   - **Promotional Text** في App Store: `جديد: TAHIRO AI في فقاعة عائمة: يجيب من نصوص القوانين أولاً ثم يشرح، تسأله بصوتك ويقرأ لك بتسعة أصوات.`
    - ملاحظات الإصدار بالعربية: `جديد في 8.2: TAHIRO AI في فقاعة عائمة أسفل اليسار. يجيب من نصوص القوانين في التطبيق أولاً ثم يشرح ويتوسع. اسأله بصوتك، واستمع لأجوبته وللمحادثة كاملة بتسعة أصوات تختار منها، دون رصيد يومي. وسبع أدوات جديدة: رادار المستجدات، استمع، الخريطة الذهنية، دفتر الأخطاء الذكي، تحدي الدقيقة، موعد امتحاني، ملاحظاتي.`
    - App Review Notes، بدل الجملة التي تذكر نتائج الويب: `It answers first from the Moroccan law texts bundled in the app (shown under each answer), then explains further; it is educational, not legal advice.`
    (والفرنسية والإنجليزية في ملاحظات الإصدار: احذف منها عبارة البحث في المصادر الرسمية.) ولقطات المتجرين تُولَّد بحسب المستوى: `tools/store-shots.mjs`.
 
 وحين تنتقل إلى المدفوع (`"tier": "paid"`، ثم البناء والنشر): أعد البلدان إن شئت، وارجع بالأجوبة الثلاثة إلى ما في الجدول أعلاه (Shared = No)،
 واحذف Audio Data وPhotos or Videos من App Privacy.
+
+---
+
+## ملاحظات الإصدار 8.8 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+- **العربية** (`<ar>` في Play، 321 حرفاً):
+  `جديد في 8.8: TAHIRO AI أسرع وأثبت بخمسة محركات ذكاء اصطناعي يتناوب عليها تلقائياً. ولكل مستخدم رصيد توكن: هدية ترحيب 1000 توكن تضاعفها مرة واحدة، و«عروض التوكن» بخمس محطات تتجدد كل يوم. وأجوبة موجزة أو مفصّلة كما تختار، وعدّاد لطول النص. وزر «أضف إلى ملاحظاتي» تحت كل جواب، وشاشة «ملاحظاتي» تجمعها مع ملاحظاتك على المواد.`
+- **Français** (`<fr-FR>`, 457) :
+  `Nouveau en 8.8 : TAHIRO AI plus rapide et plus fiable, avec cinq moteurs d’IA qui prennent le relais automatiquement. Chacun a un solde de jetons : cadeau de bienvenue de 1 000 jetons à doubler une fois, et « Offres de jetons » en cinq étapes renouvelées chaque jour. Réponses concises ou détaillées au choix, et compteur de longueur. Bouton « Ajouter à mes notes » sous chaque réponse, et écran « Mes notes » qui les réunit avec vos notes sur les articles.`
+- **English** (`<en-US>`, 443):
+  `New in 8.8: TAHIRO AI is faster and more reliable, with five AI engines that take over from each other automatically. Everyone gets a token balance: a 1,000-token welcome gift you can double once, and “Token offers” with five stops that renew every day. Concise or detailed answers as you prefer, with a text-length counter. An “Add to my notes” button under every answer, and a “My notes” screen that gathers them with your notes on articles.`
+
+**البنود الجديدة**: نسخة 12 دجنبر 2026 (محفظة التوكن في البندين 5 و9، والتحايل على المكافآت في البند 7)؛ ويطلب التطبيق الموافقة عليها مرة من كل مستخدم.
+
+**Data safety (Google Play)**: لا نوع جديداً. فقط في **App activity → App interactions** أضف الغرضين **App functionality** و**Fraud prevention, security,
+and compliance** (إن لم يكونا محددين): سجل حركات محفظة التوكن (نوع الطلب ووقته ومقداره، مربوطاً بالحساب) يُجمع لعرض الرصيد وخصمه ومنع تكرار المكافآت.
+وتمرير معرّف الحساب المجهول إلى AdMob في إعلان المكافأة للتحقق الموقَّع داخل في **User IDs** (Shared = Yes منذ 8.7). والمزوّدون الجدد (Groq وMistral
+وOpenRouter وCloudflare) يعالجون الأنواع المعلنة نفسها: **Other user-generated content** و**Voice or sound recordings** و**Photos**، وما دام فيهم
+من قد يستعمل المحتوى لتحسين منتجاته في خدمته المجانية تبقى **Shared = Yes** لهذه الثلاثة (كما في قسم المستوى المجاني أعلاه) ولو انتقلت Google إلى المدفوع.
+
+**App Privacy (App Store)**: أضف تحت **Data Linked to You**: **Usage Data → Product Interaction** (Purpose = **App Functionality**، Tracking = No):
+سجل حركات المحفظة وسجل TAHIRO AI التقني مربوطان بالحساب. ولا إعلانات في نسخة iPhone: التوكن فيها يُكسب بقراءة معلومة قانونية قصيرة، ولا شراء.
+
+**Promotional Text** في App Store (≤170): `جديد: رصيد توكن مجاني يبدأ بهدية 1000 توكن ويتجدد كل يوم، وأجوبة موجزة أو مفصّلة، و«أضف إلى ملاحظاتي» تحت كل جواب من TAHIRO AI.`
 
 ---
 
@@ -241,7 +268,7 @@ Terms of use: https://qanon-47831.web.app/terms
 ### العربية (اللغة الأساسية)
 - **Name** (≤30): `قانون تاهيرو`
 - **Subtitle** (≤30): `أسئلة القانون المغربي ونصوصه`
-- **Promotional Text** (≤170): `جديد: TAHIRO AI في فقاعة عائمة: يجيب من نصوص القوانين ثم يبحث عن آخر المستجدات، تسأله بصوتك ويقرأ لك بتسعة أصوات.`
+- **Promotional Text** (≤170): `جديد: رصيد توكن مجاني يبدأ بهدية 1000 توكن ويتجدد كل يوم، وأجوبة موجزة أو مفصّلة، و«أضف إلى ملاحظاتي» تحت كل جواب من TAHIRO AI.`
 - **Keywords** (≤100): `قانون,مغربي,مباراة,امتحان,مدونة,شغل,أسرة,جنائي,مسطرة`
 - **Description**: نص الوصف الكامل العربي أعلاه (Google Play) كما هو.
 - **Category**: Education (الثانوية: Reference).
@@ -268,13 +295,14 @@ Terms of use: https://qanon-47831.web.app/terms
 
 ### Age Rating
 أجب عن الاستمارة بصدق (لا عنف ولا محتوى للكبار…)، ثم **Override to Higher Age Rating** ← **18+**،
-لأن شروط مزوّد خدمة الذكاء الاصطناعي تقصر TAHIRO AI على من بلغ 18 سنة، والتطبيق يطلب تأكيد ذلك قبل أول استعمال.
+لأن شروط مزوّدي خدمات الذكاء الاصطناعي تقصر TAHIRO AI على من بلغ 18 سنة، والتطبيق يطلب تأكيد ذلك قبل أول استعمال.
 
 ### App Review Information — Notes
 ```
 No account or password is needed: type any alias on the first screen and tap the enter button.
 "Sign in with Google" is optional; the alias sign-in collects no name or e-mail.
-TAHIRO AI (the floating bubble and the "TAHIRO" tools) runs on Google's AI services through our server. It asks the user to confirm being 18+ first.
+TAHIRO AI (the floating bubble and the "TAHIRO" tools) runs on several AI providers through our server (Groq, Mistral AI, OpenRouter and Cloudflare Workers AI, with Google Gemini as the final fallback). It asks the user to confirm being 18+ first.
+AI use is metered by a free in-app token balance (a 1,000-token welcome gift, plus tokens earned each day by reading a short legal fact). Tokens cannot be bought and have no cash value; the iPhone version has no ads and no purchases.
 It answers first from the Moroccan law texts bundled in the app (shown under each answer), then may add web results with their sources; it is educational, not legal advice.
 After registering, users must accept the terms of use (educational app, not legal advice) before entering; links to the terms,
 privacy policy and data-deletion pages are on the first screen and at the bottom of the home screen.
