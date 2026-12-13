@@ -6,7 +6,8 @@
 //
 // نكهتان من المصدر نفسه (v8.7)، يحددهما QT_STORE ويطابقهما www/native.js (tools/cap-web.mjs):
 //   gms    (الافتراضية) ← Google Play: Firebase بموافقة، وAdMob + الموافقة UMP، ووساطة AdMob بالمزايدة
-//                        (Unity Ads وPangle) — كتلة QT-MEDIATION، وتُطفأ طارئاً بـ QT_MEDIATION=off
+//                        (Unity Ads وPangle) — كتلة QT-MEDIATION، وتُطفأ طارئاً بـ QT_MEDIATION=off،
+//                        ويُطفأ Pangle وحده بـ QT_PANGLE=off (v8.9: تبقى وساطة Unity Ads)
 //   huawei               ← AppGallery: لا google-services.json ولا Firebase ولا AdMob ولا إذن AD_ID من التطبيق؛
 //                        Unity Ads مباشرة — كتلة QT-UNITY-DIRECT، ونسخ native/android/UnityAdsPlugin.java
 //                        وتسجيله في MainActivity. (إقصاء إضافتي AdMob وFirebase نفسيهما يتم قبل cap add:
@@ -51,6 +52,10 @@ const ADS_DEPS = {
   pangleAdapter: 'com.google.ads.mediation:pangle:8.4.0.5.0',
 };
 const PANGLE_REPO = 'https://artifact.bytedance.com/repository/pangle/';
+// مستودع Pangle لا يُسأل إلا عن حزم Pangle نفسها (v8.9). المحوّلات ومكتبات Google تطلب حزم شبكاتها بنطاق نسخة واحدة
+// مثل [4.22.0]، فيسرد Gradle نسخ الحزمة (maven-metadata.xml) في كل مستودع معلَن؛ ومستودع Pangle يردّ على ما ليس فيه
+// بخطأ لا بـ «غير موجود»، فيسقط البناء كله (كما في بناء gms لـ v8.8). التصفية تمنع ذلك، والتثبيت أدناه يغني عن السرد.
+const PANGLE_GROUPS = 'com[.](pangle|bytedance)([.].*)?';
 
 if (!fs.existsSync(MAIN)) { say('لا مشروع أندرويد بعد (android/app/src/main) — لا شيء يُعدَّل'); process.exit(0); }
 
@@ -70,7 +75,9 @@ const STORE = (() => {
   return env || web || 'gms';
 })();
 const HUAWEI = STORE === 'huawei';
-const MEDIATION = !HUAWEI && !/^(off|false|0|no)$/i.test((process.env.QT_MEDIATION || '').trim());
+const OFF = v => /^(off|false|0|no)$/i.test((v || '').trim());
+const MEDIATION = !HUAWEI && !OFF(process.env.QT_MEDIATION);
+const PANGLE = MEDIATION && !OFF(process.env.QT_PANGLE);
 // نكهة huawei: إضافتا AdMob وFirebase يجب أن تُقصيا قبل توليد المشروع (android.includePlugins)؛
 // فإضافة AdMob دون معرّف التطبيق في البيان — وهو ما لا يُكتب في هذه النكهة — تُسقط التطبيق عند الإقلاع
 // ونكهة gms عكسها: إن قُيّدت الإضافات فيجب أن تبقى AdMob بينها، وإلا خرجت نسخة Google Play بلا إعلانات دون خطأ
@@ -83,7 +90,7 @@ const MEDIATION = !HUAWEI && !/^(off|false|0|no)$/i.test((process.env.QT_MEDIATI
     die('نكهة gms: android.includePlugins في capacitor.config.json يُقصي إضافة AdMob (لعله بقية بناء huawei): أعده كما في المستودع');
 }
 say(HUAWEI ? 'النكهة huawei: AppGallery — Unity Ads مباشرة، دون AdMob ولا Firebase ولا خدمات Google'
-           : `النكهة gms: Google Play — AdMob${MEDIATION ? ' مع وساطة Unity Ads وPangle' : ' وحده (QT_MEDIATION=off)'}`);
+           : `النكهة gms: Google Play — AdMob${!MEDIATION ? ' وحده (QT_MEDIATION=off)' : PANGLE ? ' مع وساطة Unity Ads وPangle' : ' مع وساطة Unity Ads وحدها (QT_PANGLE=off)'}`);
 
 // 1) google-services.json
 const gsj = path.join(ROOT, 'google-services.json'), gsjApp = path.join(APP, 'google-services.json');
@@ -251,24 +258,37 @@ if (qtEnv('QT_KEYSTORE') && file(qtEnv('QT_KEYSTORE')).exists()) {
       die('إضافة AdMob المثبتة لا تبني على play-services-ads الكلاسيكي (لعلها انتقلت إلى Next-Gen): '
         + 'ثبّتها على 8.x في package.json، أو أطفئ الوساطة مؤقتاً بـ QT_MEDIATION=off');
     g = g.replace(/\s*$/, '\n') + `
-// QT-MEDIATION:BEGIN — قانون تاهيرو (scripts/qt-android-hook.cjs، v8.7): وساطة AdMob بالمزايدة (In-App Bidding)
-// Unity Ads وPangle يزايدان داخل مزاد AdMob نفسه على وحدات التطبيق (الشريط والبيني والمكافأة؛ وPangle وحده لشاشة الفتح).
-// لا تهيئة لهما في الشيفرة: MobileAds.initialize (أي AdMob.initialize في التطبيق) يهيّئ المحوّلين، والربط بمعرّفاتهما
+// QT-MEDIATION:BEGIN — قانون تاهيرو (scripts/qt-android-hook.cjs، v8.7–v8.9): وساطة AdMob بالمزايدة (In-App Bidding)
+// ${PANGLE ? 'Unity Ads وPangle يزايدان' : 'Unity Ads يزايد'} داخل مزاد AdMob نفسه على وحدات التطبيق (الشريط والبيني والمكافأة${PANGLE ? '؛ وPangle وحده لشاشة الفتح' : ''}).
+// لا تهيئة في الشيفرة: MobileAds.initialize (أي AdMob.initialize في التطبيق) يهيّئ المحوّلات، والربط بمعرّفاتها
 // (Game ID وPlacement ID لـ Unity، وApp ID وPlacement ID لـ Pangle) في لوحة AdMob ← Mediation، لا هنا.
-// الموافقة: نموذج UMP نفسه، والمحوّلان يمرّران إشارته — بشرط إضافة Unity Ads وPangle إلى قائمتي شركاء الإعلان في AdMob.
-// إطفاء طارئ دون تعديل الشيفرة: متغير المستودع QT_MEDIATION = off (يبقى AdMob وحده).
-repositories {
-    maven { url = '${PANGLE_REPO}' } // حزمة Pangle ليست في Google Maven ولا Maven Central
+// الموافقة: نموذج UMP نفسه، والمحوّلات تمرّر إشارته — بشرط إضافة الشبكات إلى قائمتي شركاء الإعلان في AdMob.
+// إطفاء طارئ دون تعديل الشيفرة: متغير المستودع QT_MEDIATION = off (يبقى AdMob وحده)، أو QT_PANGLE = off (تبقى Unity Ads).
+${PANGLE ? `repositories {
+    // حزمة Pangle ليست في Google Maven ولا Maven Central؛ ومستودعها لا يُسأل إلا عن حزم Pangle نفسها
+    maven {
+        url = '${PANGLE_REPO}'
+        content { includeGroupByRegex '${PANGLE_GROUPS}' }
+    }
 }
-dependencies {
+` : `// Pangle مطفأ (QT_PANGLE=off): لا مستودعه ولا محوّله في هذا البناء
+`}dependencies {
     implementation '${ADS_DEPS.gma}'
     implementation '${ADS_DEPS.unity}'
     implementation '${ADS_DEPS.unityAdapter}'
-    implementation '${ADS_DEPS.pangleAdapter}'
-}
-// المحوّلان يدعمان Google Mobile Ads الكلاسيكي وNext-Gen معاً، والتطبيق على الكلاسيكي: تُستبعد حزمة Next-Gen (كما في وثائق Google)
+${PANGLE ? `    implementation '${ADS_DEPS.pangleAdapter}'
+` : ''}}
+// المحوّلات تدعم Google Mobile Ads الكلاسيكي وNext-Gen معاً، والتطبيق على الكلاسيكي: تُستبعد حزمة Next-Gen (كما في وثائق Google).
+// والمحوّل يطلب حزمة شبكته بنطاق نسخة واحدة ([x]): تُطلب النسخة x نفسها، فلا يسرد Gradle نسخها في المستودعات (أقل طلبات وأثبت).
 configurations.configureEach {
     exclude group: 'com.google.android.libraries.ads.mobile.sdk', module: 'ads-mobile-sdk'
+    resolutionStrategy.eachDependency { d ->
+        def v = d.requested.version
+        if (v != null && d.requested.group in ['com.unity3d.ads', 'com.pangle.global'] && v.startsWith('[') && v.endsWith(']') && !v.contains(',')) {
+            d.useVersion(v.substring(1, v.length() - 1).trim())
+            d.because('qanoun-tahiro: single-version range from the mediation adapter')
+        }
+    }
 }
 // QT-MEDIATION:END
 `;
@@ -286,7 +306,7 @@ dependencies {
   if (g !== g0) {
     fs.writeFileSync(gPath, g);
     say('✓ app/build.gradle: الإصدار والتوقيع من البيئة'
-      + (MEDIATION ? `، ووساطة AdMob (${ADS_DEPS.unityAdapter.split(':').pop()} لـ Unity، و${ADS_DEPS.pangleAdapter.split(':').pop()} لـ Pangle)`
+      + (MEDIATION ? `، ووساطة AdMob (${ADS_DEPS.unityAdapter.split(':').pop()} لـ Unity${PANGLE ? `، و${ADS_DEPS.pangleAdapter.split(':').pop()} لـ Pangle` : '، دون Pangle'})`
          : HUAWEI ? `، وUnity Ads ${ADS_DEPS.unity.split(':').pop()} مباشرة` : ''));
   }
 }

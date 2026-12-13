@@ -40,3 +40,5 @@ echo "    gms-google-play-aab ← Google Play · gms-test-apk ← اختبار �
 echo "    أو بعد انتهاء البناء: bash tools/fetch-builds.sh (ينزّلها إلى Download/qanoun-tahiro-builds)"
 echo "  v8.8 (مرة واحدة): عنوان التحقق من المكافآت في وحدة AdMob «بمكافأة» (طُبع في خطوة الخادم أعلاه)،"
 echo "    وإعدادات الخصوصية لدى Mistral وOpenRouter وGroq — الخطوات في docs/v8-guide.md القسم 13"
+echo "  v8.9 (مرة واحدة إن ظهر في الفحوص): Mistral 402 ← فعّل خطة «Experiment» المجانية، وAbly 40161 ← انشر ثم أعد الفحص —"
+echo "    الخطوات شاشةً شاشة في docs/v8-guide.md القسم 14"

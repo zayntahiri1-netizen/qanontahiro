@@ -114,8 +114,13 @@ wf = (ROOT / ".github" / "workflows" / "android.yml").read_text(encoding="utf-8"
 ok("flavor: ${{ fromJSON(" in wf and '\'["gms","huawei"]\'' in wf and "QT_STORE: ${{ matrix.flavor }}" in wf,
    "android.yml: النكهتان gms (الافتراضية) وhuawei في مهمتين متوازيتين")
 gradle = wf.split("- name: Gradle", 1)[1].split("- name:", 1)[0]
-ok(re.search(r'QT_STORE" = "huawei" \]; then\s+\./gradlew --no-daemon --stacktrace assembleRelease\s+#', gradle) is not None
-   and "assembleRelease bundleRelease" in gradle, "android.yml: huawei ← APK وحده، وgms ← AAB ومعه APK")
+# v8.9: المهام في متغير TASKS يبنيه build() بمحاولات الشبكة الأصبر (وإعادة gms دون Pangle إن سقط)
+ok(re.search(r'QT_STORE" = "huawei" \]; then TASKS="assembleRelease"\s+#', gradle) is not None
+   and re.search(r'else TASKS="assembleRelease bundleRelease"; fi', gradle) is not None
+   and re.search(r'build\(\)\{ \./gradlew --no-daemon --stacktrace \$NET \$TASKS ', gradle) is not None,
+   "android.yml: huawei ← APK وحده، وgms ← AAB ومعه APK")
+ok('QT_PANGLE=off node scripts/qt-android-hook.cjs' in gradle and 'QT_PANGLE_FALLBACK=1' in gradle and 'build 2' in gradle,
+   "android.yml: gms الساقط مع Pangle يُعاد مرة واحدة دونه")
 for art in ("gms-google-play-aab-", "gms-test-apk-", "huawei-appgallery-apk-", "-debug-apk-"):
     ok(art in wf, "android.yml: Artifact مستقل " + art)
 ok(wf.count("uses: actions/upload-artifact@") == 2 and "env.ART_AAB != ''" in wf, "android.yml: رفع AAB وAPK كلٌّ في Artifact وحده")

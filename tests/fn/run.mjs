@@ -3,7 +3,7 @@ import { sql } from './mock-sb.mjs';
 const fails = []; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails.push(m); };
 const ENV = { ABLY_ROOT_KEY: 'appX.root01:SeCrEt', QT_ADMIN_SECRET: 'adm-123', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc-legacy' };
 let handler; globalThis.Deno = { env: { get: k => ENV[k] }, serve: h => { handler = h; } };
-const pubs = []; globalThis.fetch = async (url, o) => { pubs.push({ url, auth: o.headers.Authorization, body: JSON.parse(o.body) }); return new Response('{}', { status: 201 }); };
+const pubs = []; globalThis.fetch = async (url, o) => { pubs.push({ url, auth: o.headers.Authorization, cid: o.headers['X-Ably-ClientId'], body: JSON.parse(o.body) }); return new Response('{}', { status: 201 }); };
 await import('./fn.mts');
 const call = (method, body, headers = {}) => handler(new Request('https://x.supabase.co/functions/v1/qt-pulse', { method, headers: { 'content-type': 'application/json', ...headers }, body }));
 const j = async r => ({ s: r.status, b: await r.json().catch(() => null), h: r.headers });
@@ -18,6 +18,7 @@ ok(r.s === 200 && r.b.ok === true && r.b.stats && r.b.stats.day === day, 'daily 
 const p = pubs.at(-1);
 ok(p && p.url === 'https://rest.ably.io/channels/qt%3Apulse/messages' && p.body.name === 'daily', 'البث إلى قناة qt:pulse عبر REST');
 ok(p && p.auth === 'Basic ' + btoa('appX.root01:SeCrEt'), 'البث بمفتاح الجذر من أسرار الخادم (Basic)');
+ok(p && p.cid === btoa('qt-server') && p.body.clientId === 'qt-server', 'البث بعميل معرَّف (ترويسة X-Ably-ClientId بـ base64 ومعرّف الرسالة نفسه): لا خطأ 40161 إن اشترطت القناة ذلك');
 r = await j(await call('POST', JSON.stringify({ type: 'daily', day })));
 ok(r.b.throttled === true && pubs.length === 1, 'تكرار daily خلال 8 ثوانٍ لا يبث مرة ثانية');
 ok((await call('POST', JSON.stringify({ type: 'announce', ar: 'x' }))).status === 403, 'الإعلان دون سر المؤلف مرفوض');

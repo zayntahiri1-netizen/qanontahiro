@@ -222,8 +222,7 @@ ok(r.b.ok && sc[0].p === 'mistral' && sc[0].url === 'https://api.mistral.ai/v1/o
    && sc[0].body.document.image_url === 'data:image/png;base64,' + IMG && sc[1].p === 'groq' && /ما مدة فترة الاختبار للأطر/.test(JSON.stringify(sc[1].body.messages)),
    'صوّر سؤالاً: Mistral يقرأ الصورة (OCR)، ثم يصوغ المسار الخفيف السؤال وخياراته');
 
-// ---------- 7) القراءة بالصوت: أصوات التطبيق أولاً، ثم Groq (Orpheus) ----------
-Q.gemini.push({ $status: 429, $msg: 'quota exceeded', $code: 429 }, { $status: 429, $msg: 'quota exceeded', $code: 429 });   // نموذجا الصوت
+// ---------- 7) القراءة بالصوت (v8.9): التوليفة نفسها وGemini آخرها — Groq (Orpheus) أولاً ----------
 const LONG = 'الفصل 230: الالتزامات التعاقدية المنشأة على وجه صحيح تقوم مقام القانون بالنسبة إلى منشئيها، ولا يجوز إلغاؤها إلا برضاهما معاً أو في الحالات المنصوص عليها في القانون. ' +
   'وهذه جملة ثانية تكمل النص وتشرح أثر العقد بين طرفيه. وجملة ثالثة قصيرة.';
 n0 = CALLS.length; let tr = await raw(A, { kind: 'tts', text: LONG, voice: 'Kore' }, ADM);
@@ -232,8 +231,8 @@ const orc2 = since(n0).filter(c => c.p === 'groq');
 const tdbg = JSON.parse(tr.headers.get('x-qt-debug') || '{}');
 ok(LONG.length > 200 && tr.status === 200 && tr.headers.get('x-qt-audio') === 'audio/wav' && ab.slice(0, 4).toString() === 'RIFF' && orc2.length >= 2 && orc2.every(c => c.url === 'https://api.groq.com/openai/v1/audio/speech'
    && c.body.model === 'canopylabs/orpheus-arabic-saudi' && c.body.voice === 'noura' && c.body.input.length <= 200) && orc2.map(c => c.body.input).join(' ') === LONG
-   && ab.length === 44 + orc2.length * 3200 && tdbg.via === 'orpheus' && Q.gemini.length === 0,
-   'نفدت أصوات التطبيق: Groq (Orpheus العربي) بصوت نسائي مقابل، والنص مقسّم ≤ 200 حرف، والصوت ملف WAV واحد');
+   && ab.length === 44 + orc2.length * 3200 && tdbg.via === 'orpheus' && since(n0).every(c => c.p === 'groq'),
+   'القراءة بالصوت: Groq (Orpheus العربي) أولاً بصوت نسائي مقابل، والنص مقسّم ≤ 200 حرف، والصوت ملف WAV واحد، ولا طلب إلى Gemini');
 await reset();
 
 // ---------- 8) محفظة التوكن ----------

@@ -1,9 +1,9 @@
-// v8.8 في متصفح حقيقي: محفظة التوكن بشيفرة دالة TAHIRO AI نفسها (qt-ai) في Node وعلى Postgres حقيقي بكل الهجرات،
-// وبديل Gemini API من tests/browser/ai_mock.js. جهازان: «الويب» (لا إعلانات: معلومة قانونية مكان الإعلان)،
-// و«أندرويد» بإضافة AdMob بديلة (إعلان المكافأة ومعه التحقق الموقَّع SSV).
-// هدية الترحيب بعد رمز الاسترجاع ومضاعفتها مرة واحدة، والشارة العائمة، ومسار المكافآت بمحطاته الخمس بالترتيب،
-// والخصم بعد كل جواب، ونفاد الرصيد ثم المسار، والموجز والمفصّل، وحارس طول النص، وتنظيف التشكيل، وطلب واحد في كل مرة،
-// وذاكرة الجهاز للطلب المطابق، و«أضف إلى ملاحظاتي» وشاشة «ملاحظاتي»، ولا اسم نموذج ولا مزوّد في الواجهة.
+// v8.8–v8.9 في متصفح حقيقي: محفظة التوكن بشيفرة دالة TAHIRO AI نفسها (qt-ai) في Node وعلى Postgres حقيقي بكل الهجرات،
+// وبديل Gemini API من tests/browser/ai_mock.js. جهازان: «الويب» (لا إعلانات: الرصيد والهدية كل 24 ساعة، ولا محطات ولا مضاعفة)،
+// و«أندرويد» بإضافة AdMob بديلة (إعلان المكافأة ومعه التحقق الموقَّع SSV؛ والكسب بالإعلان وحده، لا معلومة قانونية مكانه).
+// هدية الترحيب بعد رمز الاسترجاع، وهدية اليوم بعد 24 ساعة، ومضاعفة كل هدية بإعلان، والشارة العائمة، ومسار المكافآت بمحطاته الخمس
+// بالترتيب، والخصم بعد كل جواب، ونفاد الرصيد بموعد الهدية التالية ثم المسار، والموجز والمفصّل، وحارس طول النص، وتنظيف التشكيل،
+// وطلب واحد في كل مرة، وذاكرة الجهاز للطلب المطابق، و«أضف إلى ملاحظاتي» وشاشة «ملاحظاتي»، ولا اسم نموذج ولا مزوّد في الواجهة.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const crypto = require('crypto');
@@ -149,7 +149,7 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await loadAI();
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 
-  /* =================== الجهاز «الويب»: لا إعلانات، فمعلومة قانونية مكان الإعلان =================== */
+  /* =================== الجهاز «الويب»: لا إعلانات — الرصيد والهدية كل 24 ساعة، ولا محطات ولا مضاعفة =================== */
   const P = await device(browser, 'P', false);
   await P.goto(APP_URL); await P.fill('#alias', 'وداد'); await P.click('#enter');
   await acceptTerms(P);
@@ -165,74 +165,37 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.waitForSelector('.sheet.tkpop', { timeout: 12000 });
   await sleep(1400);
   const gift = await P.evaluate(() => ({ n: document.querySelector('.tkpop .tkgn b').textContent, t: document.querySelector('.tkpop').innerText,
-    x2: (document.querySelector('.tkpop [data-x2]') || {}).textContent || '', img: !!document.querySelector('.tkpop .tkx2 img[src*="tok-s5"]') }));
-  ok(/^1\s?000$/.test(gift.n.replace(/ /g, ' ')) && /هدية ترحيب/.test(gift.t) && /ضاعفها مرة واحدة/.test(gift.t) && /اقرأ وضاعف/.test(gift.x2) && gift.img,
-    'إشعار الهدية: 1000 توكن بعدّ متحرك، ومضاعفتها مرة واحدة (في الويب بمعلومة قانونية مكان الإعلان)');
+    x2: !!document.querySelector('.tkpop [data-x2]') }));
+  ok(/^1\s?000$/.test(gift.n.replace(/ /g, ' ')) && /هدية الترحيب/.test(gift.t) && /وتصلك هدية جديدة كل 24 ساعة/.test(gift.t) && !gift.x2,
+    'إشعار هدية الترحيب: 1000 توكن بعدّ متحرك، وهدية جديدة كل 24 ساعة؛ ولا مضاعفة في الويب (المضاعفة بإعلان وحده)');
   ok(sql(`select seen from qt_tok_wallet where uid = '${uidP}'`) === 't', 'الإشعار يُرى مرة واحدة على كل الأجهزة (qt_tok_seen)');
-  await sleep(200); await P.screenshot({ path: OUT + '/v88-gift.png' });
-  // المضاعفة: معلومة قانونية مقروءة (نصف دقيقة في التطبيق، ثانية ونصف هنا)، ثم المطالبة؛ والخادم يطلب ثماني ثوان بعد الهدية فيُعاد الطلب
-  await P.evaluate(() => { TOK.cardMs = 1500; });
-  await P.click('.tkpop [data-x2]');
-  await P.waitForSelector('.sheet.tkcard [data-go]', { timeout: 5000 });
-  const card = await P.evaluate(() => ({ dis: document.querySelector('.tkcard [data-go]').disabled, t: document.querySelector('.tkcard').innerText }));
-  ok(card.dis && /معلومة قانونية/.test(card.t) && /الجواب/.test(card.t), 'المعلومة القانونية: سؤال محقَّق بجوابه وتعليله، وزر المكافأة معطل حتى تنقضي المدة');
-  await P.waitForFunction(() => { const b = document.querySelector('.tkcard [data-go]'); return b && !b.disabled; }, null, { timeout: 6000 });
-  await P.click('.tkcard [data-go]');
-  const dbl = await toastWait(P, /تضاعفت هديتك/, 20000);
-  ok(/تضاعفت هديتك/.test(dbl) && bal(uidP) === 2000 && /gift2:1000:client/.test(ledger(uidP)), 'الهدية تضاعفت: 2000 توكن (بعد انتظار الفاصل الذي يطلبه الخادم)');
-  ok(!(await P.evaluate(() => TOK.w.dbl)), 'ولا مضاعفة ثانية');
-
-  // الشارة العائمة في الردهة، والمسار
-  await P.waitForSelector('#tokfab:not(.hidden)', { timeout: 6000 }); await sleep(800);       // بعد حركة الظهور
-  const fab = await P.evaluate(() => { const r = document.querySelector('#tokfab').getBoundingClientRect(), f = document.querySelector('#tfab .tfo').getBoundingClientRect();
-    return { right: innerWidth - r.right, b: innerHeight - r.bottom, w: parseFloat(getComputedStyle(document.querySelector('#tokfab')).width), img: !!document.querySelector('#tokfab img[src*="tok-badge"]'), ready: document.querySelector('#tokfab').classList.contains('ready'),
-             label: document.querySelector('#tokfab').getAttribute('aria-label'), apart: r.left > f.right }; });
-  ok(fab.right < 30 && fab.b < 40 && fab.w >= 60 && fab.img && fab.ready && fab.label === 'عروض التوكن' && fab.apart,
-    'شارة «عروض التوكن» أسفل اليمين مقابل فقاعة TAHIRO AI، بنقطة محطة متاحة ' + JSON.stringify(fab));
-  await sleep(300); await P.screenshot({ path: OUT + '/v88-lobby.png' });
-  await P.click('#tokfab');
-  await P.waitForSelector('.sheet.tokp .tkst.next', { timeout: 8000 });
-  const path0 = await P.evaluate(() => ({ st: [...document.querySelectorAll('.tkst')].map(b => b.className.replace('tkst ', '')), bal: document.querySelector('.tkbal [data-tokbal]').textContent,
-    imgs: [...document.querySelectorAll('.tkst img')].map(i => i.getAttribute('src')), bg: getComputedStyle(document.querySelector('.tkmap')).backgroundImage,
-    sub: document.querySelector('.tokp [data-sub]').textContent, day: document.querySelector('.tokp [data-day]').textContent,
-    pos: [...document.querySelectorAll('.tkst')].map(b => [b.style.left, b.style.top]) }));
-  ok(path0.st.join() === 'next,lock,lock,lock,lock' && /^2\s?000$/.test(path0.bal.replace(/ /g, ' ')), 'المسار: خمس محطات، الأولى متاحة والبقية مقفلة، والرصيد 2000');
-  ok(path0.imgs.join() === 'img/tok-s1.webp,img/tok-s2.webp,img/tok-s3.webp,img/tok-s4.webp,img/tok-s5.webp' && /tok-path\.webp/.test(path0.bg),
-    'صورة المسار المنعرج، وفي كل محطة أيقونتها الدائرية (100 ثم 250 ثم 450 ثم 700 ثم 1000)');
-  ok(path0.pos[0][1] === '91.1%' && path0.pos[4][1] === '28.6%', 'المحطات في مواضعها من الصورة (من الأسفل إلى الأعلى)');
-  ok(/معلومة قانونية/.test(path0.sub) && /ربحت اليوم 0 من 2\s?500 توكن/.test(path0.day.replace(/ /g, ' ')) && /تتجدد المحطات بعد/.test(path0.day), 'وصف الكسب في الويب، وما رُبح اليوم، وموعد التجدد');
-  await sleep(300); await P.screenshot({ path: OUT + '/v88-path.png' });
-  // النقر على المحطات بلا انتظار سكونها: المحطة المتاحة تنبض بلا توقف، والمقفلة aria-disabled للقارئ الصوتي (والنقر يشرح السبب)
-  await P.click('.tkst[data-st="3"]', { force: true });
-  ok(/تُفتح بعد المحطة 2/.test(await toastText(P)), 'محطة مقفلة: لا تُفتح قبل سابقتها');
-  await P.click('.tkst[data-st=\"1\"]', { force: true });
-  await P.waitForSelector('.sheet.tkcard', { timeout: 5000 });
-  ok(/100/.test(await P.textContent('.tkcard [data-go]')) || true, 'المحطة الأولى: معلومة قانونية مكان الإعلان');
-  await P.waitForFunction(() => { const b = document.querySelector('.tkcard [data-go]'); return b && !b.disabled; }, null, { timeout: 6000 });
-  ok(/استلم 100 توكن/.test(await P.textContent('.tkcard [data-go]')), 'زر «استلم 100 توكن» بعد انقضاء المدة');
-  await P.click('.tkcard [data-go]');
-  const got1 = await toastWait(P, /حصلت على 100 توكن/, 12000);
-  await until(P, () => document.querySelector('.tkst[data-st="1"]').classList.contains('done'));
-  const path1 = await P.evaluate(() => [...document.querySelectorAll('.tkst')].map(b => b.className.replace(/tkst |pop/g, '').trim() + ':' + b.querySelector('.tkb').textContent));
-  ok(/حصلت على 100 توكن/.test(got1) && bal(uidP) === 2100 && /ad1:100:client/.test(ledger(uidP)), 'المحطة الأولى: +100 توكن مسجلة في الخادم');
-  ok(path1[0] === 'done:✓' && /^wait:\d+$/.test(path1[1]), 'المحطة الأولى «تمّت»، والثانية تنتظر الفاصل بعدّ تنازلي ' + path1.slice(0, 2).join(' '));
-  await P.click('.tkst[data-st="2"]', { force: true });
-  ok(/تُفتح بعد \d+ ث/.test(await toastText(P)), 'لا تُفتح المحطة التالية قبل الفاصل');
-  // انقضاء الفاصل (في الخادم) ثم تحديث المحفظة
-  sql(`update qt_tok_path set last_at = now() - interval '25 seconds' where uid = '${uidP}'`);
-  await P.evaluate(() => tokSync(true));
-  await until(P, () => document.querySelector('.tkst[data-st="2"]').classList.contains('next'));
-  ok(await P.evaluate(() => document.querySelector('.tkst[data-st="2"]').classList.contains('next')), 'بعد الفاصل: المحطة الثانية متاحة');
+  await sleep(200); await P.screenshot({ path: OUT + '/v89-gift-web.png' });
+  await P.click('.tkpop [data-ok]');
+  // لا إعلانات في الويب: لا شارة «عروض التوكن» ولا محطات؛ و«رصيد التوكن» من «المزيد» بموعد الهدية التالية
+  await P.waitForSelector('#tfab:not(.hidden)', { timeout: 8000 }); await sleep(600);
+  ok(await P.evaluate(() => document.querySelector('#tokfab').classList.contains('hidden')), 'الويب: لا شارة «عروض التوكن» (الكسب بالإعلان وحده، ولا إعلانات هنا)');
+  await P.click('#openMore');
+  const more0 = await P.$$eval('.sheet .li', x => x.map(b => b.dataset.k + ':' + b.innerText.replace(/\s+/g, ' ').trim()));
+  ok(more0.some(x => /^tok:رصيد التوكن/.test(x)) && !more0.some(x => /عروض التوكن/.test(x)), '«المزيد» في الويب: «رصيد التوكن» برصيده، لا «عروض التوكن»');
+  await P.click('.sheet .li[data-k="tok"]');
+  await P.waitForSelector('.sheet.tokp [data-next]:not(.hidden)', { timeout: 8000 });
+  const wal = await P.evaluate(() => ({ h: document.querySelector('#tkpH').textContent, map: !!document.querySelector('.tokp .tkmap,.tokp .tkst,.tokp [data-day]'),
+    sub: document.querySelector('.tokp [data-sub]').textContent.replace(/ /g, ' '), next: document.querySelector('.tokp [data-next]').textContent.replace(/ /g, ' '),
+    bal: document.querySelector('.tkbal [data-tokbal]').textContent.replace(/ /g, ' '), earn: document.querySelector('.tokp .tkhow p').textContent.replace(/ /g, ' ') }));
+  ok(wal.h === 'رصيد التوكن' && !wal.map && /1\s?000 توكن هدية عند الدخول كل 24 ساعة/.test(wal.sub) && /^1\s?000$/.test(wal.bal)
+     && /كل 24 ساعة/.test(wal.earn) && !/إعلان|محطات/.test(wal.earn), 'الويب: «رصيد التوكن» دون محطات ولا إعلانات، والرصيد 1000 ' + JSON.stringify(wal));
+  ok(/^هديتك التالية \(1\s?000 توكن\) بعد (23:5\d|24:00):\d\d$/.test(wal.next), 'موعد الهدية التالية بعدّ تنازلي: ' + wal.next);
   await P.evaluate(() => { document.querySelector('.tkhist').open = true; });
   const hist = await P.$$eval('.tkhist .tkrow', x => x.map(r => r.innerText.replace(/\s+/g, ' ')));
-  ok(hist.length === 3 && /المحطة 1/.test(hist[0]) && /مضاعفة الهدية/.test(hist[1]) && /هدية الترحيب/.test(hist[2]), 'آخر الحركات: المحطة 1، ومضاعفة الهدية، وهدية الترحيب');
+  ok(hist.length === 1 && /هدية الدخول/.test(hist[0]) && /\+1\s?000/.test(hist[0].replace(/ /g, ' ')), 'آخر الحركات: «هدية الدخول» +1000');
+  await sleep(200); await P.screenshot({ path: OUT + '/v89-wallet-web.png' });
   await closeSheets(P);
 
   // ===== الدردشة: الرصيد في شريطها، والخصم بعد كل جواب، والتشكيل يُحذف، والمفصّل =====
   await P.click('#tfab');
   await P.waitForSelector('.sheet [data-y]', { timeout: 5000 }); await P.click('.sheet [data-y]');
   await P.waitForSelector('.sheet.tai #taiF .tokpill:not(.hidden)', { timeout: 8000 });
-  ok(/^2\s?100$/.test((await P.textContent('#taiF .tokpill [data-tokbal]')).replace(/ /g, ' ')), 'الرصيد في شريط الدردشة');
+  ok(/^1\s?000$/.test((await P.textContent('#taiF .tokpill [data-tokbal]')).replace(/ /g, ' ')), 'الرصيد في شريط الدردشة');
   let f0 = FN.length;
   await P.fill('#taiQ', 'ما هي مُدَّة فترة الاختبار بالنسبة للأطر في مدونة الشغل؟'); await P.click('[data-tsend]');
   await P.waitForSelector('.tm.a[data-m] .tsec.lib', { timeout: 15000 });
@@ -241,7 +204,7 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await until(P, () => !!document.querySelector('.tm.a[data-m] .tkcost'));
   const cost1 = await P.evaluate(() => TAI.msgs[TAI.msgs.length - 1].c);
   const b1 = bal(uidP);
-  ok(cost1 > 0 && b1 === 2100 - cost1 && new RegExp('ai:chat:-' + cost1 + ':server').test(ledger(uidP)), `الخصم بعد الجواب بقدر طوله (${cost1} توكن) مسجلاً في الخادم`);
+  ok(cost1 > 0 && b1 === 1000 - cost1 && new RegExp('ai:chat:-' + cost1 + ':server').test(ledger(uidP)), `الخصم بعد الجواب بقدر طوله (${cost1} توكن) مسجلاً في الخادم`);
   ok(/^\D*−\s?\d+$/.test((await P.textContent('.tm.a[data-m] .tkcost')).trim()) && (await P.textContent('#taiF .tokpill [data-tokbal]')).replace(/ /g, '') === String(b1),
     'كلفة الجواب تحته، والرصيد في الشريط يُحدَّث');
   await sleep(300); await P.screenshot({ path: OUT + '/v88-chat.png' });
@@ -321,7 +284,7 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   ok(await P.evaluate(() => !!document.querySelector('#tools .tool[data-k="notes"]')), 'أداة «ملاحظاتي» في الردهة حين توجد ملاحظات');
   await P.click('#openMore');
   const more = await P.$$eval('.sheet .li', x => x.map(b => b.dataset.k + ':' + b.innerText.replace(/\s+/g, ' ').trim()));
-  ok(more.some(x => /^tok:عروض التوكن/.test(x)) && more.some(x => /^notes:ملاحظاتي/.test(x)), '«المزيد»: «عروض التوكن» برصيده، و«ملاحظاتي»');
+  ok(more.some(x => /^tok:رصيد التوكن/.test(x)) && more.some(x => /^notes:ملاحظاتي/.test(x)), '«المزيد»: «رصيد التوكن» برصيده، و«ملاحظاتي»');
   await P.click('.sheet .li[data-k="notes"]');
   await P.waitForSelector('#anv .anote', { timeout: 5000 });
   ok(await P.$$eval('#anv .anote', x => x.length) === 2 && /من TAHIRO AI \(2\)/.test(await P.textContent('#anv')), 'شاشة «ملاحظاتي»: ملاحظتا TAHIRO AI');
@@ -332,30 +295,26 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   ok(await P.evaluate(() => S.p.aiNotes.length) === 1, 'حذف ملاحظة');
   await closeSheets(P);
 
-  // ===== نفاد الرصيد: نافذة تقول ذلك، ومنها إلى مسار المكافآت =====
+  // ===== نفاد الرصيد في الويب: «نفد رصيدك» وما يحتاجه الطلب وموعد الهدية التالية، ولا زر إعلان =====
   sql(`update qt_tok_wallet set bal = 4 where uid = '${uidP}'`);
   await P.click('#tfab');
   await P.waitForSelector('.sheet.tai #taiQ', { timeout: 5000 });
   await P.fill('#taiQ', 'ما الفرق بين الإقالة والاستقالة في مدونة الشغل؟'); await P.click('[data-tsend]');
   await P.waitForSelector('.sheet.tkout', { timeout: 12000 });
-  const empty = await P.evaluate(() => document.querySelector('.sheet.tkout').innerText);
-  ok(/نفد رصيدك/.test(empty) && /يحتاج هذا الطلب نحو \d+ توكن، ورصيدك 4/.test(empty) && /معلومة قانونية/.test(empty), 'نفاد الرصيد: «نفد رصيدك» وما يحتاجه الطلب');
-  ok(await P.$$eval('.tm.err [data-tokopen]', x => x.length) === 1 && bal(uidP) === 4, 'وفي الدردشة زر «احصل على توكن»، ولا خصم');
-  await sleep(200); await P.screenshot({ path: OUT + '/v88-empty.png' });
-  await P.click('.sheet.tkout [data-go]');
-  await P.waitForSelector('.sheet.tokp .tkst.next', { timeout: 6000 });
-  ok(await P.evaluate(() => !document.querySelector('.sheet.tkout') && !!document.querySelector('.sheet.tokp')), 'ومنها إلى مسار المكافآت');
+  const empty = await P.evaluate(() => ({ t: document.querySelector('.sheet.tkout').innerText.replace(/ /g, ' '), go: !!document.querySelector('.sheet.tkout [data-go]') }));
+  ok(/نفد رصيدك/.test(empty.t) && /يحتاج هذا الطلب نحو \d+ توكن، ورصيدك 4/.test(empty.t) && /هديتك التالية \(1\s?000 توكن\) بعد (23|24):\d\d:\d\d/.test(empty.t)
+     && /حين تصلك هديتك التالية/.test(empty.t) && !empty.go && !/إعلان|معلومة قانونية/.test(empty.t), 'نفاد الرصيد في الويب: «نفد رصيدك»، وما يحتاجه الطلب، وموعد الهدية التالية، ولا زر إعلان');
+  ok(await P.$$eval('.tm.err [data-tokopen]', x => x.length === 1 && /رصيد التوكن/.test(x[0].textContent)) && bal(uidP) === 4, 'وفي الدردشة زر «رصيد التوكن»، ولا خصم');
+  await sleep(200); await P.screenshot({ path: OUT + '/v89-empty-web.png' });
   await closeSheets(P);
-  // محطات اليوم كلها: المسار يقول ذلك، والنافذة لا تعرض زراً لا ينفع
-  sql(`update qt_tok_path set n = 5, last_at = now() - interval '1 minute' where uid = '${uidP}'`);
-  await P.evaluate(() => tokSync(true));
-  await P.evaluate(() => { TOK.emptyAt = 0; tokDepleted({ bal: 4, need: 30 }); });
-  const done = await P.evaluate(() => ({ t: document.querySelector('.sheet.tkout').innerText, go: !!document.querySelector('.sheet.tkout [data-go]'), ready: document.querySelector('#tokfab').classList.contains('ready') }));
-  ok(/أنهيت محطات اليوم، وتتجدد بعد/.test(done.t) && !done.go && !done.ready, 'محطات اليوم كلها: «أنهيت محطات اليوم» وموعد التجدد، ولا نقطة على الشارة');
-  await closeSheets(P);
-  await P.evaluate(() => openPath({}));
-  await P.waitForSelector('.sheet.tokp .tkst.done', { timeout: 6000 });
-  ok(await P.$$eval('.tkst.done', x => x.length) === 5 && /أنهيت محطات اليوم/.test(await P.textContent('.tokp [data-day]')), 'المسار: المحطات الخمس «تمّت»');
+  // ===== هدية اليوم: مرّت 24 ساعة والتطبيق مفتوح — قراءة المحفظة تمنحها في الخادم، ثم إشعارها (دون مضاعفة في الويب) =====
+  sql(`update qt_tok_wallet set gift_at = now() - interval '24 hours 1 minute' where uid = '${uidP}'`);
+  await P.evaluate(() => { TOK.w.nextAt = Date.now() - 1000; TOK.syncAt = 0; return tokSync(true).then(tokGiftSoon); });
+  await P.waitForSelector('.sheet.tkpop', { timeout: 15000 }); await sleep(1300);
+  const day1 = await P.evaluate(() => ({ t: document.querySelector('.tkpop').innerText, x2: !!document.querySelector('.tkpop [data-x2]') }));
+  ok(/هدية اليوم/.test(day1.t) && /مرّت 24 ساعة/.test(day1.t) && !/هدية الترحيب/.test(day1.t) && !day1.x2 && bal(uidP) === 1004
+     && sql(`select count(*) from qt_tok_ledger where uid = '${uidP}' and why = 'gift'`) === '2', 'بعد 24 ساعة: «هدية اليوم» 1000 توكن (الرصيد 1004)، مسجلة في الخادم');
+  await sleep(200); await P.screenshot({ path: OUT + '/v89-day-web.png' });
   await closeSheets(P);
   // لا إشعار هدية ثانٍ بعد إعادة الفتح
   await P.reload(); await P.waitForSelector('#alias'); await P.click('#enter');
@@ -381,22 +340,48 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await A.waitForSelector('.sheet .code', { timeout: 15000 }); await A.click('#rcx');
   await A.waitForSelector('.sheet.tkpop [data-x2]', { timeout: 12000 });
   const uidA = await A.evaluate(() => CS.uid);
-  ok(/شاهد وضاعف/.test(await A.textContent('.tkpop [data-x2]')) && /شاهد إعلاناً قصيراً/.test(await A.textContent('.tkpop')), 'في أندرويد: «شاهد وضاعف» بإعلان مكافأة');
+  ok(/شاهد وضاعف/.test(await A.textContent('.tkpop [data-x2]')) && /ضاعف هديتك/.test(await A.textContent('.tkpop')) && /شاهد إعلاناً قصيراً حتى آخره/.test(await A.textContent('.tkpop'))
+     && !!(await A.$('.tkpop .tkx2 img[src*="tok-s5"]')), 'في أندرويد: «ضاعف هديتك» و«شاهد وضاعف» بإعلان مكافأة');
+  await sleep(200); await A.screenshot({ path: OUT + '/v88-gift.png' });
   await A.click('.tkpop [data-x2]');
   const dA = await toastWait(A, /تضاعفت هديتك/, 20000);
   const pr0 = await A.evaluate(() => window.__ad.calls.filter(c => c[0] === 'prepareReward').map(c => c[1]));
   ok(/تضاعفت هديتك/.test(dA) && bal(uidA) === 2000, 'المضاعفة بإعلان المكافأة: 2000 توكن');
   ok(pr0.length === 1 && pr0[0].adId === 'ca-app-pub-3940256099942544/5224354917' && pr0[0].isTesting === true && pr0[0].ssv && pr0[0].ssv.userId === uidA && pr0[0].ssv.customData === 'tok:d',
     'الإعلان التجريبي في النسخة غير الموقَّعة، ومعه التحقق الموقَّع: معرّف المستخدم وtok:d');
-  await A.waitForSelector('#tokfab:not(.hidden)', { timeout: 6000 });
+  ok(!(await A.evaluate(() => TOK.w.dbl)), 'ولا مضاعفة ثانية للهدية نفسها');
+  // الشارة العائمة في الردهة (حيث الإعلانات وحدها)، والمسار
+  await A.waitForSelector('#tokfab:not(.hidden)', { timeout: 6000 }); await sleep(800);       // بعد حركة الظهور
+  const fab = await A.evaluate(() => { const r = document.querySelector('#tokfab').getBoundingClientRect(), f = document.querySelector('#tfab .tfo').getBoundingClientRect();
+    return { right: innerWidth - r.right, b: innerHeight - r.bottom, w: parseFloat(getComputedStyle(document.querySelector('#tokfab')).width), img: !!document.querySelector('#tokfab img[src*="tok-badge"]'), ready: document.querySelector('#tokfab').classList.contains('ready'),
+             label: document.querySelector('#tokfab').getAttribute('aria-label'), apart: r.left > f.right }; });
+  ok(fab.b < 160 && fab.right < 30 && fab.w >= 60 && fab.img && fab.ready && fab.label === 'عروض التوكن' && fab.apart,
+    'شارة «عروض التوكن» أسفل اليمين مقابل فقاعة TAHIRO AI (فوق الشريط الإعلاني)، بنقطة محطة متاحة ' + JSON.stringify(fab));
+  await sleep(300); await A.screenshot({ path: OUT + '/v88-lobby.png' });
   await A.click('#tokfab');
   await A.waitForSelector('.sheet.tokp .tkst.next', { timeout: 8000 });
-  ok(/شاهد إعلاناً قصيراً عند كل محطة/.test(await A.textContent('.tokp [data-sub]')), 'وصف المسار في أندرويد: إعلان عند كل محطة');
+  const path0 = await A.evaluate(() => ({ st: [...document.querySelectorAll('.tkst')].map(b => b.className.replace('tkst ', '')), bal: document.querySelector('.tkbal [data-tokbal]').textContent,
+    imgs: [...document.querySelectorAll('.tkst img')].map(i => i.getAttribute('src')), bg: getComputedStyle(document.querySelector('.tkmap')).backgroundImage,
+    sub: document.querySelector('.tokp [data-sub]').textContent, day: document.querySelector('.tokp [data-day]').textContent, next: document.querySelector('.tokp [data-next]').textContent,
+    pos: [...document.querySelectorAll('.tkst')].map(b => [b.style.left, b.style.top]) }));
+  ok(path0.st.join() === 'next,lock,lock,lock,lock' && /^2\s?000$/.test(path0.bal.replace(/ /g, ' ')), 'المسار: خمس محطات، الأولى متاحة والبقية مقفلة، والرصيد 2000');
+  ok(path0.imgs.join() === 'img/tok-s1.webp,img/tok-s2.webp,img/tok-s3.webp,img/tok-s4.webp,img/tok-s5.webp' && /tok-path\.webp/.test(path0.bg),
+    'صورة المسار المنعرج، وفي كل محطة أيقونتها الدائرية (100 ثم 250 ثم 450 ثم 700 ثم 1000)');
+  ok(path0.pos[0][1] === '91.1%' && path0.pos[4][1] === '28.6%', 'المحطات في مواضعها من الصورة (من الأسفل إلى الأعلى)');
+  ok(/شاهد إعلاناً قصيراً عند كل محطة/.test(path0.sub) && /ربحت اليوم 0 من 2\s?500 توكن/.test(path0.day.replace(/ /g, ' ')) && /تتجدد المحطات بعد/.test(path0.day)
+     && /هديتك التالية/.test(path0.next), 'وصف المسار في أندرويد: إعلان عند كل محطة، وما رُبح اليوم، وموعد التجدد، وموعد الهدية التالية');
+  await A.click('.tkst[data-st="3"]', { force: true });
+  ok(/تُفتح بعد المحطة 2/.test(await toastText(A)), 'محطة مقفلة: لا تُفتح قبل سابقتها');
   await A.click('.tkst[data-st=\"1\"]', { force: true });
   const gA = await toastWait(A, /حصلت على 100 توكن/, 12000);
   const pr1 = await A.evaluate(() => window.__ad.calls.filter(c => c[0] === 'prepareReward').map(c => c[1]).pop());
   const dayA = await A.evaluate(() => TOK.w.path.day.replace(/-/g, ''));
   ok(/حصلت على 100 توكن/.test(gA) && bal(uidA) === 2100 && pr1.ssv.customData === 'tok:p:1:' + dayA && pr1.ssv.userId === uidA, 'المحطة الأولى بإعلان، ومعه tok:p:1:يوم المحطة للتحقق الموقَّع');
+  await until(A, () => document.querySelector('.tkst[data-st="1"]').classList.contains('done'));
+  const path1 = await A.evaluate(() => [...document.querySelectorAll('.tkst')].map(b => b.className.replace(/tkst |pop/g, '').trim() + ':' + b.querySelector('.tkb').textContent));
+  ok(path1[0] === 'done:✓' && /^wait:\d+$/.test(path1[1]), 'المحطة الأولى «تمّت»، والثانية تنتظر الفاصل بعدّ تنازلي ' + path1.slice(0, 2).join(' '));
+  await A.click('.tkst[data-st="2"]', { force: true });
+  ok(/تُفتح بعد \d+ ث/.test(await toastText(A)), 'لا تُفتح المحطة التالية قبل الفاصل');
   await sleep(300); await A.screenshot({ path: OUT + '/v88-path-android.png' });
   // التحقق الموقَّع يصل الخادم وحده (التطبيق مغلق مثلاً): المحطة الثانية تُمنح من خادم AdMob، والتطبيق يراها
   sql(`set role service_role; select qt_tok_ssv('${uidA}', 'path', 2, null, 'admob-tx-1');`);
@@ -404,32 +389,69 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await until(A, () => document.querySelector('.tkst[data-st="2"]').classList.contains('done'));
   ok(await A.evaluate(() => document.querySelector('.tkst[data-st="2"]').classList.contains('done')) && bal(uidA) === 2350 && /ad2:250:ssv/.test(ledger(uidA)),
     'المحطة الثانية من التحقق الموقَّع وحده: تظهر «تمّت» والرصيد 2350');
-  // لا إعلان متاح مرتين: البديل معلومة قانونية
+  // لا إعلان متاح (مرتين): يُقال ذلك ولا مكافأة دون إعلان، ولا شيء مكانه؛ ثم إعلان متاح فالمحطة الثالثة
   sql(`update qt_tok_path set last_at = now() - interval '25 seconds' where uid = '${uidA}'`);
-  await A.evaluate(() => { tokSync(true); window.__ad.nofill = 2; TOK.cardMs = 1200; });
+  await A.evaluate(() => { tokSync(true); window.__ad.nofill = 2; });
   await until(A, () => document.querySelector('.tkst[data-st="3"]').classList.contains('next'));
+  for (const k of [1, 2]) {
+    await A.click('.tkst[data-st=\"3\"]', { force: true });
+    const nf = await toastWait(A, /لا إعلان متاح/, 8000);
+    await sleep(400);
+    ok(/لا إعلان متاح الآن/.test(nf) && await A.$$eval('.sheet', x => x.length) === 1 && bal(uidA) === 2350
+       && await A.evaluate(() => document.querySelector('.tkst[data-st="3"]').classList.contains('next')), `لا إعلان متاح (المرة ${k}): «حاول بعد قليل»، ولا مكافأة ولا بديل عنها`);
+    await A.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
+  }
   await A.click('.tkst[data-st=\"3\"]', { force: true });
-  ok(/لا إعلان متاح الآن/.test(await toastWait(A, /لا إعلان متاح/, 8000)) && !(await A.$('.sheet.tkcard')), 'لا إعلان: «حاول بعد قليل» أول مرة');
-  await sleep(300);
-  await A.click('.tkst[data-st=\"3\"]', { force: true });
-  await A.waitForSelector('.sheet.tkcard', { timeout: 8000 });
-  ok(true, 'ومرة ثانية: معلومة قانونية مكان الإعلان');
-  await A.waitForFunction(() => { const b = document.querySelector('.tkcard [data-go]'); return b && !b.disabled; }, null, { timeout: 6000 });
-  await A.click('.tkcard [data-go]');
   const g3 = await toastWait(A, /حصلت على 450 توكن/, 12000);
-  ok(/حصلت على 450 توكن/.test(g3) && bal(uidA) === 2800, 'المحطة الثالثة: +450');
+  ok(/حصلت على 450 توكن/.test(g3) && bal(uidA) === 2800, 'ثم إعلان متاح: المحطة الثالثة +450');
   // إعلان أُغلق قبل آخره: لا مكافأة
   sql(`update qt_tok_path set last_at = now() - interval '25 seconds' where uid = '${uidA}'`);
-  await A.evaluate(() => { tokSync(true); TOK.nofill = 0; window.__ad.finish = false; });
+  await A.evaluate(() => { tokSync(true); window.__ad.finish = false; });
   await until(A, () => document.querySelector('.tkst[data-st="4"]').classList.contains('next'));
   await A.click('.tkst[data-st=\"4\"]', { force: true });
   ok(/لم يكتمل الإعلان/.test(await toastWait(A, /لم يكتمل/, 8000)) && bal(uidA) === 2800, 'إعلان أُغلق قبل آخره: لا مكافأة');
+  await A.evaluate(() => { window.__ad.finish = true; });
+  await A.evaluate(() => { document.querySelector('.tkhist').open = true; });
+  const histA = await A.$$eval('.tkhist .tkrow', x => x.map(r => r.innerText.replace(/\s+/g, ' ')));
+  ok(histA.length === 5 && /المحطة 3/.test(histA[0]) && /مضاعفة الهدية/.test(histA[3]) && /هدية الدخول/.test(histA[4]), 'آخر الحركات: المحطات، ومضاعفة الهدية، وهدية الدخول ' + JSON.stringify(histA));
   ok(await noProvider(A), 'لا اسم نموذج ولا مزوّد في الواجهة');
+  await closeSheets(A);
+  // نفاد الرصيد في أندرويد: موعد الهدية التالية، وزر الإعلان إلى المسار ما بقيت محطة
+  await A.evaluate(() => { TOK.emptyAt = 0; tokDepleted({ bal: 3, need: 30, next_gift: 3600 }); });
+  const emA = await A.evaluate(() => ({ t: document.querySelector('.sheet.tkout').innerText.replace(/ /g, ' '), go: (document.querySelector('.sheet.tkout [data-go]') || {}).textContent || '' }));
+  ok(/هديتك التالية \(1\s?000 توكن\) بعد (1:00:00|59:5\d)/.test(emA.t) && /شاهد إعلاناً قصيراً حتى آخره/.test(emA.t) && /شاهد الإعلان مقابل توكن/.test(emA.go), 'نفاد الرصيد في أندرويد: موعد الهدية التالية، وزر «شاهد الإعلان مقابل توكن» ' + JSON.stringify(emA));
+  await sleep(200); await A.screenshot({ path: OUT + '/v88-empty.png' });
+  await A.click('.sheet.tkout [data-go]');
+  await A.waitForSelector('.sheet.tokp .tkst.next', { timeout: 6000 });
+  ok(await A.evaluate(() => !document.querySelector('.sheet.tkout') && !!document.querySelector('.sheet.tokp')), 'ومنها إلى مسار المكافآت');
+  await closeSheets(A);
+  // محطات اليوم كلها: المسار يقول ذلك، والنافذة لا تعرض زراً لا ينفع، ولا نقطة على الشارة
+  sql(`update qt_tok_path set n = 5, last_at = now() - interval '1 minute' where uid = '${uidA}'`);
+  await A.evaluate(() => tokSync(true));
+  await A.evaluate(() => { TOK.emptyAt = 0; tokDepleted({ bal: 4, need: 30 }); });
+  const doneA = await A.evaluate(() => ({ t: document.querySelector('.sheet.tkout').innerText, go: !!document.querySelector('.sheet.tkout [data-go]'), ready: document.querySelector('#tokfab').classList.contains('ready') }));
+  ok(/أنهيت محطات اليوم، وتتجدد بعد/.test(doneA.t) && !doneA.go && !doneA.ready, 'محطات اليوم كلها: «أنهيت محطات اليوم» وموعد التجدد، ولا نقطة على الشارة');
+  await closeSheets(A);
+  await A.evaluate(() => openPath({}));
+  await A.waitForSelector('.sheet.tokp .tkst.done', { timeout: 6000 });
+  ok(await A.$$eval('.tkst.done', x => x.length) === 5 && /أنهيت محطات اليوم/.test(await A.textContent('.tokp [data-day]')), 'المسار: المحطات الخمس «تمّت»');
+  await closeSheets(A);
+  // هدية اليوم في أندرويد: تُضاعَف هي أيضاً بإعلان (كل هدية مرة واحدة)
+  sql(`update qt_tok_wallet set gift_at = now() - interval '24 hours 1 minute' where uid = '${uidA}'`);
+  const b0A = bal(uidA);
+  await A.evaluate(() => { TOK.w.nextAt = Date.now() - 1000; TOK.syncAt = 0; return tokSync(true).then(tokGiftSoon); });
+  await A.waitForSelector('.sheet.tkpop [data-x2]', { timeout: 15000 });
+  ok(/هدية اليوم/.test(await A.textContent('.tkpop')) && bal(uidA) === b0A + 1000, 'بعد 24 ساعة: «هدية اليوم» 1000 توكن، ومعها «شاهد وضاعف»');
+  await sleep(1300); await A.screenshot({ path: OUT + '/v89-day-android.png' });
+  await A.click('.tkpop [data-x2]');
+  const dA2 = await toastWait(A, /تضاعفت هديتك/, 20000);
+  const prD = await A.evaluate(() => window.__ad.calls.filter(c => c[0] === 'prepareReward').map(c => c[1]).pop());
+  ok(/تضاعفت هديتك/.test(dA2) && bal(uidA) === b0A + 2000 && prD.ssv.customData === 'tok:d', 'وهدية اليوم تضاعفت بإعلان: +2000 في يومها');
   await closeSheets(A);
 
   // ===== أرقام المؤلف =====
   const st = JSON.parse(sql(`select qt_ai_stats(current_date)`));
-  ok(st.tok.gifts >= 2 && st.tok.doubles >= 2 && st.tok.ads >= 4 && st.tok.ssv >= 1 && st.tok.spent > 0, 'أرقام المؤلف: الهدايا والمضاعفات والمحطات والتحقق الموقَّع والإنفاق ' + JSON.stringify(st.tok));
+  ok(st.tok.gifts >= 4 && st.tok.doubles >= 2 && st.tok.ads >= 3 && st.tok.ssv >= 1 && st.tok.spent > 0, 'أرقام المؤلف: الهدايا (الترحيب واليوم) والمضاعفات والمحطات والتحقق الموقَّع والإنفاق ' + JSON.stringify(st.tok));
 
   await browser.close();
   console.log(errs.length ? `\n${errs.length} أخطاء:\n` + errs.join('\n') : '\nلا أخطاء');

@@ -12,6 +12,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const ABLY_KEY = Deno.env.get("ABLY_ROOT_KEY") ?? "";
 const ADMIN = Deno.env.get("QT_ADMIN_SECRET") ?? "";
 const CHANNEL = "qt:pulse";
+// معرّف ثابت للخادم (v8.9): إن كانت قاعدة القناة في لوحة Ably تشترط «عميلاً معرَّفاً» (Identified) رُفض البث بلا معرّف
+// (الخطأ 40161). مع المفتاح الجذر (Basic) يُعرَّف الطلب بترويسة X-Ably-ClientId (بترميز base64)، والرسالة بالمعرّف نفسه.
+const ABLY_CLIENT = "qt-server";
 
 // مفتاح الخادم: القديم (service_role) إن بقي مفعلاً، وإلا المفتاح السري الجديد (sb_secret_…)
 function serverKey(): string {
@@ -54,8 +57,8 @@ function sameSecret(a: string, b: string) {
 async function publish(name: string, data: unknown) {
   const r = await fetch(`https://rest.ably.io/channels/${encodeURIComponent(CHANNEL)}/messages`, {
     method: "POST",
-    headers: { Authorization: "Basic " + btoa(ABLY_KEY), "Content-Type": "application/json" },
-    body: JSON.stringify({ name, data }),
+    headers: { Authorization: "Basic " + btoa(ABLY_KEY), "Content-Type": "application/json", "X-Ably-ClientId": btoa(ABLY_CLIENT) },
+    body: JSON.stringify({ name, data, clientId: ABLY_CLIENT }),
   });
   if (!r.ok) throw new Error(`ably ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }

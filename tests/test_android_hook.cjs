@@ -2,7 +2,8 @@
 // =========================================================================
 // قانون تاهيرو — اختبار خطاف أندرويد (scripts/qt-android-hook.cjs) على هيكل مشروع Capacitor 8 مصغّر، دون Gradle ولا شبكة:
 //   • Google Play: AdMob (المعرّف وإذن AD_ID والإحصاءات بموافقة) + كتلة وساطة Unity Ads وPangle بإصداراتها، وحارس Next-Gen،
-//     والإطفاء الطارئ QT_MEDIATION=off
+//     والإطفاء الطارئ QT_MEDIATION=off، وإطفاء Pangle وحده QT_PANGLE=off (v8.9)، ومستودع Pangle مقصور على حزم Pangle
+//     وتثبيت نطاقات النسخة الواحدة ([x]) لحزم الشبكات (v8.9: سبب سقوط بناء gms في v8.8)
 //   • AppGallery (هواوي): لا google-services ولا AdMob ولا Firebase ولا AD_ID، وUnity Ads مباشرة، وUnityAdsPlugin.java
 //     بحزمة MainActivity ومسجَّل قبل super.onCreate (في قالبي MainActivity: بـ onCreate وفارغاً)
 //   • التكرار لا يغيّر شيئاً، والتبديل بين النسختين في المجلد نفسه لا يترك أثراً للأخرى، وتعارض المتجر مع native.js يوقف البناء
@@ -149,7 +150,7 @@ function web(R, store) {
 }
 function hook(R, env = {}) {
   const e = { ...process.env, CAPACITOR_ROOT_DIR: R, CAPACITOR_PLATFORM_NAME: 'android' };
-  delete e.QT_STORE; delete e.QT_MEDIATION;
+  delete e.QT_STORE; delete e.QT_MEDIATION; delete e.QT_PANGLE;
   const r = spawnSync(process.execPath, [HOOK], { env: { ...e, ...env }, encoding: 'utf8' });
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
@@ -177,9 +178,21 @@ ok(!/STORAGE/.test(man), 'Google Play: أذونات التخزين لا تُمس
 for (const dep of ['com.google.android.gms:play-services-ads:25.5.0', 'com.unity3d.ads:unity-ads:4.22.0',
                    'com.google.ads.mediation:unity:4.22.0.0', 'com.google.ads.mediation:pangle:8.4.0.5.0'])
   ok(g.includes(`implementation '${dep}'`), 'Google Play: تبعية الوساطة ' + dep);
-ok(g.includes("maven { url = 'https://artifact.bytedance.com/repository/pangle/' }"), 'Google Play: مستودع Pangle');
-ok(/configurations\.configureEach \{\s*exclude group: 'com\.google\.android\.libraries\.ads\.mobile\.sdk', module: 'ads-mobile-sdk'\s*\}/.test(g),
+// مستودع Pangle مقصور على حزم Pangle: لا يُسأل عن حزم Google ولا Unity (سرد نسخها فيه أسقط بناء v8.8)
+const repoM = /maven \{\s*url = 'https:\/\/artifact\.bytedance\.com\/repository\/pangle\/'\s*content \{ includeGroupByRegex '([^']+)' \}\s*\}/.exec(g);
+ok(!!repoM, 'Google Play: مستودع Pangle ومعه تصفية المحتوى');
+if (repoM) {
+  const re = new RegExp('^(?:' + repoM[1] + ')$');   // includeGroupByRegex في Gradle مطابقة كاملة
+  ok(['com.pangle.global', 'com.pangle', 'com.bytedance.sdk'].every(x => re.test(x))
+     && !['com.google.android.gms', 'com.google.ads.mediation', 'com.unity3d.ads', 'androidx.core', 'com.pangleglobal', 'org.com.pangle']
+       .some(x => re.test(x)), 'Google Play: التصفية تقبل حزم Pangle وحدها: ' + repoM[1]);
+}
+ok(count(g, 'artifact.bytedance.com') === 1, 'Google Play: مستودع Pangle معلَن مرة واحدة');
+ok(/configurations\.configureEach \{\s*exclude group: 'com\.google\.android\.libraries\.ads\.mobile\.sdk', module: 'ads-mobile-sdk'/.test(g),
    'Google Play: استبعاد حزمة Next-Gen كما في وثائق Google');
+ok(/resolutionStrategy\.eachDependency \{ d ->[\s\S]*?d\.requested\.group in \['com\.unity3d\.ads', 'com\.pangle\.global'\][\s\S]*?v\.startsWith\('\['\) && v\.endsWith\('\]'\) && !v\.contains\(','\)[\s\S]*?d\.useVersion\(v\.substring\(1, v\.length\(\) - 1\)\.trim\(\)\)/.test(g),
+   'Google Play: نطاق النسخة الواحدة لحزمتي Unity وPangle يُطلب نسخةً ثابتة (لا سرد للنسخ)');
+ok(!/\$\{|undefined/.test(g), 'Google Play: لا قالب JS غير مُستبدل في build.gradle');
 ok(count(g, '// QT-MEDIATION:BEGIN') === 1 && count(g, '// QT-MEDIATION:END') === 1 && !g.includes('QT-UNITY-DIRECT'),
    'Google Play: كتلة وساطة واحدة ولا Unity مباشر');
 ok(count(g, '// QT-ANDROID-HOOK') === 1 && g.indexOf('// QT-ANDROID-HOOK') < g.indexOf('// QT-MEDIATION:BEGIN')
@@ -193,6 +206,21 @@ ok(r.code === 0 && snap(R) === before, 'Google Play: تشغيل ثانٍ لا ي
 R = project(); r = hook(R, { QT_MEDIATION: 'off' }); g = read(R, 'build.gradle');
 ok(r.code === 0 && !g.includes('QT-MEDIATION') && !g.includes('unity') && !g.includes('pangle')
    && read(R, 'src', 'main', 'AndroidManifest.xml').includes(CLOUD.admob.app), 'QT_MEDIATION=off: AdMob وحده دون كتلة الوساطة');
+
+// إطفاء Pangle وحده (v8.9): تبقى وساطة Unity Ads، ولا مستودع Pangle ولا محوّله؛ والعودة في المجلد نفسه تعيده كما كان
+R = project(); r = hook(R, { QT_PANGLE: 'off' }); g = read(R, 'build.gradle');
+const medBlock = (g.split('// QT-MEDIATION:BEGIN')[1] || '').split('// QT-MEDIATION:END')[0];
+ok(r.code === 0 && count(g, '// QT-MEDIATION:BEGIN') === 1 && !/\brepositories \{/.test(medBlock) && g.includes("implementation 'com.google.ads.mediation:unity:4.22.0.0'")
+   && g.includes("implementation 'com.unity3d.ads:unity-ads:4.22.0'") && g.includes("implementation 'com.google.android.gms:play-services-ads:25.5.0'")
+   && !g.includes('com.google.ads.mediation:pangle') && !g.includes('bytedance')
+   && /ads-mobile-sdk/.test(g) && /QT_PANGLE=off/.test(r.out), 'QT_PANGLE=off: وساطة Unity Ads وحدها، دون مستودع Pangle ولا محوّله\n' + r.out);
+before = snap(R); r = hook(R, { QT_PANGLE: 'off' });
+ok(r.code === 0 && snap(R) === before, 'QT_PANGLE=off: تشغيل ثانٍ لا يغيّر شيئاً');
+r = hook(R); g = read(R, 'build.gradle');
+ok(r.code === 0 && count(g, '// QT-MEDIATION:BEGIN') === 1 && g.includes("implementation 'com.google.ads.mediation:pangle:8.4.0.5.0'")
+   && count(g, 'artifact.bytedance.com') === 1, 'إعادة Pangle في المجلد نفسه: كتلة واحدة بمستودعه ومحوّله');
+R = project(); r = hook(R, { QT_PANGLE: 'off', QT_MEDIATION: 'off' }); g = read(R, 'build.gradle');
+ok(r.code === 0 && !g.includes('QT-MEDIATION') && !g.includes('unity'), 'QT_MEDIATION=off يغلب: AdMob وحده');
 
 // حارس Next-Gen: إضافة AdMob لا تبني على play-services-ads ← يتوقف البناء (ولا يُستبعد ما تحتاجه الإضافة)
 R = project({ admob: ADMOB_NEXTGEN }); r = hook(R);

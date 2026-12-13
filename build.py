@@ -537,6 +537,18 @@ TOKDIR = ROOT / "resources" / "tok"
 # صور محفظة التوكن (v8.8): مسار المكافآت، وأيقونات محطاته الخمس، وشارة «عروض التوكن» — WebP صغيرة تُلتزم في المستودع
 TOK_IMGS = (("path", "path.webp"), ("s1", "s1.webp"), ("s2", "s2.webp"), ("s3", "s3.webp"), ("s4", "s4.webp"),
             ("s5", "s5.webp"), ("badge", "badge.webp"))
+# أغلفة الفروع (v8.9): كتاب لكل فرع (tools/make-books.py)، واسم الفرع يُكتب عليه في التطبيق؛ والمفتاح في IMG «bk:<الفرع>»
+BOOKDIR = ROOT / "resources" / "books"
+# أيقونات الواجهة الصغيرة (v8.9): رسوم المؤلف المصغّرة للأدوات والقوائم (tools/make-icons.py)؛ والمفتاح في IMG «ic:<الاسم>»
+ICONDIR = ROOT / "resources" / "icons"
+
+
+def img_files():
+    """كل صور التطبيق: (المفتاح في IMG، الملف المصدر، اسمه في img/)"""
+    out = [(k, TOKDIR / name, f"tok-{name}") for k, name in TOK_IMGS]
+    out += [(f"bk:{f.stem}", f, f"book-{f.name}") for f in sorted(BOOKDIR.glob("*.webp"))]
+    out += [(f"ic:{f.stem}", f, f"ic-{f.name}") for f in sorted(ICONDIR.glob("*.webp"))]
+    return out
 
 
 def img_map(inline=False):
@@ -544,20 +556,18 @@ def img_map(inline=False):
     للنسخة ذات الملف الواحد. صورة ناقصة تُترك، فيرسم التطبيق بديلها بالألوان."""
     import base64
     m = {}
-    for k, name in TOK_IMGS:
-        f = TOKDIR / name
+    for k, f, name in img_files():
         if f.exists():
-            m[k] = ("data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()) if inline else f"img/tok-{name}"
+            m[k] = ("data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()) if inline else f"img/{name}"
     return m
 
 
 def img_sig():
     import hashlib
     h = hashlib.sha1()
-    for _, name in TOK_IMGS:
-        f = TOKDIR / name
+    for _, f, name in img_files():
         if f.exists():
-            h.update(f.read_bytes())
+            h.update(name.encode() + f.read_bytes())
     return h.hexdigest()[:10]
 
 
@@ -567,10 +577,9 @@ def write_imgs():
     if d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
-    for _, name in TOK_IMGS:
-        f = TOKDIR / name
+    for _, f, name in img_files():
         if f.exists():
-            shutil.copyfile(f, d / f"tok-{name}")
+            shutil.copyfile(f, d / name)
     return sum(1 for _ in d.iterdir())
 
 
@@ -597,6 +606,8 @@ def write_pwa(version):
            [f"./fonts/{n}" for _, n in FONT_FACES if (APP / "fonts" / n).exists()] + \
            (["./lib/index.json"] if (APP / "lib" / "index.json").exists() else []) + \
            (["./img/tok-badge.webp"] if (APP / "img" / "tok-badge.webp").exists() else []) + \
+           sorted(f"./img/{f.name}" for f in (APP / "img").glob("book-*.webp")) + \
+           sorted(f"./img/{f.name}" for f in (APP / "img").glob("ic-*.webp")) + \
            [f"./{i['src']}" for i in icons if i["src"] == "icon-192.png"]     # الأيقونات الكبيرة يجلبها المتصفح عند التثبيت وحده
     # صور مسار المكافآت تُخزَّن عند أول فتح له (لا في التثبيت: لا يحتاجها إلا من يفتحه)
     (APP / "sw.js").write_text(f"""// قانون تاهيرو — عامل الخدمة: يُخزّن القشرة والبنك فيعمل التطبيق دون اتصال.
@@ -894,7 +905,7 @@ def main():
     lib_bytes = write_lib(lib_files) if lib_files else 0
     n_icons = write_pwa(version)
     print(f"\nسجل النصوص في التطبيق: {len(laws)} نصاً، {sum(len(L['a']) for L in laws)} تعديلاً معتبراً، "
-          f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version} · صور محفظة التوكن: {n_imgs}")
+          f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version} · صور التطبيق (المحفظة وأغلفة الفروع والأيقونات): {n_imgs}")
     if lib_files:
         print(f"مكتبة النصوص القانونية في التطبيق: {len(lib_files) - 1} قانوناً في app/lib/ ({lib_bytes / 1048576:.1f} م.ب، تُجلب عند الحاجة)")
     print("الخدمات السحابية: " + ("، ".join(k for k in ("supabase", "pubnub", "ably", "firebase") if cloud and cloud.get(k))

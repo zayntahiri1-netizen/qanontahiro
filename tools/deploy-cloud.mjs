@@ -29,7 +29,10 @@
 //   من لوحتها (Edge Functions ← Secrets): هذه الأداة لا تطلبها ولا تقرأ قيمها ولا تطبعها، بل تعرض أيها موجود بالاسم، ثم تفحص
 //   كل مزوّد حياً بطلب قصير بعد النشر. والسلسلة: Groq ثم Mistral ثم OpenRouter ثم Cloudflare، وGemini أخيراً دائماً.
 //   اختيارية تُمرَّر هنا إن شئت: QT_AI_ORDER (ترتيب الأربعة الأولى، مثل mistral,groq,cloudflare,openrouter) وQT_AI_TTS_ORDER
-//   (gemini,groq) وQT_TOK (off يوقف المحفظة، on يعيدها) ونماذج المسارات QT_AI_<مزوّد>_<LIGHT|STRONG|VISION|STT>
+//   (ترتيب الصوت، مثل mistral,groq,cloudflare؛ وGemini أخيراً دائماً) وQT_TOK (off يوقف المحفظة، on يعيدها) ونماذج المسارات
+//   QT_AI_<مزوّد>_<LIGHT|STRONG|VISION|STT>، ونموذجا الصوت QT_AI_MISTRAL_TTS وQT_AI_CF_TTS
+// v8.9 — القراءة بالصوت بالتوليفة نفسها (Groq ثم Mistral ثم Cloudflare ثم Gemini)، وشرح عملي لأخطاء Ably (40161) وMistral (402)،
+//   وفحص مفتاح Ably العام بصلاحياته الفعلية (استماع لا نشر)، وفحص الدردشة بجواب جديد لا من الذاكرة
 // =========================================================================
 import fs from 'node:fs';
 import os from 'node:os';
@@ -88,6 +91,24 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // الفحوص الحية لا تُسقط النشر إن انقطعت الشبكة: تُبلغ فقط
 const probe = (...a) => call(...a).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
 const short = v => (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 300);
+// رموز أخطاء Ably الشائعة بشرح عملي (v8.9)
+const ablyHint = s => /40161/.test(s) ? 'القناة تشترط «عميلاً معرَّفاً» (قاعدة Identified في Ably). دالة النبض من v8.9 ترسل معرّفاً، فإن بقي الخطأ فالدالة القديمة ما زالت منشورة: أعد النشر.'
+    + ' أو أطفئ القاعدة: لوحة Ably ← تطبيقك ← Settings ← Rules ← القاعدة qt ← Edit ← ألغِ Identified ← Save'
+  : /40160|40300/.test(s) ? 'المفتاح لا يملك صلاحية هذه العملية على qt:pulse (لوحة Ably ← API Keys ← صلاحيات المفتاح)'
+  : /4010[0-9]|4014[0-9]/.test(s) ? 'المفتاح مرفوض أو مُلغى: انسخ المفتاح الحالي من لوحة Ably ← تطبيقك ← API Keys'
+  : /42910|42922/.test(s) ? 'تجاوز حدّ الطلبات في Ably لحظتها (عابر)' : '';
+// تفسير فشل مزوّد في الفحص الحي، بخطوة عملية (v8.9: تفعيل خطة Mistral المجانية)
+const provHint = (p, why) => {
+  const w = String(why || '');
+  if (p === 'mistral' && /\b402\b|subscription/i.test(w))
+    return 'Mistral يطلب تفعيل الخطة المجانية «Experiment» مرة واحدة: console.mistral.ai ← Admin Console ← Subscription ← تبويب Mistral AI Studio'
+      + ' ← Compare plans ← «Experiment for free» ← وافق على الشروط ← Subscribe (يلزمه رقم هاتف مؤكَّد، ولا بطاقة). ثم أعد النشر أو الفحص';
+  if (/^credits:|\b402\b/i.test(w)) return 'رصيد أو اشتراك مطلوب لدى هذا المزوّد: والسلسلة تتخطاه إلى التالي حتى يُفعَّل';
+  if (/^key:|\b40[13]\b|unauthori[sz]ed|invalid api/i.test(w)) return 'المفتاح مرفوض: أنشئ مفتاحاً جديداً من لوحة المزوّد وضعه في أسرار Supabase بالاسم نفسه';
+  if (/\b429\b|^busy:|quota|rate/i.test(w)) return 'حصة مجانية مستنفدة أو ضغط عابر: تتجدد وحدها، والسلسلة تنتقل إلى التالي';
+  if (/\b404\b|^model:/i.test(w)) return `نموذج غير متاح لهذا المفتاح: عيّن ${p === 'gemini' ? 'QT_AI_FAST' : 'QT_AI_' + String(p).toUpperCase() + '_LIGHT'} بنموذج متاح`;
+  return '';
+};
 
 const sqlq = (token, query) => call('POST', API + '/database/query', { token, json: { query } });
 const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
@@ -273,13 +294,13 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   }
   const tord = String(process.env.QT_AI_TTS_ORDER ?? '').trim().toLowerCase();
   if (tord) {
-    if (!tord.split(',').every(p => ['gemini', 'groq'].includes(p.trim()))) fail('QT_AI_TTS_ORDER من gemini وgroq مفصولين بفاصلة');
+    if (!tord.split(',').every(p => ['groq', 'mistral', 'cloudflare', 'gemini'].includes(p.trim()))) fail('QT_AI_TTS_ORDER من groq وmistral وcloudflare مفصولة بفواصل (وGemini أخيراً دائماً)');
     secrets.push({ name: 'QT_AI_TTS_ORDER', value: tord.replace(/\s+/g, '') });
   }
   const tk = String(process.env.QT_TOK ?? '').trim().toLowerCase();
   if (tk) { if (!/^(on|off)$/.test(tk)) fail('QT_TOK إما on أو off'); secrets.push({ name: 'QT_TOK', value: tk }); }
   for (const [n, v] of Object.entries(process.env))
-    if (/^QT_AI_(GROQ|MISTRAL|OPENROUTER|CLOUDFLARE)_(LIGHT|STRONG|VISION|STT|TTS_AR|TTS_EN)$/.test(n) && String(v).trim()) secrets.push({ name: n, value: String(v).trim() });
+    if ((/^QT_AI_(GROQ|MISTRAL|OPENROUTER|CLOUDFLARE)_(LIGHT|STRONG|VISION|STT|TTS_AR|TTS_EN)$/.test(n) || /^QT_AI_(MISTRAL_TTS|CF_TTS)$/.test(n)) && String(v).trim()) secrets.push({ name: n, value: String(v).trim() });
   if (CFG.admob && CFG.admob.rewarded) secrets.push({ name: 'QT_ADS_REWARDED_UNITS', value: CFG.admob.rewarded });
   const se = await call('POST', API + '/secrets', { token, json: secrets });
   if (!se.ok) fail(`تعذّر ضبط الأسرار (${se.status}): ${short(se.data)}`);
@@ -392,7 +413,8 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
                   : `  ✗ دالة النبض: ${st && st.status} ${short(st && st.data)}`);
   const today = new Date().toISOString().slice(0, 10);
   const dl = await probe('POST', URL0 + '/functions/v1/qt-pulse', { json: { type: 'daily', day: today }, headers: pub });
-  say(dl.ok ? '  ✓ البث عبر Ably بمفتاح الجذر من الخادم يعمل' : `  ✗ البث عبر Ably: ${dl.status} ${short(dl.data)} — تحقق من ABLY_ROOT_KEY`);
+  if (dl.ok) say('  ✓ البث عبر Ably بمفتاح الجذر من الخادم يعمل');
+  else { const h = ablyHint(short(dl.data)); say(`  ✗ البث عبر Ably: ${dl.status} ${short(dl.data)}${h ? '\n    ← ' + h : ' — تحقق من ABLY_ROOT_KEY'}`); }
 
   // جلسة مجهولة حقيقية تحاور TAHIRO AI سؤالاً من المكتبة (دون بحث في الإنترنت) وتسمع جملة بالصوت، ثم تُحذف.
   // ترويسة سر المؤلف تُظهر سبب أي خطأ ومسار الطلب (لا يراها إلا من يملك السر)
@@ -414,15 +436,20 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
       // فحص حي لكل مزوّد بنموذجه الخفيف الأول (كلمة واحدة)، بسر المؤلف
       const pr = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'quota', probe: true }, headers: ai });
       const NAMES = { groq: 'Groq', mistral: 'Mistral', openrouter: 'OpenRouter', cloudflare: 'Cloudflare', gemini: 'Gemini' };
-      if (pr.ok && pr.data && Array.isArray(pr.data.probe)) for (const x of pr.data.probe)
+      if (pr.ok && pr.data && Array.isArray(pr.data.probe)) for (const x of pr.data.probe) {
+        const h = x.on && !x.ok ? provHint(x.p, x.why) : '';
         say(!x.on ? `  · ${NAMES[x.p] || x.p}: لا مفتاح في الأسرار (يُتخطّى)`
-          : x.ok ? `  ✓ ${NAMES[x.p] || x.p} يجيب (${x.model}، ${x.ms} م.ث)`
-          : `  ✗ ${NAMES[x.p] || x.p} (${x.model || '-'}): ${String(x.why || '').slice(0, 160)}${/^key|401|403/i.test(String(x.why || '')) ? '\n    ← المفتاح مرفوض: أنشئ مفتاحاً جديداً من لوحة المزوّد وضعه في أسرار Supabase بالاسم نفسه' : /429|busy|quota|rate/i.test(String(x.why || '')) ? '\n    ← حصة مجانية مستنفدة أو ضغط عابر: تتجدد وحدها، والسلسلة تنتقل إلى التالي' : ''}`);
+          : x.ok ? `  ✓ ${NAMES[x.p] || x.p} يجيب (${x.model}، ${x.ms} م.ث)${x.after && x.after.length ? ` — بعد تعذّر ${x.after.map(a => String(a).split(':')[0]).join(' و')} لحظتها (ضغط عابر غالباً)` : ''}`
+          : `  ✗ ${NAMES[x.p] || x.p} (${x.model || '-'}): ${String(x.why || '').slice(0, 160)}${h ? '\n    ← ' + h : ''}`);
+      }
       else say(`  ⚠ تعذّر الفحص الحي للمزوّدين الآن (${pr.status || 'الشبكة'})`);
-      const wy = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'chat', q: 'ما هي فترة الاختبار بالنسبة للأطر في مدونة الشغل؟', web: false }, headers: ai });
+      // fresh: جواب جديد لا من ذاكرة الأسبوع (للمؤلف وحده)، فيُفحص الخادم كما هو الآن
+      const wy = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'chat', q: 'ما هي فترة الاختبار بالنسبة للأطر في مدونة الشغل؟', web: false, fresh: true }, headers: ai });
       const d = wy.ok && wy.data && wy.data.ok && wy.data.data, arts = (d && d.articles) || [];
-      if (d) say(arts.length ? `  ✓ TAHIRO AI أجاب من المكتبة، ومعه نص ${arts.map(a => a.label + ' من ' + a.title).slice(0, 2).join(' و')}`
-                             : '  ⚠ TAHIRO AI أجاب دون نص من المكتبة: تحقق من تحميل المكتبة (الخطوة 5ب)');
+      const nm = arts.map(a => a.label + ' من ' + a.title).slice(0, 2).join(' و');
+      if (d) say(arts.length && !arts.every(a => a.related) ? `  ✓ TAHIRO AI أجاب من المكتبة، ومعه نص ${nm}`
+        : arts.length ? `  ✓ TAHIRO AI أجاب، ومعه أقرب النصوص من المكتبة (${nm}) دون استشهاد صريح برقم مادة`
+        : '  ⚠ TAHIRO AI أجاب دون نص من المكتبة: تحقق من تحميل المكتبة (الخطوة 5ب)');
       else {
         let err = String((wy.data && wy.data.why) || '');
         if (!err) { const lg = await sqlq(token, "select err from public.qt_ai_log order by id desc limit 1"); err = String((lg.ok && Array.isArray(lg.data) && lg.data[0] && lg.data[0].err) || ''); }
@@ -460,10 +487,25 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     ? '  ✓ دالة مكافآت الإعلانات تعمل وترفض التوقيع الباطل'
     : `  ✗ دالة مكافآت الإعلانات: ${ad0.status} ${short(ad0.data)} / ${ad1.status} ${short(ad1.data)}`);
 
-  const ab = await probe('GET', 'https://rest.ably.io/channels/' + encodeURIComponent(CFG.ably.channel || 'qt:pulse'),
-    { headers: { Authorization: 'Basic ' + Buffer.from(CFG.ably.key).toString('base64') } });
-  say(ab.status === 401 ? '  ✗ مفتاح Ably العام (subscribe) مرفوض: راجع config/cloud.json'
-    : ab.status ? '  ✓ مفتاح Ably العام مقبول' : `  ⚠ تعذّر الوصول إلى Ably للفحص (${ab.data})`);
+  // مفتاح الاستماع العام (v8.9): طلب رمز (Token) به يكشف صلاحياته الفعلية دون نشر شيء ولا قراءة القناة.
+  // المطلوب: الاستماع (subscribe) على qt:pulse، ولا نشر (publish): وإلا استطاع أي أحد بث إعلان مزيّف في التطبيق.
+  {
+    const chName = CFG.ably.channel || 'qt:pulse', kName = String(CFG.ably.key).split(':')[0];
+    const tk = await probe('POST', `https://rest.ably.io/keys/${encodeURIComponent(kName)}/requestToken`, {
+      json: { keyName: kName, timestamp: Date.now(), clientId: 'qt-deploy-check' },
+      headers: { Authorization: 'Basic ' + Buffer.from(CFG.ably.key).toString('base64') } });
+    let cap = null;
+    try { cap = tk.ok && tk.data && JSON.parse(tk.data.capability || 'null'); } catch { cap = null; }
+    const ns = chName.includes(':') ? chName.split(':')[0] + ':*' : null;
+    const ops = cap ? [...new Set([chName, ns, '*'].filter(k => k && Array.isArray(cap[k])).flatMap(k => cap[k]))] : [];
+    if (!tk.status) say(`  ⚠ تعذّر الوصول إلى Ably للفحص (${tk.data})`);
+    else if (!tk.ok) { const h = ablyHint(short(tk.data)); say(`  ✗ مفتاح Ably العام مرفوض (${tk.status}): راجع config/cloud.json${h ? '\n    ← ' + h : ''}`); }
+    else if (!cap) say('  ⚠ مفتاح Ably العام مقبول، وتعذّر قراءة صلاحياته');
+    else if (ops.includes('*') || ops.includes('publish'))
+      say(`  ⚠ مفتاح Ably العام يملك النشر على ${chName}: أي أحد يستطيع بث إعلان مزيّف. قيّده: لوحة Ably ← API Keys ← المفتاح العام ← Settings ← subscribe وحدها`);
+    else if (!ops.includes('subscribe')) say(`  ✗ مفتاح Ably العام لا يملك الاستماع (subscribe) على ${chName}: فعّلها له في لوحة Ably ← API Keys`);
+    else say(`  ✓ مفتاح Ably العام صحيح: استماع فقط على ${chName}`);
+  }
   const pn = await probe('GET', `https://ps.pndsn.com/v2/presence/sub-key/${CFG.pubnub.sub}/channel/qt-lobby?disable_uuids=1&uuid=qt-deploy`);
   if (pn.ok && pn.data && typeof pn.data.occupancy === 'number') say(`  ✓ حضور PubNub مفعّل (${pn.data.occupancy} الآن)`);
   else if (!pn.status) say(`  ⚠ تعذّر الوصول إلى PubNub للفحص (${pn.data})`);

@@ -6,6 +6,8 @@
   • Google Play: 512×512 مربع كامل، وصورة العرض 1024×500.
   • الويب: 192 و512 وقابلة للقص 512 و180 لـ iPhone و32 للتبويب، وicon.svg.
   • الخطان المضمَّنان WOFF مع رخصتيهما.
+  • v8.9: أغلفة الفروع (كتاب شفاف الخلفية لكل فرع من فروع البنك، بإطار واحد)، وأيقونات الواجهة المرسومة (مربعات 96 شفافة)،
+    وكل أيقونة يذكرها التطبيق موجودة.
 """
 import pathlib
 import sys
@@ -69,7 +71,29 @@ for f in ("qt-naskh.woff", "qt-messiri.woff", "OFL-NotoNaskhArabic.txt", "OFL-El
     ok(p.exists() and p.stat().st_size > 1000, f"الخطوط: {f}")
     if p.exists() and f.endswith(".woff"):
         ok(p.read_bytes()[:4] == b"wOFF" and p.stat().st_size < 150_000, f"{f}: WOFF مقتطع")
+# v8.9: أغلفة الفروع وأيقونات الواجهة
+import json
+import re
+branches = [b["id"] for b in json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))["branches"]]
+books = sorted(p.stem for p in (R / "books").glob("*.webp"))
+ok(books == sorted(branches), f"أغلفة الفروع: {books} ≠ فروع البنك {sorted(branches)}")
+for b in books:
+    im = Image.open(R / "books" / f"{b}.webp").convert("RGBA")
+    a = im.getchannel("A")
+    ok(im.size == (190, 318), f"books/{b}.webp: {im.size}")
+    ok(a.getextrema() == (0, 255) and a.getpixel((2, 2)) == 0 and a.getpixel((120, 150)) == 255, f"books/{b}.webp: خلفية شفافة وغلاف معتم")
+    ok((R / "books" / f"{b}.webp").stat().st_size < 40_000, f"books/{b}.webp: حجم صغير")
+app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+used = set(re.findall(r"rico\('([a-z0-9]+)'", app)) | set(re.findall(r"\['[a-z]+','ai[A-Za-z]+','[a-z]+','([a-z0-9]+)'\]", app))
+used |= {"gavel", "justicebook"}          # بطاقتا الامتحان والمراجعة (اسم الأيقونة في تعبير شرطي)
+icons = {p.stem for p in (R / "icons").glob("*.webp")}
+ok(len(used) >= 20 and used <= icons, f"أيقونات يذكرها التطبيق غير موجودة: {sorted(used - icons)}")
+for n in sorted(icons):
+    im = Image.open(R / "icons" / f"{n}.webp").convert("RGBA")
+    a = im.getchannel("A")
+    ok(im.size == (96, 96) and a.getpixel((0, 0)) == 0 and a.getextrema()[1] == 255, f"icons/{n}.webp: مربع 96 شفاف الحواف")
+    ok((R / "icons" / f"{n}.webp").stat().st_size < 12_000, f"icons/{n}.webp: حجم صغير")
 if fails:
     print(f"\n✗ {len(fails)} فحصاً فشل في الأيقونات والخطوط")
     sys.exit(1)
-print("✓ الأيقونات والخطوط: أندرويد وiPhone وGoogle Play والويب، بالمقاسات والصيغ المطلوبة")
+print(f"✓ الأيقونات والخطوط: أندرويد وiPhone وGoogle Play والويب، بالمقاسات والصيغ المطلوبة؛ و{len(books)} غلافاً للفروع و{len(icons)} أيقونة مرسومة")

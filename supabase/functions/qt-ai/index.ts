@@ -126,10 +126,15 @@ const MODELS: Record<string, Partial<Record<Route, string>>> = {
                 strong: "@cf/openai/gpt-oss-120b,@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                 vision: "@cf/meta/llama-4-scout-17b-16e-instruct", stt: "@cf/openai/whisper-large-v3-turbo" },
 };
-// القراءة بالصوت: أصوات التطبيق التسعة التي يختارها المستخدم أصوات Gemini، فهو أولها هنا وحدها؛ وعند نفاد حصته Groq (Orpheus)،
-// ثم صوت الجهاز في التطبيق نفسه (QT_AI_TTS_ORDER يغيّر ذلك)
-const TTS_ORDER = () => listOf("QT_AI_TTS_ORDER", "gemini,groq").map((s) => s.toLowerCase());
+// القراءة بالصوت (v8.9): التوليفة نفسها وGemini آخرها: Groq (Orpheus: عربي وإنجليزي) ثم Mistral (Voxtral: عربي وفرنسي وإنجليزي)
+// ثم Cloudflare (Aura: إنجليزي وحده) ثم Gemini بأصواته التسعة؛ وإن تعذّرت كلها فصوت الجهاز في التطبيق نفسه.
+// QT_AI_TTS_ORDER يرتّب الثلاثة الأولى، وGemini أخيراً دائماً. (OpenRouter لا صوت مجانياً فيه.)
+const TTS_PROVS = ["groq", "mistral", "cloudflare"];
+const TTS_ORDER = () => [...new Set(listOf("QT_AI_TTS_ORDER", "groq,mistral,cloudflare").map((s) => s.toLowerCase())
+  .filter((p) => TTS_PROVS.includes(p))), "gemini"];
 const ORPHEUS = { ar: () => envs("QT_AI_GROQ_TTS_AR") || "canopylabs/orpheus-arabic-saudi", en: () => envs("QT_AI_GROQ_TTS_EN") || "canopylabs/orpheus-v1-english" };
+const VOXTRAL = () => envs("QT_AI_MISTRAL_TTS") || "voxtral-mini-tts-latest";
+const AURA = () => envs("QT_AI_CF_TTS") || "@cf/deepgram/aura-1";
 // محفظة التوكن: الحجز قبل الطلب بتقديره، والخصم بعده بكلفته الفعلية (انظر costOf)
 const tokOn = () => (Deno.env.get("QT_TOK") ?? "on").trim().toLowerCase() !== "off";
 const HOLD: Record<string, number> = { why: 15, twin: 20, ask: 25, chat: 30, case: 40, scan: 40, explain: 30, compare: 30, essay: 45, drill: 40,
@@ -189,7 +194,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // تُحمل المهلة مع الطلب نفسه (AsyncLocalStorage) لأن العامل الواحد يخدم طلبات متزامنة؛ وإن لم يتوفر فلكل سلسلة مهلتها وحدها.
 // model: المزوّد والنموذج اللذان أجابا فعلاً (لسجل المؤلف)، وskip: ما يُتخطّى في بقية هذا الطلب وحده (جواب تالف أو طلب أكبر من حدّه)
 // detail: الوضع المفصّل الذي اختاره المستخدم، وkeepDia: طلب التشكيل صراحة (فلا يُنزع)
-type Ctx = { until: number; model?: string; skip?: Set<string>; detail?: boolean; keepDia?: boolean };
+type Ctx = { until: number; model?: string; skip?: Set<string>; detail?: boolean; keepDia?: boolean; fresh?: boolean };
 let REQ: { run<R>(s: Ctx, f: () => R): R; getStore(): Ctx | undefined } = { run: (_s, f) => f(), getStore: () => undefined };
 try { const { AsyncLocalStorage } = await import("node:async_hooks"); REQ = new AsyncLocalStorage<Ctx>(); } catch { /* دون مهلة عامة */ }
 const until = () => REQ.getStore()?.until ?? Infinity;
@@ -1014,10 +1019,23 @@ async function speak1(model: string, text: string, voice: string, stop = Infinit
   return { ...(await ttsGc(model, text, voice, stop)), model } as Audio;
 }
 
-// القراءة بالصوت (v8.8): أصوات التطبيق التسعة (Gemini) أولاً لأنها الأصوات التي يختارها المستخدم، ثم Groq (Orpheus: عربي وإنجليزي)
-// بصوت من الجنس نفسه، ثم صوت الجهاز في التطبيق. Orpheus يقرأ 200 حرف في الطلب، فيُقسَّم النص ويُضم الصوت في ملف WAV واحد
+// القراءة بالصوت (v8.9): Groq ثم Mistral ثم Cloudflare، بصوت من جنس الصوت الذي اختاره المستخدم ولغة النص؛ ثم Gemini أخيراً
+// بالصوت المختار نفسه من أصواته التسعة؛ ثم صوت الجهاز في التطبيق. Orpheus يقرأ 200 حرف في الطلب، فيُقسَّم النص ويُضم في WAV واحد
 const FEMALE = new Set(["Kore", "Sulafat", "Vindemiatrix", "Zephyr"]);
 const OR_VOICE: Record<string, Record<string, string>> = { m: { ar: "fahad", en: "troy" }, f: { ar: "noura", en: "hannah" } };
+// أصوات Voxtral الجاهزة (Mistral): لا صوت ذكر عربي ولا فرنسي فيها، فيقرأ العربيةَ «Maryam» والفرنسيةَ «Marie» للجنسين؛
+// والإنجليزية «Rob» أو «Sheila». وأصوات Aura (Cloudflare) إنجليزية: «orion» أو «asteria»
+const MI_VOICE: Record<string, Record<string, string>> = { m: { ar: "voice_479", fr: "voice_592", en: "voice_485" }, f: { ar: "voice_479", fr: "voice_592", en: "voice_478" } };
+const AURA_VOICE: Record<string, string> = { m: "orion", f: "asteria" };
+type TLang = "ar" | "fr" | "en";
+// لغة النص المقروء: العربية بحروفها، والفرنسية بحروفها المنبورة أو بكلماتها الشائعة، وإلا الإنجليزية
+function ttsLang(text: string): TLang {
+  if (/[\u0600-\u06FF]/.test(text)) return "ar";
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(text)) return "fr";
+  const fr = (text.match(/\b(?:le|la|les|des|du|une|un|est|sont|et|que|qui|pour|dans|sur|pas|par|avec|aux?|ce|cette|il|elle|ou|en|selon|loi|droit)\b/gi) ?? []).length;
+  const en = (text.match(/\b(?:the|and|is|are|of|to|in|that|for|with|on|this|be|by|not|or|as|it|law|under)\b/gi) ?? []).length;
+  return fr > en ? "fr" : "en";
+}
 function packText(text: string, max: number): string[] {
   const out: string[] = []; let cur = "";
   const push = (w: string) => { if (cur && (cur + " " + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; };
@@ -1041,8 +1059,8 @@ function wavData(b: Uint8Array): { pcm: Uint8Array; rate: number } | null {
   return null;
 }
 async function orpheus(text: string, voice: string, stop: number): Promise<Audio> {
-  const ar = /[\u0600-\u06FF]/.test(text);
-  if (!ar && /[àâçéèêëîïôûùüÿœ]/i.test(text)) throw new AiErr("ai", "orpheus: no French voice", 415);
+  const lang = ttsLang(text), ar = lang === "ar";
+  if (lang === "fr") throw new AiErr("ai", "orpheus: no French voice", 415);
   const model = ar ? ORPHEUS.ar() : ORPHEUS.en(), v = OR_VOICE[FEMALE.has(voice) ? "f" : "m"][ar ? "ar" : "en"];
   const parts: Uint8Array[] = []; let rate = 0;
   for (const piece of packText(text, 195).slice(0, 10)) {
@@ -1067,15 +1085,78 @@ async function orpheus(text: string, voice: string, stop: number): Promise<Audio
   let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
   return { bytes: wavOf(all, rate || 24000), mime: "audio/wav", inTok: Math.ceil(text.length / 3), outTok: 0, via: "orpheus", model: slotOf("groq", model) };
 }
+// Mistral (Voxtral): النص كله في طلب واحد، والصوت MP3 يصل بترميز base64
+async function voxtral(text: string, voice: string, stop: number): Promise<Audio> {
+  const model = VOXTRAL(), v = MI_VOICE[FEMALE.has(voice) ? "f" : "m"][ttsLang(text)];
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), tmo(40000, stop));
+  try {
+    const r = await fetch(`${baseOf("mistral")}/audio/speech`, { method: "POST", signal: ctl.signal,
+      headers: { authorization: `Bearer ${keyOf("mistral")}`, "content-type": "application/json" },
+      body: JSON.stringify({ model, input: text, voice_id: v, response_format: "mp3" }) });
+    const j = (await r.json().catch(() => ({}))) as Json;
+    if (!r.ok) throw oaiErr("mistral", model, r, errMsg(j));
+    if (typeof j.audio_data !== "string" || j.audio_data.length < 100) throw new AiErr("ai", "voxtral: no audio", 502);
+    return { ...audioOut(j.audio_data, "audio/mpeg", 24000), inTok: Math.ceil(text.length / 3), outTok: 0, via: "voxtral", model: slotOf("mistral", model) };
+  } catch (e) {
+    if (e instanceof AiErr) throw e;
+    throw new AiErr(ctl.signal.aborted ? "busy" : "net", `voxtral: ${ctl.signal.aborted ? "timeout" : String((e as Error)?.message ?? e)}`.slice(0, 200), ctl.signal.aborted ? 504 : 503);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// Cloudflare (Aura من Deepgram): الإنجليزية وحدها؛ الصوت يصل ملفاً (MP3)، أو JSON فيه الصوت بـ base64
+async function aura(text: string, voice: string, stop: number): Promise<Audio> {
+  if (ttsLang(text) !== "en") throw new AiErr("ai", "aura: English only", 415);
+  const model = AURA(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), tmo(40000, stop));
+  try {
+    const r = await fetch(`${baseOf("cloudflare")}/run/${model}`, { method: "POST", signal: ctl.signal,
+      headers: { authorization: `Bearer ${keyOf("cloudflare")}`, "content-type": "application/json" },
+      body: JSON.stringify({ text, speaker: AURA_VOICE[FEMALE.has(voice) ? "f" : "m"], encoding: "mp3" }) });
+    const ct = (r.headers.get("content-type") ?? "").toLowerCase();
+    if (!r.ok || ct.includes("json")) {
+      const j = (await r.json().catch(() => ({}))) as Json;
+      if (!r.ok) throw oaiErr("cloudflare", model, r, errMsg(j));
+      const a = ((j.result ?? {}) as Json).audio ?? j.audio;
+      if (typeof a !== "string" || a.length < 100) throw new AiErr("ai", "aura: no audio", 502);
+      return { ...audioOut(a, "audio/mpeg", 24000), inTok: Math.ceil(text.length / 3), outTok: 0, via: "aura", model: slotOf("cloudflare", model) };
+    }
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (bytes.length < 100) throw new AiErr("ai", "aura: no audio", 502);
+    const tag = String.fromCharCode(...bytes.slice(0, 4));
+    return { bytes, mime: tag === "RIFF" ? "audio/wav" : tag === "OggS" ? "audio/ogg" : "audio/mpeg", inTok: Math.ceil(text.length / 3), outTok: 0,
+             via: "aura", model: slotOf("cloudflare", model) };
+  } catch (e) {
+    if (e instanceof AiErr) throw e;
+    throw new AiErr(ctl.signal.aborted ? "busy" : "net", `aura: ${ctl.signal.aborted ? "timeout" : String((e as Error)?.message ?? e)}`.slice(0, 200), ctl.signal.aborted ? 504 : 503);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// إخفاق الصوت لا يعطّل المزوّد في بقية الخدمات (v8.9): رفض المفتاح وحده (401) يعطّله كله كما في الدردشة؛ وما سواه يخص
+// نموذج الصوت عنده: ساعة لطلب رصيد أو اشتراك أو إذن، ومدة الحصة لـ 429، وست ساعات لنموذج غير موجود، وتبريد للضغط.
+// ولغة لا يقرؤها (415) أو طلب مرفوض (400) لا يُذكر: يُتخطّى المزوّد لهذا النص وحده.
+function ttsFail(slot: string, e: AiErr) {
+  const now = Date.now();
+  if (e.status === 401) return markFail(slot, e);
+  if (e.status === 402 || e.status === 403) SPENT.set(slot, now + 3600e3);
+  else if (e.status === 429) SPENT.set(slot, now + Math.max(15000, e.q?.ms ?? 60000));
+  else if (e.status === 404) SPENT.set(slot, now + 6 * 3600e3);
+  else if (e.status >= 500 || e.status === 408) coolDown(slot);
+}
+const TTS_SLOT: Record<string, string> = { groq: "groq:orpheus", mistral: "mistral:voxtral", cloudflare: "cloudflare:aura" };
 async function speakAll(text: string, voice: string): Promise<Audio> {
   let last: unknown = null;
   for (const p of TTS_ORDER()) {
+    const slot = TTS_SLOT[p];
     try {
-      if (p === "gemini" && GEMINI) return await speak(text, voice);
-      if (p === "groq" && keyOf("groq") && !provOff("groq") && !spentNow("groq:orpheus")) return await orpheus(text, voice, until() - 500);
+      if (p === "gemini") { if (GEMINI) return await speak(text, voice); continue; }
+      if (!keyOf(p as Prov) || provOff(p as Prov) || spentNow(slot) || coolNow(slot)) continue;
+      if (p === "groq") return await orpheus(text, voice, until() - 500);
+      if (p === "mistral") return await voxtral(text, voice, until() - 500);
+      if (p === "cloudflare") return await aura(text, voice, until() - 500);
     } catch (e) {
       if (!(e instanceof AiErr)) throw e;
-      if (p === "groq") markFail("groq:orpheus", e);
+      if (slot) ttsFail(slot, e);
       last = e;
     }
   }
@@ -2035,7 +2116,8 @@ async function doChat(b: Json, lang: string, uid: string) {
   const ckOf = async () => `chat:${V}:${lang}:${isDetail() ? "d" : "c"}:${await sha(qnorm(q))}`;
   const noWeb = b.web === false || b.web === "off";
   const early = !news && !hist.length && (noWeb || webPlan() === "none");
-  if (early) { const hit = await cacheGet(await ckOf()) as Json | null; if (hit) return { data: { ...hit, web: noWeb ? "off" : "tier" }, cached: true }; }
+  const fresh = !!REQ.getStore()?.fresh;                                // فحص المؤلف (v8.9): جواب جديد لا من الذاكرة، ويُجدّدها
+  if (early && !fresh) { const hit = await cacheGet(await ckOf()) as Json | null; if (hit) return { data: { ...hit, web: noWeb ? "off" : "tier" }, cached: true }; }
   // 1) مكتبة التطبيق أولاً: المواد وأسئلة البنك التي تحكم السؤال (ومعه آخر سؤالين من المحادثة لفهم المتابعة)
   let arts: Art[] = [], items: Item[] = [], tokIn = 0, tokOut = 0;
   if (!news) {
@@ -2066,7 +2148,7 @@ async function doChat(b: Json, lang: string, uid: string) {
   const fmtWeb: false | "hits" | "later" = web !== "on" ? false : plan === "tavily" ? "hits" : "later";
   // 3) الذاكرة (بعد البحث في المكتبة، حين تبيّن أنه لا بحث في الإنترنت: الصمام، أو تحية)
   const ck = !news && !hist.length && fmtWeb === false ? await ckOf() : "";
-  if (ck && !early) { const hit = await cacheGet(ck) as Json | null; if (hit) return { data: { ...hit, web }, cached: true }; }
+  if (ck && !early && !fresh) { const hit = await cacheGet(ck) as Json | null; if (hit) return { data: { ...hit, web }, cached: true }; }
   const ctx = news ? newsCard(law)
     : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n" : "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n") +
       (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "");
@@ -2116,17 +2198,30 @@ async function doChat(b: Json, lang: string, uid: string) {
   const missing = cited.filter((k) => !ak.has(k)).slice(0, 10).map((k) => { const i = k.indexOf(":"); return { slug: k.slice(0, i), n: k.slice(i + 1) }; })
     .filter((r) => laws.some((l) => l.slug === r.slug));
   if (missing.length) for (const a of await lawGet(missing)) ak.set(artKey(a), a);
-  const used = cited.filter((k) => ak.has(k));
+  let used = cited.filter((k) => ak.has(k));
   const libB = blocks.find((x) => x.k === "lib");
+  // v8.9: جواب ذكر «المادة 14» دون مفتاحها بين معقوفين: يُربط الرقم بالمادة المجلوبة نفسها لهذا السؤال (لا بغيرها)،
+  // وبقانونها إن ذُكر اسمه؛ فتظهر نصوص المواد تحت الجواب كما لو كتب المفتاح
+  if (!used.length && arts.length) {
+    const src = norm((libB?.t ?? "") || g.text);
+    used = [...new Set(refNums(src).map((n) => {
+      const c = arts.filter((a) => a.n === n);
+      return c.find((a) => src.includes(norm(a.title))) ?? c[0];
+    }).filter((a): a is Art => !!a).map(artKey))];
+  }
+  // وإن لم يُذكر رقم أصلاً: أقرب مادتين إلى السؤال من المكتبة، معلَّمتين «أقرب النصوص إلى سؤالك» لا «ما استند إليه»
+  const near = !used.length && arts.length && libB ? arts.slice(0, 2) : [];
   const texts = [...[...ak.values()].map(artSrc), ...items.map(itemSrc)];
   const guard = libB ? guardOk(libB.t, texts) && keysIn(libB.t).every((k) => !k.includes(":") || ak.has(k)) : true;
   const data = {
     mode: news ? "news" : "chat", blocks: blocks.map((x) => ({ k: x.k, t: clip(x.t, 6000) })), next: next.slice(0, 2),
-    articles: used.slice(0, 8).map((k) => artOut(ak.get(k)!)), bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })),
+    articles: used.length ? used.slice(0, 8).map((k) => artOut(ak.get(k)!)) : near.map((a) => artOut(a, true)),
+    bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })),
     sources: g.cites.map((c) => ({ ...c, host: hostOf(c.url) })), suggest: g.suggest, queries: g.queries,
     web, searched: g.searches > 0, guard, ...(law ? { law: { slug: law.slug, title: law.title } } : {}),
   };
-  if (ck && guard && !g.searches && blocks.length) await cachePut(ck, "chat", data);
+  // الذاكرة أسبوعاً للجواب السليم وحده: لا يُحفظ جواب أعرض عن نصوص مكتبة جُلبت له (يُعاد توليده في المرة التالية)
+  if (ck && guard && !g.searches && blocks.length && (used.length || !arts.length)) await cachePut(ck, "chat", data);
   return { data, model: SMART, tokIn: tokIn + g.inTok, tokOut: tokOut + g.outTok, web: g.searches, via: g.via };
 }
 
@@ -2260,18 +2355,29 @@ function provCfg() {
     stt: p === "openrouter" ? [] : modelsOf(p, "stt"), off: provOff(p) ? { min: Math.ceil(((POFF.get(p)?.until ?? 0) - now) / 60000), why: POFF.get(p)?.why ?? "" } : null }));
 }
 // فحص حي لكل مزوّد (للمؤلف وأداة النشر): طلب قصير جداً بنموذجه الخفيف الأول، وزمنه، وسبب الرفض إن رُفض
+// فحص المؤلف: طلب قصير لكل مزوّد بنماذجه الخفيفة بالترتيب (v8.9: إن كان الأول مشغولاً أو حصته ممتلئة جُرّب التالي، كما تفعل
+// السلسلة نفسها)؛ ويقف عند أول رفض للمفتاح أو طلب رصيد أو اشتراك، فلا فائدة من نموذج آخر عند المزوّد نفسه.
 async function probeAll() {
   return await Promise.all(provOrder().map(async (p) => {
     if (!keyOf(p)) return { p, on: false };
-    const m = modelsOf(p, "light")[0], t0 = Date.now();
-    if (!m) return { p, on: true, ok: false, why: "no model" };
-    try {
-      const o = p === "gemini" ? await gemini1(m, "اكتب كلمة واحدة: نعم", null, 16, { system: "أجب بكلمة واحدة." }, Date.now() + 25000)
-        : await oaiJson(p, m, "اكتب كلمة واحدة: نعم", null, 16, { system: "أجب بكلمة واحدة." }, Date.now() + 25000);
-      return { p, on: true, ok: true, model: m, ms: Date.now() - t0, text: clip(o.text, 20) };
-    } catch (e) {
-      return { p, on: true, ok: false, model: m, ms: Date.now() - t0, why: String((e as Error)?.message ?? e).slice(0, 220) };
+    const list = modelsOf(p, "light").slice(0, 3);
+    if (!list.length) return { p, on: true, ok: false, why: "no model" };
+    const tried: string[] = [];
+    let last: Json = { p, on: true, ok: false, model: list[0], ms: 0, why: "" };
+    for (const m of list) {
+      const t0 = Date.now();
+      try {
+        const o = p === "gemini" ? await gemini1(m, "اكتب كلمة واحدة: نعم", null, 16, { system: "أجب بكلمة واحدة." }, Date.now() + 25000)
+          : await oaiJson(p, m, "اكتب كلمة واحدة: نعم", null, 16, { system: "أجب بكلمة واحدة." }, Date.now() + 25000);
+        return { p, on: true, ok: true, model: m, ms: Date.now() - t0, text: clip(o.text, 20), ...(tried.length ? { after: tried } : {}) };
+      } catch (e) {
+        const why = String((e as Error)?.message ?? e).slice(0, 220);
+        tried.push(`${m}: ${why.slice(0, 120)}`);
+        last = { p, on: true, ok: false, model: m, ms: Date.now() - t0, why };
+        if (/^(key|credits):|\b(401|402|403)\b|subscription|unauthori[sz]ed|invalid api/i.test(why)) break;
+      }
     }
+    return tried.length > 1 ? { ...last, tried } : last;
   }));
 }
 
@@ -2348,10 +2454,11 @@ Deno.serve(async (req) => {
     if (he || !h) walletOn = false;
     else if (!h.ok) {
       await sb.rpc("qt_ai_ungate", { p_uid: user.id, p_lane: lane });
-      return reply({ ok: false, error: h.why === "tokens" ? "tokens" : "ai", tok: { bal: Number(h.bal ?? 0), need: held } });
+      return reply({ ok: false, error: h.why === "tokens" ? "tokens" : "ai", tok: { bal: Number(h.bal ?? 0), need: held, next_gift: Number(h.next_gift ?? 0) } });
     }
   }
-  const t0 = Date.now(), ctx: Ctx = { until: t0 + LIMIT_MS(kind), detail: b.detail === true && kind !== "tts" && kind !== "stt", keepDia };
+  const t0 = Date.now(), ctx: Ctx = { until: t0 + LIMIT_MS(kind), detail: b.detail === true && kind !== "tts" && kind !== "stt", keepDia,
+    fresh: dbg && b.fresh === true };
   let res: Json = {};
   try {
     res = await REQ.run(ctx, async () => kind === "why" ? await doWhy(b, lang) : kind === "twin" ? await doTwin(b, lang) : kind === "ask" ? await doAsk(b, lang)

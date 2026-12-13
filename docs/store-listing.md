@@ -32,7 +32,7 @@
 لكل خيار شرحه ومرجعه في القانون، ومراجعة متباعدة تعيد إليك ما أخطأت فيه في الوقت المناسب، وامتحانات بتوقيت، وتحديات مع الأصدقاء، ولوحة ترتيب.
 
 ◆ النصوص القانونية داخل التطبيق
-60 قانوناً مغربياً و11398 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
+60 قانوناً مغربياً و11402 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
 
 ◆ TAHIRO AI: ذكاؤك القانوني، من النصوص أولاً
 فقاعة عائمة تفتح دردشة كاملة مع TAHIRO AI: يجيبك من نصوص المكتبة أولاً فيذكر المادة ويعرض نصها، ثم يتوسّع بالشرح، ثم يبحث في الإنترنت عن آخر المستجدات بمصادرها.
@@ -66,7 +66,7 @@ Qanoun Tahiro : votre compagnon pour étudier le droit marocain et préparer con
 Chaque option est expliquée avec sa référence légale ; révision espacée, examens chronométrés, défis entre amis et classement.
 
 ◆ Les textes de loi dans l’application
-60 lois marocaines et 11 398 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
+60 lois marocaines et 11 402 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
 
 ◆ TAHIRO AI : votre IA juridique, d’abord à partir des textes
 Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes de la bibliothèque (il cite l’article et en affiche le texte), puis approfondit, puis cherche sur le web les dernières nouveautés avec leurs sources. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
@@ -96,7 +96,7 @@ Qanoun Tahiro: your companion for studying Moroccan law and preparing for compet
 Every option is explained with its legal reference; spaced review, timed exams, challenges with friends and a leaderboard.
 
 ◆ The law texts inside the app
-60 Moroccan laws and 11,398 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
+60 Moroccan laws and 11,402 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
 
 ◆ TAHIRO AI: your legal AI, texts first
 A floating bubble opens a full chat: TAHIRO AI answers first from the library texts (citing the article and showing its text), then explains further, then searches the web for the latest updates with their sources. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.
@@ -209,6 +209,21 @@ Terms of use: https://qanon-47831.web.app/terms
 
 ---
 
+## ملاحظات الإصدار 8.9 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+- **العربية** (`<ar>` في Play):
+  `جديد في 8.9: هدية 1000 توكن كل 24 ساعة، تضاعفها بمشاهدة إعلان قصير، و«عروض التوكن» بالإعلانات. والفروع صارت كتباً بأسمائها، وأيقونات جديدة لأدوات TAHIRO AI. والقراءة بالصوت أثبت، والدردشة تعرض نص المادة التي يذكرها الجواب. ونصوص القانون 041.25 (المحرر الرسمي في التصرفات العقارية) في المكتبة.`
+- **Français** (`<fr-FR>`) :
+  `Nouveau en 8.9 : un cadeau de 1 000 jetons toutes les 24 heures, à doubler avec une courte publicité, et des « Offres de jetons » par publicité. Les branches deviennent des livres à leur nom, avec de nouvelles icônes pour les outils de TAHIRO AI. Lecture à voix haute plus fiable, et la conversation affiche le texte de l’article cité. La loi 041.25 (acte authentique en matière immobilière) est intégrée à la bibliothèque.`
+- **English** (`<en-US>`):
+  `New in 8.9: a 1,000-token gift every 24 hours, which you can double by watching a short ad, plus ad-based “Token offers”. Branches are now books with their names, with new icons for TAHIRO AI tools. More reliable read-aloud, and the chat shows the text of the article an answer cites. Law 041.25 (official deeds for real-estate transactions) is now in the library.`
+- **App Store (iPhone، لا إعلانات فيه)** — العربية: `جديد: هدية 1000 توكن كل 24 ساعة لـ TAHIRO AI، والفروع صارت كتباً بأسمائها، وأيقونات جديدة، وقراءة بالصوت أثبت.`
+  — Français : `Nouveau : un cadeau de 1 000 jetons TAHIRO AI toutes les 24 heures, les branches en livres à leur nom, de nouvelles icônes et une lecture à voix haute plus fiable.`
+  — English: `New: a 1,000-token TAHIRO AI gift every 24 hours, branches shown as books with their names, new icons and more reliable read-aloud.`
+
+**البنود**: النسخة نفسها (12 دجنبر 2026) بنص محدَّث: الهدية كل 24 ساعة، والمضاعفة والمحطات بالإعلان وحده وفي أندرويد وحده؛ فلا تُطلب موافقة جديدة.
+**Data safety / App Privacy**: لا تغيير في الأنواع ولا الأغراض. (القراءة بالصوت صارت لدى Groq وMistral وCloudflare قبل Google، وكلهم ضمن المعالِجين المعلنين.)
+
 ## ملاحظات الإصدار 8.8 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
 
 - **العربية** (`<ar>` في Play، 321 حرفاً):
@@ -227,7 +242,7 @@ and compliance** (إن لم يكونا محددين): سجل حركات محفظ
 من قد يستعمل المحتوى لتحسين منتجاته في خدمته المجانية تبقى **Shared = Yes** لهذه الثلاثة (كما في قسم المستوى المجاني أعلاه) ولو انتقلت Google إلى المدفوع.
 
 **App Privacy (App Store)**: أضف تحت **Data Linked to You**: **Usage Data → Product Interaction** (Purpose = **App Functionality**، Tracking = No):
-سجل حركات المحفظة وسجل TAHIRO AI التقني مربوطان بالحساب. ولا إعلانات في نسخة iPhone: التوكن فيها يُكسب بقراءة معلومة قانونية قصيرة، ولا شراء.
+سجل حركات المحفظة وسجل TAHIRO AI التقني مربوطان بالحساب. ولا إعلانات في نسخة iPhone: التوكن فيها هدية 1000 كل 24 ساعة (v8.9)، ولا شراء.
 
 **Promotional Text** في App Store (≤170): `جديد: رصيد توكن مجاني يبدأ بهدية 1000 توكن ويتجدد كل يوم، وأجوبة موجزة أو مفصّلة، و«أضف إلى ملاحظاتي» تحت كل جواب من TAHIRO AI.`
 
@@ -302,7 +317,7 @@ and compliance** (إن لم يكونا محددين): سجل حركات محفظ
 No account or password is needed: type any alias on the first screen and tap the enter button.
 "Sign in with Google" is optional; the alias sign-in collects no name or e-mail.
 TAHIRO AI (the floating bubble and the "TAHIRO" tools) runs on several AI providers through our server (Groq, Mistral AI, OpenRouter and Cloudflare Workers AI, with Google Gemini as the final fallback). It asks the user to confirm being 18+ first.
-AI use is metered by a free in-app token balance (a 1,000-token welcome gift, plus tokens earned each day by reading a short legal fact). Tokens cannot be bought and have no cash value; the iPhone version has no ads and no purchases.
+AI use is metered by a free in-app token balance (a free 1,000-token gift every 24 hours, the first one on sign-up). Tokens cannot be bought and have no cash value; the iPhone version has no ads and no purchases.
 It answers first from the Moroccan law texts bundled in the app (shown under each answer), then may add web results with their sources; it is educational, not legal advice.
 After registering, users must accept the terms of use (educational app, not legal advice) before entering; links to the terms,
 privacy policy and data-deletion pages are on the first screen and at the bottom of the home screen.

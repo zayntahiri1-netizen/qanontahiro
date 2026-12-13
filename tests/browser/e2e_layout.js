@@ -60,6 +60,17 @@ const OVER = () => { const W = document.documentElement.clientWidth, bad = [];
       const L = await page.evaluate(() => { const st = document.querySelector('.hstats').getBoundingClientRect(), hero = document.querySelector('.hero').getBoundingClientRect();
         return { stats: st.width, heroL: hero.left, heroR: innerWidth - hero.right }; });
       ok(L.stats >= 100, `${tag}: إحصاءات الردهة مقروءة (عرضها ${Math.round(L.stats)}px)`);
+      // v8.9: الفروع كتب، واسم كل فرع مكتوب داخل غلافه فوق الميزان (لا يفيض)
+      await page.waitForFunction(() => [...document.querySelectorAll('#track .card.bk img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => {});
+      const BK = await page.evaluate(() => { const c = [...document.querySelectorAll('#track .card.bk')];
+        return { ids: new Set(c.map(x => x.dataset.b)).size, img: c.every(x => x.querySelector('img').naturalWidth > 0),
+                 over: c.filter(x => { const t = x.querySelector('.bkt'); return t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1; }).map(x => x.dataset.b),
+                 small: c.filter(x => parseFloat(x.querySelector('.bkt').style.fontSize) < 9.5).map(x => x.dataset.b) }; });
+      ok(BK.ids === 13 && BK.img && !BK.over.length && !BK.small.length, `${tag}: الفروع كتب (13 غلافاً)، واسم كل فرع داخل غلافه بخط مقروء ` + JSON.stringify(BK));
+      await page.waitForFunction(() => [...document.querySelectorAll('img.rico')].every(i => i.complete), null, { timeout: 8000 }).catch(() => {});
+      const IC = await page.evaluate(() => ({ tools: [...document.querySelectorAll('#tools img.rico')].filter(i => i.naturalWidth > 0).length,
+        sp: [...document.querySelectorAll('#track img.spic')].filter(i => i.naturalWidth > 0).length }));
+      ok(IC.tools >= 5 && IC.sp >= 2, `${tag}: أيقونات المؤلف المرسومة في أدوات الردهة وبطاقتي الامتحان والمختلط ` + JSON.stringify(IC));
       if (w >= 1024) ok(L.heroL > 100 && Math.abs(L.heroL - L.heroR) < 24, `${tag}: الردهة عمود في الوسط (هامشان ${Math.round(L.heroL)} و${Math.round(L.heroR)})`);
       await page.evaluate(() => openQuiz('obligations')); await page.waitForSelector('#opts .opt'); await check('السؤال');
       const lastOpt = await page.evaluate(() => { const o = [...document.querySelectorAll('#opts .opt')].pop().getBoundingClientRect(); return { l: o.left, r: o.right }; });
@@ -70,14 +81,19 @@ const OVER = () => { const W = document.documentElement.clientWidth, bad = [];
       await page.click('#txv .li[data-law="registry_fees"]'); await page.waitForTimeout(500); await check('قانون');
       await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.keyboard.press('Escape').catch(() => {});
       await page.evaluate(() => openSettings()); await check('الإعدادات');
-      // v8.8: محفظة التوكن (محقونة: لا شبكة هنا) — الشارة، ومسار المكافآت، وهدية الترحيب، ونفاد الرصيد، و«ملاحظاتي»، وشريط الدردشة برصيده
+      // v8.8–v8.9: محفظة التوكن (محقونة: لا شبكة هنا) — في الويب «رصيد التوكن» وحده، وفي أندرويد (إضافة إعلانات صورية) الشارة
+      // ومسار المكافآت وهدية اليوم بمضاعفتها؛ ونفاد الرصيد بموعد الهدية التالية، و«ملاحظاتي»، وشريط الدردشة برصيده
       await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.started = true; TOK.off = false;
-        tokTake({ ok: true, bal: 12500, gift: false, dbl: true, earned: 0, spent: 0, hist: [{ at: new Date().toISOString(), d: -14, why: 'ai:chat' }, { at: new Date().toISOString(), d: 250, why: 'ad2' }],
+        tokTake({ ok: true, bal: 12500, gift: false, dbl: true, first: false, next_gift: 51234, earned: 0, spent: 0, hist: [{ at: new Date().toISOString(), d: -14, why: 'ai:chat' }, { at: new Date().toISOString(), d: 250, why: 'ad2' }],
           path: { day: '2026-12-12', n: 2, rewards: [100, 250, 450, 700, 1000], wait: 12, reset: 3600 } }); fabSync(); });
+      await page.evaluate(() => { openPath({}); document.querySelectorAll('.tokp details').forEach(d => { d.open = true; }); }); await check('رصيد التوكن (الويب)');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.emptyAt = 0; tokDepleted({ bal: 3, need: 30, next_gift: 51234 }); }); await check('نفاد الرصيد (الويب)');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); window.QT_CAP = { AdMob: {} }; fabSync(); });
       await check('شارة التوكن');
       await page.evaluate(() => { openPath({}); document.querySelectorAll('.tokp details').forEach(d => { d.open = true; }); }); await check('مسار المكافآت');
-      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); openGift(); }); await check('هدية الترحيب');
-      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.emptyAt = 0; tokDepleted({ bal: 3, need: 30 }); }); await check('نفاد الرصيد');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); openGift(); }); await check('هدية اليوم');
+      await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove()); TOK.emptyAt = 0; tokDepleted({ bal: 3, need: 30, next_gift: 51234 }); }); await check('نفاد الرصيد');
+      await page.evaluate(() => { delete window.QT_CAP; fabSync(); });
       await page.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.remove());
         S.p.aiNotes = [{ id: 'n1', h: 'x', k: 'case', ti: 'عنوان ملاحظة طويل '.repeat(6), t: 'نص الملاحظة '.repeat(120), r: '', at: Date.now() }]; openNotes(); });
       await page.waitForTimeout(300); await page.evaluate(() => { const d = document.querySelector('.anote'); if (d) d.open = true; }); await check('ملاحظاتي');

@@ -138,6 +138,12 @@ header{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
   padding:7px 14px;font-size:15.5px;white-space:nowrap;background:transparent}
 .tool svg{width:17px;height:17px;stroke:var(--tc,var(--brass));fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tool em{font-style:normal;color:var(--muted);font-size:14px}
+/* أيقونات المؤلف المرسومة (v8.9): صور صغيرة مكان الرسوم الخطية في الأدوات والبطاقات ولوح TAHIRO AI */
+img.rico{display:block;flex:none;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.tool img.rico{width:25px;height:25px;margin:-4px -2px}
+.card .spic{width:78px;height:78px;margin-top:4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.aitool img.rico{width:32px;height:32px;margin:-2px 0 -1px}
+.aitool.wide img.rico{width:28px;height:28px;margin:-4px 0}
 .tool .dot{background:var(--qirmiz);color:#fff;font-family:var(--display);font-size:12px;font-style:normal;
   min-width:21px;height:21px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
 
@@ -146,7 +152,7 @@ header{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
 .pick em{font-style:normal;font-size:14px;color:var(--muted)}
 
 /* ---------- شريط الفروع: كل فرع غلاف مدونة بإطار داخلي بلونه ---------- */
-.rail{flex:1;min-height:244px;position:relative;overflow:hidden;
+.rail{flex:1;min-height:270px;position:relative;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .track{direction:ltr;display:flex;gap:14px;padding:6px 16px;height:100%;align-items:center;
@@ -165,6 +171,20 @@ body[dir="ltr"] .card{direction:ltr}
 .card .bar{width:100%;height:2px;background:var(--track);border-radius:2px;overflow:hidden;margin-top:8px}
 .card .bar i{display:block;height:100%;background:var(--ch);transition:width .5s}
 .card.mixed,.card.sp{background:linear-gradient(180deg,var(--warm),var(--ink2) 70%)}
+/* الفروع كتباً (v8.9): غلاف بلون الفرع، واسمه مكتوب بالذهب في الفراغ فوق الميزان؛ وتحته عدد الأسئلة وتقدّمك */
+.card.bk{width:140px;height:256px;padding:0;background:none;border:0;box-shadow:none;overflow:visible;justify-content:flex-start;gap:4px}
+.bkw{position:relative;width:140px;height:234px;flex:none}
+.bkw img{position:relative;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.bkw::after{content:"";position:absolute;left:10%;right:2%;bottom:1px;height:16px;border-radius:50%;z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.6),transparent 70%)}
+.bkt{position:absolute;left:36%;width:48%;top:26.5%;height:22.5%;margin:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-family:var(--display);font-weight:700;line-height:1.22;word-break:keep-all;overflow-wrap:normal;overflow:hidden;
+  color:#F1D48A;background:linear-gradient(180deg,#FFF3C6 0%,#F0CF7C 45%,#C9963E 100%);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.65)) drop-shadow(0 0 3px rgba(0,0,0,.35))}
+.bkm{display:flex;align-items:center;gap:7px;width:116px;margin-left:20px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.bkm .bar{flex:1;min-width:24px;margin:0;height:3px}
+.card.bk:focus-visible{outline:none}
+.card.bk:focus-visible .bkw{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
 
 /* ---------- الألواح المنزلقة ---------- */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--scrim);padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
@@ -905,6 +925,10 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
 @keyframes tkFly{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-90px}}
 .tkday{text-align:center;font-family:var(--display);font-size:14.5px;color:var(--txt2);margin:12px 0 2px;line-height:1.6}
 .tkday small{display:block;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+/* موعد الهدية التالية (v8.9) */
+.tknext{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:var(--display);font-size:13.5px;color:var(--brass);
+  margin:10px auto 2px;padding:6px 12px;border:1px dashed var(--brass-dim);border-radius:999px;width:fit-content;max-width:100%;font-variant-numeric:tabular-nums}
+.tknext.hidden{display:none}
 .tkhow,.tkhist{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
 .tkhow summary,.tkhist summary{cursor:pointer;font-family:var(--display);font-size:14px;color:var(--fes);padding:5px 0}
 .tkhow p{font-size:14px;line-height:1.85;color:var(--txt2);margin:4px 0 0}
@@ -934,14 +958,6 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
 @keyframes tkConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(440px) rotate(560deg)}}
 .tkeimg{width:112px;height:112px;margin:4px auto 2px}
 .tkeimg img,.tkeimg .tkci{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
-/* المعلومة القانونية مقابل التوكن (حيث لا إعلانات) */
-.tkcardv .stem{font-size:calc(17px * var(--fz));line-height:1.9;margin:8px 0}
-.tkcardv .lbl{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:13px;color:var(--brass)}
-.tkcardv .lbl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
-.tkcardv .box{border-inline-start:3px solid var(--brass);padding:6px 10px;margin:8px 0;background:var(--brass-wash);border-radius:4px;color:var(--jibs);line-height:1.85}
-.tkcardv p{line-height:1.9;color:var(--txt2)}
-.tkbar{height:6px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:10px}
-.tkbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brass),#FFE08A);transition:width .25s linear}
 .still #tokfab *,.still .tokp *,.still .tkpop *{animation:none!important}
 /* الأجوبة الموجزة أو المفصّلة، وعدّاد النص، وكلفة الجواب */
 .aimode{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-4px 0 10px}
@@ -1216,7 +1232,7 @@ const T = {
     termsNeed:'لا يمكن استعمال التطبيق دون الموافقة على البنود والشروط.', termsAt:'وافقت على البنود والشروط في {d}',
     termsUpd:'حدّثنا البنود في 12 دجنبر 2026: رصيد التوكن لـ TAHIRO AI وعروضه (البنود 5 و7 و9). اقرأها، ثم وافق لتتابع.',
     aiBusy:'TAHIRO AI مزدحم الآن. أعد المحاولة بعد دقيقة.', aiBlocked:'تعذّر الجواب عن هذا الطلب. أعد صياغته.', aiInput:'المدخل ناقص أو قصير جداً.',
-    aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'المكتبة أولاً · ثم الشرح · ثم آخر المستجدات', tSubL:'المكتبة أولاً · ثم الشرح والتوسّع', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة، ثم أبحث لك في الإنترنت عن آخر المستجدات. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من مكتبة التطبيق', tAI:'شرح وتوسّع', tWebSec:'آخر المستجدات من الإنترنت', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من الإنترنت: العبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة: يقرأ به TAHIRO AI أجوبته والمواد والأسئلة. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كأستاذ يشرح', v_Sadaltager:'خبير', vd_Sadaltager:'واثق متمكّن', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
+    aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'المكتبة أولاً · ثم الشرح · ثم آخر المستجدات', tSubL:'المكتبة أولاً · ثم الشرح والتوسّع', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة، ثم أبحث لك في الإنترنت عن آخر المستجدات. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أجيبك من نصوص القوانين المغربية التي في التطبيق أولاً، ثم أتوسّع بالشرح والأمثلة. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من مكتبة التطبيق', tAI:'شرح وتوسّع', tWebSec:'آخر المستجدات من الإنترنت', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من الإنترنت: العبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة (رجالي أو نسائي) لأجوبة TAHIRO AI والمواد والأسئلة: يقرأ بصوت من الجنس الذي تختاره، وبالصوت نفسه حين يتاح. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كأستاذ يشرح', v_Sadaltager:'خبير', vd_Sadaltager:'واثق متمكّن', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
   fr:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Banque de QCM du droit marocain',
     ph:'Votre pseudonyme', enter:'Entrer', pts:'points', acc:'précision', stk:'série', ans:'questions',
     pick:'Choisissez une branche', swipe:'Balayez pour parcourir', mixed:'Questions mixtes', all:'Toutes branches',
@@ -1351,7 +1367,7 @@ const T = {
     termsNeed:'L’application ne peut pas être utilisée sans accepter les conditions d’utilisation.', termsAt:'Conditions acceptées le {d}',
     termsUpd:'Conditions mises à jour le 12 décembre 2026 : le solde de jetons de TAHIRO AI et ses offres (sections 5, 7 et 9). Lisez-les, puis acceptez pour continuer.',
     aiBusy:'TAHIRO AI est saturé. Réessayez dans une minute.', aiBlocked:'Impossible de répondre à cette demande. Reformulez-la.', aiInput:'Saisie incomplète ou trop courte.',
-    aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'La bibliothèque d’abord · puis l’explication · puis les nouveautés', tSubL:'La bibliothèque d’abord · puis l’explication', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples, puis je cherche pour vous les dernières nouveautés sur Internet. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Bibliothèque de l’application', tAI:'Explication et approfondissement', tWebSec:'Dernières nouveautés (Internet)', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis Internet : seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture des réponses, des articles et des questions. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme un professeur', v_Sadaltager:'Expert', vd_Sadaltager:'assuré et maîtrisé', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
+    aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'La bibliothèque d’abord · puis l’explication · puis les nouveautés', tSubL:'La bibliothèque d’abord · puis l’explication', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples, puis je cherche pour vous les dernières nouveautés sur Internet. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je réponds d’abord à partir des textes de lois marocaines de l’application, puis j’approfondis avec explications et exemples. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Bibliothèque de l’application', tAI:'Explication et approfondissement', tWebSec:'Dernières nouveautés (Internet)', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis Internet : seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture (masculine ou féminine) des réponses, des articles et des questions : TAHIRO AI lit avec une voix du même genre, et avec cette voix précise quand elle est disponible. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme un professeur', v_Sadaltager:'Expert', vd_Sadaltager:'assuré et maîtrisé', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
   en:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Moroccan law MCQ bank',
     ph:'Your alias', enter:'Enter', pts:'points', acc:'accuracy', stk:'streak', ans:'answered',
     pick:'Pick a branch', swipe:'Swipe to browse', mixed:'Mixed questions', all:'All branches',
@@ -1486,29 +1502,32 @@ const T = {
     termsNeed:'The app cannot be used without accepting the terms of use.', termsAt:'Terms accepted on {d}',
     termsUpd:'Terms updated on 12 December 2026: the TAHIRO AI token balance and its offers (sections 5, 7 and 9). Read them, then accept to continue.',
     aiBusy:'TAHIRO AI is busy right now. Try again in a minute.', aiBlocked:'Could not answer this request. Please rephrase it.', aiInput:'Input missing or too short.',
-    aiTile:'TAHIRO', aiBudget:'TAHIRO AI is very busy right now. Please come back shortly.', aiRate:'Too many requests in a short time. Wait a minute, then try again.', tSub:'The library first · then the explanation · then the latest', tSubL:'The library first · then the explanation', tHello:'Hi, I’m TAHIRO AI', tHelloS:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples, then search the web for the latest updates. Type your question or tap the mic to ask out loud.', tHelloSL:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples. Type your question or tap the mic to ask out loud.', tSug1:'What is the difference between absolute and relative nullity?', tSug2:'When does a mother lose custody (hadana)?', tSug3:'What is the deadline to appeal in civil procedure?', tSug4:'Explain unfair dismissal and its effects', tNewsChip:'Latest updates in Moroccan law', tPh:'Ask TAHIRO AI…', tMic:'Ask by voice', tSend:'Send', tWeb:'Web', tWebOn:'Searches the web for the latest updates', tWebOff:'App library and knowledge only', tNoWeb:'Answers from the app library first, then from its knowledge', tvDev:'The service voice is busy right now, so your device’s voice reads instead.', tLib:'From the app library', tAI:'Explanation and context', tWebSec:'Latest updates from the web', tSources:'Sources', tAINote:'An explanation by TAHIRO AI beyond the library texts: check it before relying on it.', tWebNote:'From the web: the text published in the Official Bulletin prevails.', tGuard:'Note: this section contains a number or reference not found in the library texts; check it.', tWebBudget:'Web search is paused for today; this answer comes from the library and TAHIRO AI’s knowledge.', tWebDown:'Web search didn’t go through this time; this answer comes from the library and TAHIRO AI’s knowledge. Ask again shortly to get the latest updates.', tS1:'Searching the law library…', tS2:'Reading the relevant articles…', tS3:'Searching the web for the latest updates…', tS4:'Writing the answer…', tS5:'Still working; complex questions take longer…', tListen:'Listen', tStopL:'Stop', tCopy:'Copy', tRetry:'Try again', tReadAll:'Read the whole conversation', tNew:'New conversation', tNewQ:'A new conversation starts and this one is erased from your device. Continue?', tClose:'Close', tRecCancel:'Cancel recording', tRecSend:'Send recording', tHeard:'I didn’t hear anything clear. Please try again.', tTranscribing:'Turning your voice into text…', tVoiceMsg:'By voice', tRecMax:'One minute at most · tap ✓ to send', tNewsQ:'Updates: {l}', tNewsAll:'Latest updates in Moroccan law', tFab:'Ask TAHIRO AI', tvT:'TAHIRO AI voice', tvSub:'Choose the voice that reads answers, articles and questions. Tap ▶ to hear a sample.', tvSpeed:'Reading speed', tvAuto:'Read answers automatically', tvSample:'Hello, I’m TAHIRO AI. This is the voice I will use to read you articles and answers.', tvM:'Male', tvF:'Female', tvErr:'Couldn’t read aloud right now. Try again shortly.', v_Charon:'Steady', vd_Charon:'calm and informative, like a teacher', v_Sadaltager:'Expert', vd_Sadaltager:'confident and knowledgeable', v_Iapetus:'Clear', vd_Iapetus:'crisp, precise diction', v_Algieba:'Smooth', vd_Algieba:'soft, for long listening', v_Puck:'Lively', vd_Puck:'upbeat and energetic', v_Kore:'Firm', vd_Kore:'clear and assured', v_Sulafat:'Warm', vd_Sulafat:'friendly and close', v_Vindemiatrix:'Gentle', vd_Vindemiatrix:'calm and soft', v_Zephyr:'Bright', vd_Zephyr:'clear and full of energy', voxPlaying:'Now reading', aiChatT:'Ask TAHIRO AI', aiNews:'Updates radar', aiNewsSub:'TAHIRO AI searches the web for the latest in Morocco: Official Bulletin amendments, new laws and decrees, bills under review and Court of Cassation rulings, compared with the text in the library.', aiNewsGo:'Search for updates', aiNewsAll:'All laws (overview)', txNews:'Updates on this law', updAI:'Search for the latest with TAHIRO AI', aiMap:'Mind map', aiMapSub:'TAHIRO AI draws a mind map of a topic or a chapter of a law from the library texts: short branches and nodes, each with its article, for quick revision before the exam.', aiMapPh:'Map topic… e.g. appeal deadlines in civil procedure', aiMapGo:'Draw the map', aiMapLib:'For a whole chapter: open the law in “Legal texts” and tap “Mind map” under the chapter.', mapHook:'Remember', mapListen:'Listen to the map', mapGen:'Request exercises on this law', txMap:'Mind map', txListenCh:'Listen to the chapter', aiWeak:'Mistakes notebook', aiWeakSub:'TAHIRO AI groups your mistakes into themes, diagnoses the recurring confusion in each, writes you a mini-lesson and a memory trick, then drills you on that theme.', aiWeakN:'{n} questions you have not fixed yet (the latest 40 are analysed).', aiWeakFew:'Not enough mistakes yet (at least 3). Answer more questions, then come back.', aiWeakGo:'Diagnose my mistakes', weakWhy:'The confusion', weakLesson:'Mini-lesson', weakTip:'Memory trick', weakTrain:'Practise this theme ({n})', weakMore:'Request similar exercises', weakListen:'Listen to the lesson', spT:'Minute sprint', spSub:'60 seconds: statement after statement from the bank — judge fast: is the option a correct answer to the question? Each right call is 1 point, then 2 after five in a row.', spGo:'Start the sprint', spTrue:'True', spFalse:'False', spAsk:'Is this a correct answer to the question?', spBest:'Your best: {n}', spScore:'Your score', spNewBest:'New record!', spAcc:'Accuracy {p}%', spAgain:'Play again', spMiss:'Review your mistakes', spOpen:'Open the full question', spCombo:'Streak ×{n}', spShare:'Share my score', spShareT:'I scored {n} in the “Minute sprint” on Qanoun Tahiro. Can you beat me?', spWas:'Correct answer to the question: {a}', exT:'My exam', exSet:'Set your exam or competition date', exSub:'Enter your exam or competition and its date: the app counts the days left, suggests a matching daily question goal, and “My plan” takes it into account.', exName:'Exam or competition name', exNamePh:'e.g. judicial attachés competition', exDate:'Date', exTarget:'My daily goal (questions)', exSuggest:'Suggested: {n} questions a day to cover what is left before the date.', exSave:'Save', exDel:'Remove the date', exPlan:'Request a plan for this date', exLeft:'in {d}', exToday:'It’s the day — good luck!', exPast:'The date has passed: set a new one', exGoal:'Today {a}/{b}', exDone:'Today’s goal reached', exBad:'Pick a future date.', ntT:'My note', ntAdd:'Add a note', ntEdit:'Edit', ntPh:'Your note on this article: an idea, a memory trick, a link to another article…', ntSave:'Save', ntDel:'Delete', ntSaved:'Note saved', ntMine:'My notes', ntCopyAll:'Copy all my notes', ntMark:'Mark', ntM1:'Important', ntM2:'To review', ntM3:'Understood', ntM4:'Hard', ntM0:'Note', }
+    aiTile:'TAHIRO', aiBudget:'TAHIRO AI is very busy right now. Please come back shortly.', aiRate:'Too many requests in a short time. Wait a minute, then try again.', tSub:'The library first · then the explanation · then the latest', tSubL:'The library first · then the explanation', tHello:'Hi, I’m TAHIRO AI', tHelloS:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples, then search the web for the latest updates. Type your question or tap the mic to ask out loud.', tHelloSL:'I answer first from the Moroccan law texts in the app, then go further with explanations and examples. Type your question or tap the mic to ask out loud.', tSug1:'What is the difference between absolute and relative nullity?', tSug2:'When does a mother lose custody (hadana)?', tSug3:'What is the deadline to appeal in civil procedure?', tSug4:'Explain unfair dismissal and its effects', tNewsChip:'Latest updates in Moroccan law', tPh:'Ask TAHIRO AI…', tMic:'Ask by voice', tSend:'Send', tWeb:'Web', tWebOn:'Searches the web for the latest updates', tWebOff:'App library and knowledge only', tNoWeb:'Answers from the app library first, then from its knowledge', tvDev:'The service voice is busy right now, so your device’s voice reads instead.', tLib:'From the app library', tAI:'Explanation and context', tWebSec:'Latest updates from the web', tSources:'Sources', tAINote:'An explanation by TAHIRO AI beyond the library texts: check it before relying on it.', tWebNote:'From the web: the text published in the Official Bulletin prevails.', tGuard:'Note: this section contains a number or reference not found in the library texts; check it.', tWebBudget:'Web search is paused for today; this answer comes from the library and TAHIRO AI’s knowledge.', tWebDown:'Web search didn’t go through this time; this answer comes from the library and TAHIRO AI’s knowledge. Ask again shortly to get the latest updates.', tS1:'Searching the law library…', tS2:'Reading the relevant articles…', tS3:'Searching the web for the latest updates…', tS4:'Writing the answer…', tS5:'Still working; complex questions take longer…', tListen:'Listen', tStopL:'Stop', tCopy:'Copy', tRetry:'Try again', tReadAll:'Read the whole conversation', tNew:'New conversation', tNewQ:'A new conversation starts and this one is erased from your device. Continue?', tClose:'Close', tRecCancel:'Cancel recording', tRecSend:'Send recording', tHeard:'I didn’t hear anything clear. Please try again.', tTranscribing:'Turning your voice into text…', tVoiceMsg:'By voice', tRecMax:'One minute at most · tap ✓ to send', tNewsQ:'Updates: {l}', tNewsAll:'Latest updates in Moroccan law', tFab:'Ask TAHIRO AI', tvT:'TAHIRO AI voice', tvSub:'Choose the reading voice (male or female) for answers, articles and questions: TAHIRO AI reads with a voice of the same gender, and with this exact voice when it is available. Tap ▶ to hear a sample.', tvSpeed:'Reading speed', tvAuto:'Read answers automatically', tvSample:'Hello, I’m TAHIRO AI. This is the voice I will use to read you articles and answers.', tvM:'Male', tvF:'Female', tvErr:'Couldn’t read aloud right now. Try again shortly.', v_Charon:'Steady', vd_Charon:'calm and informative, like a teacher', v_Sadaltager:'Expert', vd_Sadaltager:'confident and knowledgeable', v_Iapetus:'Clear', vd_Iapetus:'crisp, precise diction', v_Algieba:'Smooth', vd_Algieba:'soft, for long listening', v_Puck:'Lively', vd_Puck:'upbeat and energetic', v_Kore:'Firm', vd_Kore:'clear and assured', v_Sulafat:'Warm', vd_Sulafat:'friendly and close', v_Vindemiatrix:'Gentle', vd_Vindemiatrix:'calm and soft', v_Zephyr:'Bright', vd_Zephyr:'clear and full of energy', voxPlaying:'Now reading', aiChatT:'Ask TAHIRO AI', aiNews:'Updates radar', aiNewsSub:'TAHIRO AI searches the web for the latest in Morocco: Official Bulletin amendments, new laws and decrees, bills under review and Court of Cassation rulings, compared with the text in the library.', aiNewsGo:'Search for updates', aiNewsAll:'All laws (overview)', txNews:'Updates on this law', updAI:'Search for the latest with TAHIRO AI', aiMap:'Mind map', aiMapSub:'TAHIRO AI draws a mind map of a topic or a chapter of a law from the library texts: short branches and nodes, each with its article, for quick revision before the exam.', aiMapPh:'Map topic… e.g. appeal deadlines in civil procedure', aiMapGo:'Draw the map', aiMapLib:'For a whole chapter: open the law in “Legal texts” and tap “Mind map” under the chapter.', mapHook:'Remember', mapListen:'Listen to the map', mapGen:'Request exercises on this law', txMap:'Mind map', txListenCh:'Listen to the chapter', aiWeak:'Mistakes notebook', aiWeakSub:'TAHIRO AI groups your mistakes into themes, diagnoses the recurring confusion in each, writes you a mini-lesson and a memory trick, then drills you on that theme.', aiWeakN:'{n} questions you have not fixed yet (the latest 40 are analysed).', aiWeakFew:'Not enough mistakes yet (at least 3). Answer more questions, then come back.', aiWeakGo:'Diagnose my mistakes', weakWhy:'The confusion', weakLesson:'Mini-lesson', weakTip:'Memory trick', weakTrain:'Practise this theme ({n})', weakMore:'Request similar exercises', weakListen:'Listen to the lesson', spT:'Minute sprint', spSub:'60 seconds: statement after statement from the bank — judge fast: is the option a correct answer to the question? Each right call is 1 point, then 2 after five in a row.', spGo:'Start the sprint', spTrue:'True', spFalse:'False', spAsk:'Is this a correct answer to the question?', spBest:'Your best: {n}', spScore:'Your score', spNewBest:'New record!', spAcc:'Accuracy {p}%', spAgain:'Play again', spMiss:'Review your mistakes', spOpen:'Open the full question', spCombo:'Streak ×{n}', spShare:'Share my score', spShareT:'I scored {n} in the “Minute sprint” on Qanoun Tahiro. Can you beat me?', spWas:'Correct answer to the question: {a}', exT:'My exam', exSet:'Set your exam or competition date', exSub:'Enter your exam or competition and its date: the app counts the days left, suggests a matching daily question goal, and “My plan” takes it into account.', exName:'Exam or competition name', exNamePh:'e.g. judicial attachés competition', exDate:'Date', exTarget:'My daily goal (questions)', exSuggest:'Suggested: {n} questions a day to cover what is left before the date.', exSave:'Save', exDel:'Remove the date', exPlan:'Request a plan for this date', exLeft:'in {d}', exToday:'It’s the day — good luck!', exPast:'The date has passed: set a new one', exGoal:'Today {a}/{b}', exDone:'Today’s goal reached', exBad:'Pick a future date.', ntT:'My note', ntAdd:'Add a note', ntEdit:'Edit', ntPh:'Your note on this article: an idea, a memory trick, a link to another article…', ntSave:'Save', ntDel:'Delete', ntSaved:'Note saved', ntMine:'My notes', ntCopyAll:'Copy all my notes', ntMark:'Mark', ntM1:'Important', ntM2:'To review', ntM3:'Understood', ntM4:'Hard', ntM0:'Note', }
 };
 // v8.8: محفظة التوكن ومسار المكافآت، واقتصاد الطلبات (الموجز والمفصّل، وحدّ النص)، و«أضف إلى ملاحظاتي»
 Object.assign(T.ar, {
   tkUnit:'توكن', tkOffers:'عروض التوكن', tkBal:'رصيدك', tkPathT:'عروض التوكن',
   tkPathSub:'شاهد إعلاناً قصيراً عند كل محطة واحصل على توكن لـ TAHIRO AI. تُفتح المحطات بالترتيب، وتتجدد كل يوم.',
-  tkPathSubC:'اقرأ معلومة قانونية قصيرة عند كل محطة واحصل على توكن لـ TAHIRO AI. تُفتح المحطات بالترتيب، وتتجدد كل يوم.',
-  tkSt:'المحطة {n}: {a} توكن', tkStDone:'تمّت', tkStNext:'اضغط للمشاهدة', tkStNextC:'اضغط للقراءة', tkStLock:'تُفتح بعد المحطة {n}', tkStWait:'تُفتح بعد {s} ث',
+  tkWallet:'رصيد التوكن', tkWalletSub:'رصيدك لـ TAHIRO AI. تصلك {n} توكن هدية عند الدخول كل 24 ساعة.',
+  tkSt:'المحطة {n}: {a} توكن', tkStDone:'تمّت', tkStNext:'اضغط للمشاهدة', tkStLock:'تُفتح بعد المحطة {n}', tkStWait:'تُفتح بعد {s} ث',
   tkToday:'ربحت اليوم {a} من {b} توكن', tkAllDone:'أنهيت محطات اليوم. تتجدد بعد {t}.', tkReset:'تتجدد المحطات بعد {t}',
   tkGotT:'حصلت على {n} توكن', tkClaimFail:'تعذّر تسجيل المكافأة الآن، وستُضاف تلقائياً حين يعود الاتصال.', tkOrder:'تحدّث المسار؛ تابع من المحطة التالية.',
   tkLoadFail:'تعذّر تحميل رصيدك. تحقق من الاتصال ثم أعد المحاولة.',
-  tkHist:'آخر الحركات', tkH_gift:'هدية الترحيب', tkH_gift2:'مضاعفة الهدية', tkH_ad:'المحطة {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'تسوية',
+  tkHist:'آخر الحركات', tkH_gift:'هدية الدخول', tkH_gift2:'مضاعفة الهدية', tkH_ad:'المحطة {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'تسوية',
   tkHow:'كيف يُحسب الاستهلاك؟',
   tkHowS:'يُخصم من رصيدك عند كل طلب إلى TAHIRO AI بقدر طول السؤال والجواب: السؤال القصير بضع توكنات، والتحليل الطويل أكثر. والجواب المحفوظ مسبقاً والطلب الذي يتعذّر لا يُخصم منهما شيء، والأجوبة الموجزة أوفر من المفصّلة.',
-  tkGiftT:'هدية ترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها.',
-  tkGiftX2:'ضاعفها مرة واحدة', tkGiftX2S:'شاهد إعلاناً قصيراً واحصل على {n} توكن أخرى.', tkGiftX2SC:'اقرأ معلومة قانونية قصيرة واحصل على {n} توكن أخرى.',
-  tkGiftGo:'شاهد وضاعف', tkGiftGoC:'اقرأ وضاعف', tkGiftOk:'رائع', tkDoubled:'تضاعفت هديتك: +{n} توكن',
-  tkEmptyT:'نفد رصيدك', tkEmptyS:'يمكنك مشاهدة الإعلان مقابل توكن، ثم تتابع من حيث توقفت.',
-  tkEmptySC:'يمكنك قراءة معلومة قانونية قصيرة مقابل توكن، ثم تتابع من حيث توقفت.',
+  tkGiftT:'هدية الترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها. وتصلك هدية جديدة كل 24 ساعة.',
+  tkDayT:'هدية اليوم', tkDayS:'مرّت 24 ساعة: أضفنا إلى رصيدك {n} توكن جديدة لـ TAHIRO AI. وتصلك الهدية التالية بعد 24 ساعة.',
+  tkGiftX2:'ضاعف هديتك', tkGiftX2S:'شاهد إعلاناً قصيراً حتى آخره واحصل على {n} توكن أخرى.',
+  tkGiftGo:'شاهد وضاعف', tkGiftOk:'رائع', tkDoubled:'تضاعفت هديتك: +{n} توكن',
+  tkNextGift:'هديتك التالية ({n} توكن) بعد {t}', tkEarnH:'كيف أحصل على توكن؟',
+  tkEarnS:'تصلك {n} توكن هدية عند الدخول كل 24 ساعة، ويمكنك مضاعفة كل هدية بمشاهدة إعلان قصير. وتربح المزيد من محطات اليوم الخمس: لكل محطة إعلان مكافأة تشاهده حتى آخره.',
+  tkEarnSW:'تصلك {n} توكن هدية عند الدخول كل 24 ساعة.',
+  tkEmptyT:'نفد رصيدك', tkEmptyS:'شاهد إعلاناً قصيراً حتى آخره واحصل على توكن، ثم تابع من حيث توقفت.',
   tkEmptyNeed:'يحتاج هذا الطلب نحو {n} توكن، ورصيدك {b}.', tkEmptyDone:'أنهيت محطات اليوم، وتتجدد بعد {t}. والأجوبة الموجزة أوفر لرصيدك.',
-  tkEmptyGo:'شاهد الإعلان مقابل توكن', tkEmptyGoC:'احصل على توكن', tkLater:'لاحقاً', tkGet:'احصل على توكن',
-  tkCardT:'معلومة قانونية', tkCardS:'اقرأها على مهل؛ تُمنح المكافأة بعد {s} ثانية.', tkCardWait:'المكافأة بعد {s} ث', tkCardGo:'استلم {n} توكن', tkCardAns:'الجواب',
-  tkNoFill2:'لا إعلان متاح الآن؛ اقرأ معلومة قانونية بدلاً منه.', tkCostT:'ما خُصم من رصيدك لهذا الجواب',
+  tkEmptyW:'تتابع من حيث توقفت حين تصلك هديتك التالية. والأجوبة الموجزة أوفر لرصيدك.',
+  tkEmptyGo:'شاهد الإعلان مقابل توكن', tkLater:'لاحقاً', tkGet:'احصل على توكن',
+  tkCostT:'ما خُصم من رصيدك لهذا الجواب',
   aiTokens:'رصيدك من التوكن لا يكفي لهذا الطلب.', aiLong:'النص أطول من الحد ({n} حرف). اختصره ثم أعد الإرسال.', aiWait:'انتظر حتى ينتهي الطلب الحالي.',
   aiModeT:'الأجوبة', aiBrief:'موجزة', aiDetail:'مفصّلة', aiDetailS:'المفصّلة أطول وتستهلك توكن أكثر.', tDetail:'مفصّل',
   anSave:'أضف إلى ملاحظاتي', anSaved:'أُضيف إلى ملاحظاتي', anIn:'في ملاحظاتي', anFull:'ملاحظاتك ممتلئة ({n}). احذف بعضها لتضيف غيرها.',
@@ -1519,23 +1538,26 @@ Object.assign(T.ar, {
 Object.assign(T.fr, {
   tkUnit:'jetons', tkOffers:'Offres de jetons', tkBal:'Votre solde', tkPathT:'Offres de jetons',
   tkPathSub:'Regardez une courte publicité à chaque étape pour gagner des jetons TAHIRO AI. Les étapes s’ouvrent dans l’ordre et se renouvellent chaque jour.',
-  tkPathSubC:'Lisez une courte fiche juridique à chaque étape pour gagner des jetons TAHIRO AI. Les étapes s’ouvrent dans l’ordre et se renouvellent chaque jour.',
-  tkSt:'Étape {n} : {a} jetons', tkStDone:'Terminée', tkStNext:'Touchez pour regarder', tkStNextC:'Touchez pour lire', tkStLock:'S’ouvre après l’étape {n}', tkStWait:'S’ouvre dans {s} s',
+  tkWallet:'Solde de jetons', tkWalletSub:'Votre solde TAHIRO AI. Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures.',
+  tkSt:'Étape {n} : {a} jetons', tkStDone:'Terminée', tkStNext:'Touchez pour regarder', tkStLock:'S’ouvre après l’étape {n}', tkStWait:'S’ouvre dans {s} s',
   tkToday:'Gagnés aujourd’hui : {a} sur {b} jetons', tkAllDone:'Étapes du jour terminées. Renouvellement dans {t}.', tkReset:'Renouvellement des étapes dans {t}',
   tkGotT:'Vous avez gagné {n} jetons', tkClaimFail:'Récompense non enregistrée pour l’instant ; elle sera ajoutée automatiquement au retour de la connexion.', tkOrder:'Parcours actualisé : continuez à l’étape suivante.',
   tkLoadFail:'Impossible de charger votre solde. Vérifiez la connexion puis réessayez.',
-  tkHist:'Derniers mouvements', tkH_gift:'Cadeau de bienvenue', tkH_gift2:'Cadeau doublé', tkH_ad:'Étape {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Ajustement',
+  tkHist:'Derniers mouvements', tkH_gift:'Cadeau de connexion', tkH_gift2:'Cadeau doublé', tkH_ad:'Étape {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Ajustement',
   tkHow:'Comment la consommation est-elle calculée ?',
   tkHowS:'Chaque demande à TAHIRO AI est déduite de votre solde selon la longueur de la question et de la réponse : une question courte coûte quelques jetons, une longue analyse davantage. Une réponse déjà enregistrée ou une demande qui échoue ne coûte rien, et les réponses concises sont plus économiques que les détaillées.',
-  tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils.',
-  tkGiftX2:'Doublez-le une fois', tkGiftX2S:'Regardez une courte publicité et recevez {n} jetons de plus.', tkGiftX2SC:'Lisez une courte fiche juridique et recevez {n} jetons de plus.',
-  tkGiftGo:'Regarder et doubler', tkGiftGoC:'Lire et doubler', tkGiftOk:'Super', tkDoubled:'Cadeau doublé : +{n} jetons',
-  tkEmptyT:'Solde épuisé', tkEmptyS:'Vous pouvez regarder une publicité contre des jetons, puis reprendre là où vous en étiez.',
-  tkEmptySC:'Vous pouvez lire une courte fiche juridique contre des jetons, puis reprendre là où vous en étiez.',
+  tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils. Un nouveau cadeau vous attend toutes les 24 heures.',
+  tkDayT:'Cadeau du jour', tkDayS:'24 heures sont passées : nous avons ajouté {n} nouveaux jetons TAHIRO AI à votre solde. Prochain cadeau dans 24 heures.',
+  tkGiftX2:'Doublez votre cadeau', tkGiftX2S:'Regardez une courte publicité jusqu’au bout et recevez {n} jetons de plus.',
+  tkGiftGo:'Regarder et doubler', tkGiftOk:'Super', tkDoubled:'Cadeau doublé : +{n} jetons',
+  tkNextGift:'Prochain cadeau ({n} jetons) dans {t}', tkEarnH:'Comment obtenir des jetons ?',
+  tkEarnS:'Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures, et vous pouvez doubler chaque cadeau en regardant une courte publicité. Gagnez-en davantage avec les cinq étapes du jour : à chaque étape, une publicité récompensée regardée jusqu’au bout.',
+  tkEarnSW:'Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures.',
+  tkEmptyT:'Solde épuisé', tkEmptyS:'Regardez une courte publicité jusqu’au bout pour gagner des jetons, puis reprenez là où vous en étiez.',
   tkEmptyNeed:'Cette demande nécessite environ {n} jetons ; votre solde : {b}.', tkEmptyDone:'Étapes du jour terminées ; renouvellement dans {t}. Les réponses concises ménagent votre solde.',
-  tkEmptyGo:'Regarder une publicité contre des jetons', tkEmptyGoC:'Obtenir des jetons', tkLater:'Plus tard', tkGet:'Obtenir des jetons',
-  tkCardT:'Fiche juridique', tkCardS:'Lisez-la tranquillement : la récompense arrive après {s} secondes.', tkCardWait:'Récompense dans {s} s', tkCardGo:'Recevoir {n} jetons', tkCardAns:'Réponse',
-  tkNoFill2:'Aucune publicité disponible : lisez une fiche juridique à la place.', tkCostT:'Déduit de votre solde pour cette réponse',
+  tkEmptyW:'Vous reprendrez là où vous en étiez à l’arrivée de votre prochain cadeau. Les réponses concises ménagent votre solde.',
+  tkEmptyGo:'Regarder une publicité contre des jetons', tkLater:'Plus tard', tkGet:'Obtenir des jetons',
+  tkCostT:'Déduit de votre solde pour cette réponse',
   aiTokens:'Votre solde de jetons ne suffit pas pour cette demande.', aiLong:'Texte trop long (limite : {n} caractères). Raccourcissez-le puis renvoyez.', aiWait:'Patientez jusqu’à la fin de la demande en cours.',
   aiModeT:'Réponses', aiBrief:'Concises', aiDetail:'Détaillées', aiDetailS:'Les réponses détaillées sont plus longues et consomment plus de jetons.', tDetail:'Détaillé',
   anSave:'Ajouter à mes notes', anSaved:'Ajouté à mes notes', anIn:'Dans mes notes', anFull:'Vos notes sont pleines ({n}). Supprimez-en pour en ajouter d’autres.',
@@ -1546,23 +1568,26 @@ Object.assign(T.fr, {
 Object.assign(T.en, {
   tkUnit:'tokens', tkOffers:'Token offers', tkBal:'Your balance', tkPathT:'Token offers',
   tkPathSub:'Watch a short ad at each stop to earn tokens for TAHIRO AI. Stops open in order and renew every day.',
-  tkPathSubC:'Read a short legal fact at each stop to earn tokens for TAHIRO AI. Stops open in order and renew every day.',
-  tkSt:'Stop {n}: {a} tokens', tkStDone:'Done', tkStNext:'Tap to watch', tkStNextC:'Tap to read', tkStLock:'Opens after stop {n}', tkStWait:'Opens in {s}s',
+  tkWallet:'Token balance', tkWalletSub:'Your TAHIRO AI balance. You get {n} tokens as a sign-in gift every 24 hours.',
+  tkSt:'Stop {n}: {a} tokens', tkStDone:'Done', tkStNext:'Tap to watch', tkStLock:'Opens after stop {n}', tkStWait:'Opens in {s}s',
   tkToday:'Earned today: {a} of {b} tokens', tkAllDone:'You’ve finished today’s stops. They renew in {t}.', tkReset:'Stops renew in {t}',
   tkGotT:'You got {n} tokens', tkClaimFail:'Couldn’t record the reward right now; it will be added automatically when you’re back online.', tkOrder:'The path was updated; continue from the next stop.',
   tkLoadFail:'Couldn’t load your balance. Check your connection and try again.',
-  tkHist:'Recent activity', tkH_gift:'Welcome gift', tkH_gift2:'Gift doubled', tkH_ad:'Stop {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Adjustment',
+  tkHist:'Recent activity', tkH_gift:'Sign-in gift', tkH_gift2:'Gift doubled', tkH_ad:'Stop {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Adjustment',
   tkHow:'How is usage counted?',
   tkHowS:'Each TAHIRO AI request is deducted from your balance according to the length of the question and the answer: a short question costs a few tokens, a long analysis more. A previously saved answer or a failed request costs nothing, and concise answers are cheaper than detailed ones.',
-  tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools.',
-  tkGiftX2:'Double it once', tkGiftX2S:'Watch a short ad and get {n} more tokens.', tkGiftX2SC:'Read a short legal fact and get {n} more tokens.',
-  tkGiftGo:'Watch & double', tkGiftGoC:'Read & double', tkGiftOk:'Great', tkDoubled:'Gift doubled: +{n} tokens',
-  tkEmptyT:'You’re out of tokens', tkEmptyS:'You can watch an ad for tokens, then pick up where you left off.',
-  tkEmptySC:'You can read a short legal fact for tokens, then pick up where you left off.',
+  tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools. A new gift arrives every 24 hours.',
+  tkDayT:'Today’s gift', tkDayS:'24 hours have passed: we added {n} new TAHIRO AI tokens to your balance. Your next gift arrives in 24 hours.',
+  tkGiftX2:'Double your gift', tkGiftX2S:'Watch a short ad to the end and get {n} more tokens.',
+  tkGiftGo:'Watch & double', tkGiftOk:'Great', tkDoubled:'Gift doubled: +{n} tokens',
+  tkNextGift:'Next gift ({n} tokens) in {t}', tkEarnH:'How do I get tokens?',
+  tkEarnS:'You get {n} tokens as a sign-in gift every 24 hours, and you can double each gift by watching a short ad. Earn more from today’s five stops: each stop is one rewarded ad watched to the end.',
+  tkEarnSW:'You get {n} tokens as a sign-in gift every 24 hours.',
+  tkEmptyT:'You’re out of tokens', tkEmptyS:'Watch a short ad to the end to get tokens, then pick up where you left off.',
   tkEmptyNeed:'This request needs about {n} tokens; your balance is {b}.', tkEmptyDone:'You’ve finished today’s stops; they renew in {t}. Concise answers save tokens.',
-  tkEmptyGo:'Watch an ad for tokens', tkEmptyGoC:'Get tokens', tkLater:'Later', tkGet:'Get tokens',
-  tkCardT:'Legal fact', tkCardS:'Take your time: the reward comes after {s} seconds.', tkCardWait:'Reward in {s}s', tkCardGo:'Collect {n} tokens', tkCardAns:'Answer',
-  tkNoFill2:'No ad available right now; read a legal fact instead.', tkCostT:'Deducted from your balance for this answer',
+  tkEmptyW:'You can pick up where you left off when your next gift arrives. Concise answers save tokens.',
+  tkEmptyGo:'Watch an ad for tokens', tkLater:'Later', tkGet:'Get tokens',
+  tkCostT:'Deducted from your balance for this answer',
   aiTokens:'Your token balance isn’t enough for this request.', aiLong:'The text is over the limit ({n} characters). Shorten it and send again.', aiWait:'Wait for the current request to finish.',
   aiModeT:'Answers', aiBrief:'Concise', aiDetail:'Detailed', aiDetailS:'Detailed answers are longer and use more tokens.', tDetail:'Detailed',
   anSave:'Add to my notes', anSaved:'Added to my notes', anIn:'In my notes', anFull:'Your notes are full ({n}). Delete some to add more.',
@@ -1949,31 +1974,48 @@ function paintTools(){
   const p=S.p, due=dueList().length, bm=Object.keys(p.bm).filter(id=>IDX[id]).length;
   const tiles=[
     {k:'due',    ic:ICO.due,    b:t('dueT'),    dot:due, tc:'var(--fes)'},
-    {k:'custom', ic:ICO.custom, b:t('customT')},
-    {k:'sprint', ic:ICO.bolt,   b:t('spT'),     tc:'var(--brass)'},
-    {k:'lib',    ic:ICO.lib,    b:t('libT'),    tc:'var(--fes)'},
-    {k:'texts',  ic:ICO.book,   b:t('txT'),     tc:'var(--brass)'},
-    {k:'duel',   ic:ICO.duel,   b:t('duelT'),   tc:'var(--qirmiz)'},
-    {k:'bm',     ic:ICO.bm,     b:t('bmT'),     n:bm}
+    {k:'custom', ic:rico('papers', ICO.custom), b:t('customT')},
+    {k:'sprint', ic:rico('torch', ICO.bolt),    b:t('spT'),     tc:'var(--brass)'},
+    {k:'lib',    ic:rico('books', ICO.lib),     b:t('libT'),    tc:'var(--fes)'},
+    {k:'texts',  ic:rico('lawbook', ICO.book),  b:t('txT'),     tc:'var(--brass)'},
+    {k:'duel',   ic:rico('shield', ICO.duel),   b:t('duelT'),   tc:'var(--qirmiz)'},
+    {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm}
   ];
   if(CLOUD && CLOUD.supabase) tiles.splice(1, 0, {k:'ai', ic:ICO.ai, b:t('aiTile'), tc:'var(--fes)'});
   // «ملاحظاتي» (v8.8): تظهر حين توجد ملاحظة واحدة على الأقل، من أجوبة TAHIRO AI أو على المواد
   const nn=(Array.isArray(p.aiNotes) ? p.aiNotes.length : 0) + Object.keys(p.notes||{}).length;
-  if(nn) tiles.push({k:'notes', ic:ICO.pen, b:t('anT'), n:nn});
+  if(nn) tiles.push({k:'notes', ic:rico('quill', ICO.pen), b:t('anT'), n:nn});
   $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}>${x.ic}<span>${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
     due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
     notes:()=>openNotes() })[el.dataset.k]());
 }
 
+// حجم اسم الفرع على الغلاف بطوله ولغته، ثم يُصغَّر إن لم يتسع (fitBooks) حين تُرسم الصفحة وحين تصل الخطوط
+const bookFs = s => { const n=s.length, lat=!/[\u0600-\u06FF]/.test(s); return lat ? (n<=12 ? 13 : n<=18 ? 12 : 11) : (n<=9 ? 16 : n<=13 ? 14.5 : n<=17 ? 13.5 : 12.5); };
+function fitBooks(root){
+  (root||document).querySelectorAll('.bkt').forEach(el=>{
+    let fs=parseFloat(el.dataset.fs)||13; el.style.fontSize=fs+'px';
+    for(let i=0;i<14 && fs>8.5 && (el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1);i++){ fs-=.5; el.style.fontSize=fs+'px'; }
+  });
+}
+// أيقونة مرسومة من resources/icons إن وُجدت في هذا البناء، وإلا الرسم الخطي البديل
+const rico = (k, alt, cls) => IMG['ic:'+k] ? `<img class="rico${cls?' '+cls:''}" src="${esc(IMG['ic:'+k])}" alt="" decoding="async" draggable="false">` : (alt||'');
 function cardHTML(b){
   const total = b ? BANK.questions.filter(q=>q.branch===b.id).length : BANK.questions.length;
   const st = b ? (S.p.byBranch[b.id]||{a:0,c:0}) : {a:S.p.mixed,c:0};
   const pct = total ? Math.min(100, Math.round(st.a/total*100)) : 0;
   const h = b ? b.hue : 42, col = hue(h);
   const seed = b ? hash(b.id) : 3;
+  // الفرع كتاباً (v8.9) حين توجد صورة غلافه؛ وإلا البطاقة كما كانت
+  const bk = b && IMG['bk:'+b.id];
+  if(bk){ const nm=bName(b);
+    return `<button class="card bk" data-b="${b.id}" style="--ch:${col}" aria-label="${esc(nm)} — ${total} ${esc(t('qs'))}">
+      <span class="bkw"><img src="${esc(bk)}" alt="" decoding="async" draggable="false"><h3 class="bkt" data-fs="${bookFs(nm)}" style="font-size:${bookFs(nm)}px"><bdi>${esc(nm)}</bdi></h3></span>
+      <span class="bkm"><span>${total} ${esc(t('qs'))}</span><span class="bar"><i style="width:${pct}%"></i></span></span>
+    </button>`; }
   return `<button class="card${b?'':' mixed'}" data-b="${b?b.id:'mixed'}" style="--ch:${col};--chf:${b?hueA(h,.42):'var(--brass-faint)'}">
-    <div class="glyph">${seal(seed,62,col)}</div>
+    <div class="glyph">${b ? seal(seed,62,col) : rico('scales', seal(seed,62,col), 'spic')}</div>
     <h3>${esc(b?bName(b):t('mixed'))}</h3>
     <div style="width:100%">
       <div class="meta" style="margin-bottom:7px">${b?total+' '+t('qs'):t('all')}</div>
@@ -1986,7 +2028,7 @@ function specialCard(kind){
   const col = kind==='exam' ? 'var(--brass)' : 'var(--qirmiz)';
   const n   = kind==='wrong' ? Object.keys(S.p.wrong||{}).length : 20;
   return `<button class="card sp" data-b="${kind}" style="--ch:${col};--chf:${kind==='exam'?'var(--brass-faint)':'rgba(196,67,79,.42)'}">
-    <div class="glyph">${seal(kind==='exam'?11:5,62,col)}</div>
+    <div class="glyph">${rico(kind==='exam' ? 'gavel' : 'justicebook', seal(kind==='exam'?11:5,62,col), 'spic')}</div>
     <h3>${kind==='exam'?t('exam'):t('review')}</h3>
     <div style="width:100%"><div class="meta">${kind==='exam'?t('examSub'):n+' '+t('qs')}</div></div>
   </button>`;
@@ -2052,7 +2094,8 @@ function buildRail(){
   const cards = specialCard('exam') + (wrongN?specialCard('wrong'):'')
               + BANK.branches.map(cardHTML).join('') + cardHTML(null);
   const tr=$('#track'); tr.innerHTML = cards + cards;
-  requestAnimationFrame(()=>{ rw = tr.scrollWidth/2; });
+  requestAnimationFrame(()=>{ rw = tr.scrollWidth/2; fitBooks(tr); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>fitBooks(tr)).catch(()=>{});
   if(railOn) return; railOn=true;
   tr.onclick = e=>{ const c=e.target.closest('.card'); if(c && !rDrag) openQuiz(c.dataset.b); };
   const down = x=>{ rDrag={x0:x,r0:rx,moved:false}; tr.classList.add('drag'); };
@@ -2791,7 +2834,7 @@ function openMore(){
     ['settings',ICO.gear,t('settings')], ['backup',ICO.save,t('backup')], ['reports',ICO.flag,t('reportsT')], ['help',ICO.help,t('helpT')]
   ];
   if(CLOUD) items.unshift(['cloud',ICO.cloud,t('cloudT')]);
-  if(tokKnown()) items.splice(CLOUD ? 1 : 0, 0, ['tok',ICO.coin,t('tkOffers')]);
+  if(tokKnown()) items.splice(CLOUD ? 1 : 0, 0, ['tok',ICO.coin,t(tokAds() ? 'tkOffers' : 'tkWallet')]);
   if(ADS.on) items.splice(items.length-1, 0, ['ads',ICO.ad,t('adsT')]);
   const w=sheet(`<h2>${t('more')}</h2>${items.map(([k,ic,l,dot])=>
     `<button class="li" data-k="${k}">${ic}<span class="nm">${esc(l)}</span>${k==='tok' ? `<span class="tokpill"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${fmtN(TOK.w.bal)}</b></span>` : ''}${dot?`<span class="newtag">${t('updNew')}</span>`:''}</button>`).join('')}`);
@@ -3179,7 +3222,8 @@ function paintAnn(){
 async function abInit(){
   cs('ab','wait');
   await loadAny(SDK.ab, ()=>window.Ably && window.Ably.Realtime);
-  AB = new window.Ably.Realtime({ key:CLOUD.ably.key, echoMessages:false });
+  // معرّف عشوائي لكل جلسة (لا يدل على المستخدم): قناة qt:pulse قد تشترط عميلاً معرَّفاً (قاعدة Identified، الخطأ 40161)
+  AB = new window.Ably.Realtime({ key:CLOUD.ably.key, clientId:'qt-'+Math.random().toString(36).slice(2,10), echoMessages:false });
   AB.connection.on(ch=>{
     const s=ch && ch.current;
     if(s==='connected') cs('ab','ok');
@@ -3614,7 +3658,7 @@ function bindArts(root){
     d.open=true; d.scrollIntoView({ behavior:'smooth', block:'nearest' }); });
   root.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{ const [slug,n]=b.dataset.tx.split('|'); if(slug) openTexts(slug, n); });
 }
-function failHTML(e){ return `<div class="aiCard">${esc(aiErr(e))}${e && e.code==='tokens' && tokOn() ? `<div class="aiRow"><button class="aib" data-tokopen="fail">${ICO.coin}${esc(t('tkGet'))}</button></div>` : ''}</div>`; }
+function failHTML(e){ return `<div class="aiCard">${esc(aiErr(e))}${e && e.code==='tokens' && tokOn() ? `<div class="aiRow"><button class="aib" data-tokopen="fail">${ICO.coin}${esc(t(tokAds() ? 'tkGet' : 'tkWallet'))}</button></div>` : ''}</div>`; }
 function bindCommon(root, close){
   bindArts(root);
   root.querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>{ const q=IDX[b.dataset.cite]; if(!q) return; if(close) close(); studyList([q], q.id); });
@@ -3867,8 +3911,9 @@ const deckDue = () => Object.entries(deck()).filter(([,c])=>c.d<=dnum()).map(([i
 function deckGrade(id, knew){ const c=deck()[id]; if(!c) return; c.x = knew ? Math.min(BOX_DAYS.length-1, c.x+1) : 0; c.d = dnum()+(knew ? BOX_DAYS[c.x] : 0); save(); }
 
 /* ---------- «TAHIRO AI»: الأدوات ---------- */
-const AITOOLS=[['gen','aiGen','gen'],['ask','aiAsk','chat'],['news','aiNews','radar'],['map','aiMap','map'],['weak','aiWeak','weak'],['scan','aiScan','cam'],['case','aiCase','scale'],
-               ['explain','aiExplain','book'],['compare','aiCompare','cmp'],['essay','aiEssay','pen'],['drill','aiDrill','drill'],['cards','aiCards','cards'],['oral','aiOral','mic'],['plan','aiPlan','daily']];
+const AITOOLS=[['gen','aiGen','gen','docs'],['ask','aiAsk','chat','paragraph'],['news','aiNews','radar','decree'],['map','aiMap','map','scroll'],['weak','aiWeak','weak','notebook'],
+               ['scan','aiScan','cam','stampdoc'],['case','aiCase','scale','briefcase'],['explain','aiExplain','book','reading'],['compare','aiCompare','cmp','balance'],
+               ['essay','aiEssay','pen','quillscroll'],['drill','aiDrill','drill','gavel2'],['cards','aiCards','cards','bundle'],['oral','aiOral','mic','lectern'],['plan','aiPlan','daily','certificate']];
 // تأكيد السن مرة واحدة: شروط مزوّد خدمة الذكاء الاصطناعي تقصر الخدمة على من بلغ 18 سنة
 function ageGate(){
   if(S.cfg.age18) return Promise.resolve(true);
@@ -3897,7 +3942,7 @@ async function openAI(tab, pre){
     <div class="aimode" role="group" aria-label="${esc(t('aiModeT'))}"><span>${esc(t('aiModeT'))}:</span>
       <button class="chip" data-md="0" aria-pressed="${!S.cfg.aiDetail}">${esc(t('aiBrief'))}</button>
       <button class="chip" data-md="1" aria-pressed="${!!S.cfg.aiDetail}" title="${esc(t('aiDetailS'))}">${esc(t('aiDetail'))}</button></div>
-    <div class="aitools" id="aitabs">${AITOOLS.map(([k,l,ic])=>`<button class="aitool${k==='gen'?' wide':''}" data-k="${k}" aria-pressed="false">${ICO[ic]}<span>${t(l)}</span></button>`).join('')}</div>
+    <div class="aitools" id="aitabs">${AITOOLS.map(([k,l,ic,im])=>`<button class="aitool${k==='gen'?' wide':''}" data-k="${k}" aria-pressed="false">${rico(im, ICO[ic])}<span>${t(l)}</span></button>`).join('')}</div>
     <div id="aiv" style="margin-top:12px"></div>`);
   const close=()=>w.remove(), v=w.querySelector('#aiv'), box=w.firstElementChild;
   // الأجوبة موجزة افتراضياً (أوفر)، والمفصّلة باختيار المستخدم: إعداد واحد للدردشة والأدوات
@@ -4460,7 +4505,7 @@ function taiAiHTML(m, i){
     ${d.mode==='news' && d.law ? `<span class="tnl">${ICO.radar}<bdi>${esc(d.law.title)}</bdi></span>` : ''}
     ${(d.blocks||[]).map(sec).join('') || `<p>${esc(t('aiFail'))}</p>`}
     ${d.web==='budget' ? `<p class="tnote">${esc(t('tWebBudget'))}</p>` : d.web==='down' ? `<p class="tnote">${esc(t('tWebDown'))}</p>` : ''}
-    ${A.length ? `<div class="aiCard tarts">${artsHTML(A, t('aiArts'))}</div>` : ''}
+    ${A.length ? `<div class="aiCard tarts">${artsHTML(A, t(A.every(a=>a.related) ? 'aiRelated' : 'aiArts'))}</div>` : ''}
     ${(d.sources||[]).length ? `<div class="tsrc"><span class="tsl">${ICO.link}${esc(t('tSources'))}</span>${d.sources.map(s=>`<a href="${esc(s.url)}" data-ext rel="noopener" target="_blank"><b dir="auto">${esc(s.title||s.host)}</b>${s.host && s.host!==s.title ? `<small dir="ltr">${esc(s.host)}</small>` : ''}</a>`).join('')}</div>` : ''}
     ${(d.suggest||[]).length ? `<div class="tsug" data-sug></div>` : ''}
     ${(d.next||[]).length ? `<div class="tnext">${d.next.map(f=>`<button class="chip" data-tq="${esc(f)}" dir="auto">${esc(f)}</button>`).join('')}</div>` : ''}
@@ -4528,7 +4573,7 @@ async function taiSend(q, o={}){
   }catch(e){
     think.remove();
     TAI.list && TAI.list.insertAdjacentHTML('beforeend', `<div class="tm a err"><span class="tav" aria-hidden="true">${ORB}</span><div class="tb"><p>${esc(aiErr(e))}</p>
-      <div class="tact">${e && e.code==='tokens' && tokOn() ? `<button class="aib" data-tokopen="chat">${ICO.coin}${esc(t('tkGet'))}</button>` : ''}<button class="aib" data-tretry>${ICO.due}${esc(t('tRetry'))}</button></div></div></div>`);
+      <div class="tact">${e && e.code==='tokens' && tokOn() ? `<button class="aib" data-tokopen="chat">${ICO.coin}${esc(t(tokAds() ? 'tkGet' : 'tkWallet'))}</button>` : ''}<button class="aib" data-tretry>${ICO.due}${esc(t('tRetry'))}</button></div></div></div>`);
     const r=TAI.list && TAI.list.querySelector('.tm.err:last-child [data-tretry]');
     if(r) r.onclick=()=>{ r.closest('.tm').remove(); const k=TAI.msgs.lastIndexOf(um); if(k>=0) TAI.msgs.splice(k,1); taiPaint(); taiSend(q, o); };
     taiScroll();
@@ -4667,7 +4712,7 @@ function fabSync(){
   f.classList.toggle('hidden', !on); document.body.classList.toggle('tfab-on', on);
   // شارة «عروض التوكن» (v8.8): في الردهة نفسها، متى عُرفت المحفظة؛ ونقطتها حمراء ما بقيت محطة اليوم
   const g=$('#tokfab');
-  if(g){ const show=on && tokKnown(); g.classList.toggle('hidden', !show); g.classList.toggle('ready', tokKnown() && tokN()<5);
+  if(g){ const show=on && tokKnown() && tokAds(); g.classList.toggle('hidden', !show); g.classList.toggle('ready', tokKnown() && tokN()<5);
     if(show && g.getAttribute('aria-label')!==t('tkOffers')){ g.setAttribute('aria-label', t('tkOffers')); g.title=t('tkOffers'); } }
   if(on){ const l=f.querySelector('.tft'); if(l.textContent!==t('tFab')){ l.textContent=t('tFab'); f.setAttribute('aria-label', t('tFab')); f.title=t('tFab'); } }
   if(on && !TAI.hinted){
@@ -5330,7 +5375,7 @@ function openAds(){
   const hm=ts=>new Date(ts).toLocaleTimeString(S.lang==='ar'?'ar-MA':S.lang, { hour:'2-digit', minute:'2-digit' });
   const w=sheet(`<h2>${t('adsT')}</h2><p class="meta sub" style="line-height:1.8">${esc(t('adsIntro'))}</p>
     ${ADS.test?`<p class="meta" style="color:var(--brass)">${esc(t(ADS.net==='unity'?'adTestU':'adTest'))}</p>`:''}
-    ${tokKnown() ? `<div class="aiCard"><b>${esc(t('tkOffers'))}</b><p class="meta" style="margin:4px 0 10px">${esc(t(tokMode()!=='ad' ? 'tkPathSubC' : 'tkPathSub'))}</p>
+    ${tokKnown() && tokAds() ? `<div class="aiCard"><b>${esc(t('tkOffers'))}</b><p class="meta" style="margin:4px 0 10px">${esc(t('tkPathSub'))}</p>
       <button class="btn2" data-tokopen="ads" style="width:100%">${ICO.coin} ${esc(t('tkOffers'))} · <span data-tokbal>${fmtN(TOK.w.bal)}</span></button></div>` : ''}
     <div class="aiCard"><b>${esc(t('adFreeT'))}</b><p class="meta" style="margin:4px 0 10px">${esc(adsFree() ? t('adFreeLeft').replace('{t}', hm(ADS.st.free)) : t('adFreeS'))}</p>
       <button class="btn2" id="adfree" style="width:100%" ${adsFree()||!ADS.ready?'disabled':''}>${ICO.ad} ${esc(t('adFreeT'))}</button></div>
@@ -5344,14 +5389,15 @@ function openAds(){
 }
 
 /* =========================================================================
-   محفظة التوكن (v8.8): رصيد لكل مستخدم لـ TAHIRO AI، وهدية ترحيب (1000) تُضاعَف مرة واحدة بإعلان مكافأة،
-   ومسار مكافآت بخمس محطات يومية بالترتيب (100 ثم 250 ثم 450 ثم 700 ثم 1000)، لكل محطة إعلان مكافأة واحد.
-   الحساب كله في الخادم (qt_tok_* وqt-ai): التطبيق يعرض الرصيد ويطالب بالمكافأة بعد مشاهدة إعلانها، ويرسل مع الإعلان
-   معرّف المستخدم ونوع المكافأة (SSV) فتصل من خادم AdMob نفسه ولو انقطع التطبيق. وحيث لا إعلانات (iPhone والويب،
-   أو رفض الموافقة على الإعلانات، أو تعذّر الإعلان مرتين) تُقرأ معلومة قانونية نصف دقيقة مكانه، بالحدود نفسها في الخادم.
+   محفظة التوكن (v8.8–v8.9): رصيد لكل مستخدم لـ TAHIRO AI، وهدية دخول (1000) كل 24 ساعة تُضاعَف كل واحدة منها بإعلان
+   مكافأة، ومسار مكافآت بخمس محطات يومية بالترتيب (100 ثم 250 ثم 450 ثم 700 ثم 1000)، لكل محطة إعلان مكافأة واحد.
+   الحساب كله في الخادم (qt_tok_* وqt-ai): الهدية تُمنح عند أول قراءة للمحفظة أو أول طلب بعد مرور 24 ساعة، والتطبيق يعرض
+   الرصيد وموعد الهدية التالية، ويطالب بالمكافأة بعد مشاهدة إعلانها، ويرسل مع الإعلان معرّف المستخدم ونوع المكافأة (SSV)
+   فتصل من خادم AdMob نفسه ولو انقطع التطبيق. الكسب بالإعلان وحده (v8.9): حيث لا إعلانات (iPhone والويب) لا محطات ولا
+   مضاعفة، بل الرصيد والهدية كل 24 ساعة؛ وإن تعذّر الإعلان لحظتها قيل ذلك ولم يُستبدل بشيء.
    ========================================================================= */
 const TOK = { w:null, at:0, uid:'', off:false, err:false, started:false, loading:null, giftShown:false, busy:false, claiming:0,
-              nofill:0, nofillAt:0, cardMs:30000, subs:new Set(), emptyAt:0, soonT:0, syncAt:0, pendBusy:false };
+              subs:new Set(), emptyAt:0, soonT:0, syncAt:0, pendBusy:false, dayT:0 };
 const TOK_GIFT = 1000;
 // مراكز المحطات في صورة المسار (٪ من العرض والارتفاع): على لافتاتها المرقّمة من 1 إلى 5
 const TOK_ST = [[44.7,91.1],[45.4,76.4],[29.4,57.3],[23.4,44.1],[64.4,28.6]];
@@ -5383,16 +5429,21 @@ const tokRew = () => { const r=TOK.w && TOK.w.path && TOK.w.path.rewards; return
 const tokN = () => ((TOK.w && TOK.w.path && TOK.w.path.n)|0);
 // ما بقي من «wait» (الفاصل بين محطتين) أو «reset» (تجدد المسار عند منتصف الليل بتوقيت المغرب) منذ آخر قراءة
 const tokLeft = k => { const p=TOK.w && TOK.w.path; return p ? Math.max(0, Math.ceil((p[k]|0) - (Date.now()-TOK.at)/1000)) : 0; };
-// الكسب بإعلان مكافأة حيث تعمل الإعلانات، وإلا بمعلومة قانونية (وكذلك بعد تعذّر الإعلان مرتين، عشر دقائق)
-const tokMode = () => (adsP() && ADS.ready && !(TOK.nofill>=2 && Date.now()-TOK.nofillAt<10*60e3)) ? 'ad' : 'card';
+// الكسب بإعلان المكافأة وحده، في نسخة أندرويد حيث الإعلانات (Google Play بـ AdMob، وAppGallery بـ Unity Ads)
+const tokAds = () => !!adsP();
+// ثوانٍ حتى الهدية التالية (من آخر قراءة للمحفظة)
+const tokNext = () => TOK.w && TOK.w.nextAt ? Math.max(0, Math.ceil((TOK.w.nextAt-Date.now())/1000)) : 0;
 const tokImg = (k, label) => IMG[k] ? `<img src="${esc(IMG[k])}" alt="" decoding="async" draggable="false">` : `<span class="tkci" aria-hidden="true">${esc(label||'')}</span>`;
-const tokPillHTML = from => tokOn() ? `<button class="tokpill${tokKnown() ? (TOK.w.bal<60 ? ' low' : '') : ' hidden'}" data-tokopen="${esc(from||'pill')}" title="${esc(t('tkOffers'))}" aria-label="${esc(t('tkBal'))}"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</b></button>` : '';
+const tokPillHTML = from => tokOn() ? `<button class="tokpill${tokKnown() ? (TOK.w.bal<60 ? ' low' : '') : ' hidden'}" data-tokopen="${esc(from||'pill')}" title="${esc(t(tokAds() ? 'tkOffers' : 'tkWallet'))}" aria-label="${esc(t('tkBal'))}"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</b></button>` : '';
 const aiModeMsg = () => t('aiModeT')+': '+t(S.cfg.aiDetail ? 'aiDetail' : 'aiBrief')+(S.cfg.aiDetail ? ' — '+t('aiDetailS') : '');
 
 function tokTake(r){
   if(!r || typeof r.bal!=='number') return;
-  const prev=TOK.w ? TOK.w.bal : null;
-  TOK.w={ bal:Math.max(0, r.bal|0), gift:!!r.gift, dbl:!!r.dbl, earned:r.earned|0, spent:r.spent|0, hist:Array.isArray(r.hist) ? r.hist : [],
+  const prev=TOK.w ? TOK.w.bal : null, hadGift=!!(TOK.w && TOK.w.gift);
+  // هدية جديدة (مرّت 24 ساعة) والتطبيق مفتوح: تُعرض نافذتها مرة أخرى
+  if(r.gift && !hadGift) TOK.giftShown=false;
+  TOK.w={ bal:Math.max(0, r.bal|0), gift:!!r.gift, dbl:!!r.dbl, first:!!r.first, earned:r.earned|0, spent:r.spent|0, hist:Array.isArray(r.hist) ? r.hist : [],
+          nextAt:Number(r.next_gift)>0 ? Date.now()+Number(r.next_gift)*1000 : 0,
           path:Object.assign({ day:'', n:0, rewards:[100,250,450,700,1000], wait:0, reset:0 }, r.path||{}) };
   TOK.at=Date.now(); TOK.err=false;
   tokPaint(prev);
@@ -5452,9 +5503,15 @@ async function tokStart(){
   if(TOK.off){ tokPaint(); return; }
   await tokSync(true);
   tokGiftSoon();
+  // الهدية التالية والتطبيق مفتوح أو عائد من الخلفية: قراءة المحفظة تمنحها في الخادم، ثم تظهر نافذتها
+  if(!TOK.dayT){
+    const due=()=>{ if(tokKnown() && TOK.w.nextAt && Date.now()>=TOK.w.nextAt && !TOK.loading && Date.now()-TOK.syncAt>20e3) tokSync(true).then(tokGiftSoon); };
+    TOK.dayT=setInterval(due, 30e3);
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') due(); });
+  }
 }
 
-/* ---------- هدية الترحيب ---------- */
+/* ---------- هدية الدخول: الترحيب أولاً، ثم هدية كل 24 ساعة ---------- */
 function tokGiftSoon(){
   if(!tokKnown() || !TOK.w.gift || TOK.giftShown) return;
   TOK.giftShown=true;
@@ -5474,51 +5531,46 @@ function tokCount(el, a, b, ms){
 }
 function openGift(){
   if(!tokKnown()) return;
-  const card=tokMode()!=='ad', x2=!!TOK.w.dbl;
+  const x2=!!TOK.w.dbl && tokAds(), first=TOK.w.first;      // المضاعفة بإعلان، وحيث الإعلانات وحدها
   TOK.w.gift=false;
   rpc('qt_tok_seen').catch(()=>{});            // يُرى مرة واحدة على كل الأجهزة
   const w=sheet(`<div class="tkconf" aria-hidden="true">${tokConfetti()}</div>
     <div class="tkgbox" aria-hidden="true">${GIFT_SVG}</div>
-    <h2 id="tkgH">${esc(t('tkGiftT'))}</h2>
+    <h2 id="tkgH">${esc(t(first ? 'tkGiftT' : 'tkDayT'))}</h2>
     <div class="tkgn"><b data-cnt>${fmtN(TOK_GIFT)}</b><span>${esc(t('tkUnit'))}</span></div>
-    <p>${esc(t('tkGiftS').replace('{n}', fmtN(TOK_GIFT)))}</p>
-    ${x2 ? `<div class="tkx2">${tokImg('s5', fmtN(TOK_GIFT))}<div><b>${esc(t('tkGiftX2'))}</b><small>${esc(t(card ? 'tkGiftX2SC' : 'tkGiftX2S').replace('{n}', fmtN(TOK_GIFT)))}</small></div></div>
-      <button class="btn" data-x2>${card ? ICO.book : ICO.play} ${esc(t(card ? 'tkGiftGoC' : 'tkGiftGo'))}</button>` : ''}
+    <p>${esc(t(first ? 'tkGiftS' : 'tkDayS').replace('{n}', fmtN(TOK_GIFT)))}</p>
+    ${x2 ? `<div class="tkx2">${tokImg('s5', fmtN(TOK_GIFT))}<div><b>${esc(t('tkGiftX2'))}</b><small>${esc(t('tkGiftX2S').replace('{n}', fmtN(TOK_GIFT)))}</small></div></div>
+      <button class="btn" data-x2>${ICO.play} ${esc(t('tkGiftGo'))}</button>` : ''}
     <button class="btn2" data-ok style="width:100%;margin-top:8px">${esc(t('tkGiftOk'))}</button>`);
   w.classList.add('tkpop'); w.firstElementChild.setAttribute('aria-labelledby', 'tkgH');
   tokCount(w.querySelector('[data-cnt]'), 0, TOK_GIFT, 1200);
   w.querySelector('[data-ok]').onclick=()=>w.remove();
   const x=w.querySelector('[data-x2]');
   if(x) x.onclick=async()=>{ w.remove(); const r=await tokEarn('double'); if(r) toast(t('tkDoubled').replace('{n}', fmtN(r.got))); };
-  track('tok_gift', { x2:x2 ? 1 : 0 });
+  track('tok_gift', { x2:x2 ? 1 : 0, first:first ? 1 : 0 });
 }
 
-/* ---------- كسب التوكن: إعلان المكافأة أو المعلومة القانونية، ثم المطالبة ---------- */
+/* ---------- كسب التوكن: إعلان المكافأة حتى آخره، ثم المطالبة ---------- */
 async function tokEarn(what, n){
   if(TOK.busy){ toast(t('aiWait')); return null; }
+  if(!tokAds()) return null;                                   // لا كسب حيث لا إعلانات (ولا تظهر أزراره أصلاً)
   TOK.busy=true;
   try{
     if(!tokKnown()) await tokSync(true);
     if(!tokKnown()){ toast(t('tkLoadFail')); return null; }
-    const amt=what==='double' ? TOK_GIFT : tokRew()[n-1];
     if(what==='path'){
       if(n!==tokN()+1){ toast(t('tkOrder')); return null; }
       const ws=tokLeft('wait'); if(ws>0){ toast(t('tkStWait').replace('{s}', ws)); return null; }
     } else if(!TOK.w.dbl) return null;
-    // الإعلانات ما زالت تُهيَّأ (أول دقائق التطبيق): انتظار قصير قبل البديل
-    for(let i=0;i<10 && adsP() && ADS.booting && !ADS.ready;i++) await tokSleep(500);
-    let seen=false;
-    if(tokMode()==='ad'){
-      const day=String((TOK.w.path && TOK.w.path.day) || '').replace(/-/g, '');
-      const ssv=CS.uid ? { userId:CS.uid, customData:what==='double' ? 'tok:d' : `tok:p:${n}:${day}` } : null;
-      const got=await adsReward('tok', ssv);
-      if(got===true){ seen=true; TOK.nofill=0; }
-      else if(got===false){ toast(t('adNoReward')); return null; }
-      else { TOK.nofill++; TOK.nofillAt=Date.now(); if(TOK.nofill<2){ toast(t('adNoFill')); return null; } toast(t('tkNoFill2')); }
-    }
-    if(!seen && !(await tokCard(amt))) return null;
+    // الإعلانات ما زالت تُهيَّأ (أول دقائق التطبيق): انتظار قصير
+    for(let i=0;i<10 && ADS.booting && !ADS.ready;i++) await tokSleep(500);
+    const day=String((TOK.w.path && TOK.w.path.day) || '').replace(/-/g, '');
+    const ssv=CS.uid ? { userId:CS.uid, customData:what==='double' ? 'tok:d' : `tok:p:${n}:${day}` } : null;
+    const got=await adsReward('tok', ssv);
+    if(got===false){ toast(t('adNoReward')); return null; }
+    if(got!==true){ toast(t('adNoFill')); return null; }       // لا إعلان متاح الآن: يُقال ذلك، ولا مكافأة دون إعلان
     const r=await tokClaim(what, n);
-    if(r) track('tok_earn', { what, n:n||0, via:seen ? 'ad' : 'card', dup:r.dup ? 1 : 0 });
+    if(r) track('tok_earn', { what, n:n||0, via:'ad', dup:r.dup ? 1 : 0 });
     return r;
   } finally { TOK.busy=false; }
 }
@@ -5560,63 +5612,43 @@ async function tokPendRun(){
     await Store.set(tokPendKey(), keep);
   }catch(e){} finally { TOK.pendBusy=false; }
 }
-// البديل حيث لا إعلانات: سؤال محقَّق من البنك بجوابه وتعليله، والمكافأة بعد نصف دقيقة من القراءة (يتوقف العدّ خارج التطبيق)
-function tokCard(amount){
-  return new Promise(res=>{
-    const pool=VERIFIED.filter(q=>(q.correct||[]).length && q.explain && q.explain.length>60 && q.explain.length<700);
-    const q=pool[Math.floor(Math.random()*pool.length)] || VERIFIED[0];
-    if(!q){ res(false); return; }
-    const lt=lts(), ans=(q.correct||[]).map(i=>`${lt[i]}) ${q.options[i]}`), S0=Math.round(TOK.cardMs/1000);
-    const w=sheet(`<div class="tkcardv"><span class="lbl">${ICO.book}<bdi>${esc(t('tkCardT'))} · ${esc(q.source.law)}، ${esc(q.source.ref)}</bdi></span>
-      <p class="stem" dir="auto">${md(q.stem)}</p>
-      <div class="box"><b>${esc(t('tkCardAns'))}:</b> ${ans.map(md).join('<br>')}</div>
-      <p dir="auto">${md(q.explain)}</p>
-      <p class="meta">${esc(t('tkCardS').replace('{s}', S0))}</p>
-      <div class="tkbar" aria-hidden="true"><i></i></div>
-      <button class="btn" data-go disabled style="max-width:none;margin-top:12px">${esc(t('tkCardWait').replace('{s}', S0))}</button></div>`);
-    w.classList.add('tkcard');
-    let left=TOK.cardMs, last=Date.now(), done=false;
-    const bar=w.querySelector('.tkbar i'), go=w.querySelector('[data-go]');
-    const tick=setInterval(()=>{ const now=Date.now(); if(!document.hidden) left-=now-last; last=now;
-      bar.style.width=Math.min(100, (1-Math.max(0, left)/TOK.cardMs)*100)+'%';
-      if(left<=0){ clearInterval(tick); if(go.disabled){ go.disabled=false; go.textContent=t('tkCardGo').replace('{n}', fmtN(amount)); } }
-      else go.textContent=t('tkCardWait').replace('{s}', Math.ceil(left/1000)); }, 250);
-    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(false); });
-    const fin=v=>{ if(done) return; done=true; clearInterval(tick); mo.disconnect(); w.remove(); res(v); };
-    go.onclick=()=>fin(true);
-    mo.observe($('#sheets'), { childList:true });
-  });
-}
-
 /* ---------- مسار المكافآت ---------- */
 const tokWhy = w => { const m=String(w||'').match(/^ad(\d)$/), a=String(w||'').match(/^ai:(\w+)$/);
   return w==='gift' ? t('tkH_gift') : w==='gift2' ? t('tkH_gift2') : m ? t('tkH_ad').replace('{n}', m[1]) : a ? t('tkH_ai').replace('{k}', aiKindLabel(a[1])) : t('tkH_admin'); };
 const tokWhen = at => { const d=new Date(at); if(isNaN(d)) return '';
   return today(d)===today() ? z2(d.getHours())+':'+z2(d.getMinutes()) : fmtDate(today(d)); };
+// المسار بمحطاته الخمس حيث الإعلانات (أندرويد)؛ وفي الويب وiPhone «رصيد التوكن» وحده: الرصيد وموعد الهدية التالية والحركات
 async function openPath(o={}){
   if(!cloudAI()){ toast(t('aiOff')); return; }
   if(!TOK.started) tokStart();
   document.querySelectorAll('.sheet.tokp').forEach(x=>x.remove());
-  const R0=tokRew();
-  const w=sheet(`<div class="tkph"><div><h2 id="tkpH">${esc(t('tkPathT'))}</h2><p class="meta" data-sub></p></div>
+  const R0=tokRew(), ads=tokAds();
+  const w=sheet(`<div class="tkph"><div><h2 id="tkpH">${esc(t(ads ? 'tkPathT' : 'tkWallet'))}</h2><p class="meta" data-sub></p></div>
       <div class="tkbal"><small>${esc(t('tkBal'))}</small><b><span class="tkc" aria-hidden="true"></span><span data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</span></b></div></div>
-    <div class="tkmap${IMG.path ? '' : ' nimg'}" data-map${IMG.path ? ` style="background-image:url('${esc(IMG.path)}')"` : ''}>
+    ${ads ? `<div class="tkmap${IMG.path ? '' : ' nimg'}" data-map${IMG.path ? ` style="background-image:url('${esc(IMG.path)}')"` : ''}>
       ${TOK_ST.map(([x,y],i)=>`<button class="tkst lock" data-st="${i+1}" style="left:${x}%;top:${y}%">${tokImg('s'+(i+1), fmtN(R0[i]))}<i class="tkb"></i></button>`).join('')}</div>
-    <p class="tkday" data-day aria-live="polite"></p>
+    <p class="tkday" data-day aria-live="polite"></p>` : ''}
+    <p class="tknext" data-next aria-live="polite"></p>
+    <details class="tkhow"><summary>${esc(t('tkEarnH'))}</summary><p>${esc(t(ads ? 'tkEarnS' : 'tkEarnSW').replace('{n}', fmtN(TOK_GIFT)))}</p></details>
     <details class="tkhow"><summary>${esc(t('tkHow'))}</summary><p>${esc(t('tkHowS'))}</p></details>
     <details class="tkhist hidden" data-hist><summary>${esc(t('tkHist'))}</summary><div data-hl></div></details>`);
   w.classList.add('tokp'); w.firstElementChild.setAttribute('aria-labelledby', 'tkpH');
   const map=w.querySelector('[data-map]'), sub=w.querySelector('[data-sub]'), day=w.querySelector('[data-day]'), hl=w.querySelector('[data-hl]'), hd=w.querySelector('[data-hist]');
+  const nx=w.querySelector('[data-next]');
   const paint=()=>{
     if(!w.isConnected) return;
-    const k=tokKnown(), n=tokN(), ws=tokLeft('wait'), R=tokRew(), card=tokMode()!=='ad';
-    const s0=t(card ? 'tkPathSubC' : 'tkPathSub'); if(sub.textContent!==s0) sub.textContent=s0;
-    map.querySelectorAll('.tkst').forEach(b=>{
+    const k=tokKnown(), n=tokN(), ws=tokLeft('wait'), R=tokRew();
+    const s0=ads ? t('tkPathSub') : t('tkWalletSub').replace('{n}', fmtN(TOK_GIFT)); if(sub.textContent!==s0) sub.textContent=s0;
+    const ng=k ? tokNext() : 0, nt=k && TOK.w.nextAt ? t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)) : '';
+    if(nx.textContent!==nt) nx.textContent=nt;
+    nx.classList.toggle('hidden', !nt);
+    if(k && TOK.w.nextAt && ng<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true).then(tokGiftSoon);   // حان موعد الهدية
+    if(map) map.querySelectorAll('.tkst').forEach(b=>{
       const s=+b.dataset.st, st=!k ? 'lock' : s<=n ? 'done' : s===n+1 ? (ws>0 ? 'wait' : 'next') : 'lock';
       if(!b.classList.contains(st)){ b.classList.remove('done','next','wait','lock'); b.classList.add(st); }
       const badge=TOK.claiming===s ? '…' : st==='done' ? '✓' : st==='lock' && k ? ICO.lock : st==='wait' ? String(ws) : String(s);
       const bi=b.querySelector('.tkb'); if(bi.dataset.v!==badge){ bi.dataset.v=badge; bi.innerHTML=badge; }
-      const lab=t('tkSt').replace('{n}', s).replace('{a}', fmtN(R[s-1]))+(k ? ' — '+(st==='done' ? t('tkStDone') : st==='next' ? t(card ? 'tkStNextC' : 'tkStNext')
+      const lab=t('tkSt').replace('{n}', s).replace('{a}', fmtN(R[s-1]))+(k ? ' — '+(st==='done' ? t('tkStDone') : st==='next' ? t('tkStNext')
         : st==='wait' ? t('tkStWait').replace('{s}', ws) : t('tkStLock').replace('{n}', s-1)) : '');
       if(b.getAttribute('aria-label')!==lab){ b.setAttribute('aria-label', lab); b.title=lab; }
       b.setAttribute('aria-disabled', st==='next' ? 'false' : 'true');
@@ -5625,14 +5657,14 @@ async function openPath(o={}){
     const dh=!k ? esc(TOK.err ? t('tkLoadFail') : '…')
       : n>=5 ? esc(t('tkAllDone').replace('{t}', fmtSecs(tokLeft('reset'))))
       : `${esc(t('tkToday').replace('{a}', fmtN(got)).replace('{b}', fmtN(sum)))}<small>${esc(t('tkReset').replace('{t}', fmtSecs(tokLeft('reset'))))}</small>`;
-    if(day.innerHTML!==dh) day.innerHTML=dh;
+    if(day && day.innerHTML!==dh) day.innerHTML=dh;
     const H=(k && TOK.w.hist) || [], hk=JSON.stringify(H);
     if(hl.dataset.k!==hk){ hl.dataset.k=hk;
       hl.innerHTML=H.map(h=>{ const d=h.d|0; return `<div class="tkrow"><span>${esc(tokWhy(h.why))}</span><b class="${d>0 ? 'p' : 'm'}">${d>0 ? '+' : '−'}${fmtN(Math.abs(d))}</b><small>${esc(tokWhen(h.at))}</small></div>`; }).join(''); }
     hd.classList.toggle('hidden', !H.length);
-    if(k && tokLeft('reset')<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true);       // تجدد اليوم والنافذة مفتوحة
+    if(ads && k && tokLeft('reset')<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true);       // تجدد اليوم والنافذة مفتوحة
   };
-  map.onclick=async e=>{
+  if(map) map.onclick=async e=>{
     const b=e.target.closest && e.target.closest('.tkst'); if(!b) return;
     const s=+b.dataset.st, n=tokN();
     if(!tokKnown()){ toast(t('tkLoadFail')); tokSync(true); return; }
@@ -5657,17 +5689,20 @@ function tokCelebrate(map, s, got){
   f.style.left=b.style.left; f.style.top=b.style.top; map.appendChild(f);
   setTimeout(()=>f.remove(), 1700);
 }
-// نفاد الرصيد: نافذة تقول ذلك، ومنها إلى مسار المكافآت (مرة كل بضع ثوان على الأكثر، ولا فوق المسار نفسه)
+// نفاد الرصيد: نافذة تقول ذلك، ومعها موعد الهدية التالية، ومنها إلى مسار المكافآت حيث الإعلانات وما بقيت محطة اليوم
+// (مرة كل بضع ثوان على الأكثر، ولا فوق المسار نفسه)
 function tokDepleted(tk){
   if(!tokOn()) return;
   if(tk && typeof tk.bal==='number' && TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, tk.bal|0); tokPaint(prev); }
+  if(tk && Number(tk.next_gift)>0 && TOK.w) TOK.w.nextAt=Date.now()+Number(tk.next_gift)*1000;
   if(Date.now()-TOK.emptyAt<5000 || document.querySelector('.sheet.tkout,.sheet.tokp')) return;
   TOK.emptyAt=Date.now();
-  const card=tokMode()!=='ad', done=tokKnown() && tokN()>=5;
-  const w=sheet(`<div class="tkeimg">${tokImg('badge', '')}</div><h2 id="tkeH">${esc(t('tkEmptyT'))}</h2>
+  const ads=tokAds(), done=tokKnown() && tokN()>=5, ng=tokNext();
+  const w=sheet(`<div class="tkeimg">${tokImg(ads ? 'badge' : 's5', '')}</div><h2 id="tkeH">${esc(t('tkEmptyT'))}</h2>
     ${tk && tk.need ? `<p class="meta">${esc(t('tkEmptyNeed').replace('{n}', fmtN(tk.need)).replace('{b}', fmtN(tk.bal|0)))}</p>` : ''}
-    <p>${esc(done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t(card ? 'tkEmptySC' : 'tkEmptyS'))}</p>
-    ${done ? '' : `<button class="btn" data-go>${card ? ICO.book : ICO.play} ${esc(t(card ? 'tkEmptyGoC' : 'tkEmptyGo'))}</button>`}
+    ${ng>0 ? `<p class="tknext">${esc(t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)))}</p>` : ''}
+    <p>${esc(!ads ? t('tkEmptyW') : done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t('tkEmptyS'))}</p>
+    ${ads && !done ? `<button class="btn" data-go>${ICO.play} ${esc(t('tkEmptyGo'))}</button>` : ''}
     <button class="btn2" data-later style="width:100%;margin-top:8px">${esc(t('tkLater'))}</button>`);
   w.classList.add('tkout'); w.firstElementChild.setAttribute('aria-labelledby', 'tkeH');
   const go=w.querySelector('[data-go]'); if(go) go.onclick=()=>{ w.remove(); openPath({ from:'empty' }); };

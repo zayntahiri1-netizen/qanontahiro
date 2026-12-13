@@ -17,6 +17,8 @@
 # متغيرات المستودع (Settings → Secrets and variables → Actions → Variables)، وكلها اختيارية:
 #   QT_HUAWEI    = off ← لا تُبنى نكهة huawei عند الدفع (تبقى متاحة يدوياً من Run workflow)
 #   QT_MEDIATION = off ← إطفاء طارئ للوساطة في نكهة gms (AdMob وحده) دون تعديل الشيفرة
+#   QT_PANGLE    = off ← إطفاء Pangle وحده (تبقى وساطة Unity Ads). وإن سقط بناء gms ومعه Pangle أعاده هذا الملف
+#                        تلقائياً دونه مرة واحدة، مع تحذير في ملخص التشغيل، كي لا يتوقف الإصدار بسبب مستودع Pangle (v8.9)
 #   QT_ADS_MODE  = test أو live ← إجبار وضع الإعلانات
 #   QT_VERSION_OFFSET ← لرفع رقم الإصدار فوق إصدار سابق في المتجر
 #
@@ -66,6 +68,7 @@ jobs:
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       QT_STORE: ${{ matrix.flavor }}
       QT_MEDIATION: ${{ vars.QT_MEDIATION }}
+      QT_PANGLE: ${{ vars.QT_PANGLE }}
     steps:
       - uses: actions/checkout@v7
 
@@ -129,13 +132,26 @@ jobs:
           QT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           QT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -o pipefail
           chmod +x gradlew
-          if [ "$HAS_KEYSTORE" != "true" ]; then
-            ./gradlew --no-daemon --stacktrace assembleDebug              # APK تجريبي للاختبار وحده
-          elif [ "$QT_STORE" = "huawei" ]; then
-            ./gradlew --no-daemon --stacktrace assembleRelease            # APK موقّع لـ AppGallery
+          if [ "$HAS_KEYSTORE" != "true" ]; then TASKS="assembleDebug"   # APK تجريبي للاختبار وحده
+          elif [ "$QT_STORE" = "huawei" ]; then TASKS="assembleRelease"   # APK موقّع لـ AppGallery
+          else TASKS="assembleRelease bundleRelease"; fi                 # AAB لـ Google Play + APK للاختبار
+          # تنزيل التبعيات أصبر على الشبكة: ست محاولات بمهلة متزايدة بدل ثلاث سريعة، ومهلة اتصال أطول
+          NET="-Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=1000 -Dorg.gradle.internal.http.connectionTimeout=120000 -Dorg.gradle.internal.http.socketTimeout=120000"
+          build(){ ./gradlew --no-daemon --stacktrace $NET $TASKS 2>&1 | tee "$RUNNER_TEMP/gradle-$1.log"; }
+          off(){ echo "$1" | grep -qiE '^(off|false|0|no)$'; }
+          if build 1; then exit 0; fi
+          # gms ومعه Pangle: إن سقط البناء أُعيد مرة واحدة دون Pangle (تبقى AdMob ووساطة Unity Ads)، كي لا يتوقف الإصدار
+          # بسبب مستودع Pangle الخارجي؛ والتحذير يظهر في ملخص التشغيل، وفحص الحزمة أدناه يتحقق من الحال الجديدة.
+          if [ "$QT_STORE" = "gms" ] && ! off "${QT_MEDIATION:-on}" && ! off "${QT_PANGLE:-on}"; then
+            if grep -qiE 'bytedance|pangle' "$RUNNER_TEMP/gradle-1.log"; then WHY="Pangle repository or SDK"; else WHY="cause not tied to Pangle in the log"; fi
+            echo "::warning::gms build failed with Pangle ($WHY) — rebuilding once without Pangle (AdMob + Unity Ads mediation stay). The first attempt's log is above."
+            (cd .. && QT_PANGLE=off node scripts/qt-android-hook.cjs)
+            echo "QT_PANGLE_FALLBACK=1" >> "$GITHUB_ENV"
+            build 2
           else
-            ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease  # AAB لـ Google Play + APK للاختبار
+            exit 1
           fi
 
       - name: Verify the package
@@ -192,13 +208,26 @@ jobs:
             grep -qi 'admob' "$RUNNER_TEMP/plugins.json" || { echo "::error::AdMob plugin missing from capacitor.plugins.json"; exit 1; }
             ! grep -qF 'window.QT_UNITY = function' www/native.js || { echo "::error::Unity direct driver leaked into the gms flavor"; exit 1; }
             ! has 'Lcom/qanontahiro/app/UnityAdsPlugin;' || { echo "::error::UnityAdsPlugin leaked into the gms flavor"; exit 1; }
-            if echo "${QT_MEDIATION:-on}" | grep -qiE '^(off|false|0|no)$'; then
+            off(){ echo "$1" | grep -qiE '^(off|false|0|no)$'; }
+            PANGLE_CLS='Lcom/google/ads/mediation/pangle/PangleMediationAdapter;'
+            if off "${QT_MEDIATION:-on}"; then
               echo "mediation: off (QT_MEDIATION) — AdMob only"
             else
-              for cls in 'Lcom/google/ads/mediation/unity/UnityMediationAdapter;' 'Lcom/google/ads/mediation/pangle/PangleMediationAdapter;' 'Lcom/unity3d/ads/UnityAds;'; do
+              for cls in 'Lcom/google/ads/mediation/unity/UnityMediationAdapter;' 'Lcom/unity3d/ads/UnityAds;'; do
                 has "$cls" || { echo "::error::mediation class $cls missing"; exit 1; }
               done
-              echo "✓ gms: AdMob + Unity Ads + Pangle adapters present"
+              if [ "${QT_PANGLE_FALLBACK:-}" = "1" ] || off "${QT_PANGLE:-on}"; then
+                ! has "$PANGLE_CLS" || { echo "::error::Pangle adapter present although Pangle is off"; exit 1; }
+                if [ "${QT_PANGLE_FALLBACK:-}" = "1" ]; then
+                  echo "::warning::This gms build has no Pangle (automatic fallback after the build with Pangle failed). AdMob + Unity Ads mediation are in. Re-run the workflow later to try with Pangle again."
+                else
+                  echo "::warning::Pangle is off (repository variable QT_PANGLE). AdMob + Unity Ads mediation are in."
+                fi
+                echo "✓ gms: AdMob + Unity Ads adapter present (no Pangle)"
+              else
+                has "$PANGLE_CLS" || { echo "::error::mediation class $PANGLE_CLS missing"; exit 1; }
+                echo "✓ gms: AdMob + Unity Ads + Pangle adapters present"
+              fi
             fi
           fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -241,6 +270,10 @@ jobs:
             echo "| Artifact | الملف | الحجم | الوجهة |"
             echo "|---|---|---|---|"
             cat "$RUNNER_TEMP/rows.md"
+            if [ "${QT_PANGLE_FALLBACK:-}" = "1" ]; then
+              echo
+              echo "> ⚠ هذا البناء دون Pangle: سقط البناء الأول بسببه أو أثناءه فأُعيد دونه تلقائياً (تبقى AdMob ووساطة Unity Ads). أعد تشغيل البناء لاحقاً لتجربته مع Pangle."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           find "$O" -type f | sort
 

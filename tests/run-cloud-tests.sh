@@ -22,7 +22,9 @@
 #    وbehave_v8.sql: أدوات المساعد الجديدة — المواد المجاورة، والنازلة التدريبية، وإبطال الذاكرة، والحذف،
 #    وbehave_v81.sql: مولّد التمارين — عينة المواد العشوائية ومواد الآجال والمقادير والصلاحيات،
 #    وbehave_v82.sql: TAHIRO AI دون رصيد يومي — نافذتا الدقيقة والساعة، والصمامات اليومية، والردّ، والحذف، والصلاحيات،
-#    وbehave_v88.sql: محفظة التوكن — هدية الترحيب ومضاعفتها، ومسار المحطات الخمس، والتحقق الموقَّع، والحجز والتسوية، والصلاحيات)
+#    وbehave_v88.sql: محفظة التوكن — هدية الترحيب ومضاعفتها، ومسار المحطات الخمس، والتحقق الموقَّع، والحجز والتسوية، والصلاحيات،
+#    وbehave_v89.sql: هدية 1000 كل 24 ساعة ومضاعفة كل هدية، وموعد التالية، ووصولها مع الحجز للنسخ السابقة، والجمع، والصلاحيات،
+#    وإبطال أجوبة الدردشة المحفوظة والخرائط الذهنية عند تحميل نسخة جديدة من مكتبة القوانين)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -46,6 +48,7 @@ $P -d qt -t -f tests/sql/behave_v8.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { e
 $P -d qt -t -f tests/sql/behave_v81.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.1"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v82.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.2"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v88.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.8"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v89.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.9"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -60,6 +63,9 @@ fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 echo "== TAHIRO AI v8.8: توليفة المزوّدين ومحفظة التوكن =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 ( cd "$T" && node run-ai88.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.9: الصوت بالتوليفة، واستشهاد الدردشة، وفحص المزوّدين، والهدية اليومية =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
+( cd "$T" && node run-ai89.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )
