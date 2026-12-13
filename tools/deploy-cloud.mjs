@@ -447,10 +447,14 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
       const wy = await probe('POST', URL0 + '/functions/v1/qt-ai', { json: { kind: 'chat', q: 'ما هي فترة الاختبار بالنسبة للأطر في مدونة الشغل؟', web: false, fresh: true }, headers: ai });
       const d = wy.ok && wy.data && wy.data.ok && wy.data.data, arts = (d && d.articles) || [];
       const nm = arts.map(a => a.label + ' من ' + a.title).slice(0, 2).join(' و');
-      if (d) say(arts.length && !arts.every(a => a.related) ? `  ✓ TAHIRO AI أجاب من المكتبة، ومعه نص ${nm}`
-        : arts.length ? `  ✓ TAHIRO AI أجاب، ومعه أقرب النصوص من المكتبة (${nm}) دون استشهاد صريح برقم مادة`
-        : '  ⚠ TAHIRO AI أجاب دون نص من المكتبة: تحقق من تحميل المكتبة (الخطوة 5ب)');
-      else {
+      if (d) {
+        say(arts.length && !arts.every(a => a.related) ? `  ✓ TAHIRO AI أجاب من المكتبة، ومعه نص ${nm}`
+          : arts.length ? `  ✓ TAHIRO AI أجاب، ومعه أقرب النصوص من المكتبة (${nm}) دون استشهاد صريح برقم مادة`
+          : '  ⚠ TAHIRO AI أجاب دون نص من المكتبة: تحقق من تحميل المكتبة (الخطوة 5ب)');
+        // v8.10: لا رقم من الخيال — جواب فيه رقم مادة لم يُتحقق منه بعد الإعادة يُعلَّم، فيُذكر هنا للمؤلف
+        // (v8.10.1: داخل شرط الجواب نفسه؛ في v8.10 فصل هذا السطر «else» عن شرطه فطُبع «✗ TAHIRO AI» بعد جواب سليم)
+        if (d.guard === false || d.aiGuard === false) say('  ⚠ في جواب الفحص رقم مادة لم يُتحقق منه في المكتبة بعد إعادته (عابر غالباً؛ يُعلَّم للطالب ولا يُحفظ)');
+      } else {
         let err = String((wy.data && wy.data.why) || '');
         if (!err) { const lg = await sqlq(token, "select err from public.qt_ai_log order by id desc limit 1"); err = String((lg.ok && Array.isArray(lg.data) && lg.data[0] && lg.data[0].err) || ''); }
         const hint = /^credits:/.test(err) ? 'رصيد مدفوع فارغ لدى أحد المزوّدين: انظر الفحص الحي للمزوّدين أعلاه'

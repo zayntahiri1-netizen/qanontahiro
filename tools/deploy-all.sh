@@ -10,18 +10,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SKIP=",${QT_SKIP:-},"
+# v8.10.1: إن توقف النشر قيل في آخر سطر عند أي خطوة توقف، فلا يُظن أنه تمّ (السبب في الأسطر التي فوقه، في السطر الذي يبدأ بـ ✗)
+STEP="التحضير"
+trap 'c=$?; if [ "$c" -ne 0 ]; then printf "\n✗ توقف النشر عند: %s (الرمز %s). السبب في الأسطر التي فوق هذا السطر، في السطر الذي يبدأ بـ ✗.\n" "$STEP" "$c"; fi' EXIT
 command -v node >/dev/null || { echo "✗ يلزم Node.js:  pkg install nodejs"; exit 1; }
 [ -f dist/site/index.html ] && [ -f dist/app/index.html ] || {
   command -v python3 >/dev/null && python3 build.py || { echo "✗ dist/ غير موجود: شغّل python3 build.py (pkg install python)"; exit 1; }; }
 
 if [[ "$SKIP" != *",cloud,"* ]]; then
   echo "== 1/3 الخادم: Supabase =="
+  STEP="1/3 الخادم (Supabase)"
   node tools/deploy-cloud.mjs
 fi
 
 if [[ "$SKIP" != *",hosting,"* ]]; then
   echo
   echo "== 2/3 الموقع والتطبيق على الويب: Firebase Hosting =="
+  STEP="2/3 الموقع (Firebase Hosting)"
   FB="npx -y firebase-tools@latest"
   $FB login --no-localhost
   $FB deploy --only hosting --project qanon-47831 --non-interactive
@@ -30,6 +35,7 @@ fi
 if [[ "$SKIP" != *",github,"* ]]; then
   echo
   echo "== 3/3 المستودع: GitHub (يبني تطبيق أندرويد) =="
+  STEP="3/3 GitHub"
   bash scripts/push-to-github.sh
 fi
 

@@ -35,7 +35,7 @@
 60 قانوناً مغربياً و11402 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
 
 ◆ TAHIRO AI: ذكاؤك القانوني، من النصوص أولاً
-فقاعة عائمة تفتح دردشة كاملة مع TAHIRO AI: يجيبك من نصوص المكتبة أولاً فيذكر المادة ويعرض نصها، ثم يتوسّع بالشرح، ثم يبحث في الإنترنت عن آخر المستجدات بمصادرها.
+فقاعة عائمة تفتح دردشة كاملة مع TAHIRO AI: يجيبك من نصوص التطبيق ومكتبته أولاً فيذكر المادة ويعرض نصها، ثم يشرح ويبسّط بالأمثلة، ثم يستعين بالمصادر الرسمية خارج التطبيق، ثم بالإنترنت آخراً بمصادره؛ ويتحقق من كل رقم مادة يذكره.
 • اسأله كتابةً أو بصوتك، واستمع لأجوبته وللمواد وللأسئلة بتسعة أصوات تختار منها.
 • اطلب تمارين: أسئلة ومسائل ونوازل وألغاز جديدة بصيغة البنك من أي قانون أو مادة، بتعليل لكل خيار.
 • رادار المستجدات: آخر التعديلات والقوانين والمشاريع وقرارات محكمة النقض لأي قانون.
@@ -69,7 +69,7 @@ Chaque option est expliquée avec sa référence légale ; révision espacée, e
 60 lois marocaines et 11 402 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
 
 ◆ TAHIRO AI : votre IA juridique, d’abord à partir des textes
-Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes de la bibliothèque (il cite l’article et en affiche le texte), puis approfondit, puis cherche sur le web les dernières nouveautés avec leurs sources. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
+Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes et de la bibliothèque de l’application (il cite l’article et en affiche le texte), puis explique et simplifie avec des exemples, puis consulte les sources officielles hors de l’application, et le web en dernier avec ses sources ; il vérifie chaque numéro d’article qu’il cite. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
 • Exercices à la demande (questions, problèmes, cas, énigmes) • Radar des nouveautés • Carte mentale d’un chapitre • Carnet d’erreurs intelligent • Photo d’une question • Cas pratique • Explication d’un article • Comparaison • Dissertation • Cas corrigés sur 20 • Fiches • Oral • Plan jusqu’à la date de votre examen
 • Un solde de jetons gratuit, qui commence par un cadeau de bienvenue et se renouvelle chaque jour avec les « Offres de jetons » ; réponses concises ou détaillées au choix ; « Ajouter à mes notes » sous chaque réponse.
 
@@ -99,7 +99,7 @@ Every option is explained with its legal reference; spaced review, timed exams, 
 60 Moroccan laws and 11,402 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
 
 ◆ TAHIRO AI: your legal AI, texts first
-A floating bubble opens a full chat: TAHIRO AI answers first from the library texts (citing the article and showing its text), then explains further, then searches the web for the latest updates with their sources. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.
+A floating bubble opens a full chat: TAHIRO AI answers first from the app’s texts and library (citing the article and showing its text), then explains and simplifies with examples, then turns to official sources outside the app, and to the web last, with sources; it checks every article number it cites. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.
 • Exercises on request (questions, problems, cases, riddles) • Updates radar • Mind map of any chapter • Smart mistakes notebook • Photograph a question • Case analysis • Explain an article • Compare • Essays • Practice cases graded out of 20 • Review cards • Oral exam • A study plan up to your exam date
 • A free token balance that starts with a welcome gift and renews every day with “Token offers”; concise or detailed answers as you prefer; “Add to my notes” under every answer.
 
@@ -208,6 +208,19 @@ Terms of use: https://qanon-47831.web.app/terms
 واحذف Audio Data وPhotos or Videos من App Privacy.
 
 ---
+
+## ملاحظات الإصدار 8.10 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+- **العربية** (`<ar>` في Play):
+  `جديد في 8.10: TAHIRO AI يفهم سؤالك ولو كتبته بالدارجة أو باختصار، ويشرح لك خطوة خطوة بمثال، ويختم بسؤال تتحقق به من فهمك. ومصادره بالترتيب: نصوص التطبيق ومكتبته أولاً، ثم شرحه، ثم المصادر الرسمية خارج التطبيق بشارة «رسمي»، ثم الإنترنت. وكل رقم مادة أو قانون يذكره يُتحقق منه في نصوص التطبيق، وما لم يوجد فيها يُنبَّه إليه.`
+- **Français** (`<fr-FR>`) :
+  `Nouveau en 8.10 : TAHIRO AI comprend votre question, même en darija ou en abrégé, explique pas à pas avec un exemple et termine par une question pour vérifier votre compréhension. Ses sources, dans l’ordre : les textes et la bibliothèque de l’application, puis son explication, puis les sources officielles hors de l’application (badge « officiel »), puis le web. Chaque numéro d’article ou de loi cité est vérifié dans les textes de l’application ; sinon, un avertissement s’affiche.`
+- **English** (`<en-US>`):
+  `New in 8.10: TAHIRO AI understands your question, even in Darija or shorthand, explains step by step with an example and ends with a question to check your understanding. Its sources, in order: the app’s texts and library, then its own explanation, then official sources outside the app (marked “official”), then the web. Every article or law number it cites is checked against the app’s texts; if it isn’t found there, you get a warning.`
+- **App Store (iPhone)**: النصوص الثلاثة نفسها (لا ذكر فيها للإعلانات).
+
+**البنود والخصوصية**: لا تغيير (البحث في الإنترنت ومعالِجه Tavily معلنان منذ v8.3، ويتلقى نص البحث وحده كما كان).
+**Data safety / App Privacy**: لا تغيير في الأنواع ولا الأغراض.
 
 ## ملاحظات الإصدار 8.9 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
 

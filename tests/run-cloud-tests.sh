@@ -8,6 +8,8 @@
 #   5) tests/fn/run-ai.mjs        : «TAHIRO AI» بشيفرته نفسها، ونموذج بديل، والبنك كاملاً في قاعدة المعرفة ومكتبة القوانين كاملة،
 #                                   ثم أداة الفحص الذاتي tools/ai-selftest.mjs على خادم محلي يلف الدالة نفسها
 #   5أ) tests/fn/run-ai88.mjs     : v8.8 — توليفة المزوّدين (Groq ثم Mistral ثم OpenRouter ثم Cloudflare، وGemini أخيراً) ومحفظة التوكن
+#   5ب) tests/fn/run-ai89.mjs و run-ai810.mjs: v8.9 — الصوت بالتوليفة واستشهاد الدردشة؛ وv8.10 — ترتيب المصادر (نصوص التطبيق، فمعرفة TAHIRO AI،
+#       فالمصادر الرسمية خارج التطبيق، فالإنترنت)، والأسلوب التعليمي دون «أستاذ»، ولا رقم مادة من الخيال
 #   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)، ومكافآت المحفظة
 #   6) tests/browser/e2e_v5.js    : الدخول بـ Google، والترتيب العالمي، وأدوات TAHIRO AI في متصفح حقيقي
 #   6ب) tests/browser/e2e_v82.js  : فقاعة TAHIRO AI والدردشة والأصوات التسعة والأدوات السبع الجديدة بثلاث لغات
@@ -66,6 +68,9 @@ fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 echo "== TAHIRO AI v8.9: الصوت بالتوليفة، واستشهاد الدردشة، وفحص المزوّدين، والهدية اليومية =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 ( cd "$T" && node run-ai89.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.10: ترتيب المصادر، والأسلوب التعليمي دون «أستاذ»، ولا رقم من الخيال =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
+( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai810.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )

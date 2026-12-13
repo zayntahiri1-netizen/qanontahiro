@@ -522,10 +522,19 @@ ok(r.b.ok && r.b.data.blocks.length === 1 && r.b.data.blocks[0].k === 'ai' && r.
 IXS.push({ $raw: { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: 'جواب دون علامات أقسام [labour:13].' }] }] } });
 r = await call(GOOG, { kind: 'chat', q: 'ما هي فترة الاختبار؟', web: false });
 ok(r.b.ok && r.b.data.blocks.length === 1 && r.b.data.blocks[0].k === 'ai' && r.b.data.next.length === 0, 'جواب دون علامات أقسام: قسم واحد كما هو');
-IXS.push({ $raw: { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: '[[LIB]]\nحسب [labour:9999] و[labour:53] والمادة 88888.\n[[NEXT]]\nسؤال مقترح؟' }] }] } });
-r = await call(GOOG, { kind: 'chat', q: 'ما هي فترة الاختبار في مدونة الشغل؟', web: false });
+// v8.10: رقم لم يُتحقق منه ← يُعاد الجواب مرة بتنبيه يسمّيه؛ فإن تكرر عُلّم القسم
+const BADL = { $raw: { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: '[[LIB]]\nحسب [labour:9999] و[labour:53] والمادة 88888.\n[[NEXT]]\nسؤال مقترح؟' }] }] } };
+IXS.push(BADL, BADL);
+n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', q: 'ما هي فترة الاختبار في مدونة الشغل؟', web: false });
+const rt = CALLS.slice(n0).filter(isMain);
 ok(r.b.ok && r.b.data.guard === false && r.b.data.articles.some(a => a.key === 'labour:53' && a.text.length > 10) && !r.b.data.articles.some(a => a.key === 'labour:9999'),
    'مادة حقيقية لم تُجلب يُتحقق منها في المكتبة فتصير زراً، والمخترعة لا، والرقم غير الوارد يعلّم القسم');
+ok(rt.length === 2 && /«88888»/.test(ixText(rt[1])) && /«\[labour:9999\]»/.test(ixText(rt[1])) && /أعد الجواب كاملاً دونه/.test(ixText(rt[1])) && !/«88888»/.test(ixText(rt[0])),
+   'v8.10: الرقم غير المتحقَّق منه يُعاد الجواب مرة بتنبيه يسمّيه، ثم يُعلَّم القسم إن تكرر');
+IXS.push(BADL);
+n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', q: 'ما هي مدة فترة الاختبار للعمال في مدونة الشغل؟', web: false });
+ok(r.b.ok && r.b.data.guard === true && r.b.data.aiGuard === true && CALLS.slice(n0).filter(isMain).length === 2 && !/88888|9999/.test(JSON.stringify(r.b.data.blocks)),
+   'v8.10: والإعادة السليمة تحل محل الجواب الأول (لا رقم من الخيال)');
 IXS.push({ $raw: { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: '[[LIB]]\nفَتْرَةُ الاخْتِبَارِ مُدَّةٌ [labour:13].\n[[AI]]\nشَرْحٌ.' }] }] } });
 r = await call(GOOG, { kind: 'chat', q: 'ما مدة الاختبار للعمال في القطاع الفلاحي؟', web: false });
 ok(r.b.ok && r.b.data.blocks[0].t.startsWith('فترة الاختبار مدة') && r.b.data.blocks[1].t === 'شرح.', 'التشكيل يُنزع من الجواب (لم يطلبه المستخدم)');
@@ -813,6 +822,11 @@ ok(tvA && !(tvA.body.tools || []).length && /نتائج البحث في الإن
    && /من نتائج البحث المرفقة وحدها/.test(txtAll(tvA) + ixText(tvA)), 'والنتائج مرفقة بطلب الجواب، فيكتب منها قسم الإنترنت');
 ok(r.b.data.web === 'on' && r.b.data.searched === true && r.b.data.blocks.some(x => x.k === 'web') && r.b.data.sources.length === 2 && r.b.data.sources[0].host === 'sgg.gov.ma'
    && !JSON.stringify(r.b.data.sources).includes('javascript:') && dayN('web') === a0 + 1, 'مصادر الجواب نتائج Tavily (روابط http وحدها)، ويُحتسب البحث');
+ok(Array.isArray(tv.body.include_domains) && tv.body.include_domains.includes('sgg.gov.ma') && tv.body.include_domains.includes('adala.justice.gov.ma')
+   && tv.body.include_domains_mode === 'prefer' && /أ\) من المصادر الرسمية المغربية خارج التطبيق \(لقسم \[\[OFF\]\]\):\n\(1\) الجريدة الرسمية/.test(txtAll(tvA) + ixText(tvA))
+   && /ب\) من مواقع أخرى على الإنترنت[^\n]*:\n\(2\) Code du travail/.test(txtAll(tvA) + ixText(tvA)) && /\[\[OFF\]\] من المصادر الرسمية خارج التطبيق/.test(txtAll(tvA) + ixText(tvA))
+   && r.b.data.sources[0].off === true && !r.b.data.sources[1].off,
+   'v8.10: Tavily يقدّم المواقع الرسمية في البحث نفسه (prefer، رصيد واحد)، والنتائج مجموعتان: الرسمية لقسم [[OFF]] ثم بقية الإنترنت لقسم [[WEB]]، والمصدر الرسمي معلَّم');
 n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', mode: 'news', slug: 'labour' });
 const tvn = CALLS.slice(n0).find(c => /api\.tavily\.com/.test(String(c.url)));
 ok(r.b.ok && r.b.data.mode === 'news' && tvn && tvn.body.topic === 'news' && tvn.body.time_range === 'year' && !('country' in tvn.body) && /مدونة الشغل/.test(tvn.body.query) && r.b.data.searched,

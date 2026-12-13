@@ -212,8 +212,22 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.click('.tm.a[data-m] [data-tsv]');
   ok(/أُضيف إلى ملاحظاتي/.test(await toastText(P)), '«أضف إلى ملاحظاتي» تحت جواب الدردشة');
   const n1 = await P.evaluate(() => S.p.aiNotes[0]);
-  ok(n1 && n1.k === 'chat' && /مدة فترة الاختبار/.test(n1.ti.replace(/[\u064B-\u0652]/g, '')) && /من مكتبة التطبيق/.test(n1.t) && !/\[labour:|\*\*/.test(n1.t)
+  ok(n1 && n1.k === 'chat' && /مدة فترة الاختبار/.test(n1.ti.replace(/[\u064B-\u0652]/g, '')) && /من نصوص التطبيق ومكتبته/.test(n1.t) && !/\[labour:|\*\*/.test(n1.t)
      && await P.$eval('.tm.a[data-m] [data-tsv]', b => b.disabled && /في ملاحظاتي/.test(b.textContent)), 'الملاحظة: السؤال عنوانها، والجواب بأقسامه دون رموز خام، والزر يصير «في ملاحظاتي»');
+  // v8.10: أقسام الجواب بترتيب المصادر (نصوص التطبيق، فشرح TAHIRO AI، فالمصادر الرسمية خارج التطبيق، فالإنترنت)، والمصدر الرسمي معلَّم،
+  // وقسم الشرح الذي فيه رقم لم يُتحقق منه يُنبَّه عليه
+  const tiers = await P.evaluate(() => {
+    const el = document.createElement('div');
+    el.innerHTML = taiAiHTML({ r: 'a', d: { mode: 'chat', guard: true, aiGuard: false, articles: [], next: [],
+      blocks: [{ k: 'lib', t: 'الحكم كما في النص.' }, { k: 'ai', t: 'شرح.' }, { k: 'web', tier: 'off', t: '- مرسوم منشور.' }, { k: 'web', t: '- مقال.' }],
+      sources: [{ url: 'https://www.sgg.gov.ma/BO/x.pdf', title: 'الجريدة الرسمية', host: 'sgg.gov.ma', off: true }, { url: 'https://www.leseco.ma/y', title: 'Leseco', host: 'leseco.ma' }] } }, 0);
+    return { secs: [...el.querySelectorAll('.tsec')].map(e => e.className.replace('tsec ', '')), labels: [...el.querySelectorAll('.tsec .tsl')].map(e => e.textContent.trim()),
+             warn: !!el.querySelector('.tsec.ai .warn') && !el.querySelector('.tsec.ai .tnote'), off: (el.querySelector('.tsec.off .tnote') || {}).textContent || '',
+             badge: [...el.querySelectorAll('.tsrc a')].map(a => !!a.querySelector('.soff')).join() };
+  });
+  ok(tiers.secs.join() === 'lib,ai,off,web' && tiers.labels.join('|') === 'من نصوص التطبيق ومكتبته|شرح TAHIRO AI|من المصادر الرسمية خارج التطبيق|من الإنترنت'
+     && tiers.warn && /موقع رسمي مغربي خارج التطبيق/.test(tiers.off) && tiers.badge === 'true,false',
+     'v8.10: الأقسام بترتيب المصادر وعناوينها، والمصدر الرسمي معلَّم «رسمي»، وقسم الشرح غير المتحقَّق منه منبَّه عليه');
   // طلب التشكيل صراحة يُبقيه
   f0 = FN.length;
   await P.fill('#taiQ', 'شكّل لي عبارة: الأَجِير'); await P.click('[data-tsend]');
