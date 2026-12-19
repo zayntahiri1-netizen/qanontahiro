@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""المكتبة الخاصة لـ TAHIRO AI (v8.12): مراجع فقهية (كتب وأطروحات ومقالات ودروس ونماذج أسئلة وصور صفحات) يرفعها المؤلف،
+"""المكتبة الخاصة لـ TAHIRO AI (v8.12؛ وv8.12.1: صور الهاتف وكلمات المعجم): مراجع فقهية (كتب وأطروحات ومقالات ودروس ونماذج أسئلة وصور صفحات) يرفعها المؤلف،
 تُقرأ وتُقطَّع مقاطع يبحث فيها الخادم ليفهم TAHIRO AI ويشرح — ولا تُعرض: لا في التطبيق ولا في الموقع ولا في المستودع العام.
 
 الاستعمال:
@@ -10,10 +10,12 @@
 وتحمّلها أداة النشر (الخطوة 5د) إلى qt_doc على الخادم.
 
 المراحل (تُستأنف: ما كُتب في مجلد العمل لا يُعاد):
-  plan   كل PDF وصورة في --src، دون المكرر (بالبصمة)، ودون ما في مكتبتي القرارات والنصوص من قبل (SKIP)
+  plan   كل PDF وصورة في --src (ولو بلا امتداد: بأول بايتات الملف)، دون المكرر (بالبصمة)، ودون ما في مكتبتي القرارات والنصوص من قبل (SKIP)
   text   الطبقة النصية صفحةً صفحة (pdfium حرفاً حرفاً كما في tools/build_juris.py)
-  ocr    tesseract (ara، ثم fra إن كانت الصفحة لاتينية): الملفات الممسوحة، والصور، وصفحات الطبقة النصية المقلوبة أو المشوهة الترميز
-  chunk  تنظيف (رؤوس الصفحات وتذييلاتها المكررة، وأرقام الصفحات، وأسطر الضجيج)، ثم مقاطع بحدود الجمل، ثم حذف الضعيف والمكرر
+  ocr    tesseract (ara، ثم fra إن كانت الصفحة لاتينية): الملفات الممسوحة، والصور (بعد تدويرها حسب EXIF وتكبير الصغيرة
+         وتسوية إضاءتها)، وصفحات الطبقة النصية المقلوبة أو المشوهة الترميز
+  chunk  تنظيف (رؤوس الصفحات وتذييلاتها المكررة، وأرقام الصفحات، وأسطر الضجيج)، ثم مقاطع بحدود الجمل، ثم حذف الضعيف والمكرر:
+         والمقطع العربي يُقبل إن كانت أغلب كلماته في معجم النصوص النظيفة (KNOWN_MIN) — فالخط اليدوي يخرجه OCR ركاماً لا يُقبل
 """
 import argparse, collections, hashlib, io, json, os, pathlib, re, subprocess, sys, unicodedata
 from concurrent.futures import ProcessPoolExecutor
@@ -37,14 +39,28 @@ LA_W = re.compile(r"[A-Za-zÀ-ÿ]+")
 def sha12(p): return hashlib.sha1(pathlib.Path(p).read_bytes()).hexdigest()[:12]
 
 
+MAGIC = ((b"%PDF", ".pdf"), (b"\xff\xd8\xff", ".jpg"), (b"\x89PNG", ".png"))
+GENERIC_DIR = re.compile(r"^(drive-download-|new[ _]folder)", re.I)       # مجلدات التنزيل والحزم: لا معنى لها في العنوان
+
+
+def file_kind(p):
+    """امتداد الملف، أو نوعه من أول بايتاته إن لم يكن له امتداد معروف («المصطلحات 2 - … . ف1 ص2» صورة JPEG)"""
+    ext = p.suffix.lower()
+    if ext in (".pdf", ".jpg", ".jpeg", ".png"): return ext
+    try: head = p.open("rb").read(8)
+    except OSError: return None
+    return next((e for m, e in MAGIC if head.startswith(m)), None)
+
+
 # ---------------------------------------------------------------- plan
 def plan(srcs, work):
     import pypdfium2 as pdfium
     docs, seen = [], set()
     files = sorted({p for s in srcs for p in pathlib.Path(s).rglob("*") if p.is_file()})
+    roots = {pathlib.Path(s).resolve() for s in srcs}
     for p in files:
-        ext = p.suffix.lower()
-        if ext not in (".pdf", ".jpg", ".jpeg", ".png"): continue
+        ext = file_kind(p)
+        if not ext: continue
         h = sha12(p)
         if h in seen or h in SKIP: continue
         seen.add(h)
@@ -53,7 +69,11 @@ def plan(srcs, work):
             except Exception: continue
             docs.append(dict(sha=h, doc="d" + h[:7], path=str(p), name=p.name, pages=n, img=False))
         else:
-            docs.append(dict(sha=h, doc="m" + h[:7], path=str(p), name=p.name, pages=1, img=True))
+            # عنوان الصورة (للمؤلف وحده) بمجلديها الأقربين إن كان لهما معنى («أسئلة و أجوبة قانون التأمين — 3 — 2.jpg»)
+            root = next((r for r in roots if r in p.resolve().parents), p.resolve().parent)
+            parts = [x for x in p.resolve().relative_to(root).parts[:-1] if not GENERIC_DIR.match(x)]
+            name = " — ".join(parts[-2:] + [p.name])
+            docs.append(dict(sha=h, doc="m" + h[:7], path=str(p), name=name, pages=1, img=True))
     (work / "plan.json").write_text(json.dumps(docs, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"plan: {sum(not d['img'] for d in docs)} PDF و{sum(d['img'] for d in docs)} صورة")
     return docs
@@ -131,6 +151,11 @@ def text_stage(docs, work, redo=False):
 
 
 # ---------------------------------------------------------------- ocr
+def text_broken(t):
+    """طبقة نصية بخط معطوب يمر من page_bad («ابؼبادئ»، «الذذنقس»، «لكككا»): أغلب كلماتها ليست في المعجم — فالـ OCR أصح منها"""
+    return bool(VOCAB) and len([w for w in vtoks(t) if len(w) >= 3]) >= 60 and known_rate(t) < TEXT_MIN
+
+
 def ocr_jobs(docs, work):
     jobs = []
     for d in docs:
@@ -138,8 +163,34 @@ def ocr_jobs(docs, work):
         tdir = work / "text" / d["sha"]
         for i in range(d["pages"]):
             f = tdir / f"{i:05d}.txt"
-            if not f.exists() or page_bad(f.read_text(encoding="utf-8")): jobs.append((d["sha"], d["path"], i, False))
+            if not f.exists(): jobs.append((d["sha"], d["path"], i, False)); continue
+            t = f.read_text(encoding="utf-8")
+            if page_bad(t) or text_broken(t): jobs.append((d["sha"], d["path"], i, False))
     return [j for j in jobs if not (work / "ocr" / (("img-" if j[3] else "") + j[0]) / f"{j[2]:05d}.txt").exists()]
+
+
+def page_png(im, upscale=False):
+    """صفحة جاهزة لـ tesseract (صورة رمادية من PIL): تكبير الصغيرة إن طُلب (صور واتساب ~1280 بكسل: الحرف أصغر مما يقرؤه
+    جيداً)، وتسوية الإضاءة (ظل الهاتف، والورق المائل، والمسح الرمادي الباهت): كل بكسل على خلفيته المحلية. قيست على عينة صور:
+    كلمات مقروءة أكثر بنحو 15٪؛ وصفحات ممسوحة رمادية كان tesseract لا يخرج منها حرفاً صارت تُقرأ"""
+    try:
+        import cv2, numpy as np
+    except ImportError:
+        b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+    a = np.asarray(im)
+    if upscale and max(a.shape) < 1600:
+        f = min(2.0, 2200 / max(a.shape)); a = cv2.resize(a, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
+    k = max(31, (min(a.shape) // 20) | 1)
+    bg = cv2.morphologyEx(a, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
+    return cv2.imencode(".png", cv2.divide(a, bg, scale=255))[1].tobytes()
+
+
+def img_png(path):
+    from PIL import Image, ImageOps
+    im = Image.open(path)
+    try: im = ImageOps.exif_transpose(im)               # صور الهاتف: الاتجاه في EXIF
+    except Exception: pass
+    return page_png(im.convert("L"), upscale=True)
 
 
 _PDF = {}
@@ -149,13 +200,11 @@ def _ocr_one(job_work):
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
         if img:
-            from PIL import Image
-            im = Image.open(path).convert("L")
+            png = img_png(path)
         else:
             import pypdfium2 as pdfium
             if path not in _PDF: _PDF.clear(); _PDF[path] = pdfium.PdfDocument(path)
-            im = _PDF[path][page].render(scale=2.5).to_pil().convert("L")
-        b = io.BytesIO(); im.save(b, "PNG"); png = b.getvalue()
+            png = page_png(_PDF[path][page].render(scale=2.5).to_pil().convert("L"))
         run = lambda lang: subprocess.run(["tesseract", "stdin", "stdout", "-l", lang, "--psm", "3"], input=png,
                                           capture_output=True, timeout=300).stdout.decode("utf-8", "replace")
         t = run("ara")
@@ -170,6 +219,7 @@ def _ocr_one(job_work):
 
 
 def ocr_stage(docs, work, n):
+    VOCAB.clear(); VOCAB.update(build_vocab(work))
     jobs = ocr_jobs(docs, work)
     print(f"ocr: {len(jobs)} صفحة", flush=True)
     with ProcessPoolExecutor(max_workers=n) as ex:
@@ -195,16 +245,20 @@ def noisy(l):
     if letters < 3: return True
     if letters / len(s) < 0.6: return True
     toks = l.split()
-    return len(toks) >= 4 and sum(len(t) == 1 for t in toks) / len(toks) > 0.5
+    if len(toks) >= 4 and sum(len(t) == 1 for t in toks) / len(toks) > 0.5: return True
+    if VOCAB:                                            # سطر ركام (خط يدوي، ختم، جدول): أغلب كلماته ليست في المعجم
+        ws = [w for w in vtoks(l) if len(w) >= 3]
+        if len(ws) >= 4 and sum(w in VOCAB for w in ws) / len(ws) < LINE_MIN: return True
+    return False
 
 
-def kind_of(name, pages):
+def kind_of(name, pages, img=False):
     n = name.lower()
+    if img: return "pages"
     if re.search(r"أطروحة|اطروحة|these|thèse|رسالة|memoire|mémoire", n): return "thesis"
     if re.search(r"^bo_|الجريدة|note-|نظام-رواتب|loi-", n): return "official"
     if re.search(r"نماذج|مباريات|qcm", n): return "qcm"
     if re.search(r"دليل|الدليل|guide", n): return "guide"
-    if n.endswith((".jpg", ".jpeg", ".png")): return "pages"
     return "book" if pages > 150 else "article"
 
 
@@ -215,13 +269,18 @@ def title_of(name):
 
 
 def doc_pages(d, work):
-    """نص كل صفحة: الـ OCR إن وُجد (الممسوح، والصور، والصفحات المشوهة)، وإلا الطبقة النصية"""
+    """نص كل صفحة: الـ OCR إن وُجد (الممسوح، والصور، والصفحات المشوهة)، وإلا الطبقة النصية — إلا أن تكون الطبقة النصية
+    أصح منه بالمعجم بوضوح (صفحة عربية نظيفة أعيد OCR لها لعلة في صفحة أخرى من الملف)"""
     out = []
     for i in range(d["pages"]):
         o = work / "ocr" / (("img-" if d["img"] else "") + d["sha"]) / f"{i:05d}.txt"
         t = work / "text" / d["sha"] / f"{i:05d}.txt"
-        s = o.read_text(encoding="utf-8") if o.exists() else (t.read_text(encoding="utf-8") if t.exists() else "")
-        out.append(s)
+        so = o.read_text(encoding="utf-8") if o.exists() else None
+        st = t.read_text(encoding="utf-8") if t.exists() else None
+        if so is not None and st is not None and VOCAB and len([w for w in vtoks(st) if len(w) >= 3]) >= 30 \
+                and known_rate(st) > known_rate(so) + 0.05:
+            so = None
+        out.append(so if so is not None else (st or ""))
     return out
 
 
@@ -262,18 +321,63 @@ BIGR = {("من", "خلال"), ("على", "أن"), ("إلى", "أن"), ("في", "
         ("في", "حالة"), ("من", "طرف"), ("على", "مستوى")}
 
 
+# معجم الكلمات: صيغ الكلمات في النصوص النظيفة — القوانين والقرارات (data/corpus وdata/juris) والطبقات النصية السليمة للمراجع —
+# ما تكرر ثلاث مرات فأكثر. المقطع العربي يُقبل إن كانت نسبة كلماته (ثلاثة أحرف فأكثر) التي في المعجم KNOWN_MIN فأكثر:
+# النص المطبوع المقروء جيداً فوق 0,8، وما يخرجه OCR من الخط اليدوي أو الصور الرديئة ركام دون النصف
+TASH = re.compile(r"[\u064B-\u0652\u0670\u0640]")
+NT = str.maketrans("أإآٱىة", "اااايه")
+KNOWN_MIN, LINE_MIN, TEXT_MIN = 0.65, 0.45, 0.75
+VOCAB = set()
+
+
+def vtoks(s): return [w.translate(NT) for w in AR_W.findall(TASH.sub("", s))]
+
+
+def _strings(o):
+    if isinstance(o, str): yield o
+    elif isinstance(o, dict):
+        for v in o.values(): yield from _strings(v)
+    elif isinstance(o, list):
+        for v in o: yield from _strings(v)
+
+
+def build_vocab(work):
+    """صيغ النصوص الرسمية (مرتين فأكثر)، وصيغ الطبقات النصية للمراجع التي تتكرر في ثلاثة مراجع مختلفة فأكثر: فالخط المعطوب في ملف
+    واحد («لكككا»، «الذذنقس»، «ابؼبادئ») لا يدخل المعجم ولو تكرر فيه آلاف المرات"""
+    c = collections.Counter()
+    for f in sorted((ROOT / "data" / "corpus").glob("*.json")) + sorted((ROOT / "data" / "juris").rglob("*.json")):
+        for x in _strings(json.loads(f.read_text(encoding="utf-8"))): c.update(vtoks(x))
+    v = {w for w, k in c.items() if k >= 2 and len(w) >= 2}
+    df = collections.Counter()
+    for d in sorted((work / "text").iterdir()) if (work / "text").exists() else []:
+        forms = set()
+        for f in d.glob("*.txt"):
+            t = f.read_text(encoding="utf-8")
+            if not page_bad(t): forms.update(vtoks(t))
+        df.update(forms)
+    return v | {w for w, k in df.items() if k >= 3 and len(w) >= 2}
+
+
+def known_rate(t):
+    ws = [w for w in vtoks(t) if len(w) >= 3]
+    return sum(w in VOCAB for w in ws) / len(ws) if ws else 0.0
+
+
 def chunk_ok(t):
     ws = AR_W.findall(t); ar = sum(map(len, ws)); lw = LA_W.findall(t); la = sum(map(len, lw))
     if ar + la < 150: return None
     if ar >= la:
         g = sum(w in GOOD for w in ws)
         fwd = sum((a, b) in BIGR for a, b in zip(ws, ws[1:])); rv = sum((b, a) in BIGR for a, b in zip(ws, ws[1:]))
-        return "ar" if g * 1000 / ar >= 10 and sum(w in BAD for w in ws) <= g and not (rv >= 2 and rv > fwd) else None
+        return "ar" if g * 1000 / ar >= 10 and sum(w in BAD for w in ws) <= g and not (rv >= 2 and rv > fwd) \
+            and (not VOCAB or known_rate(t) >= KNOWN_MIN) else None
     fr = sum(w.lower() in FR for w in lw)
     return "fr" if fr * 1000 / la >= 15 else None
 
 
 def chunk_stage(docs, work, out):
+    VOCAB.clear(); VOCAB.update(build_vocab(work))
+    print(f"معجم: {len(VOCAB)} صيغة", flush=True)
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("c*.json"): f.unlink()
     seen, meta, rows = set(), [], []
@@ -289,7 +393,7 @@ def chunk_stage(docs, work, out):
             rows.append(dict(id=f"{d['doc']}-{n:05d}", doc=d["doc"], page=(page or 0) + 1, lang=lang, text=t))
         if n:
             langs = collections.Counter(r["lang"] for r in rows[-n:])
-            meta.append(dict(doc=d["doc"], title=title_of(d["name"]), kind=kind_of(d["name"], d["pages"]), lang=langs.most_common(1)[0][0],
+            meta.append(dict(doc=d["doc"], title=title_of(d["name"]), kind=kind_of(d["name"], d["pages"], d["img"]), lang=langs.most_common(1)[0][0],
                              pages=d["pages"], chunks=n, sha=d["sha"]))
     part, size, k = [], 0, 0
     for r in rows:

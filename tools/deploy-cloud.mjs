@@ -455,29 +455,38 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     const ds0 = await sqlq(token, 'select public.qt_doc_stamp() as s');
     if (ds0.ok && Array.isArray(ds0.data) && ds0.data[0] && ds0.data[0].s === dstamp) say(`  · ${drows.length} مقطعاً محمّلة من قبل (النسخة ${dstamp})`);
     else {
-      const meta = JSON.stringify((dix.docs || []).map(({ doc, title, kind, lang, pages }) => ({ doc, title, kind, lang, pages })));
-      if (meta.includes('$qtd$')) fail('عنوان في المكتبة الخاصة يحمل الفاصل $qtd$');
-      const mr = await sqlq(token, `select public.qt_doc_src_load($qtd$${meta}$qtd$::jsonb, '${dstamp}') as n;`);
-      if (!mr.ok) fail(`فشل تحميل مراجع المكتبة الخاصة (${mr.status}): ${short(mr.data)}`);
-      // دفعات حتى 300 مقطع أو نحو 450 ك.ب (مثل القرارات)
-      let n = 0, i = 0;
-      while (i < drows.length) {
-        const part = []; let bytes = 2;
-        while (i < drows.length && part.length < 300) {
-          const b = Buffer.byteLength(JSON.stringify(drows[i])) + 1;
-          if (part.length && bytes + b > 450000) break;
-          part.push(drows[i++]); bytes += b;
+      // نحو مئة طلب: إن ضاق الخادم بها (429) أو تعثر (5xx) يُعاد الطلب بعد مهلة متزايدة، حتى خمس مرات
+      // (وانقطاع الشبكة كذلك: لا يُسقط النشر من أول تعثر)
+      const tryq = q => sqlq(token, q).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
+      const loadq = async q => {
+        let r = await tryq(q);
+        for (let k = 1; !r.ok && (r.status === 429 || r.status >= 500 || !r.status) && k <= 5; k++) { await wait(4000 * k); r = await tryq(q); }
+        return r;
+      };
+      // دفعات حتى 300 صف أو نحو 450 ك.ب (مثل القرارات): المقاطع، والعناوين كذلك (v8.12.1: آلاف صور الصفحات، فلا تكفيها دفعة واحدة)
+      const batches = (rows, max) => {
+        const out = []; let i = 0;
+        while (i < rows.length) {
+          const part = []; let bytes = 2;
+          while (i < rows.length && part.length < max) {
+            const b = Buffer.byteLength(JSON.stringify(rows[i])) + 1;
+            if (part.length && bytes + b > 450000) break;
+            part.push(rows[i++]); bytes += b;
+          }
+          out.push(JSON.stringify(part));
         }
-        const body = JSON.stringify(part);
+        return out;
+      };
+      const metaRows = (dix.docs || []).map(({ doc, title, kind, lang, pages }) => ({ doc, title, kind, lang, pages }));
+      for (const meta of batches(metaRows, 5000)) {
+        if (meta.includes('$qtd$')) fail('عنوان في المكتبة الخاصة يحمل الفاصل $qtd$');
+        const mr = await loadq(`select public.qt_doc_src_load($qtd$${meta}$qtd$::jsonb, '${dstamp}') as n;`);
+        if (!mr.ok) fail(`فشل تحميل مراجع المكتبة الخاصة (${mr.status}): ${short(mr.data)}`);
+      }
+      let n = 0;
+      for (const body of batches(drows, 300)) {
         if (body.includes('$qtd$')) fail('مقطع في المكتبة الخاصة يحمل الفاصل $qtd$');
-        // نحو مئة طلب: إن ضاق الخادم بها (429) أو تعثر (5xx) يُعاد الطلب بعد مهلة متزايدة، حتى خمس مرات
-        // (وانقطاع الشبكة كذلك: لا يُسقط النشر من أول تعثر)
-        const tryq = q => sqlq(token, q).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
-        let r = await tryq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
-        for (let k = 1; !r.ok && (r.status === 429 || r.status >= 500 || !r.status) && k <= 5; k++) {
-          await wait(4000 * k);
-          r = await tryq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
-        }
+        const r = await loadq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
         if (!r.ok) fail(`فشل تحميل المكتبة الخاصة (${r.status}): ${short(r.data)} — أعد أمر الرفع، فيكمل من جديد`);
         n += Array.isArray(r.data) ? Number(r.data[0].n) : 0;
         process.stdout.write(`\r  … ${n}/${drows.length}`);
