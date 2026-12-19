@@ -10,6 +10,8 @@
 //   5) قاعدة معرفة TAHIRO AI: بنك الأسئلة المبني (dist/app/questions.json) يُحمَّل إلى qt_kb
 //   5ب) مكتبة القوانين: نصوص المواد (data/corpus/) تُحمَّل إلى qt_laws وqt_law_articles، ولا يُعاد التحميل إن لم تتغير
 //   5ج) مكتبة قرارات محكمة النقض (v8.11): data/juris/ تُحمَّل إلى qt_juris، ولا يُعاد التحميل إن لم تتغير
+//   5د) المكتبة الخاصة لـ TAHIRO AI (v8.12): private/doctrine/ على هذا الجهاز وحده (لا في المستودع ولا في التطبيق) تُحمَّل إلى qt_doc؛
+//       وإن لم تكن على الجهاز بقيت على الخادم كما هي
 //   6) فحوص حية: اللوحة، والدوال، وAbly، وحضور PubNub، وجلسة مجهولة تحاور TAHIRO AI سؤالاً من المكتبة وتسمع جملة بالصوت
 //      (والفحص الشامل لكل الوظائف بعد النشر: node tools/ai-selftest.mjs)
 //
@@ -437,6 +439,55 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     }
   }
 
+  // ---------- 5د) المكتبة الخاصة لـ TAHIRO AI (v8.12) ----------
+  // مراجع فقهية يقرؤها الخادم وحده (لا تُعرض ولا تُنشر): private/doctrine على هذا الجهاز، وليست في المستودع العام (‎.gitignore)
+  step('5د', 'المكتبة الخاصة لـ TAHIRO AI: مراجع يقرؤها الخادم ولا تُعرض');
+  const ddir = path.join(ROOT, 'private', 'doctrine');
+  if (!fs.existsSync(path.join(ddir, 'index.json'))) say('  · لا مكتبة خاصة على هذا الجهاز (private/doctrine): تبقى على الخادم كما هي، وTAHIRO AI يعمل بها أو دونها');
+  else {
+    const draw = fs.readFileSync(path.join(ddir, 'index.json'), 'utf8'), dix = JSON.parse(draw);
+    const dh = crypto.createHash('sha1').update(draw), drows = [];
+    for (const f of fs.readdirSync(ddir).filter(f => /^c\d+\.json$/.test(f)).sort()) {
+      const raw = fs.readFileSync(path.join(ddir, f), 'utf8'); dh.update(raw);
+      for (const r of JSON.parse(raw)) drows.push(r);
+    }
+    const dstamp = dh.digest('hex').slice(0, 12);
+    const ds0 = await sqlq(token, 'select public.qt_doc_stamp() as s');
+    if (ds0.ok && Array.isArray(ds0.data) && ds0.data[0] && ds0.data[0].s === dstamp) say(`  · ${drows.length} مقطعاً محمّلة من قبل (النسخة ${dstamp})`);
+    else {
+      const meta = JSON.stringify((dix.docs || []).map(({ doc, title, kind, lang, pages }) => ({ doc, title, kind, lang, pages })));
+      if (meta.includes('$qtd$')) fail('عنوان في المكتبة الخاصة يحمل الفاصل $qtd$');
+      const mr = await sqlq(token, `select public.qt_doc_src_load($qtd$${meta}$qtd$::jsonb, '${dstamp}') as n;`);
+      if (!mr.ok) fail(`فشل تحميل مراجع المكتبة الخاصة (${mr.status}): ${short(mr.data)}`);
+      // دفعات حتى 300 مقطع أو نحو 450 ك.ب (مثل القرارات)
+      let n = 0, i = 0;
+      while (i < drows.length) {
+        const part = []; let bytes = 2;
+        while (i < drows.length && part.length < 300) {
+          const b = Buffer.byteLength(JSON.stringify(drows[i])) + 1;
+          if (part.length && bytes + b > 450000) break;
+          part.push(drows[i++]); bytes += b;
+        }
+        const body = JSON.stringify(part);
+        if (body.includes('$qtd$')) fail('مقطع في المكتبة الخاصة يحمل الفاصل $qtd$');
+        // نحو مئة طلب: إن ضاق الخادم بها (429) أو تعثر (5xx) يُعاد الطلب بعد مهلة متزايدة، حتى خمس مرات
+        // (وانقطاع الشبكة كذلك: لا يُسقط النشر من أول تعثر)
+        const tryq = q => sqlq(token, q).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
+        let r = await tryq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
+        for (let k = 1; !r.ok && (r.status === 429 || r.status >= 500 || !r.status) && k <= 5; k++) {
+          await wait(4000 * k);
+          r = await tryq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
+        }
+        if (!r.ok) fail(`فشل تحميل المكتبة الخاصة (${r.status}): ${short(r.data)} — أعد أمر الرفع، فيكمل من جديد`);
+        n += Array.isArray(r.data) ? Number(r.data[0].n) : 0;
+        process.stdout.write(`\r  … ${n}/${drows.length}`);
+      }
+      const pr = await sqlq(token, `select public.qt_doc_prune('${dstamp}') as r;`);
+      const pv = (pr.ok && Array.isArray(pr.data) && pr.data[0] && pr.data[0].r) || {};
+      say(`\r  ✓ ${pv.chunks ?? n} مقطعاً من ${pv.docs ?? (dix.docs || []).length} مرجعاً في المكتبة الخاصة (النسخة ${dstamp})`);
+    }
+  }
+
   // ---------- 6) فحوص حية ----------
   step(6, 'فحوص حية');
   const pub = { apikey: CFG.supabase.key, Authorization: 'Bearer ' + CFG.supabase.key };
@@ -493,6 +544,7 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
           : '  ⚠ TAHIRO AI أجاب دون نص من المكتبة: تحقق من تحميل المكتبة (الخطوة 5ب)');
         // v8.10: لا رقم من الخيال — جواب فيه رقم مادة لم يُتحقق منه بعد الإعادة يُعلَّم، فيُذكر هنا للمؤلف
         // (v8.10.1: داخل شرط الجواب نفسه؛ في v8.10 فصل هذا السطر «else» عن شرطه فطُبع «✗ TAHIRO AI» بعد جواب سليم)
+        if (wy.data.dbg && wy.data.dbg.docs !== undefined) say(`  · المكتبة الخاصة: ${wy.data.dbg.docs ? `أُرفق بالسؤال ${wy.data.dbg.docs} من مقاطعها (معارف داخلية لا تُعرض)` : 'لم يُرفق بهذا السؤال شيء منها'}`);
         if (d.guard === false || d.aiGuard === false) say('  ⚠ في جواب الفحص رقم مادة لم يُتحقق منه في المكتبة بعد إعادته (عابر غالباً؛ يُعلَّم للطالب ولا يُحفظ)');
       } else {
         let err = String((wy.data && wy.data.why) || '');

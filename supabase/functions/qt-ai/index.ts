@@ -73,7 +73,7 @@ const TTS_DAILY = num("QT_AI_TTS_DAILY", 1500);
 const RATE_AI: [number, number] = [num("QT_AI_PER_MIN", 6), num("QT_AI_PER_HOUR", 90)];
 const RATE_TTS: [number, number] = [num("QT_AI_TTS_PER_MIN", 40), num("QT_AI_TTS_PER_HOUR", 600)];
 const V = "v3"; // نسخة القوالب: تغييرها يُبطل الذاكرة القديمة (v3: Gemini)
-const VC = "c11"; // نسخة قالب الدردشة وحدها (v8.11: قرارات محكمة النقض من مكتبة التطبيق؛ v8.10: ترتيب المصادر والتحقق من الأرقام): أجوبة الدردشة المحفوظة قبلها لا تُعاد
+const VC = "c12"; // نسخة قالب الدردشة وحدها (v8.12: المعارف الفقهية من المكتبة الخاصة؛ v8.11: قرارات محكمة النقض؛ v8.10: ترتيب المصادر)
 // v8.3 — البحث في الإنترنت في المستوى المجاني أيضاً. Google لا يتيح أداة البحث لنماذج الجيل الثالث في المجاني، ويتيحها مجاناً
 // لنموذجي 2.5 (500 طلب يومياً مشتركة)، لكنه قصر نماذج 2.5 على المشاريع التي استعملتها من قبل. فطريقان مجانيان بالترتيب:
 //   1) Tavily (مفتاح مجاني من tavily.com: 1000 بحث شهرياً دون بطاقة): نتائج البحث تُرفق بطلب النموذج الأقوى فيكتب منها قسم [[WEB]].
@@ -2040,7 +2040,9 @@ async function doPlan(b: Json, lang: string, uid: string) {
 const CHAT_SYS = `أنت «TAHIRO AI» في تطبيق «قانون تاهيرو» لتعلّم القانون المغربي والاستعداد للامتحانات والمباريات.
 مصادرك بهذا الترتيب، ولا تنزل إلى مصدر إلا لما لم يجب عنه الذي قبله:
 1) مكتبة التطبيق أولاً: نصوص القوانين وقرارات محكمة النقض وأسئلة البنك المرفقة هي الأصل وصلب الجواب، وبعد كل حكم منها مفتاح مادته بين معقوفين كما ورد [labour:41] أو مفتاح القرار [ju:20210512-821-1] أو معرّف سؤال البنك [LAB-012].
-2) ثم معرفتك أنت بالقانون المغربي: لتشرح وتبسّط وتمثّل، ولما لم تجب عنه النصوص المرفقة، بما تتيقن منه وحده.
+2) ثم معرفتك أنت بالقانون المغربي: لتشرح وتبسّط وتمثّل، ولما لم تجب عنه النصوص المرفقة، بما تتيقن منه وحده. وقد تُرفق «معارف فقهية داخلية»
+   من مكتبتك الخاصة: هي من معرفتك، تستعين بأفكارها في الشرح بعباراتك أنت، فلا تنقل منها جملة حرفياً، ولا تقل إنها مرفقة، ولا تسمِّ كتاباً ولا مؤلفاً
+   ولا أطروحة ولا مجلة منها، ولا تأخذ منها رقم مادة أو قرار لم يرد في النصوص والقرارات المرفقة.
 3) ثم المصادر الرسمية خارج التطبيق حين تُرفق نتائج بحث منها: الجريدة الرسمية والأمانة العامة للحكومة (sgg.gov.ma)، وبوابة عدالة (adala.justice.gov.ma)، والبرلمان، ومحكمة النقض.
 4) ثم بقية الإنترنت آخراً، لما لم تذكره المصادر الرسمية، مع التنبيه إلى التحقق منه.
 الصدق قبل كل شيء:
@@ -2290,6 +2292,56 @@ async function jurisCheck(blocks: { k: string; t: string }[], jk: Map<string, Ju
   return out;
 }
 
+// ---------- المكتبة الخاصة (v8.12): مراجع فقهية يقرؤها TAHIRO AI ولا تُعرض ----------
+// مقاطع من كتب وأطروحات ومقالات ودروس ونماذج أسئلة (qt_doc، من private/doctrine على جهاز المؤلف): تُرفق بالسؤال معارفَ داخلية دون
+// عنوان ولا مؤلف، فيشرح منها النموذج بعباراته؛ ولا يصل منها شيء إلى العميل إلا ما صاغه الجواب، ولا جملة منقولة حرفياً.
+type Doc = { id: string; doc: string; body: string; score: number };
+async function docFor(q: string, terms: string[]): Promise<Doc[]> {
+  const t = [q, ...terms].join(" ").trim();
+  if (t.length < 3) return [];
+  try {
+    const { data, error } = await sb.rpc("qt_doc_search", { p_q: clip(t, 2000), p_limit: mx(2, 3) });
+    return error ? [] : ((data ?? []) as Doc[]).filter((d) => d && typeof d.body === "string" && d.body.length > 40);
+  } catch { return []; }                                               // المكتبة الخاصة غائبة: يُجاب دونها
+}
+function docBlock(ds: Doc[], max: number) {
+  const per = Math.max(300, Math.floor(max / Math.max(1, ds.length)));
+  return "معارف فقهية داخلية (من مكتبتك الخاصة، للفهم والشرح وحدهما؛ ليست نصوصاً قانونية ولا قرارات): استعن بأفكارها في «شرح TAHIRO AI» " +
+    "بعباراتك أنت؛ لا تنقل منها جملة حرفياً، ولا تقل إنها مرفقة، ولا تسمِّ كتاباً ولا مؤلفاً ولا أطروحة ولا مجلة؛ وإن ذكرت رأياً فقهياً فقل «يرى بعض الفقه…»؛ " +
+    "وما فيها من أرقام مواد أو قوانين أو قرارات لا تذكره إلا إن ورد في النصوص أو القرارات المرفقة.\n" +
+    ds.map((d) => `— ${clipBody(d.body.replace(/\s+/g, " ").trim(), per)}`).join("\n") + "\n";
+}
+// لا نقل حرفي: جملة في قسمي المكتبة والشرح تشترك مع مقطع في ثماني كلمات متتالية (ليست من النصوص القانونية أو القرارات أو كلام المستخدم
+// المرفقة، فاقتباس المادة جائز) يُعاد لأجلها الجواب مرة بتنبيه، وما بقي منها يُحذف من الجواب
+const ECHO_K = 8;
+const echoWords = (s: string) => norm(s).replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+  .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").split(" ").filter(Boolean);
+function shingles(text: string, into = new Set<string>()) {
+  const w = echoWords(text);
+  for (let i = 0; i + ECHO_K <= w.length; i++) into.add(w.slice(i, i + ECHO_K).join(" "));
+  return into;
+}
+const sentencesOf = (t: string) => t.split(/(?<=[.!؟?؛])\s+|\n+/).map((x) => x.trim()).filter((x) => x.length > 25);
+function docEcho(blocks: { k: string; t: string }[], ds: Doc[], allowed: Set<string>) {
+  if (!ds.length) return [] as string[];
+  const sh = new Set<string>();
+  for (const d of ds) for (const x of shingles(d.body)) if (!allowed.has(x)) sh.add(x);
+  const out: string[] = [];
+  for (const b of blocks) {
+    if (b.k !== "lib" && b.k !== "ai") continue;
+    for (const s of sentencesOf(b.t)) {
+      const w = echoWords(s);
+      for (let i = 0; i + ECHO_K <= w.length; i++) if (sh.has(w.slice(i, i + ECHO_K).join(" "))) { out.push(s); break; }
+    }
+  }
+  return out;
+}
+const dropEcho = (blocks: { k: string; t: string }[], echo: string[]) => !echo.length ? blocks
+  : blocks.map((b) => ({ k: b.k, t: echo.reduce((t, s) => t.split(s).join(""), b.t).replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim() }))
+      .filter((b) => b.t.replace(/[\s\-*•.،,]/g, "").length > 0);
+const ECHO_NOTE = (e: string[]) => `\n\nتنبيه: في جوابك السابق جمل منقولة حرفياً من المعارف الفقهية الداخلية: ${e.slice(0, 3).map((x) => `«${x.slice(0, 70)}…»`).join("، ")}. ` +
+  "أعد الجواب كاملاً، وصُغ هذه الأفكار بعباراتك أنت دون نقل حرفي، ودون ذكر أي مرجع.";
+
 async function doChat(b: Json, lang: string, uid: string) {
   const news = b.mode === "news";
   const laws = await lawList();
@@ -2305,16 +2357,19 @@ async function doChat(b: Json, lang: string, uid: string) {
   const fresh = !!REQ.getStore()?.fresh;                                // فحص المؤلف (v8.9): جواب جديد لا من الذاكرة، ويُجدّدها
   if (early && !fresh) { const hit = await cacheGet(await ckOf()) as Json | null; if (hit) return { data: { ...hit, web: noWeb ? "off" : "tier" }, cached: true }; }
   // 1) نصوص التطبيق ومكتبته أولاً: المواد وأسئلة البنك التي تحكم السؤال (ومعه آخر سؤالين من المحادثة لفهم المتابعة)
-  let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], tokIn = 0, tokOut = 0;
+  let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], docs: Doc[] = [], tokIn = 0, tokOut = 0;
   if (!news) {
     const seed = [...hist.filter((h) => h.role === "u").slice(-2).map((h) => h.text), q].join("\n");
     const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), sb.rpc("qt_kb_search", { p_q: seed, p_limit: 3, p_branch: null }),
                                              jurisFor(q, seed)]);
     arts = lib.arts; items = ((kb.data ?? []) as Item[]).slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
     jus = ju.list; askedJ = ju.asked;                                   // قرارات محكمة النقض (v8.11)
+    // المعارف الفقهية الداخلية (v8.12): لسؤال قانوني وحده (وجدت له المكتبة شيئاً أو عبارات بحث)، لا للتحية والشكر وإعادة الشرح
+    const legal = arts.length || items.length || jus.length || (lib.prep?.terms?.length ?? 0) >= 2;
+    if (legal && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) docs = await docFor(q, lib.prep?.terms ?? []);
   }
   // تحية أو كلام عام (لا مادة ولا سؤال من البنك، ونص قصير): المسار الخفيف دون بحث في الإنترنت وبسقف قصير
-  const simple = !news && !arts.length && !items.length && !jus.length && q.length < 60;
+  const simple = !news && !arts.length && !items.length && !jus.length && !docs.length && q.length < 60;
   // متابعة تطلب إعادة الشرح أو مثالاً أو تشكر (v8.10): الجواب من المكتبة ومن TAHIRO AI، فلا بحث في الإنترنت لها
   const again = !news && hist.length > 0 && RE_EXPLAIN.test(q.trim());
   // 2) المصادر الرسمية خارج التطبيق ثم الإنترنت: مفعّل ما لم يطفئه المستخدم، وفي حدود الصمام اليومي العام. Tavily: نتائج (الرسمية
@@ -2342,6 +2397,7 @@ async function doChat(b: Json, lang: string, uid: string) {
   const ctx = news ? newsCard(law)
     : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n" : "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n") +
       (jus.length ? jurBlock(jus, mx(700, 1200)) + "\n" : "") +
+      (docs.length ? docBlock(docs, mx(1000, 1800)) + "\n" : "") +
       (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "");
   const pre = fmtWeb === "hits" ? hitsBlock(hits, news) : "";         // بحث بلا نتائج: يُقال إنه لا جديد، لا يُخترع
   const turn = (fw: boolean | "hits" | "later") => `${ctx}${pre}${news ? "الطلب" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` +
@@ -2390,16 +2446,30 @@ async function doChat(b: Json, lang: string, uid: string) {
     return { lib: [...a.lib, ...j.lib], ai: [...a.ai, ...j.ai], hit: a.hit, jhit: j.hit };
   };
   let chk = news ? { lib: [] as string[], ai: [] as string[], hit: [] as string[], jhit: [] as Jur[] } : await check(blocks);
-  if (chk.lib.length + chk.ai.length && leftMs() > 30000) {
+  // ولا نقل حرفي من المكتبة الخاصة (v8.12): المسموح ما في النصوص والقرارات وأسئلة البنك وكلام المستخدم المرفقة
+  const allowed = new Set<string>();
+  if (docs.length) for (const t of [...arts.map((a) => a.body ?? ""), ...base]) shingles(t, allowed);
+  let echo = docEcho(blocks, docs, allowed);
+  if ((chk.lib.length + chk.ai.length || echo.length) && leftMs() > 30000) {
     try {
-      const g2 = await chatMain(system, [...hist, { role: "u", text: turn(fmtWeb) + RETRY_NOTE([...chk.lib, ...chk.ai]) }], maxTok, route);
+      const note = (chk.lib.length + chk.ai.length ? RETRY_NOTE([...chk.lib, ...chk.ai]) : "") + (echo.length ? ECHO_NOTE(echo) : "");
+      const g2 = await chatMain(system, [...hist, { role: "u", text: turn(fmtWeb) + note }], maxTok, route);
       tokIn += g2.inTok; tokOut += g2.outTok;
       if (g2.text) {
-        const p2 = parse(g2.text), c2 = await check(p2.blocks);
-        if (p2.blocks.length && c2.lib.length + c2.ai.length <= chk.lib.length + chk.ai.length) { blocks = p2.blocks; next = p2.next; chk = c2; mainText = g2.text; }
+        const p2 = parse(g2.text), c2 = await check(p2.blocks), e2 = docEcho(p2.blocks, docs, allowed);
+        if (p2.blocks.length && c2.lib.length + c2.ai.length + e2.length <= chk.lib.length + chk.ai.length + echo.length) {
+          blocks = p2.blocks; next = p2.next; chk = c2; mainText = g2.text; echo = e2;
+        }
       }
     } catch { /* يبقى الجواب الأول معلَّماً */ }
   }
+  const had = blocks.some((x) => x.k === "lib" || x.k === "ai");
+  blocks = dropEcho(blocks, echo);
+  // نادراً: لم يبق من الجواب شيء بعد حذف المنقول حرفياً — جملة تطلب إعادة السؤال، ولا يُحفظ
+  const lost = had && !blocks.some((x) => x.k === "lib" || x.k === "ai");
+  if (lost) blocks.unshift({ k: "ai", t: lang === "fr" ? "Je n’ai pas pu formuler cette réponse avec mes propres mots ; reformulez la question, s’il vous plaît."
+                                    : lang === "en" ? "I couldn’t phrase this answer in my own words; please rephrase the question."
+                                    : "لم أستطع صياغة هذا الجواب بعباراتي؛ أعد طرح السؤال بصيغة أخرى من فضلك." });
   if (extra) {                                                          // قسما الباحث المستقل: الرسمي أولاً ثم بقية الإنترنت
     const ex = sections(keep ? extra.text : noDia(extra.text)).blocks;
     const off = ex.filter((x) => x.k === "off").map((x) => selfFix(x.t)).join("\n\n").trim();
@@ -2446,8 +2516,8 @@ async function doChat(b: Json, lang: string, uid: string) {
     web, searched: g.searches > 0, guard, aiGuard, ...(law ? { law: { slug: law.slug, title: law.title } } : {}),
   };
   // الذاكرة أسبوعاً للجواب السليم وحده: لا يُحفظ جواب فيه رقم لم يُتحقق منه، ولا جواب أعرض عن نصوص مكتبة جُلبت له
-  if (ck && guard && aiGuard && !g.searches && blocks.length && (used.length || !arts.length)) await cachePut(ck, "chat", data);
-  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via };
+  if (ck && guard && aiGuard && !lost && !g.searches && blocks.length && (used.length || !arts.length)) await cachePut(ck, "chat", data);
+  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via, docs: docs.length };   // docs: للمؤلف وحده (عدد المقاطع)
 }
 
 // سؤال بالصوت: نسخ ما قاله المستخدم بالنموذج السريع (التسجيل يمر ثم يُنسى)، ثم يرسل العميل النص إلى الدردشة
@@ -2712,7 +2782,7 @@ Deno.serve(async (req) => {
     web: Number(res.web) || 0, lane,
   });
   const info = dbg ? { model: res.model ?? null, via: res.error ? "" : res.via ?? (res.cached ? "cache" : "gc"), ms: Date.now() - t0,
-                       tokIn: res.tokIn ?? 0, tokOut: res.tokOut ?? 0, web: Number(res.web) || 0 } : null;
+                       tokIn: res.tokIn ?? 0, tokOut: res.tokOut ?? 0, web: Number(res.web) || 0, ...(res.docs !== undefined ? { docs: Number(res.docs) || 0 } : {}) } : null;
   if (res.error) return reply({ ok: false, error: res.error, ...(tok ? { tok } : {}), ...(info ? { why: String(res.why ?? res.error), dbg: info } : {}) });
   // الصوت ثنائياً (أخف من base64 بالثلث)؛ وفي الترويسة نوعه، والكلفة والرصيد
   if (kind === "tts") {

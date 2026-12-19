@@ -209,14 +209,16 @@ Terms of use: https://qanon-47831.web.app/terms
 
 ---
 
-## ملاحظات الإصدار 8.11 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+## ملاحظات الإصدار 8.12 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+> الإصدار 8.11 لم يُنشر في المتاجر وحده: التطبيق التالي 8.12 يحمل جديده (مكتبة القرارات). والمكتبة الخاصة لـ TAHIRO AI (8.12) لا تُذكر: لا تُعرض.
 
 - **العربية** (`<ar>` في Play):
-  `جديد في 8.11: مكتبة قرارات محكمة النقض (والمجلس الأعلى قبلها): 1592 قراراً بالغرف والمواضيع، بقاعدة كل قرار ونصه ومصدره. ابحث بالكلمات أو برقم القرار أو الملف، ثم في النصوص الكاملة، واحفظ ما يهمك، حتى دون اتصال. وTAHIRO AI يستشهد بالقرارات برقمها وتاريخها ويفتحها لك، ولا يذكر قراراً لا يجده في المكتبة.`
+  `جديد في 8.12: مكتبة قرارات محكمة النقض (والمجلس الأعلى قبلها): 1592 قراراً بالغرف والمواضيع، بقاعدة كل قرار ونصه ومصدره. ابحث بالكلمات أو برقم القرار أو الملف، ثم في النصوص الكاملة، واحفظ ما يهمك، حتى دون اتصال. وTAHIRO AI يستشهد بالقرارات برقمها وتاريخها ويفتحها لك، ولا يذكر قراراً لا يجده في المكتبة.`
 - **Français** (`<fr-FR>`) :
-  `Nouveau en 8.11 : la bibliothèque des arrêts de la Cour de cassation (et de la Cour suprême avant elle) : 1592 arrêts par chambre et par thème, avec principe, texte et source. Cherchez par mots, numéro d’arrêt ou de dossier, puis dans les textes intégraux, et enregistrez vos arrêts, même hors ligne. TAHIRO AI cite les arrêts avec leur numéro et leur date et vous les ouvre, sans jamais citer un arrêt absent de la bibliothèque.`
+  `Nouveau en 8.12 : la bibliothèque des arrêts de la Cour de cassation (et de la Cour suprême avant elle) : 1592 arrêts par chambre et par thème, avec principe, texte et source. Cherchez par mots, numéro d’arrêt ou de dossier, puis dans les textes intégraux, et enregistrez vos arrêts, même hors ligne. TAHIRO AI cite les arrêts avec leur numéro et leur date et vous les ouvre, sans jamais citer un arrêt absent de la bibliothèque.`
 - **English** (`<en-US>`):
-  `New in 8.11: a library of Court of Cassation rulings (and the Supreme Court before it): 1,592 rulings by chamber and topic, each with its holding, text and source. Search by words, ruling or file number, then the full texts, and save rulings, even offline. TAHIRO AI cites rulings by number and date and opens them for you, and never cites a ruling that isn’t in the library.`
+  `New in 8.12: a library of Court of Cassation rulings (and the Supreme Court before it): 1,592 rulings by chamber and topic, each with its holding, text and source. Search by words, ruling or file number, then the full texts, and save rulings, even offline. TAHIRO AI cites rulings by number and date and opens them for you, and never cites a ruling that isn’t in the library.`
 - **App Store (iPhone)**: النصوص الثلاثة نفسها (لا ذكر فيها للإعلانات).
 - **الوصف الكامل** (اختياري): أضف سطراً بعد سطر مكتبة النصوص: `قرارات محكمة النقض: 1592 قراراً (والمجلس الأعلى قبلها) بالغرف والمواضيع، تبحث فيها وتقرؤها دون اتصال، ويستشهد بها TAHIRO AI.`
   · `Arrêts de la Cour de cassation : 1592 arrêts (et de la Cour suprême avant elle), par chambre et par thème, à chercher et à lire hors ligne, cités par TAHIRO AI.`

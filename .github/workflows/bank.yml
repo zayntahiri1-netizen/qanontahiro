@@ -40,6 +40,9 @@ jobs:
       - name: Court of Cassation rulings library (data/juris)
         run: python3 tests/test_juris.py
 
+      - name: TAHIRO AI private library stays out of the repo, app and site (private/)
+        run: python3 tests/test_private.py
+
       - name: App icons and bundled fonts (resources/)
         run: python3 -m pip install --quiet --break-system-packages pillow && python3 tests/test_icons.py
 

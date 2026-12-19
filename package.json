@@ -1,6 +1,6 @@
 {
   "name": "qanoun-tahiro",
-  "version": "8.11.0",
+  "version": "8.12.0",
   "private": true,
   "description": "قانون تاهيرو — بنك أسئلة القانون المغربي ونصوصه، وTAHIRO AI (تطبيق أندرويد وiPhone بـ Capacitor 8 + موقع + Supabase)",
   "license": "UNLICENSED",

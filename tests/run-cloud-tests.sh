@@ -11,6 +11,7 @@
 #   5ب) tests/fn/run-ai89.mjs و run-ai810.mjs: v8.9 — الصوت بالتوليفة واستشهاد الدردشة؛ وv8.10 — ترتيب المصادر (نصوص التطبيق، فمعرفة TAHIRO AI،
 #       فالمصادر الرسمية خارج التطبيق، فالإنترنت)، والأسلوب التعليمي دون «أستاذ»، ولا رقم مادة من الخيال
 #   5ب2) tests/fn/run-ai811.mjs  : v8.11 — قرارات محكمة النقض (المجلس الأعلى سابقاً) في سياق الجواب وتحته، ولا رقم قرار من الخيال
+#   5ب3) tests/fn/run-ai812.mjs  : v8.12 — المكتبة الخاصة: معارف فقهية داخلية دون عنوان ولا مؤلف، لا يصل منها شيء إلى التطبيق، ولا نقل حرفي
 #   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)، ومكافآت المحفظة
 #   6) tests/browser/e2e_v5.js    : الدخول بـ Google، والترتيب العالمي، وأدوات TAHIRO AI في متصفح حقيقي
 #   6ب) tests/browser/e2e_v82.js  : فقاعة TAHIRO AI والدردشة والأصوات التسعة والأدوات السبع الجديدة بثلاث لغات
@@ -30,7 +31,8 @@
 #    وbehave_v88.sql: محفظة التوكن — هدية الترحيب ومضاعفتها، ومسار المحطات الخمس، والتحقق الموقَّع، والحجز والتسوية، والصلاحيات،
 #    وbehave_v89.sql: هدية 1000 كل 24 ساعة ومضاعفة كل هدية، وموعد التالية، ووصولها مع الحجز للنسخ السابقة، والجمع، والصلاحيات،
 #    وإبطال أجوبة الدردشة المحفوظة والخرائط الذهنية عند تحميل نسخة جديدة من مكتبة القوانين،
-#    وbehave_v811.sql: مكتبة قرارات محكمة النقض — التحميل والتحديث والحذف، والبحث بوزن ندرة الجذور، والأرقام مع السنة، والصلاحيات)
+#    وbehave_v811.sql: مكتبة قرارات محكمة النقض — التحميل والتحديث والحذف، والبحث بوزن ندرة الجذور، والأرقام مع السنة، والصلاحيات،
+#    وbehave_v812.sql: المكتبة الخاصة — التحميل والحذف، والبحث ومقطعان على الأكثر من المرجع الواحد، وإبطال الذاكرة، ولا يقرؤها العميل)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -56,6 +58,7 @@ $P -d qt -t -f tests/sql/behave_v82.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { 
 $P -d qt -t -f tests/sql/behave_v88.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.8"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v89.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.9"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v811.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.11"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v812.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.12"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -79,6 +82,9 @@ fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 echo "== TAHIRO AI v8.11: قرارات محكمة النقض (المجلس الأعلى سابقاً)، ولا قرار من الخيال =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai811.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.12: المكتبة الخاصة (مراجع يقرؤها الخادم ولا تُعرض)، ولا نقل حرفي =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py; python3 tests/fn/load-doctrine.py
+( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai812.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )
