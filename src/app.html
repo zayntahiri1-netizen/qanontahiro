@@ -624,6 +624,22 @@ label.btn,label.btn2{display:flex;align-items:center;justify-content:center;curs
 .hit b{color:var(--brass);font-family:var(--display);font-weight:500} .hit small{color:var(--muted)}
 .hit span{display:block;font-size:14px}
 mark{background:var(--brass-wash);color:var(--brass);border-radius:3px;padding:0 1px}
+/* قرارات محكمة النقض (v8.11) */
+.juv .jmeta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13.5px;color:var(--muted);margin:-6px 0 8px;font-variant-numeric:tabular-nums}
+.juv .jct{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;color:var(--jibs)}
+.juv .jct.c1{border-color:var(--brass);color:var(--brass)}
+.juv .jti{font-family:var(--display);font-size:calc(16.5px * var(--fz));color:var(--jibs);line-height:1.75;margin:8px 0 4px}
+.juv .jpr{border-inline-start:3px solid var(--brass);background:var(--brass-wash);border-radius:10px;padding:10px 12px;margin:10px 0;
+  font-size:calc(16px * var(--fz));line-height:1.95;color:var(--jibs);white-space:pre-line}
+.juv .jpr b,.juv .jtx b{display:block;font-size:12.5px;color:var(--brass);margin-bottom:2px;font-family:var(--display);font-weight:500}
+.juv .jtx b{color:var(--muted)}
+.juv .jsrc{font-size:12.5px;color:var(--muted);line-height:1.75;margin:8px 0}
+.jchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.jchips button{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;color:var(--jibs);background:none}
+.jchips em{font-style:normal;color:var(--muted);font-size:12px;margin-inline-start:5px}
+.hit.ju b{font-variant-numeric:tabular-nums}
+.jufull{margin:10px 0}
+.tjur .hit:last-child{border-bottom:0}
 .txv .disc,.disc{font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-top:10px;line-height:1.7}
 /* =================== TAHIRO AI (v8.2) =================== */
 /* الفقاعة العائمة: أسفل اليسار، فوق المكان المحجوز للشريط الإعلاني، بحلقة ضوء تدور ونبض هادئ */
@@ -1195,6 +1211,19 @@ const T = {
     txExplain:'اشرح المادة', txCards:'بطاقات مراجعة', txBank:'أسئلة البنك ({n})', txAsk:'اسأل TAHIRO AI عنها', txCopy:'انسخ', txOpen:'افتح في النصوص', txRead:'نص المادة',
     txEmpty:'لا نص لهذه المادة في الصيغة المعتمدة (منسوخة أو فارغة).', txNoArt:'لم أجد المادة {n} في هذا القانون.', txAskQ:'بخصوص {a} من {l}: ',
     txDisc:'النصوص مستخرجة آلياً من الصيغ المعتمدة لأغراض التعلم، وقد يقع فيها خطأ استخراج طفيف؛ المرجع الرسمي هو الجريدة الرسمية.',
+    juT:'قرارات محكمة النقض', juSub:'{n} قراراً لمحكمة النقض (والمجلس الأعلى قبلها)، بقواعدها ونصوصها كما نُشرت، تقرؤها وتبحث فيها حتى دون اتصال.',
+    juSearchPh:'ابحث بموضوع أو كلمة أو رقم قرار أو ملف…', juChH:'الغرف', juTpH:'المواضيع', juFavs:'قراراتي المحفوظة', juAll:'كل القرارات',
+    juCh_civil:'الغرفة المدنية', juCh_family:'غرفة الأحوال الشخصية والميراث', juCh_commercial:'الغرفة التجارية', juCh_admin:'الغرفة الإدارية',
+    juCh_social:'الغرفة الاجتماعية', juCh_criminal:'الغرفة الجنائية', juCh_x:'غرفة غير مذكورة',
+    juCourt0:'المجلس الأعلى', juCourt1:'محكمة النقض', juNum:'القرار عدد {n}', juFile:'الملف عدد {f}', juN:'{n} قراراً',
+    juPrinciple:'القاعدة', juTextH:'نص القرار', juNoText:'نُشرت قاعدة هذا القرار في مصدره دون نصه الكامل.',
+    juSrc:'المصدر', juBy:'إعداد', juPub:'منشور في', juAlso:'ورد أيضاً في',
+    juAsk:'اسأل TAHIRO AI عن هذا القرار', juAskQ:'اشرح لي قرار {c} عدد {n} الصادر بتاريخ {d}: ما القاعدة التي قررها، وفي أي حالة أستعملها؟',
+    juFav:'احفظ', juUnfav:'محفوظ', juCopy:'نسخ', juMore:'المزيد', juHits:'{n} قراراً يطابق بحثك', juNear:'قرارات قريبة من بحثك:',
+    juNone:'لا قرار يطابق بحثك في رؤوس القرارات وقواعدها.', juFull:'ابحث في النصوص الكاملة', juFullBusy:'يبحث في النصوص الكاملة… {p}٪',
+    juFullH:'من النصوص الكاملة: {n} قراراً', juOpenTx:'قرارات محكمة النقض', juLinkS:'قواعدها ونصوصها، بالغرف والمواضيع',
+    juDisc:'القرارات مأخوذة آلياً من مجموعات منشورة (مذكورة تحت كل قرار)، وحُجبت فيها أسماء الأشخاص؛ وقد يقع خطأ استخراج طفيف، والمرجع الرسمي منشورات محكمة النقض.',
+    tJuris:'قرارات من مكتبة التطبيق',
     aiScan:'صوّر سؤالاً', aiExplain:'اشرح مادة', aiCompare:'قارن', aiEssay:'الموضوع', aiDrill:'نازلة تدريبية', aiCards:'بطاقات',
     aiScanSub:'صوّر سؤالاً من امتحان سابق أو كتاب أو ورقة، فيقرؤه TAHIRO AI ويحله من نصوص القوانين.', aiScanCam:'التقط صورة', aiScanPick:'من المعرض',
     aiScanRead:'قرأتُ من الصورة', aiScanNone:'لم أجد في الصورة سؤالاً قانونياً مقروءاً. صوّر السؤال وحده بإضاءة جيدة.',
@@ -1330,6 +1359,19 @@ const T = {
     txExplain:'Expliquer l’article', txCards:'Fiches de révision', txBank:'Questions de la banque ({n})', txAsk:'Demander à TAHIRO AI', txCopy:'Copier', txOpen:'Ouvrir dans les textes', txRead:'Texte de l’article',
     txEmpty:'Pas de texte pour cet article dans la version retenue (abrogé ou vide).', txNoArt:'Article {n} introuvable dans cette loi.', txAskQ:'À propos de {a} de {l} : ',
     txDisc:'Textes extraits automatiquement des versions retenues, à des fins d’apprentissage ; une petite erreur d’extraction reste possible. La référence officielle est le Bulletin officiel.',
+    juT:'Arrêts de la Cour de cassation', juSub:'{n} arrêts de la Cour de cassation (et de la Cour suprême avant elle), avec leur principe et leur texte tels que publiés, à lire et à chercher même hors ligne.',
+    juSearchPh:'Chercher un thème, un mot, un numéro d’arrêt ou de dossier…', juChH:'Chambres', juTpH:'Thèmes', juFavs:'Mes arrêts enregistrés', juAll:'Tous les arrêts',
+    juCh_civil:'Chambre civile', juCh_family:'Chambre du statut personnel et successoral', juCh_commercial:'Chambre commerciale', juCh_admin:'Chambre administrative',
+    juCh_social:'Chambre sociale', juCh_criminal:'Chambre criminelle', juCh_x:'Chambre non précisée',
+    juCourt0:'Cour suprême', juCourt1:'Cour de cassation', juNum:'Arrêt n° {n}', juFile:'Dossier n° {f}', juN:'{n} arrêts',
+    juPrinciple:'Principe', juTextH:'Texte de l’arrêt', juNoText:'Seul le principe de cet arrêt figure dans sa source, sans le texte intégral.',
+    juSrc:'Source', juBy:'par', juPub:'Publié dans', juAlso:'Figure aussi dans',
+    juAsk:'Demander à TAHIRO AI', juAskQ:'Explique-moi l’arrêt de la {c} n° {n} du {d} : quel principe pose-t-il et quand l’utiliser ?',
+    juFav:'Enregistrer', juUnfav:'Enregistré', juCopy:'Copier', juMore:'Plus', juHits:'{n} arrêts correspondent', juNear:'Arrêts proches :',
+    juNone:'Aucun arrêt ne correspond dans les en-têtes et les principes.', juFull:'Chercher dans les textes intégraux', juFullBusy:'Recherche dans les textes… {p} %',
+    juFullH:'Dans les textes intégraux : {n} arrêts', juOpenTx:'Arrêts de la Cour de cassation', juLinkS:'Principes et textes, par chambre et par thème',
+    juDisc:'Arrêts repris automatiquement de recueils publiés (indiqués sous chaque arrêt), noms des personnes masqués ; une petite erreur d’extraction reste possible. La référence officielle : les publications de la Cour de cassation.',
+    tJuris:'Arrêts de la bibliothèque de l’application',
     aiScan:'Photo', aiExplain:'Expliquer', aiCompare:'Comparer', aiEssay:'Dissertation', aiDrill:'Cas pratique', aiCards:'Fiches',
     aiScanSub:'Photographiez une question d’examen, de livre ou de copie : TAHIRO AI la lit et la résout à partir des textes.', aiScanCam:'Prendre une photo', aiScanPick:'Galerie',
     aiScanRead:'Lu sur la photo', aiScanNone:'Aucune question juridique lisible sur la photo. Cadrez la question seule, bien éclairée.',
@@ -1465,6 +1507,19 @@ const T = {
     txExplain:'Explain this article', txCards:'Review cards', txBank:'Bank questions ({n})', txAsk:'Ask TAHIRO AI', txCopy:'Copy', txOpen:'Open in law texts', txRead:'Article text',
     txEmpty:'No text for this article in the adopted version (repealed or empty).', txNoArt:'Article {n} not found in this law.', txAskQ:'About {a} of {l}: ',
     txDisc:'Texts are extracted automatically from the adopted versions for learning; a minor extraction error is possible. The official reference is the Official Bulletin.',
+    juT:'Court of Cassation rulings', juSub:'{n} rulings of the Court of Cassation (and the Supreme Court before it), with their holding and text as published, to read and search even offline.',
+    juSearchPh:'Search a topic, a word, a ruling or file number…', juChH:'Chambers', juTpH:'Topics', juFavs:'My saved rulings', juAll:'All rulings',
+    juCh_civil:'Civil chamber', juCh_family:'Personal status & inheritance chamber', juCh_commercial:'Commercial chamber', juCh_admin:'Administrative chamber',
+    juCh_social:'Social chamber', juCh_criminal:'Criminal chamber', juCh_x:'Chamber not stated',
+    juCourt0:'Supreme Court', juCourt1:'Court of Cassation', juNum:'Ruling no. {n}', juFile:'File no. {f}', juN:'{n} rulings',
+    juPrinciple:'Holding', juTextH:'Text of the ruling', juNoText:'Only the holding of this ruling appears in its source, not the full text.',
+    juSrc:'Source', juBy:'by', juPub:'Published in', juAlso:'Also in',
+    juAsk:'Ask TAHIRO AI about it', juAskQ:'Explain ruling no. {n} of the {c} dated {d}: what holding did it set, and when do I use it?',
+    juFav:'Save', juUnfav:'Saved', juCopy:'Copy', juMore:'More', juHits:'{n} rulings match', juNear:'Close matches:',
+    juNone:'No ruling matches in the headings and holdings.', juFull:'Search the full texts', juFullBusy:'Searching the full texts… {p}%',
+    juFullH:'In the full texts: {n} rulings', juOpenTx:'Court of Cassation rulings', juLinkS:'Holdings and texts, by chamber and topic',
+    juDisc:'Rulings taken automatically from published collections (named under each ruling), with personal names masked; a minor extraction error is possible. The official reference is the Court of Cassation’s publications.',
+    tJuris:'Rulings from the app’s library',
     aiScan:'Photo', aiExplain:'Explain', aiCompare:'Compare', aiEssay:'Essay', aiDrill:'Practice case', aiCards:'Cards',
     aiScanSub:'Photograph a question from a past exam, a book or a sheet: TAHIRO AI reads it and solves it from the texts.', aiScanCam:'Take a photo', aiScanPick:'Gallery',
     aiScanRead:'Read from the photo', aiScanNone:'No readable legal question in the photo. Frame the question alone, in good light.',
@@ -1680,6 +1735,7 @@ function rng(seed){ return ()=>{ seed=(seed+0x6D2B79F5)|0; let x=Math.imul(seed^
 
 /* ---------- الأيقونات ---------- */
 const ICO = {
+  gavel:'<svg viewBox="0 0 24 24"><path d="M13.6 3.8l6.6 6.6-2.9 2.9-6.6-6.6z"/><path d="M12.2 9.8L4.4 17.6l2 2 7.8-7.8"/><path d="M3.5 21h10"/></svg>',
   x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8Z"/></svg>',
   speak:'<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -1980,6 +2036,7 @@ function paintTools(){
     {k:'sprint', ic:rico('torch', ICO.bolt),    b:t('spT'),     tc:'var(--brass)'},
     {k:'lib',    ic:rico('books', ICO.lib),     b:t('libT'),    tc:'var(--fes)'},
     {k:'texts',  ic:rico('lawbook', ICO.book),  b:t('txT'),     tc:'var(--brass)'},
+    {k:'juris',  ic:rico('gavel', ICO.gavel),   b:t('juT'),     tc:'var(--qirmiz)'},
     {k:'duel',   ic:rico('shield', ICO.duel),   b:t('duelT'),   tc:'var(--qirmiz)'},
     {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm}
   ];
@@ -1989,7 +2046,7 @@ function paintTools(){
   if(nn) tiles.push({k:'notes', ic:rico('quill', ICO.pen), b:t('anT'), n:nn});
   $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}>${x.ic}<span>${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
-    due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
+    due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), juris:()=>openJuris(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
     notes:()=>openNotes() })[el.dataset.k]());
 }
 
@@ -3656,7 +3713,7 @@ const artsHTML = (arts, title) => !(arts||[]).length ? '' : `<span class="lbl">$
 function bindArts(root){
   root.querySelectorAll('[data-artk]').forEach(b=>b.onclick=()=>{ const card=b.closest('.aiCard') || root;
     const d=[...card.querySelectorAll('details.art')].find(x=>x.dataset.art===b.dataset.artk);
-    if(!d){ const k=b.dataset.artk, i=k.indexOf(':'); if(i>0) openTexts(k.slice(0,i), k.slice(i+1)); return; }
+    if(!d){ const k=b.dataset.artk, i=k.indexOf(':'); if(k.startsWith('ju:')) openJuris(k.slice(3)); else if(i>0) openTexts(k.slice(0,i), k.slice(i+1)); return; }
     d.open=true; d.scrollIntoView({ behavior:'smooth', block:'nearest' }); });
   root.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{ const [slug,n]=b.dataset.tx.split('|'); if(slug) openTexts(slug, n); });
 }
@@ -4209,8 +4266,8 @@ async function openAI(tab, pre){
 }
 
 /* =========================================================================
-   TAHIRO AI (v8.2–v8.10): الفقاعة العائمة، والدردشة بترتيب المصادر (نصوص التطبيق ومكتبته، ثم شرح TAHIRO AI، ثم المصادر
-   الرسمية خارج التطبيق، ثم الإنترنت)، والسؤال بالصوت، والقراءة بالصوت بتسعة أصوات يختار المستخدم منها
+   TAHIRO AI (v8.2–v8.11): الفقاعة العائمة، والدردشة بترتيب المصادر (نصوص التطبيق ومكتبته وقرارات محكمة النقض، ثم شرح
+   TAHIRO AI، ثم المصادر الرسمية خارج التطبيق، ثم الإنترنت)، والسؤال بالصوت، والقراءة بالصوت بتسعة أصوات يختار المستخدم منها
    ========================================================================= */
 const ORB = `<svg viewBox="0 0 32 32" class="orb" aria-hidden="true"><defs><radialGradient id="tog" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#9BE1EC"/><stop offset=".46" stop-color="#3E9DB1"/><stop offset="1" stop-color="#143A44"/></radialGradient></defs>
   <circle cx="16" cy="16" r="15.2" fill="url(#tog)"/><path d="M9.6 10.4h12.8a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-5.3l-4.1 3.2v-3.2H9.6a2 2 0 0 1-2-2v-6.6a2 2 0 0 1 2-2z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
@@ -4502,8 +4559,9 @@ function taiUserHTML(m){
   return `<div class="tm u"><div class="tb" dir="auto">${m.v?`<span class="tvm">${ICO.mic}${esc(t('tVoiceMsg'))}</span>`:''}${m.n!==undefined?`<span class="tvm">${ICO.radar}</span>`:''}${esc(m.t)}</div></div>`;
 }
 function taiAiHTML(m, i){
-  const d=m.d||{}, A=d.articles||[], byK={};
+  const d=m.d||{}, A=d.articles||[], J=d.rulings||[], byK={};
   A.forEach(a=>{ byK[a.key]=a; });
+  J.forEach(r=>{ byK['ju:'+r.id]={ label:t('juNum').replace('{n}', r.num) }; });
   const sec=x=>{ const k=secK(x);
     return `<section class="tsec ${esc(k)}"><span class="tsl">${ICO[SECI[k]]||ICO.ai}${esc(t(SECT[k]||'tAI'))}</span><div class="tst">${mdx(x.t, byK)}</div>
     ${(k==='lib' && d.guard===false) || (k==='ai' && d.aiGuard===false) ? `<p class="warn">${esc(t('tGuard'))}</p>` : k==='ai' ? `<p class="tnote">${esc(t('tAINote'))}</p>`
@@ -4513,6 +4571,7 @@ function taiAiHTML(m, i){
     ${(d.blocks||[]).map(sec).join('') || `<p>${esc(t('aiFail'))}</p>`}
     ${d.web==='budget' ? `<p class="tnote">${esc(t('tWebBudget'))}</p>` : d.web==='down' ? `<p class="tnote">${esc(t('tWebDown'))}</p>` : ''}
     ${A.length ? `<div class="aiCard tarts">${artsHTML(A, t(A.every(a=>a.related) ? 'aiRelated' : 'aiArts'))}</div>` : ''}
+    ${J.length ? `<div class="aiCard tjur"><span class="lbl">${esc(t('tJuris'))}</span>${J.map(r=>`<button class="hit ju" data-juo="${esc(r.id)}"><b>${esc(t('juNum').replace('{n}', r.num))}</b> <small>${esc(t(r.court ? 'juCourt1' : 'juCourt0'))} · ${fmtDate(r.date)}</small><span dir="rtl">${esc(r.title || r.principle || '')}</span></button>`).join('')}</div>` : ''}
     ${(d.sources||[]).length ? `<div class="tsrc"><span class="tsl">${ICO.link}${esc(t('tSources'))}</span>${d.sources.map(s=>`<a href="${esc(s.url)}" data-ext rel="noopener" target="_blank"><b dir="auto">${esc(s.title||s.host)}</b>${s.host && s.host!==s.title ? `<small dir="ltr">${esc(s.host)}</small>` : ''}${s.off ? `<i class="soff">${ICO.gov}${esc(t('tSrcOff'))}</i>` : ''}</a>`).join('')}</div>` : ''}
     ${(d.suggest||[]).length ? `<div class="tsug" data-sug></div>` : ''}
     ${(d.next||[]).length ? `<div class="tnext">${d.next.map(f=>`<button class="chip" data-tq="${esc(f)}" dir="auto">${esc(f)}</button>`).join('')}</div>` : ''}
@@ -4588,7 +4647,8 @@ async function taiSend(q, o={}){
 }
 function taiPaintLast(){ const i=TAI.msgs.length-1; if(TAI.msgs.length>=40) taiPaint(); else taiAppend(TAI.msgs[i], i); }
 function taiNews(slug, title){ return taiSend('', { news:slug||'', label:slug ? t('tNewsQ').replace('{l}', title||slug) : t('tNewsAll') }); }
-function taiKeyLabel(d){ const byK={}; ((d && d.articles)||[]).forEach(a=>{ byK[a.key]=a.label; }); return k=>byK[k]||''; }
+function taiKeyLabel(d){ const byK={}; ((d && d.articles)||[]).forEach(a=>{ byK[a.key]=a.label; });
+  ((d && d.rulings)||[]).forEach(r=>{ byK['ju:'+r.id]=t('juNum').replace('{n}', r.num)+' ('+fmtDate(r.date)+')'; }); return k=>byK[k]||''; }
 function taiListen(i){
   const m=TAI.msgs[i]; if(!m || m.r!=='a') return;
   voxOwn('tai:'+i, [{ t:voxText(taiPlain(m.d), taiKeyLabel(m.d)), v:voiceOf() }], { bar:false });
@@ -4690,6 +4750,7 @@ async function openTahiro(o={}){
     const L=e.currentTarget, b=e.target.closest('button,a'); if(!b || !L || !L.contains(b) || !L.isConnected) return;
     if(b.matches('a[data-ext]')){ e.preventDefault(); openExt(b.getAttribute('href')); return; }
     if(b.dataset.tq){ taiSend(b.dataset.tq); return; }
+    if(b.dataset.juo){ openJuris(b.dataset.juo); return; }
     if(b.dataset.tnews!==undefined){ taiNews(''); return; }
     if(b.dataset.tl!==undefined){ taiListen(+b.dataset.tl); return; }
     if(b.dataset.tc!==undefined){ const m=TAI.msgs[+b.dataset.tc]; if(m) copyText(taiPlain(m.d)); return; }
@@ -5098,9 +5159,11 @@ async function openTexts(slug0, n0){
           ${fav.length?`<h3>${t('txFavs')}</h3><div class="achips">${fav.map(k=>{ const [sl,n]=k.split('|'), L=ix.laws.find(l=>l.slug===sl);
             return L?`<button data-a="${esc(k)}">${esc((L.word||'المادة')+' '+n)} · <small>${esc(L.short||L.title)}</small></button>`:''; }).join('')}</div>`:''}
           ${notesHTML(ix)}
+          <button class="li" data-juris><span class="nm"><bdi>${esc(t('juOpenTx'))}</bdi><small>${esc(t('juLinkS'))}</small></span><span class="ct">›</span></button>
           <h3>${t('txLawsH')}</h3>${ix.laws.map(lawLi).join('')}
           <p class="disc">${esc(t('txDisc'))}</p>`;
         bindLaws(); bindHits(v); bindBack();
+        const jl=v.querySelector('[data-juris]'); if(jl) jl.onclick=()=>openJuris();
         const nc=v.querySelector('[data-ncopy]'); if(nc) nc.onclick=()=>copyText(notesText(ix));
         const f=v.querySelector('#txf'), qi=v.querySelector('#txq'), res=v.querySelector('#txr');
         const search=async()=>{
@@ -5188,6 +5251,179 @@ async function openTexts(slug0, n0){
     }catch(e){ if(my===seq) fail(e); }
   };
   go(slug0 ? (n0 ? { v:'art', slug:slug0, n:String(n0) } : { v:'law', slug:slug0 }) : { v:'home' });
+}
+
+/* ---------- قرارات محكمة النقض (v8.11): مكتبة القرارات داخل التطبيق، تعمل دون اتصال ----------
+   juris/index.json (رأس كل قرار وعنوانه ومطلع قاعدته) وjuris/c<n>.json (القواعد والنصوص كاملة) يبنيهما build.py من data/juris
+   (tools/build_juris.py، من مجموعات الاجتهاد المنشورة، مع نسبة كل قرار إلى مصدره وحجب أسماء الأشخاص). مكانها بجانب lib/:
+   في تطبيق الهاتف مضمّنة، وفي الويب تُخزَّن بعد أول فتح، وفي الملف المستقل تُجلب من الموقع. البحث محلي: في الفهرس أولاً
+   (الرقم والملف والعنوان ومطلع القاعدة والغرفة والموضوع)، ثم في النصوص الكاملة إن طلبه المستخدم. */
+const JU = { idx:null, parts:{}, busy:{} };
+const juBase = () => txBase().replace(/lib\/$/, 'juris/');
+async function juGet(f){ const r=await within(fetch(juBase()+f), 30000, 'juris timeout'); if(!r.ok) throw new Error('juris '+r.status); return r.json(); }
+function juIndex(){
+  if(JU.idx) return Promise.resolve(JU.idx);
+  if(!JU.busy.idx) JU.busy.idx=juGet('index.json').then(d=>{
+      d.list=(d.rows||[]).map((r,i)=>({ id:r[0], court:r[1], num:String(r[2]), date:r[3], file:r[4]||'', ch:d.chambers[r[5]]||'', tp:r[6]||[], src:r[7], ti:r[8]||'', pr:r[9]||'', c:r[10], ht:r[11], i }));
+      d.byId={}; d.list.forEach(x=>{ d.byId[x.id]=x; });
+      d.parts=Math.max(0, ...d.list.map(x=>x.c))+1;
+      JU.idx=d; return d; }).finally(()=>{ delete JU.busy.idx; });
+  return JU.busy.idx;
+}
+function juPart(c){
+  if(JU.parts[c]) return Promise.resolve(JU.parts[c]);
+  if(!JU.busy[c]) JU.busy[c]=juGet('c'+c+'.json').then(d=>{ JU.parts[c]=d; return d; }).finally(()=>{ delete JU.busy[c]; });
+  return JU.busy[c];
+}
+async function juFull(id){
+  const ix=await juIndex(), r=ix.byId[id]; if(!r) return null;
+  const x=(await juPart(r.c))[id]||[];
+  return Object.assign({}, r, { principle:x[0]||'', text:x[1]||'', pub:x[2]||'', also:x[3]||[] });
+}
+const juCourt = r => t(r.court ? 'juCourt1' : 'juCourt0');
+const juChName = k => t('juCh_'+(k||'x'));
+const juNumT = r => t('juNum').replace('{n}', r.num);
+const juFavs = () => S.p ? (S.p.juFav || (S.p.juFav={})) : {};     // قبل الدخول (أو حين يتعذر استرجاع الحساب): لا حفظ
+const juHay = (r, ix) => r.nh || (r.nh=arN([r.num, r.file, r.ti, r.pr, juChName(r.ch), juCourt(r), ...r.tp.map(i=>ix.topics[i]||'')].join(' ')));
+const juDigits = q => String(q||'').trim().replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+// رقم قرار («821» أو «821/1») أو رقم ملف: مطابقة مباشرة؛ وإلا فكل الكلمات في الفهرس، ثم ما ينقصه كلمة واحدة
+function juFind(ix, q){
+  const qn=juDigits(q).replace(/^(?:القرار|قرار)?\s*(?:عدد|رقم)?\s*/, '');
+  if(/^\d{1,6}(?:\s*\/\s*\d{1,6}){0,3}$/.test(qn)){
+    const n=qn.replace(/\s+/g, ''), first=n.split('/')[0];
+    return ix.list.filter(r=>r.num===n || r.num.split('/')[0]===first || r.file===n || r.file.endsWith('/'+n))
+      .sort((a,b)=>a.date<b.date?1:-1).map(r=>({ r, full:true }));
+  }
+  const toks=txToks(q), need=toks.length, out=[];
+  if(!need) return out;
+  for(const r of ix.list){
+    const s=juHay(r, ix); let m=0, sc=0;
+    for(const w of toks){ const k=s.indexOf(w); if(k<0) continue; m++; sc+=1+(k<140?.3:0); }
+    if(m===need) out.push({ r, sc:sc+10, full:true }); else if(need>=2 && m>=need-1) out.push({ r, sc, full:false });
+  }
+  return out.sort((a,b)=>b.sc-a.sc || (a.r.date<b.r.date?1:-1));
+}
+// البحث في القواعد والنصوص الكاملة: جزءاً جزءاً، يُرسم التقدم بينها
+async function juFindFull(ix, toks, prog){
+  const out=[], need=toks.length;
+  for(let c=0; c<ix.parts; c++){
+    let p; try{ p=await juPart(c); }catch(e){ continue; }
+    for(const id in p){
+      const r=ix.byId[id]; if(!r) continue;
+      const x=p[id], s=r.ft || (r.ft=arN((x[0]||'')+' '+(x[1]||'')));
+      let m=0, sc=0, first=-1;
+      for(const w of toks){ const k=s.indexOf(w); if(k<0) continue; m++; sc+=1+Math.min(5, s.split(w).length-2)*.2; if(first<0 || k<first) first=k; }
+      if(m===need){ const raw=(x[0]||'')+' '+(x[1]||''), from=Math.max(0, first-80);
+        out.push({ r, sc, full:true, sn:(from?'… ':'')+raw.slice(from, from+230).replace(/\s+/g, ' ')+(raw.length>from+230?' …':'') }); }
+    }
+    if(prog) prog(Math.round(100*(c+1)/ix.parts));
+    await new Promise(res=>setTimeout(res, 0));
+  }
+  return out.sort((a,b)=>b.sc-a.sc).slice(0, 80);
+}
+function juItem(h, toks){
+  const r=h.r, rx=txRx(toks||[]), sn=h.sn || r.ti || r.pr;
+  const body=rx ? esc(sn).replace(rx, '<mark>$1</mark>') : esc(sn);
+  return `<button class="hit ju" data-ju="${esc(r.id)}"><b>${esc(juNumT(r))}</b> <small>${esc(juCourt(r))} · ${fmtDate(r.date)}${r.ch?' · '+esc(juChName(r.ch)):''}</small><span dir="rtl">${body}</span></button>`;
+}
+async function openJuris(id0, o={}){
+  const w=sheet(`<div id="juv" class="txv juv"></div>`), v=w.querySelector('#juv'), box=w.firstElementChild;
+  const hist=[]; let cur=null, seq=0;
+  const go=(st, push=true)=>{ if(push && cur) hist.push(cur); cur=st; box.scrollTop=0; paint(); };
+  const backHTML=()=>`<button class="back" data-bk>${document.body.dir==='rtl'?'→':'←'} ${t('back')}</button>`;
+  const bindBack=()=>{ const b=v.querySelector('[data-bk]'); if(b) b.onclick=()=>{ if(hist.length){ cur=hist.pop(); paint(); } else w.remove(); }; };
+  const fail=e=>{ v.innerHTML=`${backHTML()}<div class="empty">${esc(t('txFail'))}<br><button class="btn2" data-rt style="margin-top:12px">${t('txRetry')}</button></div>`;
+    bindBack(); const r=v.querySelector('[data-rt]'); if(r) r.onclick=()=>paint(); };
+  const bindItems=(root, ids)=>root.querySelectorAll('[data-ju]').forEach(b=>b.onclick=()=>go({ v:'one', id:b.dataset.ju, ids }));
+  // قائمة طويلة: 60 ثم «المزيد»
+  const listInto=(el, hits, toks)=>{ let k=0; const ids=hits.map(h=>h.r.id);
+    const more=()=>{ const part=hits.slice(k, k+60); k+=part.length;
+      el.querySelector('[data-more]') && el.querySelector('[data-more]').remove();
+      el.insertAdjacentHTML('beforeend', part.map(h=>juItem(h, toks)).join('') + (k<hits.length ? `<button class="btn2" data-more style="width:100%;margin-top:8px">${esc(t('juMore'))} (${hits.length-k})</button>` : ''));
+      bindItems(el, ids); const m=el.querySelector('[data-more]'); if(m) m.onclick=more; };
+    more(); };
+  const paint=async()=>{
+    const my=++seq, s=cur;
+    if(!JU.idx || (s.v==='one' && !(JU.idx.byId[s.id] && JU.parts[JU.idx.byId[s.id].c]))) v.innerHTML=shimHTML();
+    try{
+      const ix=await juIndex(); if(my!==seq) return;
+      if(s.v==='home'){
+        const cc={}, tc={}; ix.list.forEach(r=>{ cc[r.ch]=(cc[r.ch]||0)+1; r.tp.forEach(i=>{ tc[i]=(tc[i]||0)+1; }); });
+        const fav=Object.keys(juFavs()).filter(k=>juFavs()[k] && ix.byId[k]);
+        v.innerHTML=`${hist.length?backHTML():''}<h2>${t('juT')}</h2><p class="meta sub">${esc(t('juSub').replace('{n}', fmtN(ix.list.length)))}</p>
+          <form id="juf"><input class="inp" id="juq" type="search" enterkeyhint="search" placeholder="${esc(t('juSearchPh'))}" value="${esc(s.q||'')}" style="width:100%"></form>
+          <div id="jur"></div>
+          ${fav.length?`<h3>${t('juFavs')}</h3><div id="jufav"></div>`:''}
+          <h3>${t('juChH')}</h3><div class="jchips">${ix.chambers.filter(k=>cc[k]).map(k=>`<button data-ch="${esc(k)}">${esc(juChName(k))}<em>${fmtN(cc[k])}</em></button>`).join('')}
+            <button data-ch="*">${esc(t('juAll'))}<em>${fmtN(ix.list.length)}</em></button></div>
+          <h3>${t('juTpH')}</h3>${ix.topics.map((n,i)=>tc[i]?`<button class="li" data-tp="${i}"><span class="nm"><bdi>${esc(n)}</bdi><small>${esc(t('juN').replace('{n}', fmtN(tc[i])))}</small></span><span class="ct">›</span></button>`:'').join('')}
+          <p class="disc">${esc(t('juDisc'))}</p>`;
+        bindBack();
+        if(fav.length) listInto(v.querySelector('#jufav'), fav.map(k=>({ r:ix.byId[k] })).sort((a,b)=>a.r.date<b.r.date?1:-1));
+        v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go({ v:'list', ch:b.dataset.ch }));
+        v.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>go({ v:'list', tp:+b.dataset.tp }));
+        const f=v.querySelector('#juf'), qi=v.querySelector('#juq'), res=v.querySelector('#jur');
+        const search=()=>{
+          const q=qi.value.trim(); cur.q=q;
+          if(!q){ res.innerHTML=''; return; }
+          const hits=juFind(ix, q), toks=txToks(q), nf=hits.filter(h=>h.full).length;
+          const shown=nf>=8 ? hits.filter(h=>h.full) : hits.slice(0, Math.max(nf, 40));
+          res.innerHTML=(shown.length ? `<p class="meta">${esc(t('juHits').replace('{n}', fmtN(nf)))}</p><div data-l></div>` : `<p class="empty">${esc(t('juNone'))}</p>`)
+            + (toks.length ? `<button class="btn2 jufull" data-full>${ICO.lib}${esc(t('juFull'))}</button><div data-fl></div>` : '');
+          if(shown.length){ const L=res.querySelector('[data-l]'); listInto(L, shown, toks);
+            if(nf<shown.length){ const k=[...L.querySelectorAll('[data-ju]')][nf]; if(k) k.insertAdjacentHTML('beforebegin', `<p class="meta" style="margin-top:12px">${esc(t('juNear'))}</p>`); } }
+          const fb=res.querySelector('[data-full]');
+          if(fb) fb.onclick=async()=>{ const mine=seq, fl=res.querySelector('[data-fl]'); fb.disabled=true;
+            const hs=await juFindFull(ix, toks, p=>{ if(mine===seq) fb.innerHTML=`${ICO.lib}${esc(t('juFullBusy').replace('{p}', p))}`; });
+            if(mine!==seq) return;
+            fb.remove(); fl.innerHTML=hs.length ? `<p class="meta" style="margin-top:12px">${esc(t('juFullH').replace('{n}', fmtN(hs.length)))}</p><div data-l2></div>` : `<p class="empty">${esc(t('juNone'))}</p>`;
+            if(hs.length) listInto(fl.querySelector('[data-l2]'), hs, toks);
+            track('ju_full', { n:hs.length }); };
+          track('ju_search', { n:nf });
+        };
+        f.onsubmit=e=>{ e.preventDefault(); qi.blur(); search(); };
+        if(s.q) search();
+        return;
+      }
+      if(s.v==='list'){
+        const L=ix.list.filter(r=>s.ch!==undefined ? (s.ch==='*' || r.ch===s.ch) : r.tp.includes(s.tp)).sort((a,b)=>a.date<b.date?1:-1);
+        const title=s.ch!==undefined ? (s.ch==='*' ? t('juAll') : juChName(s.ch)) : ix.topics[s.tp];
+        v.innerHTML=`${backHTML()}<h2><bdi>${esc(title)}</bdi></h2><p class="meta" style="margin:-8px 0 6px">${esc(t('juN').replace('{n}', fmtN(L.length)))}</p><div data-l></div>
+          <p class="disc">${esc(t('juDisc'))}</p>`;
+        bindBack(); listInto(v.querySelector('[data-l]'), L.map(r=>({ r })));
+        return;
+      }
+      // القرار
+      const r=await juFull(s.id); if(my!==seq) return;
+      if(!r){ toast(t('juNone')); cur={ v:'home' }; return paint(); }
+      const ids=s.ids||null, k=ids ? ids.indexOf(r.id) : -1, prev=k>0 ? ids[k-1] : null, next=k>=0 && k<ids.length-1 ? ids[k+1] : null;
+      const src=ix.sources[r.src]||{}, also=(r.also||[]).map(i=>ix.sources[i]).filter(Boolean), cloud=CLOUD && CLOUD.supabase, fav=!!juFavs()[r.id];
+      v.innerHTML=`${backHTML()}<div class="txhead"><h2>${esc(juNumT(r))}</h2>${S.p?`<button class="aib" data-fav aria-pressed="${fav}">${ICO.bm}${t(fav?'juUnfav':'juFav')}</button>`:''}</div>
+        <div class="jmeta"><span class="jct${r.court?' c1':''}">${esc(juCourt(r))}</span><span>${fmtDate(r.date)}</span>${r.file?`<span dir="auto">${esc(t('juFile').replace('{f}', r.file))}</span>`:''}${r.ch?`<span>${esc(juChName(r.ch))}</span>`:''}</div>
+        ${r.tp.length?`<div class="jchips">${r.tp.map(i=>`<button data-tp="${i}">${esc(ix.topics[i]||'')}</button>`).join('')}</div>`:''}
+        ${r.ti?`<p class="jti" dir="rtl">${esc(r.ti)}</p>`:''}
+        ${r.principle?`<div class="jpr" dir="rtl"><b>${esc(t('juPrinciple'))}</b>${esc(r.principle)}</div>`:''}
+        ${r.text?`<div class="txt jtx" dir="rtl"><b>${esc(t('juTextH'))}</b>${esc(r.text)}</div>`:`<p class="meta">${esc(t('juNoText'))}</p>`}
+        <p class="jsrc">${esc(t('juSrc'))}: <bdi>${esc(src.title||'')}</bdi>${src.by?` — ${esc(t('juBy'))} <bdi>${esc(src.by)}</bdi>`:''}${r.pub?`<br>${esc(t('juPub'))}: <bdi>${esc(r.pub)}</bdi>`:''}${also.length?`<br>${esc(t('juAlso'))}: ${also.map(x=>`<bdi>${esc(x.title)}</bdi>`).join('، ')}`:''}</p>
+        ${ids && ids.length>1?`<div class="duo txnav"><button class="btn2" data-nav="${esc(prev||'')}"${prev?'':' disabled'}>${t('txPrev')}</button><button class="btn2" data-nav="${esc(next||'')}"${next?'':' disabled'}>${t('txNext')}</button></div>`:''}
+        <div class="aiRow txact">${cloud?`<button class="aib" data-x="ask">${ICO.chat}${t('juAsk')}</button><button class="aib" data-x="listen" data-vo="ju:${esc(r.id)}" data-vl="tListen">${ICO.speak}<span class="vl">${t('tListen')}</span></button>`:''}
+          <button class="aib" data-x="copy">${ICO.save}${t('juCopy')}</button></div>
+        <p class="disc">${esc(t('juDisc'))}</p>`;
+      bindBack(); voxPaint();
+      v.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.dataset.nav) go({ v:'one', id:b.dataset.nav, ids }, false); });
+      v.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>go({ v:'list', tp:+b.dataset.tp }));
+      const fb=v.querySelector('[data-fav]'); if(fb) fb.onclick=()=>{ const F=juFavs(); if(F[r.id]) delete F[r.id]; else F[r.id]=1; save(); paint(); };
+      const head=`${juCourt(r)} — ${juNumT(r)} — ${fmtDate(r.date)}${r.file?' — '+t('juFile').replace('{f}', r.file):''}`;
+      v.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{
+        const x=b.dataset.x;
+        if(x==='ask') return openTahiro({ q:t('juAskQ').replace('{c}', juCourt(r)).replace('{n}', r.num).replace('{d}', fmtDate(r.date)), from:'juris' });
+        if(x==='listen') return voxOwn('ju:'+r.id, [{ t:[head, r.ti, r.principle, r.text].filter(Boolean).join('.\n'), l:juNumT(r)+' — '+juCourt(r) }]);
+        if(x==='copy') return copyText([head, r.ti, r.principle ? t('juPrinciple')+': '+r.principle : '', r.text, t('juSrc')+': '+(src.title||'')+(r.pub?' — '+r.pub:'')].filter(Boolean).join('\n\n'));
+      });
+      track('ju_open', { ch:r.ch||'-' });
+    }catch(e){ if(my===seq) fail(e); }
+  };
+  go(id0 ? { v:'one', id:String(id0) } : { v:'home' });
 }
 
 /* ---------- الإعلانات (أندرويد وحده): تموّل التطبيق دون أن تقاطع التعلّم ----------

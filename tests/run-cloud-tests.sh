@@ -10,11 +10,14 @@
 #   5أ) tests/fn/run-ai88.mjs     : v8.8 — توليفة المزوّدين (Groq ثم Mistral ثم OpenRouter ثم Cloudflare، وGemini أخيراً) ومحفظة التوكن
 #   5ب) tests/fn/run-ai89.mjs و run-ai810.mjs: v8.9 — الصوت بالتوليفة واستشهاد الدردشة؛ وv8.10 — ترتيب المصادر (نصوص التطبيق، فمعرفة TAHIRO AI،
 #       فالمصادر الرسمية خارج التطبيق، فالإنترنت)، والأسلوب التعليمي دون «أستاذ»، ولا رقم مادة من الخيال
+#   5ب2) tests/fn/run-ai811.mjs  : v8.11 — قرارات محكمة النقض (المجلس الأعلى سابقاً) في سياق الجواب وتحته، ولا رقم قرار من الخيال
 #   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)، ومكافآت المحفظة
 #   6) tests/browser/e2e_v5.js    : الدخول بـ Google، والترتيب العالمي، وأدوات TAHIRO AI في متصفح حقيقي
 #   6ب) tests/browser/e2e_v82.js  : فقاعة TAHIRO AI والدردشة والأصوات التسعة والأدوات السبع الجديدة بثلاث لغات
 #   6ب2) tests/browser/e2e_v88.js : محفظة التوكن بدالة qt-ai نفسها: الهدية ومضاعفتها، والشارة، ومسار المحطات الخمس، والخصم، ونفاد الرصيد،
 #                                   والإعلان بالتحقق الموقَّع أو المعلومة القانونية مكانه، والموجز والمفصّل، و«أضف إلى ملاحظاتي»
+#   6ب3) tests/browser/e2e_v811.js: مكتبة قرارات محكمة النقض: الغرف والمواضيع والبحث (الرؤوس ثم النصوص الكاملة، وبالرقم)، والقرار بقاعدته ونصه
+#                                   ومصدره، والحفظ، و«اسأل TAHIRO AI» وبطاقة القرارات تحت الجواب، واللغات الثلاث، و280px، ودون اتصال
 #   6ج) tests/browser/e2e_layout.js: كل المقاسات (280px إلى الحاسوب، أفقياً، وبخط النظام المكبَّر)، والخطان المضمَّنان والأيقونات
 #   7) tests/browser/e2e_native.js: نسخة أندرويد (www/) بـ capacitor.js الحقيقي وبيئة أصلية محاكاة
 #   8) tests/browser/e2e_ads.js   : الإعلانات في نسخة أندرويد بمحاكٍ لـ AdMob: الموافقة، والشريط، والبيني، وساعة دون إعلانات، وشاشة الفتح، والفقاعة فوق الشريط
@@ -26,7 +29,8 @@
 #    وbehave_v82.sql: TAHIRO AI دون رصيد يومي — نافذتا الدقيقة والساعة، والصمامات اليومية، والردّ، والحذف، والصلاحيات،
 #    وbehave_v88.sql: محفظة التوكن — هدية الترحيب ومضاعفتها، ومسار المحطات الخمس، والتحقق الموقَّع، والحجز والتسوية، والصلاحيات،
 #    وbehave_v89.sql: هدية 1000 كل 24 ساعة ومضاعفة كل هدية، وموعد التالية، ووصولها مع الحجز للنسخ السابقة، والجمع، والصلاحيات،
-#    وإبطال أجوبة الدردشة المحفوظة والخرائط الذهنية عند تحميل نسخة جديدة من مكتبة القوانين)
+#    وإبطال أجوبة الدردشة المحفوظة والخرائط الذهنية عند تحميل نسخة جديدة من مكتبة القوانين،
+#    وbehave_v811.sql: مكتبة قرارات محكمة النقض — التحميل والتحديث والحذف، والبحث بوزن ندرة الجذور، والأرقام مع السنة، والصلاحيات)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -51,6 +55,7 @@ $P -d qt -t -f tests/sql/behave_v81.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { 
 $P -d qt -t -f tests/sql/behave_v82.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.2"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v88.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.8"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v89.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.9"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v811.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.11"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -71,6 +76,9 @@ fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 echo "== TAHIRO AI v8.10: ترتيب المصادر، والأسلوب التعليمي دون «أستاذ»، ولا رقم من الخيال =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai810.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.11: قرارات محكمة النقض (المجلس الأعلى سابقاً)، ولا قرار من الخيال =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py
+( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai811.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )
@@ -85,6 +93,7 @@ node tests/browser/e2e_site.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v88.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v811.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_layout.js | grep -E "^(✗)|لا أخطاء|FAIL"
 # نسخة أندرويد: تحتاج www/ من node tools/cap-web.mjs (بعد npm install)، وإلا تُترك
 if [ -f www/native.js ]; then

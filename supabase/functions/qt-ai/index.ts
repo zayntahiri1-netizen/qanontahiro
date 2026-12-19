@@ -73,7 +73,7 @@ const TTS_DAILY = num("QT_AI_TTS_DAILY", 1500);
 const RATE_AI: [number, number] = [num("QT_AI_PER_MIN", 6), num("QT_AI_PER_HOUR", 90)];
 const RATE_TTS: [number, number] = [num("QT_AI_TTS_PER_MIN", 40), num("QT_AI_TTS_PER_HOUR", 600)];
 const V = "v3"; // نسخة القوالب: تغييرها يُبطل الذاكرة القديمة (v3: Gemini)
-const VC = "c10"; // نسخة قالب الدردشة وحدها (v8.10: ترتيب المصادر والتحقق من الأرقام): أجوبة الدردشة القديمة لا تُعاد
+const VC = "c11"; // نسخة قالب الدردشة وحدها (v8.11: قرارات محكمة النقض من مكتبة التطبيق؛ v8.10: ترتيب المصادر والتحقق من الأرقام): أجوبة الدردشة المحفوظة قبلها لا تُعاد
 // v8.3 — البحث في الإنترنت في المستوى المجاني أيضاً. Google لا يتيح أداة البحث لنماذج الجيل الثالث في المجاني، ويتيحها مجاناً
 // لنموذجي 2.5 (500 طلب يومياً مشتركة)، لكنه قصر نماذج 2.5 على المشاريع التي استعملتها من قبل. فطريقان مجانيان بالترتيب:
 //   1) Tavily (مفتاح مجاني من tavily.com: 1000 بحث شهرياً دون بطاقة): نتائج البحث تُرفق بطلب النموذج الأقوى فيكتب منها قسم [[WEB]].
@@ -2039,12 +2039,13 @@ async function doPlan(b: Json, lang: string, uid: string) {
 // والمصادر واقتراحات البحث تُعرض كما هي تحت الجواب. لا يُحفظ من الدردشة إلا جواب السؤال المستقل السليم دون بحث في الإنترنت، أسبوعاً.
 const CHAT_SYS = `أنت «TAHIRO AI» في تطبيق «قانون تاهيرو» لتعلّم القانون المغربي والاستعداد للامتحانات والمباريات.
 مصادرك بهذا الترتيب، ولا تنزل إلى مصدر إلا لما لم يجب عنه الذي قبله:
-1) مكتبة التطبيق أولاً: نصوص القوانين وأسئلة البنك المرفقة هي الأصل وصلب الجواب، وبعد كل حكم منها مفتاح مادته بين معقوفين كما ورد [labour:41] أو معرّف سؤال البنك [LAB-012].
+1) مكتبة التطبيق أولاً: نصوص القوانين وقرارات محكمة النقض وأسئلة البنك المرفقة هي الأصل وصلب الجواب، وبعد كل حكم منها مفتاح مادته بين معقوفين كما ورد [labour:41] أو مفتاح القرار [ju:20210512-821-1] أو معرّف سؤال البنك [LAB-012].
 2) ثم معرفتك أنت بالقانون المغربي: لتشرح وتبسّط وتمثّل، ولما لم تجب عنه النصوص المرفقة، بما تتيقن منه وحده.
 3) ثم المصادر الرسمية خارج التطبيق حين تُرفق نتائج بحث منها: الجريدة الرسمية والأمانة العامة للحكومة (sgg.gov.ma)، وبوابة عدالة (adala.justice.gov.ma)، والبرلمان، ومحكمة النقض.
 4) ثم بقية الإنترنت آخراً، لما لم تذكره المصادر الرسمية، مع التنبيه إلى التحقق منه.
 الصدق قبل كل شيء:
 - لا تخترع نصاً ولا قاعدة ولا قراراً قضائياً ولا رأياً تنسبه لأحد. ولا تذكر رقم مادة أو فصل أو قانون أو ظهير، ولا تاريخاً ولا أجلاً ولا مبلغاً، إلا إن ورد في النصوص أو النتائج المرفقة أو في كلام المستخدم.
+- ولا تذكر قراراً لمحكمة النقض أو للمجلس الأعلى برقمه أو تاريخه إلا إن كان من القرارات المرفقة أو ذكره المستخدم، ولا تنسب إلى قرار قاعدة لم ترد فيه؛ وما تعرفه من اجتهاد دون قرار مرفق فاذكره اتجاهاً قضائياً عاماً دون رقم ولا تاريخ.
 - ما لا تعرفه يقيناً فقل فيه صراحة «لا أعرف هذا يقيناً» أو «لم أجد هذا في نصوص التطبيق»، ودلّ على أين يُتحقق منه، ولا تملأ الفراغ بتخمين.
 - القانون المغربي النافذ وحده؛ احذر الخلط بقوانين دول أخرى ولو تشابهت الأسماء والأرقام. والمشروع ليس قانوناً نافذاً، و«حواشي الناشر» ليست من نص القانون، والمادة التي لا نص لها في المكتبة منسوخة أو فارغة.
 مع المستخدم:
@@ -2060,7 +2061,7 @@ const chatLang = (lang: string) =>
   : "لغة الجواب: العربية الفصحى الواضحة؛ وإن كتب المستخدم بالفرنسية أو الإنجليزية فبلغته، وإن كتب بالدارجة فبفصحى مبسطة.";
 // web: true = يبحث النموذج بنفسه، و"hits" = يكتب قسمي المصادر الرسمية والإنترنت من نتائج بحث مرفقة، و"later" = يكتبهما باحث آخر
 const CHAT_FMT = (web: boolean | "hits" | "later") => `اكتب جوابك في أقسام بهذا الترتيب، وابدأ كل قسم بسطر وحده فيه علامته حرفياً، ولا تكتب قسماً لا مادة له:
-[[LIB]] من مكتبة التطبيق: ما تقوله النصوص المرفقة جواباً عن السؤال، مع مفتاح المادة بين معقوفين بعد كل حكم (مثل [labour:41]) أو معرّف سؤال البنك (مثل [LAB-012]). وإن لم يكن في المرفق ما يجيب فقل ذلك في جملة واحدة.
+[[LIB]] من مكتبة التطبيق: ما تقوله النصوص المرفقة جواباً عن السؤال، مع مفتاح المادة بين معقوفين بعد كل حكم (مثل [labour:41]) أو معرّف سؤال البنك (مثل [LAB-012]). وإن أُرفقت قرارات لمحكمة النقض تخص السؤال فاذكر ما قررته، بمحكمته ورقمه وتاريخه كما في المرفق، ثم مفتاحه (مثل: قرار محكمة النقض عدد 821/1 بتاريخ 12 ماي 2021 [ju:20210512-821-1])، ودع القرار الذي لا يخص السؤال. وإن لم يكن في المرفق ما يجيب فقل ذلك في جملة واحدة.
 [[AI]] شرح TAHIRO AI: بسّط ما سبق خطوة خطوة، بمثال تطبيقي قصير حين يفيد، ونبّه إلى ما يخلط فيه الطلبة؛ ثم ما يتمّم الجواب من معرفتك إن لم تكفِ النصوص المرفقة، دون رقم مادة أو قانون أو تاريخ أو أجل لم يرد في المرفق أو في كلام المستخدم، وقل «لا أعرف هذا يقيناً» فيما لم تتيقن منه. واختم بسؤال قصير يتحقق به الطالب من فهمه.
 ${web === "hits"
   ? "[[OFF]] من المصادر الرسمية خارج التطبيق: ما في نتائج البحث الرسمية المرفقة (أ) مما يتعلق بالسؤال، مع تاريخ كل مستجد وحالته (نافذ، أو منشور لم يدخل حيز التنفيذ، أو مشروع) واسم مصدره.\n" +
@@ -2153,7 +2154,7 @@ async function refCheck(blocks: { k: string; t: string }[], ak: Map<string, Art>
   const part = { lib: blocks.filter((x) => x.k === "lib").map((x) => x.t).join("\n"), ai: blocks.filter((x) => x.k === "ai").map((x) => x.t).join("\n") };
   const want = new Map<string, { slug: string; n: string }>();
   const ask = (slug: string, n: string) => { if (laws.some((l) => l.slug === slug)) want.set(`${slug}:${n}`, { slug, n }); };
-  for (const k of keysIn(part.lib + "\n" + part.ai)) if (k.includes(":") && !ak.has(k)) { const i = k.indexOf(":"); ask(k.slice(0, i), k.slice(i + 1)); }
+  for (const k of keysIn(part.lib + "\n" + part.ai)) if (k.includes(":") && !k.startsWith("ju:") && !ak.has(k)) { const i = k.indexOf(":"); ask(k.slice(0, i), k.slice(i + 1)); }
   const allowed = allowedNums([...[...ak.values()].map(artSrc), ...base]);
   const okNum = (n: string) => allowed.has(n) || n.split(/[-.]/).every((x) => allowed.has(x));
   const lawsIn = (s: string) => { const t = arNorm(s); return laws.filter((l) => rx(l.match)?.test(t)).map((l) => l.slug); };
@@ -2181,7 +2182,8 @@ async function refCheck(blocks: { k: string; t: string }[], ak: Map<string, Art>
     if (key && ak.has(key)) { if (!before.has(key)) hit.add(key); }
     else if (!(x.named && okNum(x.n))) bad[x.k].push(x.n);
   }
-  for (const k of ["lib", "ai"] as const) for (const key of keysIn(part[k])) if (key.includes(":") && !ak.has(key)) bad[k].push(`[${key}]`);
+  // مفاتيح القرارات [ju:…] يتحقق منها jurisCheck (v8.11)
+  for (const k of ["lib", "ai"] as const) for (const key of keysIn(part[k])) if (key.includes(":") && !key.startsWith("ju:") && !ak.has(key)) bad[k].push(`[${key}]`);
   return { lib: [...new Set(bad.lib)], ai: [...new Set(bad.ai)], hit: [...hit] };
 }
 const RETRY_NOTE = (bad: string[]) => `\n\nتنبيه: جوابك السابق ذكر ما لم يرد في النصوص المرفقة ولم يوجد في مكتبة التطبيق: ${bad.slice(0, 8).map((x) => `«${x}»`).join("، ")}. ` +
@@ -2210,6 +2212,84 @@ async function webSide(system: string, user: string, maxTok: number, stop: numbe
     return null;
   }
 }
+// ---------- قرارات محكمة النقض (v8.11): مكتبة القرارات في التطبيق (qt_juris، من data/juris) مصدرٌ من مصادر الطبقة الأولى ----------
+// يُجلب منها ما يخص السؤال (والقرار الذي سمّاه المستخدم برقمه)، ويُرفق بمفتاحه [ju:…]؛ ولا يذكر الجواب رقم قرار إلا منها أو من كلام
+// المستخدم، وإلا تحقق منه الخادم في المكتبة: يُعرض إن وُجد، ويُعاد الجواب دونه ثم يُعلَّم إن لم يوجد.
+type Jur = { id: string; court: string; num: string; date: string; file: string | null; ch: string; topics: string[] | null; title: string | null;
+             principle: string | null; body: string; srct: string | null; pub: string | null; ref?: string };
+const CH_AR: Record<string, string> = { civil: "الغرفة المدنية", family: "غرفة الأحوال الشخصية والميراث", commercial: "الغرفة التجارية",
+                                        admin: "الغرفة الإدارية", social: "الغرفة الاجتماعية", criminal: "الغرفة الجنائية" };
+const jurKey = (j: Jur) => `ju:${j.id}`;
+const num0 = (n: string) => n.split("/")[0];
+// «821/1» و«1/821» سواء: الرقم ثم القسم (كما في tools/build_juris.py)
+const canonNum = (s: string) => {
+  const p = (s.match(/\d+/g) ?? []).map(Number);
+  if (p.length >= 2) { let [a, b] = p; if (a <= 12 && b > 12) [a, b] = [b, a]; return `${a}/${b}`; }
+  return p.length ? String(p[0]) : "";
+};
+// وبالفرنسية والإنجليزية: «l’arrêt n° 925 du …» و«ruling no. 925 …» (سؤال الطالب بلغة التطبيق، وجواب TAHIRO AI بها)
+const DEC_RE = /(?:(?:القرار|قرار)[^.\n؟?]{0,60}?(?:عدد|رقم)|\b(?:arr[êe]t|d[ée]cision|ruling|judge?ment)\b[^.\n?]{0,60}?(?:n[°º]|no\.?|num[ée]ro|number|#))\s*[:.]?\s*(\d{1,6}(?:\s*\/\s*\d{1,6})?)/gi;
+// أرقام القرارات المذكورة في نص (مع السنة إن ذُكرت بعدها)
+function decRefs(s: string) {
+  const t = norm(s), out: { num: string; year: string }[] = [];
+  for (const m of t.matchAll(DEC_RE)) {
+    const tail = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 70);
+    const y = tail.match(/(?:19[5-9]\d|20[0-2]\d)/);
+    const num = canonNum(m[1]);
+    if (num && !out.some((x) => x.num === num)) out.push({ num, year: y ? y[0] : "" });
+  }
+  return out.slice(0, 8);
+}
+const jurRows = (d: unknown) => ((Array.isArray(d) ? d : []) as Jur[]).map((j) => ({ ...j, date: String(j.date).slice(0, 10) }));
+// مكتبة القرارات غائبة (هجرة v8.11 لم تُطبَّق) أو متعذرة: لا قرارات، ولا يتعطل الجواب
+async function jurRpc(fn: string, args: Json): Promise<Jur[]> {
+  try { const { data, error } = await sb.rpc(fn, args); return error ? [] : jurRows(data); } catch { return []; }
+}
+const yearOk = (j: Jur, y: string) => !y || j.date.startsWith(y);
+async function jurisFor(q: string, seed: string): Promise<{ list: Jur[]; asked: Jur[] }> {
+  const refs = decRefs(q);
+  const [a, s] = await Promise.all([refs.length ? jurRpc("qt_juris_num", { p_refs: refs }) : Promise.resolve([] as Jur[]),
+                                    jurRpc("qt_juris_search", { p_q: seed, p_limit: mx(2, 3), p_ch: null })]);
+  const asked = a.filter((j) => refs.some((r) => num0(r.num) === num0(j.num) && yearOk(j, r.year))).slice(0, 3);
+  const list = [...asked];
+  for (const j of s) if (!list.some((x) => x.id === j.id)) list.push(j);
+  return { list: list.slice(0, mx(3, 4)), asked };
+}
+const jurText = (j: Jur) => [j.title, j.principle, j.body].filter(Boolean).join("\n");
+function jurBlock(js: Jur[], max: number) {
+  return "قرارات محكمة النقض من مكتبة التطبيق (لا تستشهد بقرار غيرها برقمه أو تاريخه؛ وإن أخذت من أحدها فاذكر محكمته ورقمه وتاريخه كما هنا ثم مفتاحه بين معقوفين):\n\n" +
+    js.map((j) => `[${jurKey(j)}] ${j.court} — القرار عدد ${j.num} بتاريخ ${j.date}${j.file ? ` — الملف عدد ${j.file}` : ""}${CH_AR[j.ch] ? ` — ${CH_AR[j.ch]}` : ""}\n` +
+      (j.title ? `الموضوع: ${clip(j.title, 240)}\n` : "") + (j.principle ? `القاعدة: ${clip(j.principle, 900)}\n` : "") +
+      (j.body ? `من نص القرار: ${clipBody(j.body.trim(), max)}\n` : "")).join("\n") + "\n";
+}
+const jurOut = (j: Jur) => ({ id: j.id, court: j.court === "المجلس الأعلى" ? 0 : 1, num: j.num, date: j.date, file: j.file ?? "", ch: j.ch ?? "",
+                              title: clip(j.title ?? "", 220), principle: clip((j.principle || j.body || "").replace(/\s+/g, " "), 320) });
+// التحقق من أرقام القرارات في قسمي المكتبة والشرح: المرفق، أو ما ذكره المستخدم، أو الموجود في المكتبة (يُعرض)؛ وإلا فهو من الخيال
+async function jurisCheck(blocks: { k: string; t: string }[], jk: Map<string, Jur>, base: string[]) {
+  const out = { lib: [] as string[], ai: [] as string[], hit: [] as Jur[] };
+  const known = new Set([...jk.values()].map((j) => num0(j.num)));
+  const said = new Set(decRefs(base.join("\n")).map((r) => num0(r.num)));
+  const ask: { num: string; year: string; k: "lib" | "ai" }[] = [], keys: { id: string; k: "lib" | "ai" }[] = [];
+  for (const b of blocks) {
+    if (b.k !== "lib" && b.k !== "ai") continue;
+    const k = b.k as "lib" | "ai";
+    for (const m of b.t.matchAll(/\[ju:([0-9]{8}-[0-9-]{1,24})\]/g)) if (!jk.has("ju:" + m[1]) && !keys.some((x) => x.id === m[1])) keys.push({ id: m[1], k });
+    for (const r of decRefs(b.t)) if (!known.has(num0(r.num)) && !said.has(num0(r.num)) && !ask.some((x) => x.num === r.num)) ask.push({ ...r, k });
+  }
+  if (keys.length) {
+    const rows = await jurRpc("qt_juris_get", { p_ids: keys.map((x) => x.id) });
+    for (const x of keys) { const f = rows.find((j) => j.id === x.id); if (f) { if (!out.hit.some((h) => h.id === f.id)) out.hit.push(f); } else out[x.k].push(`[ju:${x.id}]`); }
+  }
+  if (ask.length) {
+    const rows = await jurRpc("qt_juris_num", { p_refs: ask.map(({ num, year }) => ({ num, year })) });
+    for (const a of ask) {
+      const f = rows.find((j) => num0(j.num) === num0(a.num) && yearOk(j, a.year));
+      if (f) { if (!out.hit.some((h) => h.id === f.id)) out.hit.push(f); } else out[a.k].push(`القرار عدد ${a.num}${a.year ? ` (${a.year})` : ""}`);
+    }
+  }
+  return out;
+}
+
 async function doChat(b: Json, lang: string, uid: string) {
   const news = b.mode === "news";
   const laws = await lawList();
@@ -2225,14 +2305,16 @@ async function doChat(b: Json, lang: string, uid: string) {
   const fresh = !!REQ.getStore()?.fresh;                                // فحص المؤلف (v8.9): جواب جديد لا من الذاكرة، ويُجدّدها
   if (early && !fresh) { const hit = await cacheGet(await ckOf()) as Json | null; if (hit) return { data: { ...hit, web: noWeb ? "off" : "tier" }, cached: true }; }
   // 1) نصوص التطبيق ومكتبته أولاً: المواد وأسئلة البنك التي تحكم السؤال (ومعه آخر سؤالين من المحادثة لفهم المتابعة)
-  let arts: Art[] = [], items: Item[] = [], tokIn = 0, tokOut = 0;
+  let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], tokIn = 0, tokOut = 0;
   if (!news) {
     const seed = [...hist.filter((h) => h.role === "u").slice(-2).map((h) => h.text), q].join("\n");
-    const [lib, kb] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), sb.rpc("qt_kb_search", { p_q: seed, p_limit: 3, p_branch: null })]);
+    const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), sb.rpc("qt_kb_search", { p_q: seed, p_limit: 3, p_branch: null }),
+                                             jurisFor(q, seed)]);
     arts = lib.arts; items = ((kb.data ?? []) as Item[]).slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
+    jus = ju.list; askedJ = ju.asked;                                   // قرارات محكمة النقض (v8.11)
   }
   // تحية أو كلام عام (لا مادة ولا سؤال من البنك، ونص قصير): المسار الخفيف دون بحث في الإنترنت وبسقف قصير
-  const simple = !news && !arts.length && !items.length && q.length < 60;
+  const simple = !news && !arts.length && !items.length && !jus.length && q.length < 60;
   // متابعة تطلب إعادة الشرح أو مثالاً أو تشكر (v8.10): الجواب من المكتبة ومن TAHIRO AI، فلا بحث في الإنترنت لها
   const again = !news && hist.length > 0 && RE_EXPLAIN.test(q.trim());
   // 2) المصادر الرسمية خارج التطبيق ثم الإنترنت: مفعّل ما لم يطفئه المستخدم، وفي حدود الصمام اليومي العام. Tavily: نتائج (الرسمية
@@ -2259,6 +2341,7 @@ async function doChat(b: Json, lang: string, uid: string) {
   if (ck && !early && !fresh) { const hit = await cacheGet(ck) as Json | null; if (hit) return { data: { ...hit, web }, cached: true }; }
   const ctx = news ? newsCard(law)
     : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n" : "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n") +
+      (jus.length ? jurBlock(jus, mx(700, 1200)) + "\n" : "") +
       (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "");
   const pre = fmtWeb === "hits" ? hitsBlock(hits, news) : "";         // بحث بلا نتائج: يُقال إنه لا جديد، لا يُخترع
   const turn = (fw: boolean | "hits" | "later") => `${ctx}${pre}${news ? "الطلب" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` +
@@ -2299,14 +2382,20 @@ async function doChat(b: Json, lang: string, uid: string) {
   // 5) لا رقم من الخيال: كل مرجع مرقّم في قسمي المكتبة والشرح يُتحقق منه في النصوص المرفقة أو في مكتبة التطبيق؛ وإلا أعيد الجواب مرة
   //    دونه (إن بقي وقت)، ثم يُعلَّم قسمه («guard» لقسم المكتبة و«aiGuard» لقسم الشرح)
   const ak = new Map(arts.map((a) => [artKey(a), a] as [string, Art]));
-  const base = [...items.map(itemSrc), q, ...hist.filter((h) => h.role === "u").map((h) => h.text), ...laws.map((l) => l.title)];
-  let chk = news ? { lib: [] as string[], ai: [] as string[], hit: [] as string[] } : await refCheck(blocks, ak, base, laws);
+  const base = [...items.map(itemSrc), ...jus.map(jurText), q, ...hist.filter((h) => h.role === "u").map((h) => h.text), ...laws.map((l) => l.title)];
+  const jk = new Map(jus.map((j) => [jurKey(j), j] as [string, Jur]));
+  // المواد (refCheck) وأرقام القرارات (jurisCheck، v8.11) معاً
+  const check = async (bl: { k: string; t: string }[]) => {
+    const [a, j] = await Promise.all([refCheck(bl, ak, base, laws), jurisCheck(bl, jk, base)]);
+    return { lib: [...a.lib, ...j.lib], ai: [...a.ai, ...j.ai], hit: a.hit, jhit: j.hit };
+  };
+  let chk = news ? { lib: [] as string[], ai: [] as string[], hit: [] as string[], jhit: [] as Jur[] } : await check(blocks);
   if (chk.lib.length + chk.ai.length && leftMs() > 30000) {
     try {
       const g2 = await chatMain(system, [...hist, { role: "u", text: turn(fmtWeb) + RETRY_NOTE([...chk.lib, ...chk.ai]) }], maxTok, route);
       tokIn += g2.inTok; tokOut += g2.outTok;
       if (g2.text) {
-        const p2 = parse(g2.text), c2 = await refCheck(p2.blocks, ak, base, laws);
+        const p2 = parse(g2.text), c2 = await check(p2.blocks);
         if (p2.blocks.length && c2.lib.length + c2.ai.length <= chk.lib.length + chk.ai.length) { blocks = p2.blocks; next = p2.next; chk = c2; mainText = g2.text; }
       }
     } catch { /* يبقى الجواب الأول معلَّماً */ }
@@ -2326,7 +2415,7 @@ async function doChat(b: Json, lang: string, uid: string) {
     tokIn += extra.inTok; tokOut += extra.outTok;
   }
   // 6) المواد تحت الجواب: مفاتيحه، وما تحقّق منه في المكتبة مما ذكره برقمه، و«المادة 14» دون مفتاحها (v8.9)، وإلا أقرب النصوص
-  const cited = [...new Set(keysIn(mainText))].filter((k) => k.includes(":"));
+  const cited = [...new Set(keysIn(mainText))].filter((k) => k.includes(":") && !k.startsWith("ju:"));
   const missing = cited.filter((k) => !ak.has(k)).slice(0, 10).map((k) => { const i = k.indexOf(":"); return { slug: k.slice(0, i), n: k.slice(i + 1) }; })
     .filter((r) => laws.some((l) => l.slug === r.slug));
   if (missing.length) for (const a of await lawGet(missing)) ak.set(artKey(a), a);
@@ -2340,12 +2429,19 @@ async function doChat(b: Json, lang: string, uid: string) {
     }).filter((a): a is Art => !!a).map(artKey))];
   }
   const near = !used.length && arts.length && libB ? arts.slice(0, 2) : [];
+  // 7) القرارات تحت الجواب (v8.11): ما استشهد به بمفتاحه أو برقمه (المرفق، أو ما تحقق منه الخادم في المكتبة)، وما سمّاه المستخدم
+  const jall = [...jus, ...chk.jhit], rul: Jur[] = [];
+  const addJ = (j?: Jur) => { if (j && !rul.some((x) => x.id === j.id)) rul.push(j); };
+  const answerT = blocks.filter((x) => x.k === "lib" || x.k === "ai").map((x) => x.t).join("\n");
+  for (const m of answerT.matchAll(/\[ju:([0-9]{8}-[0-9-]{1,24})\]/g)) addJ(jall.find((j) => j.id === m[1]));
+  for (const r of decRefs(answerT)) addJ(jall.find((j) => num0(j.num) === num0(r.num) && yearOk(j, r.year)));
+  for (const j of askedJ) addJ(j);
   const guard = !chk.lib.length, aiGuard = !chk.ai.length;
   const data = {
     mode: news ? "news" : "chat",
     blocks: blocks.map((x) => (x.k === "off" ? { k: "web", tier: "off", t: clip(x.t, 6000) } : { k: x.k, t: clip(x.t, 6000) })), next: next.slice(0, 2),
     articles: used.length ? used.slice(0, 8).map((k) => artOut(ak.get(k)!)) : near.map((a) => artOut(a, true)),
-    bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })),
+    bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })), rulings: rul.slice(0, 6).map(jurOut),
     sources: offFirst(g.cites).map((c) => ({ ...c, host: hostOf(c.url), ...(isOfficial(c.url) ? { off: true } : {}) })), suggest: g.suggest, queries: g.queries,
     web, searched: g.searches > 0, guard, aiGuard, ...(law ? { law: { slug: law.slug, title: law.title } } : {}),
   };

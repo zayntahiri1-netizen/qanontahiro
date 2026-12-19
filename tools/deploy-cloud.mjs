@@ -9,6 +9,7 @@
 //   4) الدوال: qt-pulse (النبض) و qt-ai (TAHIRO AI) و qt-ads (التحقق من مكافآت AdMob من جهة الخادم)
 //   5) قاعدة معرفة TAHIRO AI: بنك الأسئلة المبني (dist/app/questions.json) يُحمَّل إلى qt_kb
 //   5ب) مكتبة القوانين: نصوص المواد (data/corpus/) تُحمَّل إلى qt_laws وqt_law_articles، ولا يُعاد التحميل إن لم تتغير
+//   5ج) مكتبة قرارات محكمة النقض (v8.11): data/juris/ تُحمَّل إلى qt_juris، ولا يُعاد التحميل إن لم تتغير
 //   6) فحوص حية: اللوحة، والدوال، وAbly، وحضور PubNub، وجلسة مجهولة تحاور TAHIRO AI سؤالاً من المكتبة وتسمع جملة بالصوت
 //      (والفحص الشامل لكل الوظائف بعد النشر: node tools/ai-selftest.mjs)
 //
@@ -396,6 +397,45 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
     say(`\r  ✓ ${pv.laws ?? libs.length} قانوناً و${pv.articles ?? n} مادة في المكتبة (النسخة ${cstamp})`);
   }
   if (idx.excluded && idx.excluded.length) say(`  · لم تدخل المكتبة (النص المتاح غير صالح للاستشهاد): ${idx.excluded.map(e => e.title).join('، ')}`);
+
+  // ---------- 5ج) مكتبة قرارات محكمة النقض (v8.11) ----------
+  step('5ج', 'مكتبة قرارات محكمة النقض: القرارات التي يستشهد بها TAHIRO AI');
+  const jdir = path.join(ROOT, 'data', 'juris');
+  if (!fs.existsSync(path.join(jdir, 'index.json'))) say('  ⚠ لا يوجد data/juris/index.json: مكتبة القرارات لا تُحمَّل (TAHIRO AI يعمل دونها)');
+  else {
+    const jraw = fs.readFileSync(path.join(jdir, 'index.json'), 'utf8'), jix = JSON.parse(jraw);
+    const jh = crypto.createHash('sha1').update(jraw), jrows = [];
+    for (const src of jix.sources) {
+      const f = path.join(jdir, src.key + '.json');
+      if (!fs.existsSync(f)) continue;
+      const raw = fs.readFileSync(f, 'utf8'); jh.update(raw);
+      for (const r of JSON.parse(raw).items) jrows.push({ ...r, srct: src.title });
+    }
+    const jstamp = jh.digest('hex').slice(0, 12);
+    const js0 = await sqlq(token, 'select public.qt_juris_stamp() as s');
+    if (js0.ok && Array.isArray(js0.data) && js0.data[0] && js0.data[0].s === jstamp) say(`  · ${jrows.length} قراراً محمّلة من قبل (النسخة ${jstamp})`);
+    else {
+      // دفعات حتى 150 قراراً أو نحو 450 ك.ب (القرارات أطول من المواد: لا تتجاوز دفعةٌ ما جُرّب في رفع المكتبة)
+      let n = 0, i = 0;
+      while (i < jrows.length) {
+        const part = []; let bytes = 2;
+        while (i < jrows.length && part.length < 150) {
+          const b = Buffer.byteLength(JSON.stringify(jrows[i])) + 1;
+          if (part.length && bytes + b > 450000) break;
+          part.push(jrows[i++]); bytes += b;
+        }
+        const body = JSON.stringify(part);
+        if (body.includes('$qtj$')) fail('نص في مكتبة القرارات يحمل الفاصل $qtj$');
+        const r = await sqlq(token, `select public.qt_juris_load($qtj$${body}$qtj$::jsonb, '${jstamp}') as n;`);
+        if (!r.ok) fail(`فشل تحميل مكتبة القرارات (${r.status}): ${short(r.data)}`);
+        n += Array.isArray(r.data) ? Number(r.data[0].n) : 0;
+        process.stdout.write(`\r  … ${n}/${jrows.length}`);
+      }
+      const pr = await sqlq(token, `select public.qt_juris_prune('${jstamp}') as r;`);
+      const pv = (pr.ok && Array.isArray(pr.data) && pr.data[0] && pr.data[0].r) || {};
+      say(`\r  ✓ ${pv.juris ?? n} قراراً في مكتبة القرارات (النسخة ${jstamp})`);
+    }
+  }
 
   // ---------- 6) فحوص حية ----------
   step(6, 'فحوص حية');

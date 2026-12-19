@@ -605,6 +605,7 @@ def write_pwa(version):
     core = ["./", "./index.html", "./questions.json", "./manifest.webmanifest", "./icon.svg"] + \
            [f"./fonts/{n}" for _, n in FONT_FACES if (APP / "fonts" / n).exists()] + \
            (["./lib/index.json"] if (APP / "lib" / "index.json").exists() else []) + \
+           (["./juris/index.json"] if (APP / "juris" / "index.json").exists() else []) + \
            (["./img/tok-badge.webp"] if (APP / "img" / "tok-badge.webp").exists() else []) + \
            sorted(f"./img/{f.name}" for f in (APP / "img").glob("book-*.webp")) + \
            sorted(f"./img/{f.name}" for f in (APP / "img").glob("ic-*.webp")) + \
@@ -684,6 +685,71 @@ def write_lib(files):
     lib.mkdir(parents=True)
     for name, body in files.items():
         (lib / name).write_text(body, encoding="utf-8")
+    return sum(len(b.encode("utf-8")) for b in files.values())
+
+
+JURIS = ROOT / "data" / "juris"
+JURIS_CHUNK = 150
+
+
+def juris_payload():
+    """مكتبة قرارات محكمة النقض (v8.11، data/juris من tools/build_juris.py): فهرس مضغوط فيه رأس كل قرار وعنوانه
+    ومطلع قاعدته (للتصفح والبحث)، وأجزاء بنصوصها الكاملة تُجلب عند فتح قرار منها.
+    الصف في الفهرس: [المعرّف، المحكمة (0 المجلس الأعلى، 1 محكمة النقض)، الرقم، التاريخ، الملف، الغرفة، [المواضيع]، المصدر،
+    العنوان، مطلع القاعدة، رقم الجزء، 1 إن كان له نص]."""
+    import hashlib
+    if not (JURIS / "index.json").exists():
+        return {}, "nojuris"
+    ix = json.loads((JURIS / "index.json").read_text(encoding="utf-8"))
+    srcs = [s["key"] for s in ix["sources"]]
+    chs = ["civil", "family", "commercial", "admin", "social", "criminal", ""]
+    topics = [t["name"] for t in ix["topics"]]
+    recs = []
+    for k in srcs:
+        f = JURIS / f"{k}.json"
+        if f.exists():
+            recs += json.loads(f.read_text(encoding="utf-8"))["items"]
+    recs.sort(key=lambda r: (r["date"], r["id"]))
+    ids = [r["id"] for r in recs]
+    if len(ids) != len(set(ids)):
+        errors.append("data/juris: معرّفات قرارات مكررة")
+    for r in recs:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]) or not r["num"]:
+            errors.append(f"data/juris: قرار بلا تاريخ أو رقم صالح ({r['id']})")
+        if not (r.get("text") or r.get("principle")):
+            errors.append(f"data/juris: قرار بلا قاعدة ولا نص ({r['id']})")
+    snip = lambda s, n: (s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…")
+    files, rows = {}, []
+    for c in range(0, len(recs), JURIS_CHUNK):
+        part = recs[c:c + JURIS_CHUNK]
+        ci = c // JURIS_CHUNK
+        body = {r["id"]: [r.get("principle") or "", r.get("text") or "", r.get("pub") or "", [srcs.index(x) for x in r.get("also") or [] if x in srcs]]
+                for r in part}
+        files[f"c{ci}.json"] = json.dumps(body, ensure_ascii=False, separators=(",", ":"))
+        for r in part:
+            rows.append([r["id"], 0 if r["court"] == "المجلس الأعلى" else 1, r["num"], r["date"], r.get("file") or "",
+                         chs.index(r.get("ch") or "") if (r.get("ch") or "") in chs else 6,
+                         [topics.index(t) for t in r.get("topics") or [] if t in topics], srcs.index(r["src"]),
+                         snip(r.get("title") or "", 140), snip((r.get("principle") or r.get("text") or "").replace("\n", " "), 200),
+                         ci, 1 if r.get("text") else 0])
+    index = json.dumps({"n": len(rows), "chambers": chs, "topics": topics,
+                        "sources": [{"key": s["key"], "title": s["title"], "by": s["by"]} for s in ix["sources"]], "rows": rows},
+                       ensure_ascii=False, separators=(",", ":"))
+    files["index.json"] = index
+    h = hashlib.sha1()
+    for k in sorted(files):
+        h.update(files[k].encode("utf-8"))
+    return files, h.hexdigest()[:10]
+
+
+def write_juris(files):
+    import shutil
+    d = APP / "juris"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    for name, body in files.items():
+        (d / name).write_text(body, encoding="utf-8")
     return sum(len(b.encode("utf-8")) for b in files.values())
 
 
@@ -799,7 +865,8 @@ def write_site(out, cloud, version):
     # يُهرَّب «</» داخل JSON المحقون في <script> حتى لا يُغلق نص سؤالٍ الوسمَ قبل أوانه
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     fill = lambda s: (s.replace("__SITE__", site_url).replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
-                       .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("app/fonts/")))
+                       .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("app/fonts/"))
+                       .replace("__JU__", str(json.loads((JURIS / "index.json").read_text(encoding="utf-8"))["total"]) if (JURIS / "index.json").exists() else ""))
     tpl = (ROOT / "src" / "site.html").read_text(encoding="utf-8")
     (SITE / "index.html").write_text(fill(tpl).replace("__LDJSON__", js(ld)).replace("/*__DATA__*/null", js(data)), encoding="utf-8")
     # الصفحات القانونية (v8.1) بأربع لغات: الخصوصية، والبنود والشروط، وحذف البيانات (تفتحها أزرار التطبيق في المتصفح)
@@ -880,7 +947,10 @@ def main():
     cloud_js = json.dumps(cloud, ensure_ascii=False, separators=(",", ":")) if cloud else "null"
     import hashlib
     lib_files, lib_sig = lib_payload()
-    version = hashlib.sha1((payload + tpl + cloud_js + lib_sig + img_sig()).encode("utf-8")).hexdigest()[:10]
+    juris_files, juris_sig = juris_payload()
+    if errors:
+        print("\nأخطاء:"); [print("  ✗", e) for e in errors]; sys.exit(1)
+    version = hashlib.sha1((payload + tpl + cloud_js + lib_sig + juris_sig + img_sig()).encode("utf-8")).hexdigest()[:10]
     tpl = tpl.replace("/*__CLOUD__*/null", cloud_js)
     if tpl.count("/*__IMG__*/null") != 1:
         sys.exit("✗ src/app.html: يُنتظر موضع واحد لصور التطبيق (/*__IMG__*/null)")
@@ -903,11 +973,15 @@ def main():
                                     .replace("/*__IMG__*/null", img_js(False)).replace("/*__BANK__*/null", "null"), encoding="utf-8")
     (APP / "questions.json").write_text(payload, encoding="utf-8")
     lib_bytes = write_lib(lib_files) if lib_files else 0
+    juris_bytes = write_juris(juris_files) if juris_files else 0
     n_icons = write_pwa(version)
     print(f"\nسجل النصوص في التطبيق: {len(laws)} نصاً، {sum(len(L['a']) for L in laws)} تعديلاً معتبراً، "
           f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version} · صور التطبيق (المحفظة وأغلفة الفروع والأيقونات): {n_imgs}")
     if lib_files:
         print(f"مكتبة النصوص القانونية في التطبيق: {len(lib_files) - 1} قانوناً في app/lib/ ({lib_bytes / 1048576:.1f} م.ب، تُجلب عند الحاجة)")
+    if juris_files:
+        jn = json.loads(juris_files["index.json"])["n"]
+        print(f"مكتبة قرارات محكمة النقض في التطبيق: {jn} قراراً في app/juris/ ({juris_bytes / 1048576:.1f} م.ب، فهرس و{len(juris_files) - 1} أجزاء تُجلب عند الحاجة)")
     print("الخدمات السحابية: " + ("، ".join(k for k in ("supabase", "pubnub", "ably", "firebase") if cloud and cloud.get(k))
                                   if cloud else "لا شيء (تطبيق محلي)"))
 
