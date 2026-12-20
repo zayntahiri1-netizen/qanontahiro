@@ -250,7 +250,7 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   ok(await B.$$eval('.tm.a[data-m] [data-cite]', x => x.length) >= 1, 'جواب بإحالات قابلة للنقر على أسئلة البنك');
   ok(await B.$$eval('.tm.a[data-m] details.art', x => x.length) >= 1 && /المادة 13/.test(await B.textContent('.tm.a[data-m] details.art')), 'ومعه بطاقة نص المادة من مكتبة القوانين');
   await B.click('.tm.a[data-m] .tsec.lib .ak');
-  ok(await B.$eval('.tm.a[data-m] details.art', d => d.open) && /فترة الاختبار، هي الفترة/.test(await B.textContent('.tm.a[data-m] details.art .at')), 'الإحالة على المادة تفتح نصها تحت الجواب');
+  ok(await B.$eval('.tm.a[data-m] details.art', d => d.open) && /فترة الاختبار،? هي الفترة/.test(await B.textContent('.tm.a[data-m] details.art .at')), 'الإحالة على المادة تفتح نصها تحت الجواب');
   ok(await B.$eval('.tm.a[data-m] details.art .at', e => getComputedStyle(e).textAlign) !== 'center', 'نص المادة بمحاذاة السطر لا في الوسط');
   await sleep(300); await B.screenshot({ path: OUT + '/v5-ai-ask.png' });
   await B.click('.tm.a[data-m] .tsec.lib [data-cite]');
@@ -291,7 +291,7 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   // ===== v8: النصوص القانونية داخل التطبيق =====
   await B.click('#tools .tool[data-k="texts"]');
   await B.waitForSelector('#txv .li[data-law]', { timeout: 10000 }).catch(() => null);
-  ok(await B.$$eval('#txv .li[data-law]', x => x.length) === 60, 'النصوص القانونية: 60 قانوناً في التطبيق');
+  ok(await B.$$eval('#txv .li[data-law]', x => x.length) === 85, 'النصوص القانونية: 85 قانوناً في التطبيق');   // 60 في v8.6، و85 في v8.13
   await B.fill('#txq', 'سقوط الحضانة'); await B.press('#txq', 'Enter');
   await B.waitForSelector('#txr .hit', { timeout: 30000 }).catch(() => null);
   ok(await B.$$eval('#txr .hit', x => x.length) >= 1 && /مدونة الأسرة/.test(await B.textContent('#txr').catch(() => '')), 'البحث في كل النصوص يجد مواد الحضانة في مدونة الأسرة');
@@ -300,7 +300,7 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   await B.click('#txv .li[data-law="labour"]');
   await B.waitForSelector('#tlq'); await B.fill('#tlq', '13'); await B.press('#tlq', 'Enter');
   await B.waitForSelector('#txv .txt', { timeout: 5000 }).catch(() => null);
-  ok(/فترة الاختبار، هي الفترة/.test(await B.textContent('#txv .txt').catch(() => '')), 'رقم المادة في القانون يفتح نصها');
+  ok(/فترة الاختبار،? هي الفترة/.test(await B.textContent('#txv .txt').catch(() => '')), 'رقم المادة في القانون يفتح نصها');
   await B.click('#txv [data-nav="14"]');
   ok(/المادة 14/.test(await B.textContent('#txv h2')), 'المادة التالية');
   await B.click('#txv [data-nav="13"]');

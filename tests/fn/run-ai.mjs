@@ -182,7 +182,7 @@ r = await call(GOOG, { kind: 'ask', q: 'ما هي مدة فترة الاختبا
 ok(r.b.ok && r.b.data.guard === true && CALLS.length - n0 === 3, 'تحضير البحث بالنموذج السريع، ثم جواب يحيل على مادة لم تُجلب فيُرفض ويعاد');
 ok(mdl(CALLS[n0]) === 'gemini-3.5-flash-lite' && sys(CALLS[n0]).includes('تحضير بحث'), 'تحضير البحث بـ Flash-Lite وتعليماته الخاصة');
 const p1 = txt(CALLS.at(-1));
-ok(p1.includes('[labour:13]') && p1.includes('فترة الاختبار، هي الفترة') && p1.includes('<user>'), 'نص المادة 13 من مدونة الشغل من المكتبة في المادة المرجعية، وكلام المستخدم معزول');
+ok(p1.includes('[labour:13]') && /فترة الاختبار،? هي الفترة/.test(p1) && p1.includes('<user>'), 'نص المادة 13 من مدونة الشغل من المكتبة في المادة المرجعية، وكلام المستخدم معزول');
 ok(r.b.data.articles.some(a => a.key === 'labour:13' && a.title.includes('مدونة الشغل') && a.text.includes('فترة الاختبار')), 'الجواب يحمل نص المادة المستشهد بها وعنوان قانونها');
 ok(!JSON.stringify(r.b.data).includes('9999'), 'لا أثر للمادة المخترعة في الجواب');
 n0 = CALLS.length; r = await call(ANON, { kind: 'ask', q: 'ما هي مدة فترة الاختبار بالنسبة للأجراء في مدونة الشغل؟' });
