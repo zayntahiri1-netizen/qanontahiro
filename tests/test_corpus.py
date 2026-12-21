@@ -26,7 +26,10 @@ def ok(cond, msg):
 
 idx = json.loads((CORPUS / "index.json").read_text(encoding="utf-8"))
 laws = {m["slug"]: m for m in idx["laws"]}
-ok(len(laws) >= 85, f"المكتبة تضم {len(laws)} قانوناً فقط")   # 60 في v8.6، و85 في v8.13
+ok(len(laws) >= 230, f"المكتبة تضم {len(laws)} قانوناً فقط")   # 60 في v8.6، و85 في v8.13، و171 في v8.14، و230 في دفعته الثانية
+# v8.14: اسم القانون حروف لاتينية صغيرة وشرطة سفلية فقط: الخادم يرفض غيره (qt_law_load: ^[a-z_]{2,40}$) فيتوقف النشر عند «5ب»
+for slug in laws:
+    ok(re.fullmatch(r"[a-z_]{2,40}", slug), f"{slug}: اسم لا يقبله الخادم (qt_law_load يقبل [a-z_] فقط، بين 2 و40 حرفاً)")
 for e in idx["excluded"]:
     ok(e.get("why"), f"{e['slug']}: استُبعد دون سبب")
     ok(not (CORPUS / f"{e['slug']}.json").exists(), f"{e['slug']}: مستبعد وملفه موجود")
@@ -35,6 +38,7 @@ PRES = re.compile(r"[ﭐ-﷿ﹰ-﻿]")
 SWAP = re.compile(r"(?<![؀-ۿ])ا[محجخ]ل[؀-ۿ]{2,}|اإل|(?<![؀-ۿ])إصالح")
 data = {}
 total = 0
+MIN = {s[1]: s[6].get("min_articles", 5) for s in BC.SOURCES}     # v8.14: مراسيم قصيرة (الحد الأدنى للأجر: 4 مواد) عددها صريح
 for slug, meta in laws.items():
     f = CORPUS / f"{slug}.json"
     ok(f.exists(), f"{slug}: ملف المكتبة غير موجود")
@@ -45,7 +49,7 @@ for slug, meta in laws.items():
     items = d["items"]
     total += len(items)
     ok(len(items) == meta["articles"], f"{slug}: {len(items)} مادة والفهرس يقول {meta['articles']}")
-    ok(len(items) >= 5, f"{slug}: أقل من خمس مواد")
+    ok(len(items) >= MIN.get(slug, 5), f"{slug}: أقل من {MIN.get(slug, 5)} مواد")
     labels = collections.Counter(a["label"] for a in items)
     dup = [l for l, c in labels.items() if c > 1]
     ok(not dup, f"{slug}: أرقام مكررة {dup[:5]}")
@@ -69,7 +73,7 @@ for slug, meta in laws.items():
             ok(isinstance(n, str) and n.strip() and "⟦" not in n, f"{slug} {a['label']}: حاشية فارغة أو معطوبة")
     ok(swaps <= max(3, toks // 5000), f"{slug}: {swaps} كلمة بحروف أربطة مقلوبة")
 
-ok(total >= 14046, f"مجموع المواد {total} فقط")  # 10452 في v8.5، و11398 في v8.6، و11402 في v8.9 (القانون 041.25)، و14096 في v8.13
+ok(total >= 19199, f"مجموع المواد {total} فقط")  # 10452 في v8.5، و11398 في v8.6، و11402 في v8.9 (القانون 041.25)، و14096 في v8.13، و16852 في v8.14، و19199 في دفعته الثانية
 
 # تغطية مراجع البنك
 refs = BC.bank_refs()
@@ -172,27 +176,25 @@ SPOT = [
 ]
 # مواد غيّرها أو نسخها نص لاحق ليس بين أيدينا: لا تدخل المكتبة (لا نص متجاوز)
 # (v8.13: عادت labour 193 وcommerce 240 و316 و325 وawqaf 13 و27 و64 و143 وcivil_status 35 وkafala 19 بنصوصها النافذة — تُفحص أدناه)
-for slug, gone in (("urbanism", ["40", "41", "55", "64", "80"]), ("registry_proc", ["12", "26"]), ("registry_digital", ["16"]),
+# (v8.14، الدفعة الثانية: عادت urbanism 40 و41 و55 والباب الرابع بنص 66.12، وregistry_proc 12 و26 بنص 2.21.605 — تُفحص في كتلتها)
+for slug, gone in (("registry_digital", ["16"]),
                    ("credit", ["52", "79", "89", "121", "125", "127", "130", "132", "145"]),
                    ("companies_other", ["1", "2"]),
                    ("sa", ["12", "39", "130", "245", "300", "301", "302", "425", "440"]), ("procurement", ["23"]),
-                   ("proximity_courts", ["4", "5", "7", "13"]),
-                   # v8.13: ما غيّره 53.25 و54.25 بنقط مكان ما لم يتغير، والمادة 26 من 27.11 المنسوخة
-                   ("house_reps", ["3", "6", "7", "8", "11", "13", "18", "21", "23", "24", "26", "28", "37", "43", "45", "46", "48", "59",
-                                   "62", "69", "72", "75", "78", "80", "84", "87", "88", "95", "96"]),
-                   ("parties", ["6", "8", "10", "11", "12", "13", "23", "31", "32", "36", "38", "40", "41", "42", "43", "44", "45", "47", "49", "66"])):
+                   ("proximity_courts", ["4", "5", "7", "13"])):
+    # (v8.14: عادت مواد 27.11 و29.11 التي حذفها v8.13 بصيغتها بعد 53.25 و54.25 — تُفحص في كتلة v8.14)
     have = {x["n"] for x in data.get(slug, {}).get("items", [])}
     ok(have and not (set(gone) & have), f"{slug}: مواد متجاوزة في المكتبة {sorted(set(gone) & have)}")
 # والقانون الذي صدر تعديله بعد تاريخ صيغته يحمل التنبيه (يظهر مع كل جواب من مواده)
-for slug, by in (("credit", "87.21"), ("sa", "19.20"), ("sa", "96.21"), ("companies_other", "19.20"), ("procurement", "القرار 441.26"),
-                 ("house_reps", "53.25"), ("parties", "54.25")):
+for slug, by in (("credit", "87.21"), ("sa", "19.20"), ("sa", "96.21"), ("companies_other", "19.20"), ("procurement", "القرار 441.26")):
     ok(any(x.get("law") == by for x in laws.get(slug, {}).get("stale") or []), f"{slug}: لا تنبيه بالقانون {by}")
 # والتعديل الذي دُمج نصه في المكتبة («merged» في data/laws.json) لا ينبّه
 for slug, by in (("companies_other", "44.24"), ("companies_other", "45.24"), ("regions", "القانون التنظيمي 031.26"),
                  ("expropriation", "58.25"), ("istirjaa", "62.19"), ("insurance", "43.24"),
                  ("real_rights", "041.25"), ("copropriety", "041.25"), ("doc", "041.25"), ("rent_to_own", "041.25"),
                  ("commerce", "71.24"), ("commerce", "69.21"), ("labour", "032.26"), ("kafala", "050.26"), ("civil_status", "16.25"),
-                 ("collective_lands", "2.25.540"), ("money_laundering", "12.18")):
+                 ("collective_lands", "2.25.540"), ("money_laundering", "12.18"),
+                 ("house_reps", "53.25"), ("parties", "54.25"), ("road_victims", "70.24"), ("constitutional_court", "36.24")):
     ok(slug in laws and not any(x.get("law") == by for x in laws[slug].get("stale") or []), f"{slug}: تنبيه بالقانون {by} وقد دُمج نصه")
 # v8.9 — القانون 041.25 (ج.ر 7526، 16 يوليو 2026) بنص الجريدة: المحرر الرسمي وحده، ولا أثر للمحرر الثابت التاريخ في المواد التي غيّرها
 ART = {slug: {a["n"]: a for a in data.get(slug, {}).get("items", [])} for slug in ("real_rights", "copropriety", "doc", "rent_to_own")}
@@ -309,7 +311,8 @@ ok(c132 is not None and not c132["text"] and any("نسخ" in n for n in c132.get
 # خمسة وعشرون نصاً جديداً، وصيغ محينة لمدونة التجارة (71.24) ومدونة الشغل (2021) ومدونة الأوقاف (2020)، وأربعة نصوص من الجريدة
 NEW813 = ["competition", "ppp", "local_tax", "senior_posts", "parties", "house_reps", "local_elections", "house_councillors", "gie",
           "cooperatives", "press", "financial_courts", "social_security", "arbitration", "associations", "accountability", "trust_services",
-          "nationality", "military_justice", "road_code", "money_laundering", "translators", "motions", "elections_code", "bailiffs"]
+          "nationality", "military_justice", "road_code", "money_laundering", "motions", "elections_code", "bailiffs"]
+# (القانون 50.00 «translators» منسوخ بالقانون 52.23 منذ v8.14، الدفعة الثانية — يُفحص هناك)
 # تاريخ الصيغة يُحمَّل إلى عمود date في qt_laws على الخادم: سنة وشهر ويوم دائماً («2026-09» يُسقط تحميل المكتبة كلها)
 for slug, meta in laws.items():
     c = meta.get("consolidated")
@@ -324,7 +327,7 @@ for slug, n, snippet in (
         ("house_councillors", "1", "مجلس المستشارين"), ("gie", "1", ""), ("cooperatives", "1", ""), ("press", "1", ""),
         ("financial_courts", "1", ""), ("social_security", "1", ""), ("arbitration", "1", ""), ("associations", "1", "الجمعية"),
         ("accountability", "1", ""), ("trust_services", "1", ""), ("nationality", "1", ""), ("military_justice", "1", ""),
-        ("road_code", "1", ""), ("money_laundering", "1", ""), ("translators", "1", ""), ("motions", "1", ""),
+        ("road_code", "1", ""), ("money_laundering", "1", ""), ("motions", "1", ""),
         ("elections_code", "38", "تسري أحكام هذا القسم على تنظيم الاستفتاءات"), ("elections_code", "218", ""), ("bailiffs", "1", ""),
         ("house_reps", "51 مكرر", "أدوات الذكاء الاصطناعي"), ("parties", "63", "المحكمة الابتدائية الإدارية بالرباط"),
         ("commerce", "231-1", "يتعين تحريرها وفق الشكل المحدد بمنشور يصدره والي بنك المغرب"),
@@ -352,11 +355,139 @@ for n in ("132", "358", "437", "328"):
 for slug in ("labour", "local_elections", "associations", "commerce", "elections_code"):
     bad = [a["n"] for a in data.get(slug, {}).get("items", []) if re.search(r"(?:^|← )(?:ال)?(?:كتاب|قسم|باب|فرع|جزء)\b[^←]*(?:من هذا|مراعيا|أعلاه)", a["path"])]
     ok(not bad, f"{slug}: سطر من نص مادة صار عنوان قسم {bad[:5]}")
-# حوادث السير: محجوب إلى أن يُدمج القانون 70.24 الذي غيّر أغلب مواده
-e = next((x for x in idx["excluded"] if x["slug"] == "road_victims"), None)
-ok("road_victims" not in laws and e and any("70.24" in w for w in e["why"]), "road_victims: يُعرض نص سابق للقانون 70.24")
+# (حوادث السير: كان محجوباً في v8.13 إلى أن يُدمج القانون 70.24؛ عاد في v8.14 بصيغته المحينة — يُفحص أدناه)
 ok(not any(a["n"] in ("143", "144", "145", "146", "147", "148", "149") for a in data.get("local_elections", {}).get("items", [])),
    "local_elections: مواد منسوخة (143-149) في المكتبة")
+
+# ---------------------------------------------------------------- v8.14
+# خمسة وثمانون نصاً جديداً (أغلبها نشرات المجلس الأعلى للسلطة القضائية)، وصيغ محينة لـ27.11 و29.11 (53.25 و54.25) ولظهير حوادث السير (70.24)
+NEW814 = [s[1] for s in BC.V814]
+ok(len(NEW814) == 85, f"v8.14: {len(NEW814)} مدخلاً جديداً (المنتظر 85)")
+for slug in NEW814 + ["road_victims"]:
+    ok(slug in laws, f"{slug}: ليس في المكتبة (v8.14)")
+    ok(laws.get(slug, {}).get("consolidated"), f"{slug}: بلا تاريخ الصيغة في data/laws.json")
+B = {slug: {a["n"]: a for a in data.get(slug, {}).get("items", [])} for slug in NEW814 + ["road_victims", "house_reps", "parties"]}
+for slug, n, snippet in (
+        ("constitutional_court", "1", "تتألف المحكمة الدستورية، طبقا لأحكام الفصل 130 من الدستور، من اثني عشر (12) عضوا"),
+        ("water", "1", "يحدد هذا القانون قواعد التدبير المندمج واللامركزي والتشاركي للموارد المائية"),
+        ("water", "145", "كل من عمد إلى جلب مياه قنوات"), ("debt_recovery", "1", "يقصد بالتحصيل مجموع العمليات والإجراءات"),
+        ("debt_recovery", "159", "تنسخ أحكام الفصول 260 و268 و271"), ("minimum_wage", "1", "(17,92 درهما)"),
+        ("road_victims", "20 مكرر", "لا يحول الصلح أو المقرر القضائي النهائي"), ("road_victims", "4 مكرر", "يحرر الطبيب المعالج الشواهد الطبية التالية"),
+        ("house_reps", "23", "تودع التصريحات بالترشيح عبر منصة إلكترونية"), ("petitions", "2", "العريضة: كل طلب مكتوب"),
+        ("doping", "11", "يجوز منح تراخيص لاستعمال العقاقير والوسائل المحظورة لأغراض علاجية"), ("sports", "1", "يراد في مدلول هذا القانون بما يلي"),
+        ("military_pensions", "32", "إذا تسبب في العاهة أو الوفاة شخص آخر"), ("rail", "13", "يمكن أن ينص ترخيص استغلال النقل السككي"),
+        ("car_rental", "1", "تقوم ولو بصفة عرضية بكراء سيارات خاصة بدون سائق"),
+        ("press_council", "97", "ينسخ القانون رقم 90.13 القاضي بإحداث المجلس الوطني للصحافة"),
+        ("journalists", "30", "ينسخ هذا القانون أحكام القانون رقم 21.94"),
+        ("collective_lands_law", "1", "يهدف هذا القانون إلى تحديد قواعد تنظيم الجماعات السلالية"),
+        ("finance_law", "1", "يحدد قانون المالية، بالنسبة لكل سنة مالية"), ("water_domain", "11", "تتوقف عمليات كحت أو تعميق"),
+        ("private_transport", "1", "تخضع لأحكام هذا المرسوم العربات ذات المحرك"), ("basin_agencies", "1", "تتكون مناطق نفوذ وكالات الأحواض المائية"),
+        ("water_plans", "1", "يوضع المخطط الوطني للماء من طرف السلطة الحكومية"), ("water_domain_exit", "1", "تخرج من حيز الملك العمومي المائي"),
+        ("doping_decree", "9", "يودع طلب الترخيص لاستعمال عقار أو وسيلة محظورة"),
+        ("collective_irrigation", "4", "يجب أن يبلغ نائب أو نواب الجماعة السلالية المعنية"),
+        ("driving_instruction", "4", "رخصة فتح واستغلال مؤسسة تعليم السياقة"), ("highways", "13 مكرر", "يمنع في الطرق السيارة وفي المسالك الموصلة إليها"),
+        ("parties", "32", "تمنح الدولة للأحزاب السياسية التي غطت على الأقل ثلث عدد الدوائر الانتخابية المحلية")):
+    a = B.get(slug, {}).get(n)
+    ok(a is not None and snippet in a["text"], f"{slug} {n}: لا يتضمن «{snippet}» — «{(a or {}).get('text', '')[:100]}»")
+# مواد 27.11 و29.11 التي حُذفت في v8.13 عادت بصيغتها بعد 53.25 و54.25
+hr, pa = B["house_reps"], B["parties"]
+ok(all(n in hr for n in ("3", "6", "23", "24", "28", "37", "59", "96", "12 مكرر", "51 مكرر")) and (hr.get("26") or {}).get("text") == "نسخت.",
+   "house_reps: مواد 53.25 غائبة أو المادة 26 المنسوخة بنص")
+ok(all(str(i) in pa for i in range(1, 73)) and "32 مكرر" in pa and not any("المحكمة الإدارية بالرباط" in a["text"] for a in pa.values()),
+   "parties: مواد 54.25 غائبة أو اسم المحكمة القديم باقٍ")
+# ظهير حوادث السير بعد 70.24: مواده الثلاث والثلاثون، ولا حاشية ولا جدول في المتن
+rv = B["road_victims"]
+ok(set(rv) == {str(i) for i in range(1, 29)} | {"1 مكرر", "1 مكرر مرتين", "4 مكرر", "20 مكرر", "27 مكرر"}, f"road_victims: المواد {sorted(rv)}")
+ok(not any(re.search(r"^\s*(?:\d{1,2}\s*[-–]?\s*)?تم (?:تغيير|تتميم|نسخ)|^\s*الجريدة الرسمية عدد", a["text"], re.M) for a in rv.values()),
+   "road_victims: حاشية في متن مادة")
+# أرقام منسوخة في الصيغة المحينة: لا مواد لها؛ وعناوين لم يستخرجها الاستخراج الأول (خط أصغر، رقم حاشية ملتصق، نقطة قبل العنوان) حاضرة
+for slug, gone in (("doping", [str(i) for i in range(44, 51)]), ("debt_recovery", [str(i) for i in range(146, 159)]),
+                   ("water_domain", [str(i) for i in range(1, 11)])):
+    ok(B.get(slug) and not (set(gone) & set(B[slug])), f"{slug}: مواد منسوخة في المكتبة {sorted(set(gone) & set(B.get(slug, {})))}")
+for slug, ns in (("doping", ["11"]), ("sports", ["1"]), ("doping_decree", ["9", "23", "42-1", "42-2", "42-3", "53", "54", "62-1"]),
+                 ("military_pensions", ["2", "32", "35", "38", "58"]), ("rail", ["13"]), ("petitions", ["2", "12"]),
+                 ("amo_self_employed", ["19", "20"]), ("water", ["145", "156"])):
+    ok(all(n in B.get(slug, {}) for n in ns), f"{slug}: مواد غائبة {[n for n in ns if n not in B.get(slug, {})]}")
+for slug, n in (("minimum_wage", 4), ("road_code_art_five", 2), ("water_declaration_delay", 2)):
+    ok(len(B.get(slug, {})) == n, f"{slug}: {len(B.get(slug, {}))} مادة (المنتظر {n})")
+# لا حاشية ولا رأس صفحة في متن مواد الدفعة، ولا مسافة زائدة قبل الصاد في الملفات المصلحة خرائطها (harvest)
+for slug in NEW814:
+    t = "\n".join(a["text"] for a in B.get(slug, {}).values())
+    bad = re.findall(r"تم تغيري|ى ى|بمقتض(?!ى)\s|قطب الدراسات والشؤون القانونية|للسلطة القضائية$|صيغتها القديمة", t, re.M)
+    ok(not bad, f"{slug}: بقايا حواشي أو رأس صفحة في المتن {bad[:3]}")
+for slug in ("car_rental", "water_plans", "water_domain_exit", "basin_agencies", "road_victims"):
+    t = "\n".join(a["text"] for a in B.get(slug, {}).values())
+    ok(t and not re.search(r"(?<![\u0621-\u064A])(?:ال|ب|ت|لل) (?:صادر|صفة|شريف|سيارات|صريح)", t), f"{slug}: كلمة مشطورة قبل الصاد أو السين")
+# «07.03» رقم قانونين (هذا وقانون المس بنظم المعالجة الآلية للمعطيات): لا يطابَق مرسوم مراجعة الكراء بالرقم وحده
+m = laws.get("rent_revision", {}).get("match", "")
+ok(m and not re.search(m, "القانون 07.03") and re.search(m, "مراجعة اثمان الكراء"), "rent_revision: صيغة التعرف تطابق الرقم 07.03 وحده")
+# نشرتا المجلس لـ17.95 و5.96 (2025) غير محينتين بـ19.20 و96.21 في نص المواد: تبقى صيغتا المكتبة وتنبيهاتهما
+ok(laws.get("sa", {}).get("source", "").startswith("93c2d487") and laws.get("companies_other", {}).get("source", "").startswith("39843aa9"),
+   "sa/companies_other: حلت محلهما نشرة غير محينة")
+# ملف بالاسم نفسه في دفعتين: مدونة السير من حزمة v8.13 (بصمتها)، لا نشرة 2025
+ok(laws.get("road_code", {}).get("sha") == "078cda64a8453cba", "road_code: بُني من ملف غير ملف v8.13")
+
+# ---------------------------------------------------------------- v8.14 (الدفعة الثانية)
+# ستون نصاً جديداً (قوانين ومراسيم واتفاقيات من نشرات المجلس)، وصيغ أكمل لسبعة قوانين، والقانون 50.00 منسوخ بالقانون 52.23،
+# وفصول ق.ل.ع التي غيرها 43.20 و40.24 و21.18، ونشرات بلا تصحيح معجمي (nofix) تصلح عيوب رسمها بقواعد مسماة
+NEW814B = [s[1] for s in BC.V814B]
+ok(len(NEW814B) == 60, f"v8.14 (2): {len(NEW814B)} مدخلاً جديداً (المنتظر 60)")
+for slug in NEW814B:
+    ok(slug in laws, f"{slug}: ليس في المكتبة (v8.14، الدفعة الثانية)")
+    ok(laws.get(slug, {}).get("consolidated"), f"{slug}: بلا تاريخ الصيغة في data/laws.json")
+ok("translators" not in laws and "sworn_translators" in laws, "القانون 50.00 منسوخ بالقانون 52.23: ما زال في المكتبة أو غاب 52.23")
+for slug in ("cassation_court", "terrorism", "judges_grades", "judges_allowances"):
+    ok(slug not in laws, f"{slug}: نص مستبعد دخل المكتبة")
+C = {slug: {a["n"]: a for a in data.get(slug, {}).get("items", [])}
+     for slug in NEW814B + NEW814 + ["doc", "urbanism", "simplification", "registry_proc", "strike", "civil_status", "kafala", "copropriety",
+                                     "judicial_org", "house_reps", "parties", "road_victims"]}
+for slug, n, snippet in (
+        # كلمات صحيحة كان التصحيح المعجمي يبدلها
+        ("nuclear_liability", "1", "الاستخدامات السلمية للطاقة النووية"), ("civil_costs", "1", "تستوفى لفائدة الخزينة"),
+        ("copyright", "7", "تحمى"), ("criminal_costs", "9", "سلمتهم السلطة طالبة النقل"), ("election_observation", "17", "الشارة"),
+        ("physicians_order", "26", "الجمعيات العالمة"), ("sports", "1", "الرياضي"), ("water", "88", "بالنسبة للثلث"),
+        # نصوص وفصول
+        ("sworn_translators", "151", "تنسخ، ابتداء من تاريخ دخول هذا القانون حيز التنفيذ، مقتضيات القانون رقم 50.00"),
+        ("strike", "29", "لا يطبق الإكراه البدني"), ("strike", "30", "الشيء المقضي به"),
+        ("doc", "573", "بمضي سنتين من تاريخ التسليم، وفي جميع الحالات بمضي خمس (5) سنوات من تاريخ البيع"),
+        ("doc", "417-3", "توقيع إلكتروني مؤهل"), ("doc", "440", "النسخ المأخوذة عن أصول الوثائق الرسمية"),
+        ("doc", "1220", "متى تبين له عدم جدية التعرض"), ("doc", "618-1", "يحتفظ البائع بحقوقه وصلاحياته"),
+        ("doc", "1115", "حسني النية"), ("judicial_org", "79", "تختص محكمة الاستئناف التجارية بالنظر في استئناف الأحكام"),
+        ("urbanism", "64", ""), ("urbanism", "80-1", ""), ("urbanism", "54-1", ""), ("registry_proc", "12", ""), ("registry_proc", "26", ""),
+        ("registry_proc", "16", "إدماج عدة عقارات متجاورة"), ("simplification", "33", "يدخل هذا القانون حيز التنفيذ"),
+        ("civil_status", "35", ""), ("kafala", "19", ""), ("copropriety", "12", ""),
+        ("hague_child_protection", "1", "تحديد الدولة التي تكون سلطاتها مختصة"), ("midwifery", "1", ""),
+        ("human_trafficking", "7", "تناط باللجنة الاختصاصات التالية"), ("legal_aid", "1", "يمكن منح المساعدة القضائية"),
+        ("dentists_order", "58", ""), ("egypt_family_convention", "21", ""), ("france_family_convention", "21", "")):
+    a = C.get(slug, {}).get(n)
+    ok(a is not None and snippet in a["text"], f"{slug} {n}: لا يتضمن «{snippet}» — «{(a or {}).get('text', '')[:100]}»")
+ok(not set(C.get("human_trafficking", {})) & {"1", "2", "3"}, "human_trafficking: مواد التغيير (1-3) في المكتبة")
+ok("الادة" not in (C.get("judicial_org", {}).get("78") or {}).get("text", "x"), "judicial_org 78: المادة 79 ملتحقة بها")
+ok("تقبل للإثبات نسخ" not in (C.get("doc", {}).get("439") or {}).get("text", "x"), "doc 439: الفقرة الثانية من 440 ملتحقة به")
+# لا «تصحيح» معجمي خاطئ ولا ياء مفصولة ولا فعل بحروف متباعدة في نشرات الدفعتين وفي الصيغ البديلة
+for slug in NEW814B + NEW814 + ["urbanism", "simplification", "registry_proc", "strike", "civil_status", "kafala", "copropriety"]:
+    t = "\n".join(a["text"] for a in C.get(slug, {}).values())
+    bad = re.findall(r"[صضسش] [يى](?![\u0621-\u064A])|(?<![\u0621-\u064A])[يت](?: [\u0621-\u064A]){2,}(?![\u0621-\u064A])|الإسلامية للطاقة|"
+                     r"الأضواء الخلافية|الجهة الخلافية|الواجهة الخلافية|للثلاث من|الهواء الطلاق|أعاله|ك5ف5ات", t)
+    ok(not bad, f"{slug}: بقايا رسم مكسور أو تصحيح خاطئ {bad[:3]}")
+    bad = re.findall(r"قطب الدراسات والشؤون القانونية|للسلطة القضائية$", t, re.M)
+    ok(not bad, f"{slug}: رأس صفحة في المتن")
+# المراجعة الأخيرة (فحوص الكلمة المنقسمة والحرف الشارد والسنة الممتنعة): ما صُحح يبقى مصححاً
+C2 = {slug: {a["n"]: a["text"] for a in data.get(slug, {}).get("items", [])}
+      for slug in ("collective_irrigation", "strike", "road_victims", "rail", "copropriety", "road_code", "prisons", "doc", "road_rules",
+                   "uae_judicial_convention", "sports_decree", "drug_addiction")}
+for slug, n, snippet in (
+        ("collective_irrigation", "20", "3- عمليات نقل الارث المتعلقة بالحصص المشاعة في عقار غير مجزا."),
+        ("collective_irrigation", "3", "لائحة ذوي الحقوق بمجرد نشر"), ("collective_irrigation", "18", "ربيع الأول 1416"),
+        ("road_victims", "5", "من رأس المال المعتمد، أقل من خمس (1/5) مبلغ الأجر"), ("road_victims", "5", "× (رأس المال2"),
+        ("rail", "11", "رقم 1.99.296 بتاريخ فاتح رمضان 1420"), ("rail", "26", "(25 يوليو 1970)"),
+        ("copropriety", "46", "تسري أحكام هذا القانون على التعاونيات"), ("prisons", "130", "في الهواء الطلق"),
+        ("doc", "585", "أو بيع الثنيا، هو الذي"), ("doc", "56", "الغبن يخول الإبطال"), ("road_rules", "52", "المشار إليها في أ و ب أعلاه"),
+        ("uae_judicial_convention", "45", "للفقرتين أ و ب"), ("sports_decree", "30", "كل رياضي حقق"), ("drug_addiction", "14", "20 شعبان 1373")):
+    ok(snippet in C2.get(slug, {}).get(n, ""), f"{slug} {n}: لا يتضمن «{snippet}» — «{C2.get(slug, {}).get(n, '')[:100]}»")
+ok(not re.search(r"قاسي|تقسي", "\n".join(C2.get("strike", {}).values())), "strike: «قاسي المستعجلات» أو «تقسي» باقية")
+ok("الخلافية" not in "\n".join(C2.get("road_code", {}).values()), "road_code: «الخلافية» مكان «الخلفية» باقية")
+ok("تمت أضافته" not in C2.get("road_victims", {}).get("5", "x"), "road_victims 5: الحاشية في المتن")
 
 if fails:
     print(f"\n✗ {len(fails)} فحصاً فشل في مكتبة النصوص")

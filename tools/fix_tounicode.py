@@ -15,8 +15,12 @@
     عند الاستخراج، ثم يرد الإصلاح المعجمي (quirk «hamza») الهمزة إلى ألفها: «الاعمال» ← «الأعمال».
 
   • «agl»: خط بلا خريطة أصلاً وأسماء أشكاله على قائمة Adobe (Nadeem في ج.ر 2006): تُبنى الخريطة من أسماء الأشكال.
+  • «harvest» (v8.14): ملفات ناشر واحد (نشرات المجلس الأعلى للسلطة القضائية، Word) تحفظ خطوطها أرقام أشكالها الأصلية، فحرف الشكل
+    الذي عُرف في ملف سليم يصح في غيره: الخريطة من tools/glyphs_cspj.json (يجمعها tools/harvest_glyphs.py)، تُكتب فوق الخريطة الفاسدة
+    أو الغائبة (ظهير حوادث السير بصيغة 70.24 بلا ToUnicode أصلاً)، إلا الأقواس فخريطة الملف أعلم بها؛ وتُصلح أرقام الخطوط البسيطة
+    (TrueType بترميز WinAnsi) التي فسدت خريطتها («المادة (» = «المادة 2» في صيغة الأمانة العامة للقانون التنظيمي 44.14).
 
-الاستعمال:  python3 tools/fix_tounicode.py in.pdf out.pdf [font|lamalef|agl]      (الوضع الافتراضي font)
+الاستعمال:  python3 tools/fix_tounicode.py in.pdf out.pdf [font|lamalef|agl|harvest]      (الوضع الافتراضي font)
 """
 import collections
 import io
@@ -52,6 +56,7 @@ def parse_tu(tu):
 
 # أشكال «lamalef»: لام ألف بأنواعها، وعلامات المد والهمزة فوق الألف وتحتها
 LAMALEF = {"لا", "لأ", "لإ", "لآ", "\u0653", "\u0654", "\u0655"}
+BRACKETS = set("()[]{}«»<>")
 
 
 # أشكال خاصة بخط Nadeem ليست في قائمة Adobe: خانات «…hack» فيه أربطة حرفين لا أرقام، عُرفت من سياقها في ج.ر 5404 (القانون 54.05):
@@ -132,6 +137,53 @@ def fix_pdf(src, dst, mode="font", cidmap=None, families=None):
                 stats["mapped"] += 1
             stats["agl"] += len(new)
             f.ToUnicode = pdf.make_stream(build_tu(new))
+    elif mode == "harvest":
+        # v8.14: خطوط ملفات «قطب الدراسات والشؤون القانونية» (Word) تحفظ أرقام أشكالها الأصلية، فخريطة شكلٍ عُرفت في ملف سليم
+        # من الناشر نفسه تصلح لغيره (tools/glyphs_cspj.json، يبنيها tools/harvest_glyphs.py). تُكتب فوق خريطة الملف إن وُجدت
+        # (فاسدة في ثلاثة ملفات Times New Roman)، وتُكملها cidmap («العائلة|رقم الشكل» ← النص) لأشكال لم ترد في الملفات السليمة.
+        import json
+        import pathlib
+        hv = json.loads((pathlib.Path(__file__).resolve().parent / "glyphs_cspj.json").read_text(encoding="utf-8"))["map"]
+        hv.update(cidmap or {})
+        alias = {"SakkalMajallaBold": "SakkalMajalla-Bold"}
+        for f in fonts:
+            fam = str(f.get("/BaseFont", "")).lstrip("/").split("+")[-1]
+            fam = alias.get(fam, fam)
+            d = f.DescendantFonts[0]
+            c2g = d.get("/CIDToGIDMap")
+            raw = c2g.read_bytes() if isinstance(c2g, pikepdf.Stream) else None
+            new = parse_tu(f.ToUnicode.read_bytes().decode("latin1")) if "/ToUnicode" in f else {}
+            gids = {int(k.split("|")[1]): v for k, v in hv.items() if k.split("|")[0] == fam}
+            if raw:
+                pairs = ((cid, int.from_bytes(raw[2 * cid:2 * cid + 2], "big")) for cid in range(len(raw) // 2))
+            else:
+                pairs = ((g, g) for g in gids)
+            for cid, g in pairs:
+                if g in gids:
+                    if new.get(cid) in BRACKETS and gids[g] in BRACKETS:
+                        continue                # القوس المعكوس في النص العربي: خريطة الملف نفسه أعلم باستعماله فيه
+                    stats["fixed" if cid in new and new[cid] != gids[g] else "mapped"] += 1
+                    new[cid] = gids[g]
+            if new:
+                f.ToUnicode = pdf.make_stream(build_tu(new))
+        # وفي الخطوط البسيطة (TrueType بترميز WinAnsi) التي تحمل الأرقام: خريطة بعض الأرقام فاسدة («1» أو «2» ← «(»)
+        # في صيغة الأمانة العامة للحكومة للقانون التنظيمي 44.14، والترميز نفسه يعطيها: الرمز 48-57 هو الرقم 0-9
+        done = set()
+        for page in pdf.pages:
+            res = page.get("/Resources")
+            if res is None or "/Font" not in res:
+                continue
+            for _, f in res.Font.items():
+                if f.objgen in done or f.get("/Subtype") != "/TrueType" or str(f.get("/Encoding")) != "/WinAnsiEncoding" \
+                        or "/ToUnicode" not in f:
+                    continue
+                done.add(f.objgen)
+                m = parse_tu(f.ToUnicode.read_bytes().decode("latin1"))
+                bad = {c for c in range(48, 58) if c in m and m[c] != chr(c)}
+                if bad:
+                    m.update({c: chr(c) for c in bad})
+                    stats["digits"] += len(bad)
+                    f.ToUnicode = pdf.make_stream(build_tu(m))
     elif mode == "map":
         union = collections.defaultdict(dict)
         for f in fonts:

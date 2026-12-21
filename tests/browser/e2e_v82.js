@@ -329,7 +329,7 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.click('#tools .tool[data-k="ai"]');
   await P.waitForSelector('#aitabs');
   const sh = await P.textContent('.sheet');
-  ok(/TAHIRO AI/.test(sh) && !/رصيدك|رصيد اليوم|طلبات إضافية|المساعد|Gemini|ولّد|مولّد/.test(sh), 'اللوح: TAHIRO AI، دون رصيد ولا «المساعد» ولا «ولّد»');
+  ok(/TAHIRO AI/.test(sh) && !/رصيدك|رصيد اليوم|طلبات إضافية|المساعد(?![\u0621-\u064A])|Gemini|ولّد|مولّد/.test(sh), 'اللوح: TAHIRO AI، دون رصيد ولا «المساعد» ولا «ولّد»');   // v8.14: «المساعدة القضائية» عنوان قانون في قائمة «اشرح مادة»، لا اسم الأداة
   ok(/اطلب تمارين/.test(await P.textContent('#aitabs .aitool[data-k="gen"]')) && /اطلب التمارين/.test(await P.textContent('#gng')), '«اطلب تمارين» و«اطلب التمارين»');
   ok(['ask', 'news', 'map', 'weak'].every(async k => !!(await P.$(`#aitabs .aitool[data-k="${k}"]`))) && await P.$$eval('#aitabs .aitool', x => x.length) === 14, 'أدوات جديدة: اسأل TAHIRO AI، ورادار المستجدات، والخريطة الذهنية، ودفتر أخطائي');
   // الخريطة الذهنية لموضوع

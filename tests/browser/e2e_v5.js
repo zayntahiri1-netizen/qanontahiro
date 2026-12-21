@@ -291,7 +291,7 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   // ===== v8: النصوص القانونية داخل التطبيق =====
   await B.click('#tools .tool[data-k="texts"]');
   await B.waitForSelector('#txv .li[data-law]', { timeout: 10000 }).catch(() => null);
-  ok(await B.$$eval('#txv .li[data-law]', x => x.length) === 85, 'النصوص القانونية: 85 قانوناً في التطبيق');   // 60 في v8.6، و85 في v8.13
+  ok(await B.$$eval('#txv .li[data-law]', x => x.length) === 230, 'النصوص القانونية: 230 قانوناً في التطبيق');   // 60 في v8.6، و85 في v8.13، و171 في v8.14، و230 في دفعته الثانية
   await B.fill('#txq', 'سقوط الحضانة'); await B.press('#txq', 'Enter');
   await B.waitForSelector('#txr .hit', { timeout: 30000 }).catch(() => null);
   ok(await B.$$eval('#txr .hit', x => x.length) >= 1 && /مدونة الأسرة/.test(await B.textContent('#txr').catch(() => '')), 'البحث في كل النصوص يجد مواد الحضانة في مدونة الأسرة');
