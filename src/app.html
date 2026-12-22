@@ -449,6 +449,30 @@ kbd{font-family:ui-monospace,monospace;font-size:12px;background:var(--ink3);bor
 .rv svg{flex:none}
 .rv em{font-style:normal;font-family:var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
 .rv.done{border-color:var(--brass-dim)} .rv.done em{color:var(--brass)}
+/* غرفة التحدي (v8.16): من ينتظر ومن يلعب، والعدّ التنازلي حين ينتقلون معاً */
+.droom{border:1px solid var(--line);border-radius:14px;padding:9px 12px 4px;margin:12px 0 4px;background:var(--ink2)}
+.droom.hidden{display:none}
+.drh{display:flex;align-items:center;gap:8px;font-family:var(--display)}
+.drh b{font-weight:500;font-size:15px}
+.drh small{color:var(--muted);font-size:13px;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.drd{width:9px;height:9px;border-radius:50%;background:var(--fes);flex:none;box-shadow:0 0 0 0 rgba(62,157,177,.6);animation:drPulse 1.8s ease-out infinite}
+@keyframes drPulse{0%{box-shadow:0 0 0 0 rgba(62,157,177,.55)}100%{box-shadow:0 0 0 9px rgba(62,157,177,0)}}
+.drl{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+.drl .rv{padding-inline-end:10px}
+.drl .rv.me{border-color:var(--brass-dim)}
+.drl .rv.wait em,.drl .rv.cd em{color:var(--fes)}
+.drl .rv.play em{color:var(--brass)}
+.drl .rv.more{padding:2px 10px}
+.drm{font-size:13.5px;line-height:1.75;margin:6px 0 6px}
+.dcd{text-align:center;padding:10px 0 6px}
+.dcd.hidden,#dv.hidden{display:none}
+.dcdt{font-family:var(--display);font-size:17px;color:var(--txt2);margin:4px 0 0}
+.dcn{display:block;font-family:var(--display);font-size:84px;line-height:1.15;color:var(--brass);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 26px rgba(211,163,78,.45);animation:dcPop .9s ease-out infinite}
+@keyframes dcPop{0%{transform:scale(1.18);opacity:.6}35%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:1}}
+.dcd .drl{justify-content:center}
+.still .drd,.still .dcn{animation:none!important}
+@media (prefers-reduced-motion: reduce){.drd,.dcn{animation:none}}
 .acct{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
 .acct b{font-family:var(--display);font-size:18px;font-weight:500;display:block;line-height:1.4}
 .acct small{color:var(--muted);font-size:13.5px;line-height:1.6;display:block}
@@ -951,6 +975,20 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
 .tknext{flex-wrap:wrap}
 .tknext .tklog{width:auto;padding:5px 14px;font-size:13.5px;border-radius:999px;border-color:var(--brass-dim);color:var(--brass)}
 .tkout .tknext+.btn[data-relogin]{margin-top:10px}
+/* «ادعُ صديقاً» (v8.16): الزر في المحفظة ونافذة نفاد الرصيد، والنافذة، وخانة الرمز في شاشة الدخول */
+.rfbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;border-color:var(--brass-dim);color:var(--brass);
+  font-family:var(--display);font-size:14.5px;line-height:1.5;padding:9px 14px}
+.rfbtn svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tkout .rfbtn{margin-top:8px}
+.rfsh .code{font-size:26px;letter-spacing:4px}
+.rfsh .rfst{margin-top:14px}
+.rfsh .rfcap{text-align:center;font-size:13px;margin:6px 0 2px}
+.lref{width:100%;max-width:340px;text-align:center}
+.lref.hidden{display:none}
+.lrefb{background:none;border:0;color:var(--fes);font-family:var(--display);font-size:14.5px;cursor:pointer;padding:4px 8px}
+.lref .field{margin:0 auto}
+.lrefp{font-size:14px;line-height:1.7;color:var(--brass);margin:6px 0 0}
+.lrefp.hidden{display:none}
 .tkhow,.tkhist{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
 .tkhow summary,.tkhist summary{cursor:pointer;font-family:var(--display);font-size:14px;color:var(--fes);padding:5px 0}
 .tkhow p{font-size:14px;line-height:1.85;color:var(--txt2);margin:4px 0 0}
@@ -1027,6 +1065,7 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
   <button class="btn" id="enter" disabled>ادخل</button>
   <div class="or hidden" id="gOr"><span>أو</span></div>
   <button class="btn2 gbtn hidden" id="gsign"></button>
+  <div class="lref hidden" id="lRef"></div>
   <div class="langrow" id="lLang"></div>
   </div>
   <nav class="legal hidden" id="lLegal" aria-label="البنود والخصوصية"></nav>
@@ -1193,6 +1232,14 @@ const T = {
     cRepSent:'أُرسل البلاغ إلى المؤلف. شكراً لك.', annT:'إعلان', annMore:'التفاصيل',
     anaT:'إحصاءات الاستعمال', anaQ:'هل تساعدنا على تحسين التطبيق بإحصاءات استعمال مجهولة؟ لا تتضمن اسمك المستعار ولا نصوص أجوبتك، ويمكنك إيقافها متى شئت من الإعدادات.',
     anaYes:'موافق', anaNo:'لا، شكراً', privacy:'سياسة الخصوصية', copy:'نسخ', duelLink:'افتح التحدي في التطبيق:',
+    dRoomT:'غرفة التحدي', dRoomN:'{n} في الغرفة', dRoomYou:'أنت', dRoomYouHost:'أنت · المنشئ', dRoomHostW:'المنشئ · ينتظر', dRoomWait:'ينتظر',
+    dRoomPlay:'يلعب {i}/{n}', dRoomCd:'يبدأ الآن',
+    dRoomHost:'شارك الرمز وابقَ هنا: حين يدخله صديقك ويضغط «ابدأ التحدي» تنتقلان إلى الأسئلة معاً، ويدخله من شئت من أصدقائك.',
+    dRoomAlone:'لا أحد في الغرفة الآن: «ابدأ التحدي» يبدؤه لك وحدك، ويجمعكم ترتيب هذا الرمز. أو انتظر هنا صاحب الرمز.',
+    dRoomGo:'من يضغط «ابدأ التحدي» ينقل كل من في الغرفة إلى الأسئلة معاً.',
+    dRoomLate:'بدأ التحدي: اضغط «ابدأ التحدي» لتلحق بهم بالأسئلة نفسها.',
+    dRoomOff:'الغرفة المباشرة غير متاحة الآن: يبدأ كلٌّ منكم وحده، ويجمعكم ترتيب هذا الرمز.', dRoomConn:'الاتصال بالغرفة…',
+    dCdT:'يبدأ التحدي معاً', dCdS:'استعدوا: الأسئلة نفسها للجميع.',
     gOr:'أو', gBtn:'المتابعة بحساب Google', gLink:'ربط حساب Google', gLinkSub:'يصبح Google وسيلة دخولك واسترجاع حسابك على أي جهاز دون رمز.',
     gLinked:'مرتبط بـ Google', gOut:'تسجيل الخروج', gOutQ:'سيُسجَّل خروجك من هذا الجهاز، ويبقى تقدمك محفوظاً في حسابك. هل تتابع؟', gDone:'رُبط حسابك بـ Google',
     gBusy:'جارٍ الدخول بحساب Google…', gErr:'تعذّر الدخول بحساب Google', gPick:'اختر اسمك المستعار', gNew:'أهلاً بك. اختر اسماً مستعاراً يظهر في اللوحة العالمية:', gHello:'أهلاً بك. اسمك في اللوحة العالمية: {n}', gBase:'طالب',
@@ -1341,6 +1388,14 @@ const T = {
     cRepSent:'Signalement envoyé à l’auteur. Merci.', annT:'Annonce', annMore:'Détails',
     anaT:'Statistiques d’usage', anaQ:'Nous aidez-vous à améliorer l’application avec des statistiques d’usage anonymes ? Elles n’incluent ni votre pseudonyme ni le texte de vos réponses, et vous pouvez les désactiver à tout moment dans les réglages.',
     anaYes:'D’accord', anaNo:'Non merci', privacy:'Politique de confidentialité', copy:'Copier', duelLink:'Ouvrir le défi dans l’application :',
+    dRoomT:'Salle du défi', dRoomN:'{n} dans la salle', dRoomYou:'vous', dRoomYouHost:'vous · créateur', dRoomHostW:'créateur · attend', dRoomWait:'attend',
+    dRoomPlay:'joue {i}/{n}', dRoomCd:'ça commence',
+    dRoomHost:'Partagez le code et restez ici : quand votre ami le saisit et appuie sur « Lancer le défi », vous passez aux questions ensemble. Plusieurs amis peuvent le saisir.',
+    dRoomAlone:'Personne dans la salle pour l’instant : « Lancer le défi » le lance pour vous seul, et le classement du code vous réunit. Ou attendez ici le créateur.',
+    dRoomGo:'Celui qui appuie sur « Lancer le défi » emmène toute la salle aux questions, ensemble.',
+    dRoomLate:'Le défi a commencé : appuyez sur « Lancer le défi » pour les rejoindre, mêmes questions.',
+    dRoomOff:'Salle en direct indisponible pour l’instant : chacun joue de son côté, et le classement du code vous réunit.', dRoomConn:'Connexion à la salle…',
+    dCdT:'Le défi commence ensemble', dCdS:'Préparez-vous : les mêmes questions pour tous.',
     gOr:'ou', gBtn:'Continuer avec Google', gLink:'Associer un compte Google', gLinkSub:'Google devient votre moyen de connexion et de récupération sur tout appareil, sans code.',
     gLinked:'Associé à Google', gOut:'Se déconnecter', gOutQ:'Vous serez déconnecté de cet appareil ; votre progression reste dans votre compte. Continuer ?', gDone:'Compte associé à Google',
     gBusy:'Connexion avec Google…', gErr:'Échec de la connexion Google', gPick:'Choisissez votre pseudonyme', gNew:'Bienvenue. Choisissez un pseudonyme visible au classement mondial :', gHello:'Bienvenue. Votre nom au classement mondial : {n}', gBase:'Étudiant',
@@ -1489,6 +1544,14 @@ const T = {
     cRepSent:'Report sent to the author. Thank you.', annT:'Notice', annMore:'Details',
     anaT:'Usage statistics', anaQ:'Will you help improve the app with anonymous usage statistics? They never include your alias or the text of your answers, and you can turn them off any time in settings.',
     anaYes:'Agree', anaNo:'No thanks', privacy:'Privacy policy', copy:'Copy', duelLink:'Open the challenge in the app:',
+    dRoomT:'Challenge room', dRoomN:'{n} in the room', dRoomYou:'you', dRoomYouHost:'you · host', dRoomHostW:'host · waiting', dRoomWait:'waiting',
+    dRoomPlay:'playing {i}/{n}', dRoomCd:'starting',
+    dRoomHost:'Share the code and stay here: when your friend enters it and taps “Start challenge”, you both go to the questions together. Several friends can join.',
+    dRoomAlone:'Nobody is in the room right now: “Start challenge” starts it for you alone, and this code’s ranking brings you together. Or wait here for the host.',
+    dRoomGo:'Whoever taps “Start challenge” takes everyone in the room to the questions, together.',
+    dRoomLate:'The challenge has started: tap “Start challenge” to join them on the same questions.',
+    dRoomOff:'The live room is unavailable right now: each of you plays alone, and this code’s ranking brings you together.', dRoomConn:'Connecting to the room…',
+    dCdT:'Starting together', dCdS:'Get ready: the same questions for everyone.',
     gOr:'or', gBtn:'Continue with Google', gLink:'Link a Google account', gLinkSub:'Google becomes your way to sign in and recover your account on any device, no code needed.',
     gLinked:'Linked to Google', gOut:'Sign out', gOutQ:'You will be signed out on this device; your progress stays in your account. Continue?', gDone:'Account linked to Google',
     gBusy:'Signing in with Google…', gErr:'Google sign-in failed', gPick:'Choose your alias', gNew:'Welcome. Pick an alias to show on the global board:', gHello:'Welcome. Your name on the global board: {n}', gBase:'Student',
@@ -1575,6 +1638,28 @@ Object.assign(T.ar, {
   tkGotT:'حصلت على {n} توكن', tkClaimFail:'تعذّر تسجيل المكافأة الآن، وستُضاف تلقائياً حين يعود الاتصال.', tkOrder:'تحدّث المسار؛ تابع من المحطة التالية.',
   tkLoadFail:'تعذّر تحميل رصيدك. تحقق من الاتصال ثم أعد المحاولة.',
   tkHist:'آخر الحركات', tkH_gift:'هدية الدخول', tkH_gift2:'مضاعفة الهدية', tkH_ad:'المحطة {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'تسوية',
+  // «ادعُ صديقاً» (v8.16)
+  tkH_refJ:'هدية الانضمام بدعوة', tkH_refI:'صديق انضم بدعوتك',
+  rfT:'ادعُ صديقاً', rfTile:'ادعُ صديقاً', rfSub:'حين ينضم صديقك برمز دعوتك نهديكما {n} توكن لكلٍّ منكما.', rfCode:'رمز دعوتك',
+  rfShare:'شارك رابط الدعوة', rfCopy:'انسخ الرمز',
+  rfMsg:'جرّب «قانون تاهيرو» لأسئلة القانون المغربي. ادخل برمز دعوتي {c} فنحصل كلانا على {n} توكن لـ TAHIRO AI:',
+  rfStats:'أصدقاء انضموا بدعوتك: {k} · كسبت منهم {t} توكن', rfNone:'لم ينضم أحد برمزك بعد. شارك الرابط مع زملائك.',
+  rfCapNote:'مكافأتك عن {c} صديقاً على الأكثر في كل 30 يوماً، وصديقك ينال هديته دائماً.',
+  rfCapHit:'بلغت حدّ مكافآت الدعوة في هذه الثلاثين يوماً: يبقى أصدقاؤك ينالون هديتهم.',
+  rfHave:'لديك رمز دعوة من صديق؟', rfPh:'رمز الدعوة', rfUse:'استخدم الرمز', rfHowH:'كيف تعمل الدعوة؟',
+  rfHowS:'يدخل صديقك رمزك (أو يفتح رابطك) في أسبوعه الأول في التطبيق، بعد دخوله باسمه المستعار، فيُضاف {n} توكن إلى محفظته و{n} إلى محفظتك. لكل حساب رمز دعوة واحد يستعمله مرة واحدة، ولا يُستعمل رمزك في حسابك، ولا يتبادل حسابان الدعوة. ومكافأتك عن {c} صديقاً على الأكثر في كل 30 يوماً.',
+  rfJoinT:'هدية الدعوة', rfJoinS:'انضممت بدعوة صديق، فأضفنا {n} توكن إلى محفظتك، و{n} إلى محفظة صديقك.',
+  rfJoinS1:'انضممت بدعوة صديق، فأضفنا {n} توكن إلى محفظتك. (بلغ صديقك حدّ مكافآت الدعوة في هذه الثلاثين يوماً.)',
+  rfInvT:'انضم صديق بدعوتك', rfInvT2:'انضم صديقان بدعوتك', rfInvTn:'انضم {k} أصدقاء بدعوتك', rfInvTm:'انضم {k} صديقاً بدعوتك',
+  rfInvS:'أضفنا {t} توكن إلى محفظتك. شكراً لأنك شاركت «قانون تاهيرو».', rfOk:'حسناً',
+  rfErr_unknown:'رمز الدعوة غير موجود: تأكد منه.', rfErr_bad:'رمز دعوة غير صالح: ستة أحرف وأرقام.',
+  rfErr_self:'هذا رمز دعوتك أنت: شاركه مع أصدقائك.', rfErr_used:'استعملت رمز دعوة من قبل: لكل حساب رمز دعوة واحد.',
+  rfErr_old:'رمز الدعوة للحسابات الجديدة في أسبوعها الأول.', rfErr_mutual:'صاحب هذا الرمز انضم بدعوتك، فلا تتبادلان الدعوة.',
+  rfErr_alias:'ادخل باسمك المستعار أولاً، ثم أدخل رمز الدعوة.', rfErr_limit:'محاولات كثيرة: حاول بعد ساعة.',
+  rfErr_net:'تعذّر الاتصال: حاول مرة أخرى.', rfErr_off:'الدعوة غير متاحة الآن.',
+  rfPend:'دعاك صديق برمز {c}: ادخل باسمك المستعار فتحصلا على {n} توكن لكلٍّ منكما (للحسابات الجديدة).',
+  rfLogin:'لديك رمز دعوة من صديق؟', rfLoginOk:'يُحتسب رمز الدعوة {c} بعد دخولك.',
+  rfWallet:'ادعُ صديقاً: {n} توكن لك و{n} لصديقك', rfEmpty:'ادعُ صديقاً (+{n} توكن)',
   tkHow:'كيف يُحسب الاستهلاك؟',
   tkHowS:'يُخصم من رصيدك عند كل طلب إلى TAHIRO AI بقدر طول السؤال والجواب: السؤال القصير بضع توكنات، والتحليل الطويل أكثر. والجواب المحفوظ مسبقاً والطلب الذي يتعذّر لا يُخصم منهما شيء، والأجوبة الموجزة أوفر من المفصّلة.',
   tkGiftT:'هدية الترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها. وتصلك هدية جديدة في كل يوم تسجّل فيه الدخول.',
@@ -1606,6 +1691,27 @@ Object.assign(T.fr, {
   tkGotT:'Vous avez gagné {n} jetons', tkClaimFail:'Récompense non enregistrée pour l’instant ; elle sera ajoutée automatiquement au retour de la connexion.', tkOrder:'Parcours actualisé : continuez à l’étape suivante.',
   tkLoadFail:'Impossible de charger votre solde. Vérifiez la connexion puis réessayez.',
   tkHist:'Derniers mouvements', tkH_gift:'Cadeau de connexion', tkH_gift2:'Cadeau doublé', tkH_ad:'Étape {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Ajustement',
+  tkH_refJ:'Cadeau d’invitation (arrivée)', tkH_refI:'Ami invité',
+  rfT:'Inviter un ami', rfTile:'Inviter un ami', rfSub:'Quand votre ami vous rejoint avec votre code d’invitation, vous recevez chacun {n} jetons.', rfCode:'Votre code d’invitation',
+  rfShare:'Partager le lien d’invitation', rfCopy:'Copier le code',
+  rfMsg:'Essayez « Qanoun Tahiro » pour réviser le droit marocain. Entrez mon code d’invitation {c} et nous recevons chacun {n} jetons pour TAHIRO AI :',
+  rfStats:'Amis venus grâce à vous : {k} · {t} jetons gagnés', rfNone:'Personne n’a encore utilisé votre code. Partagez le lien avec vos camarades.',
+  rfCapNote:'Votre récompense vaut pour {c} amis au plus par période de 30 jours ; votre ami reçoit toujours la sienne.',
+  rfCapHit:'Vous avez atteint la limite de récompenses sur 30 jours : vos amis reçoivent toujours la leur.',
+  rfHave:'Vous avez un code d’invitation d’un ami ?', rfPh:'Code d’invitation', rfUse:'Utiliser le code', rfHowH:'Comment fonctionne l’invitation ?',
+  rfHowS:'Votre ami saisit votre code (ou ouvre votre lien) pendant sa première semaine dans l’application, après s’être connecté avec son pseudonyme : {n} jetons sont ajoutés à son portefeuille et {n} au vôtre. Chaque compte utilise un seul code d’invitation, une seule fois ; votre propre code ne vaut pas pour vous, et deux comptes ne peuvent pas s’inviter mutuellement. Votre récompense vaut pour {c} amis au plus par période de 30 jours.',
+  rfJoinT:'Cadeau d’invitation', rfJoinS:'Vous nous avez rejoints grâce à un ami : {n} jetons ajoutés à votre portefeuille, et {n} au sien.',
+  rfJoinS1:'Vous nous avez rejoints grâce à un ami : {n} jetons ajoutés à votre portefeuille. (Votre ami a atteint sa limite de récompenses sur 30 jours.)',
+  rfInvT:'Un ami vous a rejoint', rfInvT2:'Deux amis vous ont rejoint', rfInvTn:'{k} amis vous ont rejoint', rfInvTm:'{k} amis vous ont rejoint',
+  rfInvS:'{t} jetons ajoutés à votre portefeuille. Merci d’avoir partagé « Qanoun Tahiro ».', rfOk:'D’accord',
+  rfErr_unknown:'Code d’invitation introuvable : vérifiez-le.', rfErr_bad:'Code d’invitation invalide : six lettres et chiffres.',
+  rfErr_self:'C’est votre propre code : partagez-le avec vos amis.', rfErr_used:'Vous avez déjà utilisé un code d’invitation : un seul par compte.',
+  rfErr_old:'Le code d’invitation est réservé aux nouveaux comptes, pendant leur première semaine.', rfErr_mutual:'Le titulaire de ce code vous a rejoint grâce à vous : pas d’invitation mutuelle.',
+  rfErr_alias:'Connectez-vous d’abord avec votre pseudonyme, puis saisissez le code.', rfErr_limit:'Trop de tentatives : réessayez dans une heure.',
+  rfErr_net:'Connexion impossible : réessayez.', rfErr_off:'L’invitation n’est pas disponible pour l’instant.',
+  rfPend:'Un ami vous invite avec le code {c} : connectez-vous avec votre pseudonyme et vous recevez chacun {n} jetons (nouveaux comptes).',
+  rfLogin:'Vous avez un code d’invitation d’un ami ?', rfLoginOk:'Le code {c} sera pris en compte après votre connexion.',
+  rfWallet:'Invitez un ami : {n} jetons pour vous et {n} pour lui', rfEmpty:'Inviter un ami (+{n} jetons)',
   tkHow:'Comment la consommation est-elle calculée ?',
   tkHowS:'Chaque demande à TAHIRO AI est déduite de votre solde selon la longueur de la question et de la réponse : une question courte coûte quelques jetons, une longue analyse davantage. Une réponse déjà enregistrée ou une demande qui échoue ne coûte rien, et les réponses concises sont plus économiques que les détaillées.',
   tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils. Un nouveau cadeau vous attend chaque jour où vous vous connectez.',
@@ -1637,6 +1743,27 @@ Object.assign(T.en, {
   tkGotT:'You got {n} tokens', tkClaimFail:'Couldn’t record the reward right now; it will be added automatically when you’re back online.', tkOrder:'The path was updated; continue from the next stop.',
   tkLoadFail:'Couldn’t load your balance. Check your connection and try again.',
   tkHist:'Recent activity', tkH_gift:'Sign-in gift', tkH_gift2:'Gift doubled', tkH_ad:'Stop {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Adjustment',
+  tkH_refJ:'Invite gift (joined)', tkH_refI:'Friend invited',
+  rfT:'Invite a friend', rfTile:'Invite a friend', rfSub:'When your friend joins with your invite code, you each get {n} tokens.', rfCode:'Your invite code',
+  rfShare:'Share invite link', rfCopy:'Copy code',
+  rfMsg:'Try “Qanoun Tahiro” to study Moroccan law. Join with my invite code {c} and we both get {n} tokens for TAHIRO AI:',
+  rfStats:'Friends who joined with your code: {k} · {t} tokens earned', rfNone:'Nobody has used your code yet. Share the link with your classmates.',
+  rfCapNote:'You’re rewarded for up to {c} friends every 30 days; your friend always gets theirs.',
+  rfCapHit:'You’ve reached the 30-day invite reward limit: your friends still get theirs.',
+  rfHave:'Have an invite code from a friend?', rfPh:'Invite code', rfUse:'Use code', rfHowH:'How do invites work?',
+  rfHowS:'Your friend enters your code (or opens your link) during their first week in the app, after signing in with their alias: {n} tokens go to their wallet and {n} to yours. Each account uses one invite code, once; your own code doesn’t work for you, and two accounts can’t invite each other. You’re rewarded for up to {c} friends every 30 days.',
+  rfJoinT:'Invite gift', rfJoinS:'You joined with a friend’s invite: {n} tokens added to your wallet, and {n} to your friend’s.',
+  rfJoinS1:'You joined with a friend’s invite: {n} tokens added to your wallet. (Your friend has reached their 30-day invite reward limit.)',
+  rfInvT:'A friend joined with your invite', rfInvT2:'Two friends joined with your invite', rfInvTn:'{k} friends joined with your invite', rfInvTm:'{k} friends joined with your invite',
+  rfInvS:'{t} tokens added to your wallet. Thanks for sharing “Qanoun Tahiro”.', rfOk:'OK',
+  rfErr_unknown:'Invite code not found: check it.', rfErr_bad:'Invalid invite code: six letters and digits.',
+  rfErr_self:'That’s your own code: share it with your friends.', rfErr_used:'You’ve already used an invite code: one per account.',
+  rfErr_old:'Invite codes are for new accounts, during their first week.', rfErr_mutual:'This code’s owner joined with your invite: no mutual invites.',
+  rfErr_alias:'Sign in with your alias first, then enter the code.', rfErr_limit:'Too many attempts: try again in an hour.',
+  rfErr_net:'Couldn’t connect: try again.', rfErr_off:'Invites aren’t available right now.',
+  rfPend:'A friend invited you with code {c}: sign in with your alias and you each get {n} tokens (new accounts).',
+  rfLogin:'Have an invite code from a friend?', rfLoginOk:'Code {c} will be applied after you sign in.',
+  rfWallet:'Invite a friend: {n} tokens for you and {n} for them', rfEmpty:'Invite a friend (+{n} tokens)',
   tkHow:'How is usage counted?',
   tkHowS:'Each TAHIRO AI request is deducted from your balance according to the length of the question and the answer: a short question costs a few tokens, a long analysis more. A previously saved answer or a failed request costs nothing, and concise answers are cheaper than detailed ones.',
   tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools. A new gift awaits you every day you sign in.',
@@ -1955,6 +2082,7 @@ function paintLogin(){
   const v=$('#alias').value.trim();
   $('#lseal').innerHTML=seal(v?hash(v):7, 108, v?hue(hash(v)%360):'var(--brass)');
   paintLegal($('#lLegal'));
+  paintLoginRef();
 }
 $('#alias').addEventListener('input',e=>{
   $('#enter').disabled = e.target.value.trim().length<2;
@@ -2049,13 +2177,15 @@ function paintTools(){
     {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm}
   ];
   if(CLOUD && CLOUD.supabase) tiles.splice(1, 0, {k:'ai', ic:ICO.ai, b:t('aiTile'), tc:'var(--fes)'});
+  // «ادعُ صديقاً» (v8.16): بعد «تحدَّ صديقاً»، حيث المحفظة، ما لم يقل الخادم إنها معطلة
+  if(CLOUD && CLOUD.supabase && !TOK.off && !REF.off) tiles.splice(tiles.findIndex(x=>x.k==='duel')+1, 0, {k:'ref', ic:ICO.invite, b:t('rfTile'), tc:'var(--brass)'});
   // «ملاحظاتي» (v8.8): تظهر حين توجد ملاحظة واحدة على الأقل، من أجوبة TAHIRO AI أو على المواد
   const nn=(Array.isArray(p.aiNotes) ? p.aiNotes.length : 0) + Object.keys(p.notes||{}).length;
   if(nn) tiles.push({k:'notes', ic:rico('quill', ICO.pen), b:t('anT'), n:nn});
   $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}>${x.ic}<span>${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
     due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), juris:()=>openJuris(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
-    notes:()=>openNotes() })[el.dataset.k]());
+    notes:()=>openNotes(), ref:()=>openInvite({ from:'tile' }) })[el.dataset.k]());
 }
 
 // حجم اسم الفرع على الغلاف بطوله ولغته، ثم يُصغَّر إن لم يتسع (fitBooks) حين تُرسم الصفحة وحين تصل الخطوط
@@ -2601,26 +2731,90 @@ function playCode(str){
   roomJoin(c.code);
   track('duel_start', { scope:c.scope, n:c.n });
 }
-function openDuel(){
-  const st={ scope:'X', code:null };
-  const w=sheet(`<h2>${t('duelT')}</h2><div id="dv"></div>`);
-  const paint=()=>{
-    w.querySelector('#dv').innerHTML=`
-      <h3 style="margin-top:0">${t('duelNew')}</h3>
-      <div class="chips"><button class="chip" data-s="X" aria-pressed="${st.scope==='X'}">${t('mixed')}</button>${BANK.branches.map((b,i)=>{ const k=i.toString(36).toUpperCase();
-        return `<button class="chip" data-s="${k}" aria-pressed="${st.scope===k}">${esc(bName(b))}</button>`; }).join('')}</div>
-      ${st.code ? `<div class="code">${st.code}</div><div class="duo"><button class="btn" id="dgo">${t('duelPlay')}</button><button class="btn2" id="dsh">${t('duelShare')}</button></div>`
-                : `<button class="btn" id="dmk" style="margin-top:14px;max-width:none">${t('duelCreate')}</button>`}
+// رمز تحدٍّ في نص ملصوق: الرمز وحده، أو رسالة الدعوة كلها، أو رابطها
+function duelInText(v){
+  const u=String(v||'').toUpperCase(), m=u.match(/QT-[0-9A-Z]{1,7}-[0-9A-CX][0-9A-Z]-[0-9A-Z]{2}(?![0-9A-Z])/);
+  const c=parseCode(m ? m[0] : u); return c ? c.code : '';
+}
+// «تحدَّ صديقاً» (v8.16): من أنشأ الرمز ومن أدخله ينتظرون في غرفته، ومن يضغط «ابدأ التحدي» ينقلهم إلى الأسئلة معاً
+function openDuel(o={}){
+  document.querySelectorAll('.sheet.duelsh').forEach(x=>x.remove());
+  const st={ scope:'X', code:null, join:'' };          // code: رمز أنشأه في هذه النافذة، وjoin: رمز أدخله
+  const w=sheet(`<h2>${t('duelT')}</h2><div id="dv"><div data-host></div>
       <h3>${t('duelEnter')}</h3>
       <div class="field" style="max-width:none"><input id="dcode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QT-XXXXXX-XA-XX"></div>
-      <button class="btn2" id="dplay" style="width:100%;margin-top:9px">${t('duelPlay')}</button>`;
-    w.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>{ st.scope=el.dataset.s; st.code=null; paint(); });
-    if(w.querySelector('#dmk')) w.querySelector('#dmk').onclick=()=>{ st.code=makeCode(st.scope,10); paint(); };
-    if(w.querySelector('#dgo')) w.querySelector('#dgo').onclick=()=>{ w.remove(); playCode(st.code); };
-    if(w.querySelector('#dsh')) w.querySelector('#dsh').onclick=()=>{ track('share', { content_type:'duel_invite' }); shareText(t('duelInvite').replace('{c}',st.code)+duelLinkLine(st.code)); };
-    w.querySelector('#dplay').onclick=()=>{ const v=w.querySelector('#dcode').value; if(parseCode(v)){ w.remove(); playCode(v); } else toast(t('duelBad')); };
+      <div class="droom hidden" data-room="join" aria-live="polite"></div>
+      <button class="btn2" id="dplay" style="width:100%;margin-top:9px">${t('duelPlay')}</button></div>
+    <div class="dcd hidden" data-cd aria-live="assertive"></div>`);
+  w.classList.add('duelsh');
+  const dv=w.querySelector('#dv'), host=w.querySelector('[data-host]'), inp=w.querySelector('#dcode'), cdv=w.querySelector('[data-cd]');
+  const active=()=>st.code || st.join;
+  const paintHost=()=>{
+    host.innerHTML=`<h3 style="margin-top:0">${t('duelNew')}</h3>
+      <div class="chips"><button class="chip" data-s="X" aria-pressed="${st.scope==='X'}">${t('mixed')}</button>${BANK.branches.map((b,i)=>{ const k=i.toString(36).toUpperCase();
+        return `<button class="chip" data-s="${k}" aria-pressed="${st.scope===k}">${esc(bName(b))}</button>`; }).join('')}</div>
+      ${st.code ? `<div class="code">${st.code}</div><div class="duo"><button class="btn" id="dgo">${t('duelPlay')}</button><button class="btn2" id="dsh">${t('duelShare')}</button></div>
+        <div class="droom" data-room="host" aria-live="polite"></div>`
+                : `<button class="btn" id="dmk" style="margin-top:14px;max-width:none">${t('duelCreate')}</button>`}`;
+    host.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>{
+      st.scope=el.dataset.s;
+      if(st.code){ if(LIVE.room && LIVE.room.code===st.code) roomLeave(); st.code=null; }
+      paintHost(); paintRoom(); });
+    const mk=host.querySelector('#dmk');
+    if(mk) mk.onclick=()=>{ st.code=makeCode(st.scope,10); st.join=''; inp.value=''; roomEnter(st.code, true, w); paintHost(); paintRoom(); track('duel_create', { scope:st.scope }); };
+    const go=host.querySelector('#dgo'); if(go) go.onclick=()=>duelGo(st.code);
+    const sh=host.querySelector('#dsh');
+    if(sh) sh.onclick=()=>{ track('share', { content_type:'duel_invite' }); shareText(t('duelInvite').replace('{c}',st.code)+duelLinkLine(st.code)); };
   };
-  paint();
+  // العدّ التنازلي: الرقم ومن ينتقلون معاً
+  const paintCount=R=>{
+    const n=Math.max(0, Math.ceil((R.end-Date.now())/1000));
+    const h=`<p class="dcdt">${esc(t('dCdT'))}</p><b class="dcn">${n || '…'}</b>
+      <div class="drl">${roomList(R, ['wait','cd'])}</div><p class="meta">${esc(t('dCdS'))}</p>`;
+    if(cdv.dataset.h!==h){ cdv.dataset.h=h; cdv.innerHTML=h; }
+  };
+  const paintRoom=()=>{
+    if(!w.isConnected) return;
+    const R=LIVE.room, code=active(), cd=!!(R && code && R.code===code && R.st==='cd');
+    dv.classList.toggle('hidden', cd); cdv.classList.toggle('hidden', !cd);
+    if(cd) return paintCount(R);
+    w.querySelectorAll('[data-room]').forEach(el=>{
+      const on=el.dataset.room==='host' ? !!st.code : !!(st.join && !st.code);
+      el.classList.toggle('hidden', !on);
+      const h=on ? roomHTML(code) : '';
+      if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; }
+    });
+    const wt=!!(R && R.goT);
+    w.querySelectorAll('#dgo,#dplay').forEach(b=>{ b.disabled=wt; b.setAttribute('aria-busy', String(wt)); });
+  };
+  inp.addEventListener('input', ()=>{
+    const c=duelInText(inp.value);
+    // رسالة الدعوة الملصوقة كلها أو رابطها: يبقى في الخانة الرمز وحده
+    if(c && inp.value.trim().toUpperCase()!==c) inp.value=c;
+    if(c && c===st.code) return paintRoom();          // رمزه الذي أنشأه: هو في غرفته منشئاً
+    if(c){
+      if(st.join!==c){ st.join=c; if(st.code){ if(LIVE.room && LIVE.room.code===st.code) roomLeave(); st.code=null; paintHost(); } roomEnter(c, false, w); }
+    } else if(st.join){ if(LIVE.room && LIVE.room.code===st.join && LIVE.room.st!=='play') roomLeave(); st.join=''; }
+    paintRoom();
+  });
+  w.querySelector('#dplay').onclick=()=>{ const c=duelInText(inp.value); if(c) duelGo(c); else toast(t('duelBad')); };
+  paintHost();
+  const first=o.code && duelInText(o.code);
+  if(first){ st.join=first; inp.value=first; roomEnter(first, false, w); }
+  LIVE.roomUI=paintRoom;
+  paintRoom();
+  // رابط تحدٍّ: الرمز وغرفته و«ابدأ التحدي» في متناول العين، تحت إنشاء التحدي
+  if(first) setTimeout(()=>{ try{ w.querySelector('#dplay').scrollIntoView({ block:'end' }); }catch(e){} }, 120);
+  const tick=setInterval(paintRoom, 250);
+  const mo=new MutationObserver(()=>{
+    if(w.isConnected) return;
+    mo.disconnect(); clearInterval(tick);
+    if(LIVE.roomUI===paintRoom) LIVE.roomUI=null;
+    // أُغلقت النافذة دون بدء: يخرج من الغرفة (والبدء يُبقيه فيها لاعباً)
+    if(w.dataset.go!=='1' && LIVE.room && LIVE.room.owner===w && LIVE.room.st!=='play') roomLeave();
+  });
+  mo.observe($('#sheets'), { childList:true });
+  track('duel_open', { from:o.from||'' });
 }
 
 /* ---------- المشاركة والاستماع ---------- */
@@ -2902,12 +3096,13 @@ function openMore(){
   ];
   if(CLOUD) items.unshift(['cloud',ICO.cloud,t('cloudT')]);
   if(tokKnown()) items.splice(CLOUD ? 1 : 0, 0, ['tok',ICO.coin,t(tokAds() ? 'tkOffers' : 'tkWallet')]);
+  if(tokKnown() && !REF.off) items.splice(CLOUD ? 2 : 1, 0, ['ref',ICO.invite,t('rfT')]);
   if(ADS.on) items.splice(items.length-1, 0, ['ads',ICO.ad,t('adsT')]);
   const w=sheet(`<h2>${t('more')}</h2>${items.map(([k,ic,l,dot])=>
     `<button class="li" data-k="${k}">${ic}<span class="nm">${esc(l)}</span>${k==='tok' ? `<span class="tokpill"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${fmtN(TOK.w.bal)}</b></span>` : ''}${dot?`<span class="newtag">${t('updNew')}</span>`:''}</button>`).join('')}`);
   w.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{ w.remove(); ({ upd:openUpdates, lib:openLibrary, custom:openBuilder, cloud:openCloud,
     duel:openDuel, analytics:openAnalytics, links:openLinks, settings:openSettings, backup:openBackup, reports:openReports, help:onboarding, ads:openAds,
-    notes:openNotes, tok:()=>openPath({ from:'more' }) })[el.dataset.k](); });
+    notes:openNotes, tok:()=>openPath({ from:'more' }), ref:()=>openInvite({ from:'more' }) })[el.dataset.k](); });
 }
 $('#openMore').onclick=openMore;
 $('#openLang').onclick=()=>{
@@ -3092,7 +3287,7 @@ const SDK = {
 };
 const LOBBY = 'qt-lobby';
 const CS = { sb:{st:'off'}, pn:{st:'off'}, ab:{st:'off'}, fb:{st:'off'}, auth:false, mine:false, taken:false, at:0, started:false, paused:false, onchange:null };
-const LIVE = { online:0, daily:null, ann:null, room:null, rivals:{} };
+const LIVE = { online:0, daily:null, ann:null, room:null, rivals:{}, roomUI:null };
 let SB=null, PN=null, AB=null, FA=null, PN_ID='', pushT=0, pushLast=0, pushing=false, hideT=0;
 
 const siteUrl = p => CLOUD && CLOUD.site ? CLOUD.site.replace(/\/+$/,'')+'/'+(p||'') : '';
@@ -3107,8 +3302,8 @@ function duelFromUrl(url){
   let c=m[1]; try{ c=decodeURIComponent(c); }catch(e){}
   const p=parseCode(c); return p ? p.code : null;
 }
-// تحدٍّ وصل برابط والتطبيق يعمل: داخل الردهة يبدأ فوراً؛ وعند شاشة الدخول بالاسم المحفوظ يدخل به ثم يبدأ (كروابط الويب)،
-// وإلا انتظر الرمز في الرابط حتى يدخل المستخدم (deepLink في start)
+// تحدٍّ وصل برابط والتطبيق يعمل: داخل الردهة تُفتح غرفته فوراً (v8.16: بالرمز مُدخلاً، ويضغط «ابدأ التحدي» فينتقل معه
+// من ينتظر فيها)؛ وعند شاشة الدخول بالاسم المحفوظ يدخل به ثم تُفتح، وإلا انتظر الرمز في الرابط حتى يدخل (deepLink في start)
 function openDuelLink(code){
   try{ history.replaceState(null, '', location.pathname+location.search+'#duel='+code); }catch(e){ try{ location.hash='duel='+code; }catch(e2){} }
   track('duel_link', {});
@@ -3329,14 +3524,19 @@ async function pnInit(){
   PN.addListener({
     status:e=>{
       const c=(e && e.category) || '';
-      if(/^PN(Connected|Reconnected|SubscriptionChanged)Category$/.test(c)) cs('pn','ok');
-      else if(/Denied|BadRequest|Error|Timeout|NetworkDown|NetworkIssues/.test(c)) cs('pn','err', c.replace(/^PN|Category$/g,''));
+      if(/^PN(Connected|Reconnected|SubscriptionChanged)Category$/.test(c)){
+        cs('pn','ok');
+        // عاد الاتصال وهو في غرفة تحدٍّ، أو دخلها قبل أن يتصل: يعلن حاله فيراه من فيها (ويرى هو من دخلها قبله أو في غيابه)
+        if(LIVE.room && (/Reconnected/.test(c) || !LIVE.room.hiAt)) setTimeout(roomHello, 400);
+        roomPaint();
+      }
+      else if(/Denied|BadRequest|Error|Timeout|NetworkDown|NetworkIssues/.test(c)){ cs('pn','err', c.replace(/^PN|Category$/g,'')); roomPaint(); }
     },
     presence:e=>{
       if(!e) return;
       if(e.channel===LOBBY){ if(typeof e.occupancy==='number') setOnline(e.occupancy); return; }
       if(LIVE.room && e.channel===LIVE.room.ch && (e.action==='leave' || e.action==='timeout')){
-        const r=LIVE.rivals[e.uuid]; if(r && !r.done){ r.gone=true; paintRivals(); }
+        const r=LIVE.rivals[e.uuid]; if(r && !r.done){ r.gone=true; paintRivals(); roomPaint(); }
       }
     },
     message:onRoomMsg
@@ -3352,43 +3552,155 @@ function paintOnline(){
   if(LIVE.online>=2) el.insertAdjacentHTML('beforeend',
     `<span class="onl" title="${esc(t('cOnline'))}" aria-label="${LIVE.online} ${esc(t('cOnline'))}"><i></i>${LIVE.online}</span>`);
 }
-function roomJoin(code){
+/* ---------- غرفة التحدي (v8.16): من في الغرفة ينتقلون إلى التحدي معاً ---------- */
+// من أنشأ الرمز ومن أدخله (أو فتح رابطه) ينتظرون في غرفة الرمز ويرى كلٌّ منهم الآخرين، اثنين أو أكثر. ومن يضغط
+// «ابدأ التحدي» ينقل كل من ينتظر في الغرفة إلى الأسئلة نفسها بعدٍّ تنازلي واحد؛ ومن يدخل الرمز والعدّ جارٍ ينضم إلى العدّ
+// نفسه، ومن يدخله بعد البدء يرى من يلعب ويلحق بهم. ومن كان وحده في الغرفة يبدأ فوراً كما كان (ويجمعهم ترتيب الرمز).
+// الرسائل (PubNub، لا تُحفظ):  hi وصلتُ (w:1 أنتظر، وإلا ألعب) فيردّ كل من في الغرفة بحاله · w أنتظر (ومعها k وleft
+// إن كان العدّ جارياً) · go ابدؤوا (k معرّف البدء، d ثوانيه) · p وst تقدمي في الأسئلة · f أنهيت (ومعها الحصيلة).
+// ونسخ التطبيق قبل v8.16 لا تعرف الانتظار: تدخل الغرفة حين تلعب وحده، فيراها المنتظرون «تلعب الآن» ويلحقون بها.
+const DUEL_CD = 3;                                   // ثواني العدّ التنازلي قبل البدء معاً
+const roomCh = code => 'qt-duel-'+String(code).replace(/[^A-Z0-9-]/gi,'');
+const pnLive = () => !!(PN && CS.pn && CS.pn.st==='ok');
+const roomPaint = () => { try{ if(LIVE.roomUI) LIVE.roomUI(); }catch(e){} };
+// حال عضو في الغرفة: عدّ انتهى = يلعب
+const stOf = r => r.st==='cd' && Date.now()>=(r.end||0) ? 'play' : r.st;
+const roomOthers = () => Object.values(LIVE.rivals).filter(r=>!r.gone || r.done);
+function roomNew(code, st, host, owner){
   roomLeave();
-  LIVE.rivals={}; LIVE.room={ code, ch:'qt-duel-'+String(code).replace(/[^A-Z0-9-]/gi,'') };
+  LIVE.rivals={};
+  LIVE.room={ code, ch:roomCh(code), n:(parseCode(code)||{}).n||10, host:!!host, st, at:Date.now(), k:'', end:0, cdT:0, goT:0, hiAt:0, owner:owner||null };
   if(!PN) return;
   pnSubscribe();
-  setTimeout(()=>roomSend('hi'), 700);
+  setTimeout(roomHello, st==='play' ? 700 : 600);
+}
+// الانتظار في الغرفة (نافذة «تحدَّ صديقاً» owner: أنشأ الرمز أو أدخله)؛ وإغلاق النافذة يُخرجه من غرفتها وحدها
+function roomEnter(code, host, owner){
+  const c=parseCode(code); if(!c) return;
+  if(LIVE.room && LIVE.room.code===c.code && LIVE.room.st!=='play'){ if(host) LIVE.room.host=true; LIVE.room.owner=owner||LIVE.room.owner; roomPaint(); return; }
+  roomNew(c.code, 'wait', host, owner);
+  roomPaint();
+}
+// اللعب (playCode): في الغرفة نفسها إن كان ينتظر فيها، وإلا يدخلها لاعباً
+function roomJoin(code){
+  const R=LIVE.room;
+  if(R && R.code===code){ clearTimeout(R.cdT); clearTimeout(R.goT); R.cdT=R.goT=0; R.st='play'; R.hiAt=0; if(PN) setTimeout(roomHello, 300); return; }
+  roomNew(code, 'play', false, null);
 }
 function roomLeave(){
   if(!LIVE.room) return;
-  const ch=LIVE.room.ch; LIVE.room=null; LIVE.rivals={};
-  try{ PN && PN.unsubscribe({ channels:[ch] }); }catch(e){}
+  const R=LIVE.room; clearTimeout(R.cdT); clearTimeout(R.goT); LIVE.room=null; LIVE.rivals={};
+  try{ PN && PN.unsubscribe({ channels:[R.ch] }); }catch(e){}
 }
-// لا يُبث في الغرفة إلا الاسم المستعار والتقدم والحصيلة عند الانتهاء، لا الأجوبة
+function roomHello(){
+  const R=LIVE.room; if(!R || Date.now()-R.hiAt<1200) return;
+  R.hiAt=Date.now();
+  roomSend('hi', R.st!=='play' ? { w:1 } : null);
+}
+// لا يُبث في الغرفة إلا الاسم المستعار والحال والتقدم والحصيلة عند الانتهاء، لا الأجوبة
 function roomSend(kind, extra){
-  if(!PN || !LIVE.room || !S.sess || S.sess.code!==LIVE.room.code) return;
+  const R=LIVE.room; if(!PN || !R || !S.user) return;
   const s=S.sess;
-  const m=Object.assign({ t:kind, a:S.user.alias, s:S.user.seed, i:s.answers.filter(a=>!a.skip).length, n:s.queue.length, done:!!s.over }, extra||{});
-  try{ const p=PN.publish({ channel:LIVE.room.ch, message:m, storeInHistory:false }); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  let m;
+  if(R.st==='play'){
+    if(!s || s.code!==R.code) return;
+    // ago: منذ كم بدأ (بساعته هو، فلا يعتمد على ساعة غيره)، ليلحق به تلقائياً من كان ينتظر في الغرفة وفاته «ابدؤوا»
+    m={ t:kind, a:S.user.alias, s:S.user.seed, i:s.answers.filter(a=>!a.skip).length, n:s.queue.length, done:!!s.over, ago:Math.max(0, Date.now()-(s.t0||Date.now())) };
+  } else {
+    m={ t:kind, a:S.user.alias, s:S.user.seed, i:0, n:R.n, done:false };
+    if(R.st==='cd' && kind!=='go'){ m.k=R.k; m.left=Math.max(0, R.end-Date.now()); }
+  }
+  if(R.host) m.h=1;
+  Object.assign(m, extra||{});
+  try{ const p=PN.publish({ channel:R.ch, message:m, storeInHistory:false }); if(p && p.catch) p.catch(()=>{}); }catch(e){}
 }
 function onRoomMsg(e){
-  if(!e || !LIVE.room || e.channel!==LIVE.room.ch || e.publisher===PN_ID) return;
+  const R=LIVE.room;
+  if(!e || !R || e.channel!==R.ch || e.publisher===PN_ID) return;
   const m=e.message; if(!m || typeof m!=='object') return;
   const id=String(e.publisher||'').slice(0,64); if(!id) return;
-  const r=LIVE.rivals[id] || (LIVE.rivals[id]={});
+  const r=LIVE.rivals[id] || (LIVE.rivals[id]={ st:'play' });
   r.a=String(m.a||'?').slice(0,24); r.s=(+m.s>>>0) || hash(r.a);
-  r.n=Math.min(30, Math.max(1, m.n|0)); r.i=Math.min(r.n, Math.max(0, m.i|0)); r.gone=false;
-  if(m.done){ r.done=true; r.ok=Math.min(r.n, Math.max(0, m.ok|0)); }
-  if(m.t==='hi'){ const s=S.sess; roomSend(s && s.over ? 'f' : 'st', s && s.over ? s.fin : null); }   // يرى القادم حالتك فوراً
-  paintRivals();
+  r.n=Math.min(30, Math.max(1, m.n|0)); r.i=Math.min(r.n, Math.max(0, m.i|0)); r.gone=false; r.h=!!m.h;
+  const left=Math.min(DUEL_CD*1000+500, Math.max(0, +m.left||0)), d=Math.min(DUEL_CD, Math.max(0, +m.d||0))*1000;
+  const k=String(m.k||'').slice(0,24);
+  if(m.done || m.t==='f'){ r.st='done'; r.done=true; r.ok=Math.min(r.n, Math.max(0, m.ok|0)); }
+  else if(m.t==='go'){ r.st='cd'; r.end=Date.now()+d; }
+  else if(m.t==='w' || (m.t==='hi' && m.w)){ if(m.t==='w' && k && left>0){ r.st='cd'; r.end=Date.now()+left; } else r.st='wait'; }
+  else r.st='play';
+  // من ينتظر: «ابدؤوا» من أي أحد في الغرفة تنقله معهم، وعدٌّ جارٍ عند من سبقه ينضم إليه بما بقي منه؛ ومن فاتته «ابدؤوا»
+  // وهو في الغرفة (في الخلفية، أو انقطع اتصاله لحظتها) يلحق تلقائياً بعدٍّ قصير بمن بدأ بعد دخوله إياها (ربع ساعة على الأكثر)
+  if(R.st==='wait'){
+    const ago=+m.ago;
+    if(m.t==='go' && k) duelCountdown(k, d);
+    else if(m.t==='w' && k && left>300) duelCountdown(k, left);
+    else if(r.st==='play' && Number.isFinite(ago) && ago>=0 && ago<15*60e3 && Date.now()-ago>R.at) duelCountdown('late'+id.slice(-6), 2000);
+  }
+  if(m.t==='hi'){
+    if(R.st==='play'){ const s=S.sess; roomSend(s && s.over ? 'f' : 'st', s && s.over ? s.fin : null); }   // يرى القادم حالتك فوراً
+    else roomSend('w');
+  }
+  paintRivals(); roomPaint();
   if(m.t==='f') setTimeout(duelBoardRefresh, 1200);
+}
+// «ابدأ التحدي»: من ينتظر في الغرفة ينتقلون معاً بعدٍّ تنازلي واحد، ومن كان وحده (أو يلحق بمن بدأ) يبدأ فوراً؛
+// ودون اتصال مباشر يبدأ وحده كما كان
+function duelGo(code){
+  const c=parseCode(code); if(!c) return toast(t('duelBad'));
+  const R=LIVE.room;
+  if(!R || R.code!==c.code || R.st==='play' || !pnLive()) return duelBegin(c.code);
+  if(R.st==='cd' || R.goT) return;
+  // لحظة دخول الغرفة: لم يُعرف بعدُ من فيها، فيُنتظر ما بقي من الثانية الأولى
+  const since=Date.now()-R.at;
+  if(since<1200){ R.goT=setTimeout(()=>{ R.goT=0; if(LIVE.room===R) duelGo(c.code); }, 1200-since); roomPaint(); return; }
+  const k=Math.random().toString(36).slice(2,10), wait=roomOthers().some(r=>stOf(r)==='wait' || stOf(r)==='cd');
+  roomSend('go', { k, d:wait ? DUEL_CD : 0 });
+  if(!wait) return duelBegin(c.code);
+  duelCountdown(k, DUEL_CD*1000);
+}
+function duelCountdown(k, ms){
+  const R=LIVE.room; if(!R || R.st!=='wait') return;
+  R.st='cd'; R.k=k; R.end=Date.now()+ms;
+  clearTimeout(R.cdT); R.cdT=setTimeout(()=>{ if(LIVE.room===R && R.st==='cd') duelBegin(R.code); }, ms);
+  track('duel_together', { n:roomOthers().length+1 });
+  roomPaint();
+}
+function duelBegin(code){
+  document.querySelectorAll('.sheet.duelsh').forEach(x=>{ x.dataset.go='1'; x.remove(); });
+  playCode(code);
 }
 function paintRivals(){
   const el=$('#rivals'); if(!el) return;
-  const list=Object.values(LIVE.rivals).filter(r=>!r.gone || r.done).slice(0,8);
+  const list=roomOthers().filter(r=>stOf(r)!=='wait').slice(0,12);
   el.classList.toggle('hidden', !list.length);
   el.innerHTML = list.length ? `<span class="rl">${esc(t('cDuelLive'))}</span>` + list.map(r=>
     `<span class="rv${r.done?' done':''}">${seal(r.s,20,hue(r.s%360))}<bdi>${esc(r.a)}</bdi><em>${r.done?`${r.ok}/${r.n}`:`${r.i}/${r.n}`}</em></span>`).join('') : '';
+}
+// لوحة الغرفة في نافذة «تحدَّ صديقاً»: من فيها وحال كلٍّ منهم، وما يفعله «ابدأ التحدي»
+function roomLabel(r){
+  if(r.me) return t(r.h ? 'dRoomYouHost' : 'dRoomYou');
+  const s=stOf(r);
+  if(s==='done') return `${r.ok}/${r.n}`;
+  if(s==='play') return t('dRoomPlay').replace('{i}', r.i).replace('{n}', r.n);
+  if(s==='cd') return t('dRoomCd');
+  return t(r.h ? 'dRoomHostW' : 'dRoomWait');
+}
+// only: من يُعرض بحاله الخام (في العدّ التنازلي: من ينتظر ومن يعدّ معه، وكلهم «يبدأ الآن»: «ابدؤوا» تنقل كل من ينتظر)
+function roomList(R, only){
+  const me={ a:S.user.alias, s:S.user.seed, h:R.host, me:true, st:R.st };
+  const all=[me, ...roomOthers().filter(r=>!only || only.includes(r.st))], list=all.slice(0,12), more=all.length-list.length;
+  return list.map(r=>{ const s=r.me ? 'me' : only ? 'cd' : stOf(r);
+    return `<span class="rv ${s}">${seal(r.s,20,hue(r.s%360))}<bdi>${esc(r.a)}</bdi><em>${esc(r.me || !only ? roomLabel(r) : t('dRoomCd'))}</em></span>`; }).join('')
+    + (more>0 ? `<span class="rv more"><em>+${more}</em></span>` : '');
+}
+function roomHTML(code){
+  const R=LIVE.room; if(!R || R.code!==code || !S.user) return '';
+  if(!CLOUD || !CLOUD.pubnub || (CS.pn && CS.pn.st==='err')) return `<p class="meta drm">${esc(t('dRoomOff'))}</p>`;
+  if(!pnLive()) return `<p class="meta drm">${esc(t('dRoomConn'))}</p>`;
+  const others=roomOthers(), waiting=others.some(r=>stOf(r)==='wait' || stOf(r)==='cd'), playing=others.some(r=>stOf(r)==='play');
+  const hint = R.goT ? t('dRoomConn') : waiting ? t('dRoomGo') : playing ? t('dRoomLate') : t(R.host ? 'dRoomHost' : 'dRoomAlone');
+  return `<div class="drh"><i class="drd" aria-hidden="true"></i><b>${esc(t('dRoomT'))}</b><small>${esc(t('dRoomN').replace('{n}', others.length+1))}</small></div>
+    <div class="drl">${roomList(R)}</div><p class="meta drm">${esc(hint)}</p>`;
 }
 async function duelFinish(s, ok, n, secs){
   s.fin={ ok, n, secs, done:true };
@@ -3659,6 +3971,9 @@ function nativeAuthListen(){
     // رابط تحدٍّ من صديق (v8.15): يفتح التحدي نفسه في التطبيق (والرابط نفسه بعد ثوانٍ تحدٍّ جديد يُفتح من جديد)
     const duel=duelFromUrl(url);
     if(duel){ if(url===seen && Date.now()-seenAt<5000) return; seen=url; seenAt=Date.now(); openDuelLink(duel); return; }
+    // رابط دعوة من صديق (v8.16): يُحفظ رمزه ويُستعمل بعد الدخول
+    const ref=refFromUrl(url);
+    if(ref){ if(url===seen && Date.now()-seenAt<5000) return; seen=url; seenAt=Date.now(); openRefLink(ref); return; }
     if(!url.startsWith(NATIVE_CB) || url===seen) return; seen=url;
     try{ const br=window.QT_CAP.Browser; if(br) br.close().catch(()=>{}); }catch(e){}
     oauthReturn(new URL(url).searchParams);
@@ -5727,11 +6042,13 @@ function tokTake(r){
   // هدية جديدة (دخول في يوم جديد): تُعرض نافذتها مرة أخرى
   if(r.gift && !hadGift) TOK.giftShown=false;
   TOK.w={ bal:Math.max(0, r.bal|0), gift:!!r.gift, dbl:!!r.dbl, first:!!r.first, earned:r.earned|0, spent:r.spent|0, hist:Array.isArray(r.hist) ? r.hist : [],
-          loginGift:!!r.login_gift,
+          loginGift:!!r.login_gift, refNew:Math.max(0, r.ref_new|0),
           nextAt:Number(r.next_gift)>0 ? Date.now()+Number(r.next_gift)*1000 : 0,
           path:Object.assign({ day:'', n:0, rewards:[100,250,450,700,1000], wait:0, reset:0 }, r.path||{}) };
   TOK.at=Date.now(); TOK.err=false;
   tokPaint(prev);
+  // انضم أصدقاء بدعوته (v8.16): نافذتهم حين تهدأ الردهة؛ وصفر من الخادم = رُئيت كلها
+  if(!TOK.w.refNew) REF.notified=0; else if(TOK.w.refNew>REF.notified) refNotifySoon();
 }
 // كل ما يعرض الرصيد: الأقراص، والشارة العائمة، ونافذة المسار المفتوحة
 function tokPaint(prev){
@@ -5789,12 +6106,13 @@ function tokSaw(tk){
 async function tokStart(){
   if(!cloudAI()) return;
   if(TOK.started && (!CS.uid || !TOK.uid || TOK.uid===CS.uid)) return;
-  if(TOK.started){ TOK.w=null; TOK.giftShown=false; TOK.login=true; tokPaint(); }   // حساب آخر على الجهاز نفسه (الدخول بـ Google مثلاً)
+  if(TOK.started){ TOK.w=null; TOK.giftShown=false; TOK.login=true; REF.me=null; REF.notified=0; tokPaint(); }   // حساب آخر على الجهاز نفسه (الدخول بـ Google مثلاً)
   TOK.started=true; TOK.uid=CS.uid||'';
   try{ const q=await aiCall('quota'); TOK.off=!(q && q.tokens===true); }catch(e){}
   if(TOK.off){ tokPaint(); return; }
   await tokSync(true);
   tokGiftSoon();
+  refPendRun();                 // رمز دعوة وصل برابط أو أُدخل في شاشة الدخول (v8.16)
   // منتصف الليل والتطبيق مفتوح أو عائد من الخلفية: تُقرأ المحفظة فتقول إن هدية اليوم تنتظر تسجيل الدخول (القراءة لا تمنحها، v8.15)
   if(!TOK.dayT){
     const due=()=>{ if(tokKnown() && TOK.w.nextAt && Date.now()>=TOK.w.nextAt && !TOK.loading && Date.now()-TOK.syncAt>20e3) tokSync(true); };
@@ -5906,7 +6224,8 @@ async function tokPendRun(){
 }
 /* ---------- مسار المكافآت ---------- */
 const tokWhy = w => { const m=String(w||'').match(/^ad(\d)$/), a=String(w||'').match(/^ai:(\w+)$/);
-  return w==='gift' ? t('tkH_gift') : w==='gift2' ? t('tkH_gift2') : m ? t('tkH_ad').replace('{n}', m[1]) : a ? t('tkH_ai').replace('{k}', aiKindLabel(a[1])) : t('tkH_admin'); };
+  return w==='gift' ? t('tkH_gift') : w==='gift2' ? t('tkH_gift2') : w==='ref_join' ? t('tkH_refJ') : w==='ref_inv' ? t('tkH_refI')
+    : m ? t('tkH_ad').replace('{n}', m[1]) : a ? t('tkH_ai').replace('{k}', aiKindLabel(a[1])) : t('tkH_admin'); };
 const tokWhen = at => { const d=new Date(at); if(isNaN(d)) return '';
   return today(d)===today() ? z2(d.getHours())+':'+z2(d.getMinutes()) : fmtDate(today(d)); };
 // المسار بمحطاته الخمس حيث الإعلانات (أندرويد)؛ وفي الويب وiPhone «رصيد التوكن» وحده: الرصيد وموعد الهدية التالية والحركات
@@ -5921,6 +6240,7 @@ async function openPath(o={}){
       ${TOK_ST.map(([x,y],i)=>`<button class="tkst lock" data-st="${i+1}" style="left:${x}%;top:${y}%">${tokImg('s'+(i+1), fmtN(R0[i]))}<i class="tkb"></i></button>`).join('')}</div>
     <p class="tkday" data-day aria-live="polite"></p>` : ''}
     <p class="tknext" data-next aria-live="polite"></p>
+    ${REF.off ? '' : `<button class="btn2 rfbtn" data-refopen="path">${ICO.invite}<span>${esc(t('rfWallet').replace(/\{n\}/g, fmtN(REF_GIFT)))}</span></button>`}
     <details class="tkhow"><summary>${esc(t('tkEarnH'))}</summary><p>${esc(t(ads ? 'tkEarnS' : 'tkEarnSW').replace('{n}', fmtN(TOK_GIFT)))}</p></details>
     <details class="tkhow"><summary>${esc(t('tkHow'))}</summary><p>${esc(t('tkHowS'))}</p></details>
     <details class="tkhist hidden" data-hist><summary>${esc(t('tkHist'))}</summary><div data-hl></div></details>`);
@@ -6001,12 +6321,199 @@ function tokDepleted(tk){
       : ng>0 ? `<p class="tknext">${esc(t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)))}</p>` : ''}
     <p>${esc(!ads ? t('tkEmptyW') : done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t('tkEmptyS'))}</p>
     ${ads && !done ? `<button class="btn" data-go>${ICO.play} ${esc(t('tkEmptyGo'))}</button>` : ''}
+    ${REF.off ? '' : `<button class="btn2 rfbtn" data-refopen="empty">${ICO.invite}<span>${esc(t('rfEmpty').replace('{n}', fmtN(REF_GIFT)))}</span></button>`}
     <button class="btn2" data-later style="width:100%;margin-top:8px">${esc(t('tkLater'))}</button>`);
   w.classList.add('tkout'); w.firstElementChild.setAttribute('aria-labelledby', 'tkeH');
   const go=w.querySelector('[data-go]'); if(go) go.onclick=()=>{ w.remove(); openPath({ from:'empty' }); };
   const rl=w.querySelector('[data-relogin]'); if(rl) rl.onclick=()=>{ w.remove(); tokRelogin(); };
+  const rf=w.querySelector('[data-refopen]'); if(rf) rf.onclick=e=>{ e.stopPropagation(); w.remove(); openInvite({ from:'empty' }); };
   w.querySelector('[data-later]').onclick=()=>w.remove();
   track('tok_empty', { need:(tk && tk.need)|0 });
+}
+/* =========================================================================
+   «ادعُ صديقاً» (v8.16): لكل حساب رمز دعوة (ستة محارف لا لبس فيها) ورابطه ‎<الموقع>/r/<الرمز> (يفتح التطبيق كرابط التحدي)؛
+   والصديق الجديد يدخل الرمز، أو يفتح الرابط فيُحفظ الرمز على جهازه حتى يدخل باسمه المستعار، فيُضاف 500 توكن إلى محفظته
+   و500 إلى محفظة الداعي. الشروط كلها في الخادم (qt_ref_redeem): حساب في أسبوعه الأول له اسم مستعار، ورمز واحد لكل حساب،
+   ولا رمزه هو، ولا تبادل للدعوة، ومكافأة الداعي عن عشرين صديقاً على الأكثر في كل ثلاثين يوماً. والداعي تصله نافذة
+   «انضم صديق بدعوتك» (ref_new في المحفظة) على أي جهاز.
+   ========================================================================= */
+const REF = { me:null, off:false, busy:false, pendBusy:false, notified:0, at:0 };
+const REF_GIFT = 500, REF_RE = /^[2-9A-HJ-NP-Z]{6}$/, REF_PEND = 'refPend';
+Object.assign(ICO, {
+  invite:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M3.2 19.5c.7-3.4 3-5.4 5.8-5.4s5.1 2 5.8 5.4"/><path d="M18 7.5v6M15 10.5h6"/></svg>',
+});
+// رمز دعوة في نص ملصوق: الرابط، أو الرمز وحده، أو رسالة الدعوة كلها
+function refInText(v){
+  const s=String(v||''), m=s.match(/\/r\/([0-9A-Za-z-]{6,9})/) || s.match(/:\/\/ref\/([0-9A-Za-z-]{6,9})/i);
+  if(m){ const c=m[1].toUpperCase().replace(/[^0-9A-Z]/g,''); if(REF_RE.test(c)) return c; }
+  const c=s.toUpperCase().replace(/[\s-]+/g,'');
+  if(REF_RE.test(c)) return c;
+  const w=s.toUpperCase().match(/(?:^|[^0-9A-Z])([2-9A-HJ-NP-Z]{6})(?![0-9A-Z])/);
+  return w ? w[1] : '';
+}
+// رمز الدعوة من رابط يفتح التطبيق: com.qanontahiro.app://ref/<الرمز>، أو رابط الموقع /r/<الرمز> (App Links في أندرويد)
+function refFromUrl(url){
+  url=String(url||'');
+  let m=url.match(/^com\.qanontahiro\.app:\/\/ref\/([^?#/]+)/i);
+  if(!m && siteUrl()){ const site=siteUrl().replace(/\/+$/,'').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); m=url.match(new RegExp('^'+site+'/r/([^?#/]+)', 'i')); }
+  if(!m) return '';
+  let c=m[1]; try{ c=decodeURIComponent(c); }catch(e){}
+  c=c.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  return REF_RE.test(c) ? c : '';
+}
+const refLink = c => siteUrl() ? siteUrl('r/')+c : '';
+const refOn = () => !!(tokOn() && !REF.off);
+const refErr = why => t('rfErr_'+(/^(unknown|bad|self|used|old|mutual|alias|limit|off)$/.test(why||'') ? why : 'net'));
+const refMissing = e => /PGRST202|42883|qt_ref_|Could not find the function/i.test(String((e && ((e.code||'')+' '+(e.message||''))) || e));
+const refInvTitle = n => t(n===1 ? 'rfInvT' : n===2 ? 'rfInvT2' : n<=10 ? 'rfInvTn' : 'rfInvTm').replace('{k}', n);
+// رمز الدعوة وأرقامه من الخادم (خادم لم يُرحَّل بعد: لا دعوة فيه، فتختفي واجهتها)
+async function refLoad(){
+  if(!refOn()) return null;
+  try{
+    await sbClient(); if(!CS.auth) await sbAuth();
+    const r=await rpc('qt_ref_me');
+    if(r && r.ok){ REF.me=r; REF.at=Date.now(); return r; }
+    if(r && r.why==='auth') CS.auth=false;
+  }catch(e){ if(refMissing(e)) REF.off=true; }
+  return null;
+}
+// استعمال رمز صديق: الخادم يتحقق من كل شيء، ويعيد حال المحفظة بعد الهدية
+async function refRedeem(code, from){
+  if(REF.busy) return { ok:false, why:'busy' };
+  REF.busy=true;
+  try{
+    await sbClient(); if(!CS.auth) await sbAuth();
+    const r=await rpc('qt_ref_redeem', { p_code:code });
+    if(r && typeof r.bal==='number') tokTake(r);
+    if(r && r.ok){ if(REF.me){ REF.me.can=false; REF.me.used=true; } track('ref_join', { from:from||'' }); return r; }
+    return { ok:false, why:(r && r.why) || 'net' };
+  }catch(e){
+    if(refMissing(e)){ REF.off=true; return { ok:false, why:'off' }; }
+    return { ok:false, why:'net' };
+  } finally { REF.busy=false; }
+}
+// نافذة الهدية: للصديق حين ينضم، وللداعي حين ينضم أصدقاء بدعوته
+function refPop(title, got, text){
+  const w=sheet(`<div class="tkconf" aria-hidden="true">${tokConfetti()}</div>
+    <div class="tkgbox" aria-hidden="true">${GIFT_SVG}</div>
+    <h2 id="rfH">${esc(title)}</h2>
+    <div class="tkgn"><b data-cnt>${fmtN(got)}</b><span>${esc(t('tkUnit'))}</span></div>
+    <p>${esc(text)}</p>
+    <button class="btn" data-ok style="width:100%;margin-top:8px">${esc(t('rfOk'))}</button>`);
+  w.classList.add('tkpop', 'rfpop'); w.firstElementChild.setAttribute('aria-labelledby', 'rfH');
+  tokCount(w.querySelector('[data-cnt]'), 0, got, 1100);
+  w.querySelector('[data-ok]').onclick=()=>w.remove();
+  return w;
+}
+// friend=false: بلغ الداعي حدّه، فالهدية للصديق وحده
+const refJoined = r => { const g=((r && r.got)|0) || REF_GIFT;
+  return refPop(t('rfJoinT'), g, t(r && r.friend===false ? 'rfJoinS1' : 'rfJoinS').replace(/\{n\}/g, fmtN(g))); };
+// الداعي: انضم أصدقاء بدعوته منذ آخر مرة، فنافذة واحدة بعددهم (حين تهدأ الردهة) ثم qt_ref_seen على كل أجهزته.
+// REF.notified: ما عُرض أو جُدول عرضه، فلا تتكرر النافذة بقراءة للمحفظة تسبق تسجيل الرؤية في الخادم
+function refNotifySoon(){
+  const k=(TOK.w && TOK.w.refNew)|0;
+  if(!k || REF.notified>=k) return;
+  REF.notified=k;
+  const go=()=>{
+    if(CS.recWait) return whenIdle(go, 1500);
+    const n=(TOK.w && TOK.w.refNew)|0; if(!n) return;
+    TOK.w.refNew=0; REF.notified=n; REF.me=null;
+    rpc('qt_ref_seen').catch(()=>{});
+    refPop(refInvTitle(n), n*REF_GIFT, t('rfInvS').replace('{t}', fmtN(n*REF_GIFT)));
+    track('ref_reward', { n });
+  };
+  whenIdle(go, 1200);
+}
+// رمز وصل برابط (أو أُدخل في شاشة الدخول): يُحفظ على الجهاز حتى يدخل المستخدم باسمه المستعار، ثم يُستعمل مرة واحدة
+async function refPendGet(){ const p=await Store.get(REF_PEND); return p && REF_RE.test(p.c||'') && Date.now()-(p.at||0)<14*864e5 ? p : null; }
+async function refPendSet(c){ if(!REF_RE.test(c||'')) return; await Store.set(REF_PEND, { c, at:Date.now() }); if(!S.p) paintLoginRef(); }
+async function refPendRun(){
+  if(REF.pendBusy || !refOn() || !tokKnown() || !CS.mine) return;
+  const p=await refPendGet(); if(!p) return;
+  REF.pendBusy=true;
+  try{
+    const r=await refRedeem(p.c, 'link');
+    const later=f=>{ const go=()=>{ if(CS.recWait) return whenIdle(go, 1500); f(); }; whenIdle(go, 900); };
+    if(r.ok){ await Store.set(REF_PEND, null); later(()=>refJoined(r)); return; }
+    // رفض نهائي يُنسى معه الرمز؛ وما سواه (لا اسم بعد، أو محاولات كثيرة، أو انقطاع) يبقى للدخول التالي
+    if(/^(used|old|self|unknown|bad|mutual|off)$/.test(r.why)){ await Store.set(REF_PEND, null); if(r.why!=='off') later(()=>toast(refErr(r.why))); }
+  } finally { REF.pendBusy=false; }
+}
+// رابط دعوة والتطبيق يعمل: في الردهة يُستعمل حالاً (إن أمكن)، وفي شاشة الدخول يُذكر فيها حتى يدخل
+function openRefLink(code){
+  track('ref_link', {});
+  refPendSet(code).then(()=>{ if(S.p) refPendRun(); });
+}
+// شاشة الدخول: «لديك رمز دعوة؟» أو الرمز الذي وصل برابط
+async function paintLoginRef(){
+  const el=$('#lRef'); if(!el) return;
+  const on=!!(CLOUD && CLOUD.supabase);
+  el.classList.toggle('hidden', !on); if(!on){ el.innerHTML=''; return; }
+  const p=await refPendGet();
+  if(p){ el.innerHTML=`<p class="lrefp">${esc(t('rfPend').replace('{c}', p.c).replace('{n}', fmtN(REF_GIFT)))}</p>`; return; }
+  if(el.querySelector('input')) return;
+  el.innerHTML=`<button class="lrefb" type="button">${esc(t('rfLogin'))}</button>`;
+  el.querySelector('button').onclick=()=>{
+    el.innerHTML=`<div class="field"><input id="lrefi" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="${esc(t('rfPh'))}"></div><p class="lrefp hidden"></p>`;
+    const i=el.querySelector('input'), msg=el.querySelector('.lrefp');
+    i.focus();
+    i.addEventListener('input', async()=>{
+      const c=refInText(i.value);
+      if(c){ await Store.set(REF_PEND, { c, at:Date.now() }); msg.textContent=t('rfLoginOk').replace('{c}', c); msg.classList.remove('hidden'); }
+      else { await Store.set(REF_PEND, null); msg.classList.add('hidden'); }
+    });
+  };
+}
+// نافذة «ادعُ صديقاً»: الرمز ورابطه وأرقامه، وخانة رمز صديق لمن يستطيع استعماله
+async function openInvite(o={}){
+  if(!cloudAI()){ toast(t('aiOff')); return; }
+  if(REF.off || TOK.off){ toast(t('rfErr_off')); return; }
+  if(!TOK.started) tokStart();
+  document.querySelectorAll('.sheet.rfsh').forEach(x=>x.remove());
+  const w=sheet(`<h2 id="rfsH">${esc(t('rfT'))}</h2><p class="meta" style="margin-top:-4px">${esc(t('rfSub').replace('{n}', fmtN(REF_GIFT)))}</p>
+    <div data-me><p class="meta">…</p></div>
+    <div data-use class="hidden"><h3>${esc(t('rfHave'))}</h3>
+      <div class="field" style="max-width:none"><input id="rfin" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="${esc(t('rfPh'))}"></div>
+      <button class="btn2" id="rfgo" style="width:100%;margin-top:9px">${esc(t('rfUse'))}</button></div>
+    <details class="tkhow"><summary>${esc(t('rfHowH'))}</summary><p data-how></p></details>`);
+  w.classList.add('rfsh'); w.firstElementChild.setAttribute('aria-labelledby', 'rfsH');
+  const me=w.querySelector('[data-me]'), use=w.querySelector('[data-use]'), how=w.querySelector('[data-how]');
+  const inp=w.querySelector('#rfin'), go=w.querySelector('#rfgo');
+  const paint=()=>{
+    if(!w.isConnected) return;
+    const r=REF.me;
+    how.textContent=t('rfHowS').replace(/\{n\}/g, fmtN(REF_GIFT)).replace('{c}', r ? r.cap : 20);
+    if(!r){ me.innerHTML=`<p class="meta">${esc(REF.off || TOK.off ? t('rfErr_off') : TOK.err ? t('rfErr_net') : '…')}</p>`; use.classList.add('hidden'); return; }
+    const capHit=(r.month|0)>=(r.cap|0);
+    const h=`<h3 style="margin-top:4px">${esc(t('rfCode'))}</h3><div class="code" data-code>${esc(r.code)}</div>
+      <div class="duo"><button class="btn" id="rfsh">${esc(t('rfShare'))}</button><button class="btn2" id="rfcp">${esc(t('rfCopy'))}</button></div>
+      <p class="tknext rfst">${esc(r.n ? t('rfStats').replace('{k}', r.n).replace('{t}', fmtN(r.earned)) : t('rfNone'))}</p>
+      <p class="meta rfcap">${esc(t(capHit ? 'rfCapHit' : 'rfCapNote').replace('{c}', r.cap))}</p>`;
+    if(me.dataset.h!==h){
+      me.dataset.h=h; me.innerHTML=h;
+      me.querySelector('#rfsh').onclick=()=>{ track('share', { content_type:'invite' });
+        shareText(t('rfMsg').replace('{c}', r.code).replace('{n}', fmtN(REF_GIFT))+(refLink(r.code) ? '\n'+refLink(r.code) : '')); };
+      me.querySelector('#rfcp').onclick=()=>copyText(r.code);
+    }
+    use.classList.toggle('hidden', !r.can);
+  };
+  go.onclick=async()=>{
+    const c=refInText(inp.value);
+    if(!c) return toast(t('rfErr_bad'));
+    if(REF.me && c===REF.me.code) return toast(t('rfErr_self'));
+    go.disabled=true;
+    const r=await refRedeem(c, 'sheet');
+    go.disabled=false;
+    if(r.ok){ await Store.set(REF_PEND, null); w.remove(); refJoined(r); return; }
+    if(r.why!=='busy') toast(refErr(r.why));
+    if(/^(used|old)$/.test(r.why) && REF.me){ REF.me.can=false; paint(); }
+  };
+  paint();
+  if(!REF.me || Date.now()-REF.at>60e3) await refLoad();
+  paint();
+  // رمز وصل برابط ولم يُستعمل بعد: في الخانة جاهزاً
+  const p=await refPendGet(); if(p && REF.me && REF.me.can && !inp.value) inp.value=p.c;
+  track('ref_open', { from:o.from||'' });
 }
 function tokBoot(){
   const g=$('#tokfab'); if(!g || g.dataset.b) return; g.dataset.b='1';
@@ -6014,8 +6521,9 @@ function tokBoot(){
   g.onclick=()=>openPath({ from:'fab' });
   // أي زر يحمل data-tokopen يفتح المسار، وdata-aisave يحفظ بطاقة جواب في «ملاحظاتي»
   document.addEventListener('click', e=>{
-    const b=e.target && e.target.closest && e.target.closest('[data-tokopen],[data-aisave]'); if(!b || b.disabled) return;
+    const b=e.target && e.target.closest && e.target.closest('[data-tokopen],[data-aisave],[data-refopen]'); if(!b || b.disabled) return;
     if(b.hasAttribute('data-aisave')){ aiSaveCard(b); return; }
+    if(b.hasAttribute('data-refopen')){ e.preventDefault(); openInvite({ from:b.dataset.refopen||'' }); return; }
     e.preventDefault(); openPath({ from:b.dataset.tokopen||'' });
   });
   // صور المسار تُجلب مسبقاً بعد هدوء الردهة (من ذاكرة التطبيق في الهاتف، ومن الشبكة مرة واحدة في الويب)
@@ -6127,7 +6635,9 @@ function deepLink(){
   if(h.length<2) return;
   try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){}
   const m=h.match(/^#duel=(.+)$/i);
-  if(m && parseCode(m[1])) setTimeout(()=>playCode(m[1]), 500);
+  // رابط تحدٍّ (v8.16): نافذة «تحدَّ صديقاً» بالرمز مُدخلاً، في غرفته مع من ينتظر فيها، و«ابدأ التحدي» ينقلهم معاً
+  if(m && parseCode(m[1])) setTimeout(()=>openDuel({ code:m[1], from:'link' }), 500);
+  else if(/^#ref=/i.test(h)){ const c=refInText(h.slice(5)); if(c) openRefLink(c); }
   else if(/^#daily$/i.test(h)) setTimeout(openDaily, 500);
   else if(/^#tahiro$/i.test(h) && cloudAI()) setTimeout(()=>openTahiro({ from:'link' }), 600);
 }
@@ -6139,7 +6649,8 @@ document.addEventListener('visibilitychange', ()=>{
     hideT=setTimeout(()=>{ CS.paused=true; try{ AB && AB.connection.close(); }catch(e){} try{ PN && PN.unsubscribeAll(); }catch(e){} }, 60000);
   } else {
     clearTimeout(hideT);
-    if(CS.paused){ CS.paused=false; try{ AB && AB.connection.connect(); }catch(e){} pnSubscribe(); dailyStats(); }
+    if(CS.paused){ CS.paused=false; try{ AB && AB.connection.connect(); }catch(e){} pnSubscribe(); dailyStats();
+      if(LIVE.room){ LIVE.room.hiAt=0; setTimeout(roomHello, 800); } }
   }
 });
 window.addEventListener('pagehide', ()=>{ if(pushT) cloudPush(); });
@@ -6176,6 +6687,11 @@ function regSW(){
   $('#qx2').onclick=()=>{ i.value=''; paintSearch(); i.focus(); };
   const last=await Store.get('u:last');
   if(last&&last.lang) S.lang=last.lang;
+  // رابط دعوة في نسخة الويب (‎/app/#ref=<الرمز>): يُحفظ الرمز حتى يدخل المستخدم (v8.16)
+  { let h=''; try{ h=decodeURIComponent(location.hash||''); }catch(e){ h=location.hash||''; }
+    const m=h.match(/^#ref=(.+)$/i), c=m && refInText(m[1]);
+    if(m){ try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){} }
+    if(c) await Store.set(REF_PEND, { c, at:Date.now() }); }
   paintLogin();
   if(last&&last.alias){ $('#alias').value=last.alias; $('#enter').disabled=false; paintLogin();
     // رابط مباشر (#daily أو #duel=…) من الموقع أو من رسالة صديق: يدخل بالاسم الأخير ويفتح المطلوب

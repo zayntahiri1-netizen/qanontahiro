@@ -4,7 +4,10 @@
 #   1) tests/sql/behave.sql   : 46 فحصاً لدوال Supabase وصلاحياتها على Postgres حقيقي بمحاكاة بيئة Supabase
 #   2) tests/browser/e2e_cloud.js : ثلاثة أجهزة، الهوية والنقل والحذف والمزامنة واللوحة والنبض والتحدي والإعلان والإحصاءات
 #   3) tests/browser/e2e_site.js  : الموقع متصلاً ودون اتصال، هاتفاً وسطح مكتب
-#   3ب) tests/browser/e2e_challenge.js: صفحة رابط «تحدَّ صديقاً» (‎/c/<الرمز>) تفتح التحدي في التطبيق لا في الموقع (v8.15)
+#   3ب) tests/browser/e2e_challenge.js: صفحة رابط «تحدَّ صديقاً» (‎/c/<الرمز>) تفتح التحدي في التطبيق لا في الموقع (v8.15)،
+#       وصفحة رابط «ادعُ صديقاً» (‎/r/<الرمز>) مثلها (v8.16)
+#   3ج) tests/browser/e2e_v816.js : غرفة التحدي (ينتقل من فيها إلى الأسئلة معاً بعدٍّ تنازلي واحد، ثلاثة وأكثر، ومن يلحق بعد البدء)،
+#       و«ادعُ صديقاً» (الرمز ورابطه، و500 للصديق و500 للداعي، ونافذتاهما، وشاشة الدخول، والرفض للحساب القديم)
 #   4) tests/fn/run.mjs           : دالة النبض بشيفرتها نفسها
 #   5) tests/fn/run-ai.mjs        : «TAHIRO AI» بشيفرته نفسها، ونموذج بديل، والبنك كاملاً في قاعدة المعرفة ومكتبة القوانين كاملة،
 #                                   ثم أداة الفحص الذاتي tools/ai-selftest.mjs على خادم محلي يلف الدالة نفسها
@@ -34,7 +37,8 @@
 #    وإبطال أجوبة الدردشة المحفوظة والخرائط الذهنية عند تحميل نسخة جديدة من مكتبة القوانين،
 #    وbehave_v811.sql: مكتبة قرارات محكمة النقض — التحميل والتحديث والحذف، والبحث بوزن ندرة الجذور، والأرقام مع السنة، والصلاحيات،
 #    وbehave_v812.sql: المكتبة الخاصة — التحميل والحذف، والبحث ومقطعان على الأكثر من المرجع الواحد، وإبطال الذاكرة، ولا يقرؤها العميل،
-#    وbehave_v815.sql: هدية الدخول اليومية — عند تسجيل الدخول وحده، مرة في اليوم بتوقيت المغرب، ولا تعويض عن يوم بلا دخول، والصلاحيات)
+#    وbehave_v815.sql: هدية الدخول اليومية — عند تسجيل الدخول وحده، مرة في اليوم بتوقيت المغرب، ولا تعويض عن يوم بلا دخول، والصلاحيات،
+#    وbehave_v816.sql: «ادعُ صديقاً» — الرمز، و500 لكلٍّ منهما، ومرة لكل حساب، ولا رمزه هو، ولا تبادل، وللحسابات الجديدة، والحد، والنقل والحذف)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -62,6 +66,7 @@ $P -d qt -t -f tests/sql/behave_v89.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { 
 $P -d qt -t -f tests/sql/behave_v811.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.11"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v812.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.12"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v815.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.15"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v816.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.16"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -100,6 +105,7 @@ until curl -s -o /dev/null http://127.0.0.1:8765/ && curl -s -o /dev/null http:/
 node tests/browser/e2e_cloud.js | grep -E "^(✓|✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_site.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_challenge.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v816.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v88.js | grep -E "^(✗)|لا أخطاء|FAIL"

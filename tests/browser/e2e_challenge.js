@@ -4,7 +4,8 @@
 //   • iPhone: زر إلى com.qanontahiro.app://duel/<الرمز> دون انتقال تلقائي (Safari يعرض خطأ إن لم يكن التطبيق مثبتاً)
 //   • الحاسوب: الرمز وزر Google Play: التحدي في التطبيق على الهاتف
 //   • لا رابط إلى نسخة الويب من التطبيق، والرمز غير الصالح يقال إنه غير صالح، واللغة من المتصفح، ومعاينة الرابط (og)
-// يُخدم dist/site كما في e2e_site.js، وتوجيه ‎/c/** إلى ‎/c/index.html (firebase.json) يحاكيه الاختبار
+// ومعها (v8.16) صفحة رابط «ادعُ صديقاً» ‎/r/<الرمز> بالقواعد نفسها.
+// يُخدم dist/site كما في e2e_site.js، وتوجيه ‎/c/** و‎/r/** (firebase.json) يحاكيه الاختبار
 const { chromium } = require('playwright');
 const path = require('path'), os = require('os'), fs = require('fs');
 const OUT = process.env.QT_SHOTS || path.join(os.tmpdir(), 'qt-shots'); fs.mkdirSync(OUT, { recursive: true });
@@ -96,6 +97,56 @@ const CODE = 'QT-1A2B3C-XA-K7';
   ok(s.code === CODE && s.dir === 'ltr' && /Ouvrir le défi dans l’application/.test(await F.textContent('#open')) && s.title === 'Un défi sur Qanoun Tahiro',
      'بالفرنسية من لغة المتصفح، والرمز من ?c= بأحرف صغيرة');
   await F.context().close();
+
+  // ===== v8.16: صفحة رابط «ادعُ صديقاً» (‎/r/<الرمز>) بالقواعد نفسها: تفتح التطبيق، ولا رابط إلى نسخة الويب =====
+  const RPAGE = path.join(ROOT, 'dist', 'site', 'r', 'index.html');
+  ok(fs.existsSync(RPAGE), 'البناء كتب dist/site/r/index.html');
+  const rhtml = fs.readFileSync(RPAGE, 'utf8');
+  ok(!/__SITE__|__CFG__|__FONTS__/.test(rhtml) && /<meta property="og:title" content="دعوة إلى قانون تاهيرو">/.test(rhtml)
+     && rhtml.includes(`<meta property="og:image" content="${CLOUD.site.replace(/\/+$/, '')}/app/icon-512.png">`) && /<meta name="robots" content="noindex">/.test(rhtml),
+     'صفحة الدعوة: لا عنصر نائب، ومعاينة الرابط بأيقونة التطبيق، ولا فهرسة');
+  ok((fb.rewrites || []).some(r => r.source === '/r/**' && r.destination === '/r/index.html')
+     && (fb.headers || []).some(h => h.source === '/r/**' && h.headers.some(x => x.key === 'X-Robots-Tag')), 'firebase.json: ‎/r/** إلى صفحة الدعوة، ولا فهرسة');
+  const openR = async (ua, url, lang = 'ar-MA') => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA[ua], locale: lang, isMobile: ua !== 'desk', hasTouch: ua !== 'desk' });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await ctx.route(new RegExp('^' + SITE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/r/'), r => r.fulfill({ path: RPAGE, contentType: 'text/html; charset=utf-8' }));
+    await ctx.addInitScript(() => { window.__went = []; window.__qtGo = u => window.__went.push(u); });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errs.push('ref ' + ua + ' pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::|ERR_|Failed to load resource/.test(m.text())) errs.push('ref ' + ua + ' console: ' + m.text()); });
+    await page.goto(url);
+    return page;
+  };
+  const RC = 'K7MQ3P';
+  let RA = await openR('android', `${SITE_URL}/r/${RC}`);
+  await sleep(700); s = await state(RA);
+  const rintent = `intent://ref/${RC}#Intent;scheme=com.qanontahiro.app;package=com.qanontahiro.app;S.browser_fallback_url=` +
+                  encodeURIComponent(`${SITE_URL}/r/${RC}?noapp=1`) + ';end';
+  ok(s.code === RC && s.open === rintent && s.went.length === 1 && s.went[0] === rintent && /نفتح الدعوة في التطبيق/.test(s.st),
+     'دعوة في أندرويد: الرمز ظاهر، والانتقال فوراً إلى التطبيق المثبت (intent://ref بمخطط التطبيق وحزمته)');
+  ok(s.play === CLOUD.play && !s.ios && /500 توكن لكلٍّ منكما/.test(s.sub), 'دعوة في أندرويد: زر Google Play، والهدية مذكورة');
+  ok(!s.links.some(h => /\/app\/?(?:[?#]|$)|\/app\/index|#ref=/.test(h)), 'دعوة: لا رابط إلى نسخة الويب من التطبيق');
+  await RA.screenshot({ path: OUT + '/v816-invite-android.png' });
+  await RA.context().close();
+  RA = await openR('android', `${SITE_URL}/r/${RC}?noapp=1`);
+  await sleep(600); s = await state(RA);
+  ok(s.went.length === 0 && /التطبيق غير مثبت على هاتفك/.test(s.st) && s.play === CLOUD.play && s.code === RC
+     && /لديك رمز دعوة من صديق؟/.test(await RA.textContent('#hint')), 'دعوة دون التطبيق: الرمز وGoogle Play، وأين يُلصق الرمز بعد التثبيت');
+  await RA.context().close();
+  const RI = await openR('ios', `${SITE_URL}/r/${RC}`);
+  await sleep(600); s = await state(RI);
+  ok(s.open === `com.qanontahiro.app://ref/${RC}` && s.went.length === 0 && !s.play, 'دعوة في iPhone: زر إلى com.qanontahiro.app://ref/<الرمز> دون انتقال تلقائي');
+  await RI.context().close();
+  const RD = await openR('desk', `${SITE_URL}/r/k7m-q3p`, 'en-US');
+  await sleep(500); s = await state(RD);
+  ok(s.code === RC && !s.open && /phone app/.test(s.st) && s.dir === 'ltr' && s.title === 'An invite to Qanoun Tahiro',
+     'دعوة في الحاسوب بالإنجليزية: الرمز (من أحرف صغيرة بشرطة) دون انتقال');
+  await RD.context().close();
+  const RX = await openR('android', `${SITE_URL}/r/OOOOOO`);
+  await sleep(500); s = await state(RX);
+  ok(!s.codeOn && !s.open && s.went.length === 0 && /رابط الدعوة غير صالح/.test(s.sub), 'رمز دعوة غير صالح: «رابط الدعوة غير صالح»، ولا انتقال');
+  await RX.context().close();
 
   await browser.close();
   console.log('\n' + (errs.length ? errs.join('\n') : 'لا أخطاء في الصفحات ولا في وحدة التحكم'));

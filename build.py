@@ -890,8 +890,12 @@ def write_site(out, cloud, version):
     (SITE / "c").mkdir(parents=True, exist_ok=True)
     (SITE / "c" / "index.html").write_text(fill((ROOT / "src" / "challenge.html").read_text(encoding="utf-8"))
                                            .replace("<!--__FONTS__-->", fonts_html("/app/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
-    # App Links في أندرويد: متى وُضعت بصمة شهادة التوقيع (SHA-256) في config/cloud.json ← "android_sha256" فتح أندرويد رابط /c/
-    # في التطبيق مباشرة دون المرور بالمتصفح؛ ويُقدَّم الملف عند /.well-known/assetlinks.json (توجيه في firebase.json)
+    # رابط «ادعُ صديقاً» (v8.16): /r/<الرمز> يفتح التطبيق كرابط التحدي، فيُحفظ الرمز ويُستعمل بعد الدخول (firebase.json يوجّه /r/**)
+    (SITE / "r").mkdir(parents=True, exist_ok=True)
+    (SITE / "r" / "index.html").write_text(fill((ROOT / "src" / "invite.html").read_text(encoding="utf-8"))
+                                           .replace("<!--__FONTS__-->", fonts_html("/app/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
+    # App Links في أندرويد: متى وُضعت بصمة شهادة التوقيع (SHA-256) في config/cloud.json ← "android_sha256" فتح أندرويد رابطَي /c/
+    # و/r/ في التطبيق مباشرة دون المرور بالمتصفح؛ ويُقدَّم الملف عند /.well-known/assetlinks.json (توجيه في firebase.json)
     sha = [str(x).strip().upper() for x in ((cloud or {}).get("android_sha256") or []) if str(x).strip()]
     bad_sha = [x for x in sha if not re.fullmatch(r"(?:[0-9A-F]{2}:){31}[0-9A-F]{2}", x)]
     if bad_sha:

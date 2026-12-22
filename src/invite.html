@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دعوة إلى قانون تاهيرو</title>
+<meta name="description" content="دعاك صديق إلى قانون تاهيرو، بنك أسئلة القانون المغربي: ادخل برمز دعوته فتحصلان على 500 توكن لكلٍّ منكما.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="قانون تاهيرو">
+<meta property="og:title" content="دعوة إلى قانون تاهيرو">
+<meta property="og:description" content="دعاك صديق إلى قانون تاهيرو لأسئلة القانون المغربي: ادخل برمز دعوته فتحصلان على 500 توكن لكلٍّ منكما.">
+<meta property="og:image" content="__SITE__/app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0D1A22">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<!--__FONTS__-->
+<!--
+  قانون تاهيرو — صفحة رابط «ادعُ صديقاً» (v8.16): /r/<الرمز>
+  رابط الدعوة يفتح التطبيق لا الموقع، كرابط التحدي:
+    • أندرويد: تفتح الصفحة التطبيق المثبت فوراً (intent إلى com.qanontahiro.app://ref/<الرمز>)، فيُحفظ الرمز ويُستعمل بعد الدخول؛
+      وإن لم يكن مثبتاً عاد المتصفح إليها بـ ?noapp=1 فتعرض الرمز وزر Google Play (الزر ينسخ الرمز قبل فتح المتجر).
+    • iPhone: زر «افتح الدعوة في التطبيق»، وزر App Store متى كان للتطبيق رابط فيه (config/cloud.json: appstore).
+    • الحاسوب: الرمز وأزرار المتاجر.
+  وبعد التثبيت يلصق الصديق الرمز في «لديك رمز دعوة من صديق؟» في شاشة الدخول. ولا رابط فيها إلى نسخة الويب من التطبيق.
+-->
+<style>
+:root{--ink:#0D1A22;--ink2:#13252F;--line:#284656;--brass:#D3A34E;--brass-dim:#8C6A2E;--fes:#3E9DB1;--jibs:#F0E7D6;--muted:#8FA3AE;--txt2:#CBD5DB;
+  --display:"El Messiri","Noto Kufi Arabic",system-ui,sans-serif;--body:"Noto Naskh Arabic","Geeza Pro","Times New Roman",serif}
+@media (prefers-color-scheme: light){:root{--ink:#F6F4EE;--ink2:#FFFFFF;--line:#D9D0BF;--brass:#94660F;--brass-dim:#C9A766;--fes:#1F4F8C;--jibs:#142232;--muted:#5D6A76;--txt2:#34404D}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--jibs);font-family:var(--body);font-size:18px;line-height:1.8;display:grid;place-items:center;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+main{width:min(440px,100%);text-align:center}
+.ic{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.app{font-family:var(--display);color:var(--muted);font-size:15px;margin:0}
+h1{font-family:var(--display);font-weight:500;font-size:27px;line-height:1.4;margin:6px 0 4px}
+p{color:var(--txt2);margin:6px 0}
+.code{direction:ltr;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:21px;letter-spacing:.06em;color:var(--brass);
+  border:1px dashed var(--brass-dim);border-radius:12px;padding:10px 12px;margin:16px 0 6px;background:var(--ink2);user-select:all;overflow-wrap:anywhere}
+.btn,.btn2{display:block;width:100%;font-family:var(--display);font-size:17px;border-radius:12px;padding:12px 16px;margin:10px 0 0;cursor:pointer;
+  text-decoration:none;text-align:center;border:1px solid transparent}
+.btn{background:var(--brass);color:#14110B;font-weight:600}
+.btn2{background:transparent;border-color:var(--line);color:var(--jibs)}
+.copy{background:none;border:0;color:var(--fes);font-family:var(--display);font-size:15px;cursor:pointer;padding:4px 8px}
+.st{min-height:1.8em;color:var(--muted);font-size:15.5px;margin-top:12px}
+.hint{color:var(--muted);font-size:15px;margin-top:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="ic" src="/app/icon-192.png" alt="" width="84" height="84">
+  <p class="app" data-t="app">قانون تاهيرو</p>
+  <h1 id="h" data-t="h">دعوة من صديق</h1>
+  <p id="sub" data-t="sub">بنك أسئلة القانون المغربي في تطبيق واحد. ادخل برمز دعوة صديقك فتحصلان على 500 توكن لكلٍّ منكما.</p>
+  <div id="code" class="code hidden"></div>
+  <button id="copy" class="copy hidden" type="button" data-t="copy">انسخ الرمز</button>
+  <a id="open" class="btn hidden" href="#" data-t="open">افتح الدعوة في التطبيق</a>
+  <p id="st" class="st" aria-live="polite"></p>
+  <a id="play" class="btn2 hidden" href="#" rel="noopener" data-t="play">نزّل التطبيق من Google Play</a>
+  <a id="ios" class="btn2 hidden" href="#" rel="noopener" data-t="ios">نزّل التطبيق من App Store</a>
+  <p id="hint" class="hint hidden" data-t="hint">بعد تثبيت التطبيق افتح هذا الرابط مرة أخرى، أو الصق الرمز في «لديك رمز دعوة من صديق؟» في شاشة الدخول.</p>
+</main>
+<script>
+(function(){
+  'use strict';
+  var C = /*__CFG__*/null || {};
+  var T = {
+    ar: { app:'قانون تاهيرو', h:'دعوة من صديق', sub:'بنك أسئلة القانون المغربي في تطبيق واحد. ادخل برمز دعوة صديقك فتحصلان على 500 توكن لكلٍّ منكما.',
+          copy:'انسخ الرمز', copied:'نُسخ الرمز', open:'افتح الدعوة في التطبيق', play:'نزّل التطبيق من Google Play', ios:'نزّل التطبيق من App Store',
+          hint:'بعد تثبيت التطبيق افتح هذا الرابط مرة أخرى، أو الصق الرمز في «لديك رمز دعوة من صديق؟» في شاشة الدخول.',
+          opening:'نفتح الدعوة في التطبيق…', notOpen:'لم يُفتح التطبيق؟ نزّله أولاً، ثم افتح هذا الرابط مرة أخرى.',
+          noapp:'التطبيق غير مثبت على هاتفك: نزّله، ثم افتح هذا الرابط مرة أخرى.', desk:'قانون تاهيرو تطبيق للهاتف: افتح هذا الرابط على هاتفك.',
+          bad:'رابط الدعوة غير صالح. اطلب من صديقك رمز دعوته (ستة أحرف وأرقام).', title:'دعوة إلى قانون تاهيرو' },
+    fr: { app:'Qanoun Tahiro', h:'L’invitation d’un ami', sub:'La banque de questions du droit marocain dans une application. Rejoignez-nous avec le code de votre ami : vous recevez chacun 500 jetons.',
+          copy:'Copier le code', copied:'Code copié', open:'Ouvrir l’invitation dans l’application', play:'Télécharger sur Google Play', ios:'Télécharger sur l’App Store',
+          hint:'Après l’installation, rouvrez ce lien, ou collez le code dans « Vous avez un code d’invitation d’un ami ? » sur l’écran de connexion.',
+          opening:'Ouverture de l’invitation dans l’application…', notOpen:'L’application ne s’ouvre pas ? Installez-la, puis rouvrez ce lien.',
+          noapp:'L’application n’est pas installée sur votre téléphone : installez-la, puis rouvrez ce lien.', desk:'Qanoun Tahiro est une application pour téléphone : ouvrez ce lien sur votre téléphone.',
+          bad:'Lien d’invitation invalide. Demandez à votre ami son code (six lettres et chiffres).', title:'Une invitation à Qanoun Tahiro' },
+    en: { app:'Qanoun Tahiro', h:'A friend’s invite', sub:'The Moroccan law question bank in one app. Join with your friend’s invite code and you each get 500 tokens.',
+          copy:'Copy code', copied:'Code copied', open:'Open the invite in the app', play:'Get it on Google Play', ios:'Download on the App Store',
+          hint:'After installing the app, open this link again, or paste the code in “Have an invite code from a friend?” on the sign-in screen.',
+          opening:'Opening the invite in the app…', notOpen:'The app didn’t open? Install it first, then open this link again.',
+          noapp:'The app isn’t installed on your phone: install it, then open this link again.', desk:'Qanoun Tahiro is a phone app: open this link on your phone.',
+          bad:'Invalid invite link. Ask your friend for their code (six letters and digits).', title:'An invite to Qanoun Tahiro' },
+    es: { app:'Qanoun Tahiro', h:'La invitación de un amigo', sub:'El banco de preguntas de derecho marroquí en una app. Únete con el código de tu amigo y cada uno recibe 500 tokens.',
+          copy:'Copiar el código', copied:'Código copiado', open:'Abrir la invitación en la app', play:'Descargar en Google Play', ios:'Descargar en App Store',
+          hint:'Tras instalar la app, abre de nuevo este enlace o pega el código en «Have an invite code from a friend?» en la pantalla de acceso.',
+          opening:'Abriendo la invitación en la app…', notOpen:'¿No se abrió la app? Instálala y vuelve a abrir este enlace.',
+          noapp:'La app no está instalada en tu teléfono: instálala y vuelve a abrir este enlace.', desk:'Qanoun Tahiro es una app para el teléfono: abre este enlace en tu teléfono.',
+          bad:'Enlace de invitación no válido. Pide a tu amigo su código (seis letras y cifras).', title:'Una invitación a Qanoun Tahiro' }
+  };
+  var L = 'ar', langs = navigator.languages || [navigator.language || ''];
+  for (var i = 0; i < langs.length; i++) { var c2 = String(langs[i]).slice(0, 2).toLowerCase(); if (T[c2]) { L = c2; break; } }
+  var t = T[L], $ = function (id) { return document.getElementById(id); };
+  var d = document.documentElement; d.lang = L; d.dir = L === 'ar' ? 'rtl' : 'ltr'; document.title = t.title;
+  [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { var k = el.getAttribute('data-t'); if (t[k]) el.textContent = t[k]; });
+
+  // الرمز من المسار /r/<الرمز> (ومن ?r= أو #… احتياطاً): ستة محارف من 32 لا لبس فيها، كما يقبلها الخادم (qt_ref_redeem)
+  var raw = (location.pathname.match(/\/r\/([^\/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('r') || location.hash.slice(1) || '';
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  raw = raw.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  var code = /^[2-9A-HJ-NP-Z]{6}$/.test(raw) ? raw : '';
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var noapp = /[?&]noapp=1(?:&|$)/.test(location.search);
+  var scheme = C.scheme || 'com.qanontahiro.app', pkg = C.pkg || scheme;
+  var st = $('st');
+  // الانتقال إلى التطبيق (والاختبار يضع __qtGo ليرى الانتقال دون أن يغادر الصفحة)
+  var go = typeof window.__qtGo === 'function' ? window.__qtGo : function (u) { location.href = u; };
+  var show = function (el, on) { el.classList.toggle('hidden', !on); };
+
+  if (C.play && !ios) { $('play').href = C.play; show($('play'), true); }
+  if (C.appstore && !android) { $('ios').href = C.appstore; show($('ios'), true); }
+  var copyCode = function () {
+    if (!code) return;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function () {}); } catch (e) {}
+  };
+  ['play', 'ios'].forEach(function (id) { $(id).addEventListener('click', copyCode); });
+
+  if (!code) { $('sub').textContent = t.bad; return; }
+  $('code').textContent = code; show($('code'), true); show($('copy'), true); show($('hint'), true);
+  $('copy').addEventListener('click', function () { copyCode(); $('copy').textContent = t.copied; setTimeout(function () { $('copy').textContent = t.copy; }, 2500); });
+
+  var deep = scheme + '://ref/' + code;
+  if (android) {
+    // intent: التطبيق المثبت يحفظ الرمز ويستعمله بعد الدخول؛ وإن لم يكن مثبتاً عاد المتصفح إلى هذه الصفحة بـ ?noapp=1
+    var back = location.origin + '/r/' + code + '?noapp=1';
+    var intent = 'intent://ref/' + code + '#Intent;scheme=' + scheme + ';package=' + pkg +
+                 ';S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+    $('open').href = intent; show($('open'), true);
+    if (noapp) { st.textContent = t.noapp; }
+    else {
+      st.textContent = t.opening;
+      setTimeout(function () { go(intent); }, 250);
+      setTimeout(function () { if (document.visibilityState === 'visible') st.textContent = t.notOpen; }, 2600);
+    }
+  } else if (ios) {
+    $('open').href = deep; show($('open'), true);
+    $('open').addEventListener('click', function () {
+      st.textContent = t.opening;
+      setTimeout(function () { if (document.visibilityState === 'visible') st.textContent = t.notOpen; }, 2600);
+    });
+  } else {
+    st.textContent = t.desk;
+  }
+  window.__qtRef = { code: code, android: android, ios: ios, deep: deep, open: $('open').getAttribute('href') };
+})();
+</script>
+</body>
+</html>

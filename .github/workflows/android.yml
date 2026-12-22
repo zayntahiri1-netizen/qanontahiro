@@ -173,6 +173,8 @@ jobs:
           grep -q 'android:scheme="com.qanontahiro.app"' "$MAN" || { echo "::error::deep link scheme missing"; exit 1; }
           grep -q 'android:host="duel"' "$MAN" || { echo "::error::challenge link (com.qanontahiro.app://duel) missing"; exit 1; }
           grep -q 'android:pathPrefix="/c/"' "$MAN" || { echo "::error::challenge App Link (https://<site>/c/) missing"; exit 1; }
+          grep -q 'android:host="ref"' "$MAN" || { echo "::error::invite link (com.qanontahiro.app://ref) missing"; exit 1; }
+          grep -q 'android:pathPrefix="/r/"' "$MAN" || { echo "::error::invite App Link (https://<site>/r/) missing"; exit 1; }
           # بصمة شهادة التوقيع (v8.15): لـ config/cloud.json ← android_sha256، فيفتح أندرويد روابط التحدي في التطبيق مباشرة
           APKSIGNER=$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
           if [ -n "$APKSIGNER" ]; then

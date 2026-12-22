@@ -3,6 +3,7 @@
 // ويتحقق من أن الجسر native.js يربط التطبيق بالإضافات الأصلية كما يلزم:
 //   • الدخول بـ Google يفتح متصفح النظام (Browser.open) لا WebView، والعودة برابط com.qanontahiro.app://auth-callback
 //   • الرابط نفسه إن وصل مرتين لا يُستبدل رمزه إلا مرة، وإقلاع بارد من الرابط (getLaunchUrl) يُدخل المستخدم
+//   • رابط التحدي (v8.15) يفتح غرفته في التطبيق (v8.16: بالرمز مُدخلاً)، ورابط الدعوة (v8.16) يحفظ رمزها حتى يُستعمل
 //   • لون شريط الحالة يتبع السمة، والإحصاءات الأصلية لا تعمل إلا بعد الموافقة، ورفض Browser.close لا يُسقط شيئاً
 //   • والصفحة نفسها في متصفح عادي تبقى تطبيق ويب (لا QT_CAP)
 // التشغيل: npm install && python3 build.py && node tools/cap-web.mjs، ثم خادم على www/ (المنفذ 8771) وPostgres كما في e2e_v5.
@@ -216,21 +217,45 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   // الرابط الذي يشاركه التطبيق صار ‎/c/<الرمز> في الموقع، وصفحته تفتح com.qanontahiro.app://duel/<الرمز>
   const shared = await A.evaluate(() => duelLinkLine('QT-ABC123-XA-K7'));
   ok(/\/c\/QT-ABC123-XA-K7$/.test(shared) && !/\/app\/|#duel=/.test(shared), 'الرابط المشارَك: ‎/c/<الرمز>، لا نسخة الويب (‎/app/#duel=) — ' + shared.trim());
-  // والتطبيق مفتوح في الردهة: الرابط يبدأ التحدي نفسه
+  // والتطبيق مفتوح في الردهة (v8.16): الرابط يفتح غرفة التحدي بالرمز مُدخلاً، و«ابدأ التحدي» يبدؤه (وينقل معه من ينتظر فيها)
   await A.evaluate(() => document.querySelectorAll('.sheet').forEach(x => x.remove()));
+  const inRoom = (page, c) => page.waitForFunction(c => !!(document.querySelector('.sheet.duelsh #dcode') && document.querySelector('.sheet.duelsh #dcode').value === c
+    && LIVE.room && LIVE.room.code === c && LIVE.room.st === 'wait'), c, { timeout: 8000 }).then(() => true).catch(() => false);
   const dcode = await A.evaluate(() => makeCode('X', 10));
   await fire(A, 'App:appUrlOpen', { url: 'com.qanontahiro.app://duel/' + dcode });
-  await A.waitForFunction(c => window.S && S.sess && S.sess.bid === 'duel' && S.sess.code === c, dcode, { timeout: 8000 }).catch(() => null);
-  ok(await A.evaluate(c => !!(S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode), 'رابط التحدي والتطبيق مفتوح: يبدأ التحدي نفسه برمزه');
+  ok(await inRoom(A, dcode), 'رابط التحدي والتطبيق مفتوح: غرفة التحدي برمزه مُدخلاً، ينتظر فيها');
+  await A.click('.sheet.duelsh #dplay');
+  await A.waitForFunction(c => typeof S !== 'undefined' && S.sess && S.sess.bid === 'duel' && S.sess.code === c, dcode, { timeout: 8000 }).catch(() => null);
+  ok(await A.evaluate(c => !!(S.sess && S.sess.bid === 'duel' && S.sess.code === c && LIVE.room && LIVE.room.st === 'play'), dcode),
+     'و«ابدأ التحدي» يبدأ التحدي نفسه برمزه');
+  await A.evaluate(() => closeQuiz());
   // ورابط الموقع نفسه (App Links: ‎https://<الموقع>/c/<الرمز>) يفتحه كذلك، والرمز غير الصالح لا يفتح شيئاً
   const site = await A.evaluate(() => siteUrl().replace(/\/+$/, ''));
   const dcode2 = await A.evaluate(() => makeCode('0', 10));
   await fire(A, 'App:appUrlOpen', { url: site + '/c/' + dcode2 });
-  await A.waitForFunction(c => window.S && S.sess && S.sess.code === c, dcode2, { timeout: 8000 }).catch(() => null);
-  ok(await A.evaluate(c => !!(S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode2), 'ورابط الموقع ‎/c/<الرمز> (App Links) يفتح التحدي في التطبيق');
+  ok(await inRoom(A, dcode2), 'ورابط الموقع ‎/c/<الرمز> (App Links) يفتح غرفة التحدي في التطبيق');
   ok(await A.evaluate(() => duelFromUrl('com.qanontahiro.app://duel/QT-BAD') === null && duelFromUrl('https://example.com/c/QT-ABC123-XA-K7') === null),
      'رمز غير صالح أو موقع آخر: لا تحدّي');
-  // إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به ثم يبدأ التحدي
+  await A.evaluate(() => document.querySelectorAll('.sheet').forEach(x => x.remove()));
+  await A.waitForFunction(() => !LIVE.room, null, { timeout: 3000 }).catch(() => null);
+  ok(await A.evaluate(() => !LIVE.room), 'إغلاق النافذة دون بدء يُخرجه من الغرفة');
+
+  // ===== 7) رابط «ادعُ صديقاً» (v8.16): يفتح التطبيق، ويُحفظ رمزه حتى يُستعمل بعد الدخول =====
+  ok(await A.evaluate(() => refFromUrl('com.qanontahiro.app://ref/K7MQ3P') === 'K7MQ3P' && refFromUrl(siteUrl('r/') + 'k7m-q3p') === 'K7MQ3P'
+     && refFromUrl('com.qanontahiro.app://ref/OOOOOO') === '' && refFromUrl('https://example.com/r/K7MQ3P') === ''),
+     'رمز الدعوة من com.qanontahiro.app://ref/<الرمز> ومن رابط الموقع ‎/r/<الرمز>، ولا شيء من رمز غير صالح أو موقع آخر');
+  await fire(A, 'App:appUrlOpen', { url: 'com.qanontahiro.app://ref/K7MQ3P' });
+  let pend = false;
+  for (let i = 0; i < 30 && !pend; i++) { pend = await A.evaluate(async () => { const p = await Store.get('refPend'); return !!(p && p.c === 'K7MQ3P'); }); if (!pend) await sleep(150); }
+  ok(pend, 'رابط الدعوة والتطبيق مفتوح: يُحفظ الرمز (ويُستعمل حين تكون المحفظة)');
+  // إقلاع بارد من رابط الدعوة دون اسم محفوظ: شاشة الدخول تقول إن صديقاً دعاه برمزه
+  const R1 = await device(browser, 'R', true, 'com.qanontahiro.app://ref/M4N5P6');
+  await R1.goto(URL0);
+  await R1.waitForSelector('#lRef .lrefp', { timeout: 8000 }).catch(() => null);
+  ok(/دعاك صديق برمز M4N5P6/.test(await R1.textContent('#lRef').catch(() => '')), 'إقلاع بارد من رابط الدعوة: شاشة الدخول تذكر الدعوة ورمزها');
+  await R1.screenshot({ path: OUT + '/native-ref-link.png' });
+
+  // إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به ثم تُفتح غرفة التحدي
   const C1 = await device(browser, 'C', true);
   await C1.goto(URL0); await C1.fill('#alias', 'سناء'); await C1.click('#enter');
   await acceptTerms(C1); await skipOnb(C1);
@@ -239,9 +264,9 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   await C1.evaluate(c => { window.__launchUrl = 'com.qanontahiro.app://duel/' + c; }, dcode3);
   await C1.addInitScript(c => { window.__launchUrl = 'com.qanontahiro.app://duel/' + c; }, dcode3);
   await C1.reload();
-  await C1.waitForFunction(c => window.S && S.sess && S.sess.bid === 'duel' && S.sess.code === c, dcode3, { timeout: 15000 }).catch(() => null);
-  ok(await C1.evaluate(c => !!(S.user && S.user.alias === 'سناء' && S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode3),
-     'إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به ويبدأ التحدي');
+  ok(await C1.waitForFunction(c => !!(typeof S !== 'undefined' && S.user && S.user.alias === 'سناء' && LIVE.room && LIVE.room.code === c
+       && document.querySelector('.sheet.duelsh #dcode') && document.querySelector('.sheet.duelsh #dcode').value === c), dcode3, { timeout: 15000 }).then(() => true).catch(() => false),
+     'إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به وتُفتح غرفة التحدي');
   await C1.screenshot({ path: OUT + '/native-duel-link.png' });
 
   console.log('\n' + (errs.length ? errs.join('\n') : 'لا أخطاء في الصفحات ولا في وحدة التحكم'));

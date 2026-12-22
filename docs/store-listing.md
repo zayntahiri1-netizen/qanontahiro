@@ -209,6 +209,24 @@ Terms of use: https://qanon-47831.web.app/terms
 
 ---
 
+## ملاحظات الإصدار 8.16 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+- **العربية** (`<ar>` في Play):
+  `جديد في 8.16: «تحدَّ صديقاً» صار غرفة: من يدخل الرمز ينتظر فيها مع أصدقائه، ومن يضغط «ابدأ التحدي» ينقلهم جميعاً إلى الأسئلة معاً بعدٍّ تنازلي، اثنين أو أكثر. و«ادعُ صديقاً»: شارك رمز دعوتك، وحين ينضم صديقك به يحصل كلٌّ منكما على 500 توكن.`
+- **Français** (`<fr-FR>`) :
+  `Nouveau en 8.16 : « Défier un ami » devient une salle : ceux qui saisissent le code y attendent ensemble, et celui qui appuie sur « Lancer le défi » emmène tout le monde aux questions en même temps après un compte à rebours, à deux ou plus. Et « Inviter un ami » : partagez votre code ; quand votre ami vous rejoint avec, vous recevez chacun 500 jetons.`
+- **English** (`<en-US>`):
+  `New in 8.16: “Challenge a friend” is now a room: everyone who enters the code waits there together, and whoever taps “Start challenge” takes everyone to the questions at once after a countdown — two or more players. And “Invite a friend”: share your invite code; when your friend joins with it, you each get 500 tokens.`
+- **App Store (iPhone)**: النصوص الثلاثة نفسها.
+
+**البنود والخصوصية**: النسخة نفسها (12 دجنبر 2026) بفقرة «ادعُ صديقاً» (الهدية وشروطها، وما يُحفظ منها ومدته)، كما فُعل في 8.9 و8.15؛
+فلا تُطلب موافقة جديدة.
+**Data safety / App Privacy**: لا نوع جديداً. صلة الدعوة (أن حساباً مجهولاً انضم برمز حساب آخر) داخلة في **App activity → App interactions**
+للغرضين المعلنين (App functionality وFraud prevention)، ولا تُشارك مع أحد.
+**مراجعة المتجر**: الهدية تُمنح على انضمام الصديق برمز الدعوة داخل التطبيق، لا على التثبيت نفسه، ولا تُطلب بها تقييمات ولا مراجعات.
+
+---
+
 ## ملاحظات الإصدار 8.15 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
 
 > الإصدارات 8.13 و8.14 لم تغيّر التطبيق إلا بمكتبة النصوص (تصل مع هذا الإصدار): 230 قانوناً ونصاً.
