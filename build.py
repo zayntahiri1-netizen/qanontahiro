@@ -615,8 +615,12 @@ def write_pwa(version):
     # صور مسار المكافآت تُخزَّن عند أول فتح له (لا في التثبيت: لا يحتاجها إلا من يفتحه)
     (APP / "sw.js").write_text(f"""// قانون تاهيرو — عامل الخدمة: يُخزّن القشرة والبنك فيعمل التطبيق دون اتصال.
 // الإصدار يتغير مع كل بناء، فيُجلب البنك الجديد مرة واحدة ثم يُقرأ من الذاكرة.
-const V = 'qt-{version}';
+// وملفات التطبيق وحدها (v8.17): صار التطبيق في جذر الموقع، فصفحات الموقع الأخرى (/about والخصوصية والبنود و/c/ و/r/ ولوحة
+// المؤلف وapp-ads.txt…) تُجلب من الشبكة كما هي ولا تُخزَّن. واسم الذاكرة qt-root- غير qt- القديمة في /app/ (يمحوها عاملها).
+const V = 'qt-root-{version}';
 const CORE = {json.dumps(core)};
+const BASE = new URL(self.registration.scope).pathname;
+const APPF = /^(?:index\\.html|questions\\.json|manifest\\.webmanifest|icon[\\w.-]*|(?:fonts|lib|juris|img)\\/.+)?$/;
 self.addEventListener('install', e => {{
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 }});
@@ -630,6 +634,7 @@ self.addEventListener('fetch', e => {{
   const u = new URL(r.url);
   const keep = res => {{ if (res && (res.ok || res.type === 'opaque')) {{ const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }} return res; }};
   if (u.origin === location.origin) {{
+    if (!u.pathname.startsWith(BASE) || !APPF.test(u.pathname.slice(BASE.length))) return;
     e.respondWith(caches.match(r, {{ ignoreSearch: true }})
       .then(m => m || fetch(r).then(keep).catch(() => caches.match('./index.html'))));
   }} else if (/fonts\\.(googleapis|gstatic)\\.com$/.test(u.hostname) || CDN.test(u.hostname)
@@ -834,11 +839,13 @@ def js_hash(s):
 
 
 def write_site(out, cloud, version):
-    """الموقع: صفحة رئيسية حية + الخصوصية والبنود وحذف البيانات (أربع لغات) + لوحة المؤلف + نسخة الويب من التطبيق في app/."""
+    """الموقع (v8.17): نسخة الويب من التطبيق في جذره (/)، وصفحة التعريف الحية في /about، والخصوصية والبنود وحذف البيانات
+    (أربع لغات)، ولوحة المؤلف، وصفحتا رابطَي التحدي والدعوة. وفي /app/ (عنوان التطبيق قبل v8.17) صفحة تنقل إلى الجذر بالرابط
+    نفسه (#duel= و#daily و?code=…)، وعامل خدمة يُخلي مكان القديم فيصل من ثبّته إلى الجذر ببياناته (التخزين للنطاق كله)."""
     import shutil, datetime
     if SITE.exists():
         shutil.rmtree(SITE)
-    shutil.copytree(APP, SITE / "app")
+    shutil.copytree(APP, SITE)
     site_url = (cloud or {}).get("site", "").rstrip("/")
     qs = out["questions"]
     verified = sorted([q for q in qs if q.get("conf") != "r"], key=lambda q: q["id"])
@@ -867,10 +874,47 @@ def write_site(out, cloud, version):
     # يُهرَّب «</» داخل JSON المحقون في <script> حتى لا يُغلق نص سؤالٍ الوسمَ قبل أوانه
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     fill = lambda s: (s.replace("__SITE__", site_url).replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
-                       .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("app/fonts/"))
+                       .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("/fonts/"))
                        .replace("__JU__", str(json.loads((JURIS / "index.json").read_text(encoding="utf-8"))["total"]) if (JURIS / "index.json").exists() else ""))
     tpl = (ROOT / "src" / "site.html").read_text(encoding="utf-8")
-    (SITE / "index.html").write_text(fill(tpl).replace("__LDJSON__", js(ld)).replace("/*__DATA__*/null", js(data)), encoding="utf-8")
+    (SITE / "about.html").write_text(fill(tpl).replace("__LDJSON__", js(ld)).replace("/*__DATA__*/null", js(data)), encoding="utf-8")
+    # جذر الموقع هو التطبيق (v8.17): قشرته نفسها، ومعها وصف ومعاينة للرابط في المحادثات ومحركات البحث
+    shell = (SITE / "index.html").read_text(encoding="utf-8")
+    if shell.count("<title>قانون تاهيرو</title>") != 1:
+        sys.exit("✗ قشرة التطبيق بلا عنوان واحد <title>قانون تاهيرو</title>: لا موضع لوصف الجذر")
+    desc = (f"قانون تاهيرو: بنك أسئلة القانون المغربي، {len(qs)} سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً، لكل جواب مرجعه في القانون والمادة؛ "
+            "ومكتبة النصوص القانونية وقرارات محكمة النقض، وTAHIRO AI، وسؤال يومي، وتحدٍّ مباشر بين الأصدقاء.")
+    seo = (f'<meta name="description" content="{desc}">'
+           f'<link rel="canonical" href="{site_url}/">'
+           '<meta property="og:type" content="website"><meta property="og:locale" content="ar_MA"><meta property="og:site_name" content="قانون تاهيرو">'
+           '<meta property="og:title" content="قانون تاهيرو — بنك أسئلة القانون المغربي">'
+           f'<meta property="og:description" content="{len(qs)} سؤالاً ومسألة ونازلة، لكل جواب مرجعه. سؤال جديد كل يوم للجميع، وتحدٍّ مباشر بين الأصدقاء.">'
+           f'<meta property="og:url" content="{site_url}/"><meta property="og:image" content="{site_url}/icon-maskable-512.png">'
+           '<meta name="twitter:card" content="summary">'
+           f'<script type="application/ld+json">{js(ld)}</script>')
+    (SITE / "index.html").write_text(shell.replace("<title>قانون تاهيرو</title>", "<title>قانون تاهيرو</title>" + seo), encoding="utf-8")
+    # العنوان القديم /app/ (قبل v8.17): صفحة تنقل إلى الجذر بالرابط نفسه (الوسم # والاستعلام ?)، وعامل خدمة في مكان القديم
+    # يُفرغ ذاكرته ويُلغي نفسه وينقل نوافذه إلى الجذر: يتحقق المتصفح من /app/sw.js عند الزيارة التالية فيجده (لا تحويل له،
+    # فالمتصفح يرفض عامل خدمة محوَّلاً)، فيصل من فتح التطبيق أو ثبّته من /app/ إلى الجذر، وتقدمه معه (التخزين للنطاق كله)
+    (SITE / "app").mkdir()
+    (SITE / "app" / "index.html").write_text(
+        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>قانون تاهيرو</title><meta name="robots" content="noindex"><link rel="canonical" href="{site_url}/">'
+        '<meta http-equiv="refresh" content="2;url=/">'
+        '<script>location.replace("/"+location.search+location.hash)</script></head>'
+        '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0D1A22;color:#F0E7D6;font-family:system-ui;text-align:center">'
+        '<p>انتقل التطبيق إلى <a style="color:#3E9DB1" href="/">الصفحة الرئيسية</a>.</p></body></html>', encoding="utf-8")
+    (SITE / "app" / "sw.js").write_text(
+        "// قانون تاهيرو — صار التطبيق في جذر الموقع (v8.17): هذا العامل يحل محل القديم في /app/، فيُفرغ ذاكرته ويُلغي نفسه\n"
+        "// وينقل نوافذه إلى الجذر بالرابط نفسه.\n"
+        "self.addEventListener('install', () => self.skipWaiting());\n"
+        "self.addEventListener('activate', e => e.waitUntil((async () => {\n"
+        "  await self.clients.claim();\n"
+        "  const ws = await self.clients.matchAll({ type: 'window' });\n"
+        "  await Promise.all((await caches.keys()).filter(k => /^qt-(?!root-)/.test(k)).map(k => caches.delete(k)));\n"
+        "  await self.registration.unregister();\n"
+        "  for (const w of ws) { try { const u = new URL(w.url); await w.navigate(u.origin + '/' + u.search + u.hash); } catch (e) {} }\n"
+        "})()));\n", encoding="utf-8")
     # الصفحات القانونية (v8.1) بأربع لغات: الخصوصية، والبنود والشروط، وحذف البيانات (تفتحها أزرار التطبيق في المتصفح)
     # v8.2.1: فقرات مستوى خدمة الذكاء الاصطناعي بحسب config/cloud.json ← "ai": {"tier": "free" أو "paid"}؛ وتُحذف فقرات المستوى الآخر
     ai_tier = str(((cloud or {}).get("ai") or {}).get("tier") or "free").strip().lower()
@@ -889,11 +933,11 @@ def write_site(out, cloud, version):
     chal = {"scheme": APP_ID, "pkg": APP_ID, "play": (cloud or {}).get("play", ""), "appstore": (cloud or {}).get("appstore", "")}
     (SITE / "c").mkdir(parents=True, exist_ok=True)
     (SITE / "c" / "index.html").write_text(fill((ROOT / "src" / "challenge.html").read_text(encoding="utf-8"))
-                                           .replace("<!--__FONTS__-->", fonts_html("/app/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
+                                           .replace("<!--__FONTS__-->", fonts_html("/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
     # رابط «ادعُ صديقاً» (v8.16): /r/<الرمز> يفتح التطبيق كرابط التحدي، فيُحفظ الرمز ويُستعمل بعد الدخول (firebase.json يوجّه /r/**)
     (SITE / "r").mkdir(parents=True, exist_ok=True)
     (SITE / "r" / "index.html").write_text(fill((ROOT / "src" / "invite.html").read_text(encoding="utf-8"))
-                                           .replace("<!--__FONTS__-->", fonts_html("/app/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
+                                           .replace("<!--__FONTS__-->", fonts_html("/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
     # App Links في أندرويد: متى وُضعت بصمة شهادة التوقيع (SHA-256) في config/cloud.json ← "android_sha256" فتح أندرويد رابطَي /c/
     # و/r/ في التطبيق مباشرة دون المرور بالمتصفح؛ ويُقدَّم الملف عند /.well-known/assetlinks.json (توجيه في firebase.json)
     sha = [str(x).strip().upper() for x in ((cloud or {}).get("android_sha256") or []) if str(x).strip()]
@@ -909,7 +953,7 @@ def write_site(out, cloud, version):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>الصفحة غير موجودة — قانون تاهيرو</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;'
         'background:#0D1A22;color:#F0E7D6;font-family:system-ui;text-align:center"><div><h1 style="font-weight:500">الصفحة غير موجودة</h1>'
-        '<p><a style="color:#3E9DB1" href="/">الرئيسية</a> · <a style="color:#3E9DB1" href="/app/">التطبيق</a></p></div></body></html>',
+        '<p><a style="color:#3E9DB1" href="/">التطبيق</a> · <a style="color:#3E9DB1" href="/about">عن قانون تاهيرو</a></p></div></body></html>',
         encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {site_url}/sitemap.xml\n", encoding="utf-8")
     # app-ads.txt في جذر موقع المطوّر (الموقع المذكور في صفحة التطبيق على Google Play وAppGallery):
@@ -919,7 +963,7 @@ def write_site(out, cloud, version):
         (SITE / "app-ads.txt").write_text(appads, encoding="utf-8")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/app/", "/privacy", "/terms", "/delete-data"))
+        + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/about", "/privacy", "/terms", "/delete-data"))
         + "</urlset>\n", encoding="utf-8")
     leaks = [str(p.relative_to(ROOT)) for p in SITE.rglob("*") if p.is_file() and p.suffix in (".html", ".js", ".json", ".txt", ".xml")
              and any(re.search(m, p.read_text(encoding="utf-8", errors="ignore")) for m in SECRET_MARKERS)]

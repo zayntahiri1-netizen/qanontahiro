@@ -7,16 +7,16 @@
 <meta name="description" content="بنك أسئلة القانون المغربي: __N__ سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً، لكل جواب مرجعه في القانون والمادة، مع تفكيك الفخ تحت كل خيار، ومراجعة متباعدة، وسؤال يومي، وتحدٍّ مباشر بين الأصدقاء.">
 <meta name="theme-color" content="#0D1A22" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F4EE" media="(prefers-color-scheme: light)">
-<link rel="canonical" href="__SITE__/">
+<link rel="canonical" href="__SITE__/about">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_MA">
 <meta property="og:title" content="قانون تاهيرو — بنك أسئلة القانون المغربي">
 <meta property="og:description" content="__N__ سؤالاً ومسألة ونازلة، لكل جواب مرجعه. سؤال جديد كل يوم للجميع، وتحدٍّ مباشر بين الأصدقاء.">
-<meta property="og:url" content="__SITE__/">
-<meta property="og:image" content="__SITE__/app/icon-maskable-512.png">
-<link rel="icon" href="app/icon.svg" type="image/svg+xml">
-<link rel="icon" href="app/icon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="app/icon-180.png">
+<meta property="og:url" content="__SITE__/about">
+<meta property="og:image" content="__SITE__/icon-maskable-512.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <!--__FONTS__-->
 <script type="application/ld+json">__LDJSON__</script>
 <style>
@@ -197,9 +197,9 @@ footer .sp{flex:1}
 </pattern></defs><rect width="100%" height="100%" fill="url(#zlj)"/></svg>
 
 <header class="top wrap">
-  <a class="brand" href="./" aria-label="قانون تاهيرو"><img src="app/icon-180.png" alt="" width="38" height="38"><b>قانون تاهيرو</b></a>
+  <a class="brand" href="about" aria-label="قانون تاهيرو"><img src="/icon-180.png" alt="" width="38" height="38"><b>قانون تاهيرو</b></a>
   <nav aria-label="أقسام الصفحة"><a href="#daily">سؤال اليوم</a><a href="#board">الترتيب</a><a href="#feat">المزايا</a><a href="#upd">المستجدات</a></nav>
-  <a class="btn sm" href="app/">افتح التطبيق</a>
+  <a class="btn sm" href="/">افتح التطبيق</a>
 </header>
 
 <main>
@@ -208,7 +208,7 @@ footer .sp{flex:1}
     <p class="kicker">بنك أسئلة القانون المغربي</p>
     <h1>تدرّب على النص<br>كما <em>يُمتحن</em> فيه</h1>
     <p class="lead"><b id="nq">__N__</b> سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً، من الأسهل إلى الأصعب. لكل جواب مرجعه في القانون والمادة، وتحت كل خيار سبب صحته أو خطئه.</p>
-    <div class="cta"><a class="btn" href="app/">جرّب الآن في المتصفح</a><a class="btn2 hidden" id="play" href="#" rel="noopener">Google Play</a></div>
+    <div class="cta"><a class="btn" href="/">جرّب الآن في المتصفح</a><a class="btn2 hidden" id="play" href="#" rel="noopener">Google Play</a></div>
     <div class="pulse" aria-live="polite"><span class="chip hidden" id="onl"><i></i><b>0</b> يتدربون الآن</span><span class="chip hidden" id="dchip"></span></div>
   </div>
   <figure class="hfig"><div id="ros"></div><figcaption>بتلة لكل فرع بقدر أسئلته</figcaption></figure>
@@ -266,7 +266,7 @@ footer .sp{flex:1}
   <a href="terms">البنود والشروط</a>
   <a href="privacy">سياسة الخصوصية</a>
   <a href="delete-data">حذف البيانات</a>
-  <a href="app/">التطبيق على الويب</a>
+  <a href="/">التطبيق على الويب</a>
   <span id="ver"></span>
 </footer>
 
@@ -336,7 +336,7 @@ function paintStatic(){
 function paintDaily(){
   const el=$('#dq'), d=today(), q=SITE.daily[d];
   if(!q){ el.innerHTML=`<div class="dh"><b>سؤال اليوم</b><span>${fmtDate(d)}</span></div>
-      <p class="stem">سؤال اليوم ينتظرك في التطبيق.</p><a class="btn" href="app/#daily">افتح سؤال اليوم</a>`; return; }
+      <p class="stem">سؤال اليوم ينتظرك في التطبيق.</p><a class="btn" href="/#daily">افتح سؤال اليوم</a>`; return; }
   const b=BR[q.b]||{ar:''}, typ={knowledge:'سؤال',case:'نازلة',problem:'مسألة'}[q.t]||'سؤال';
   const saved=ls.get('daily'), done=saved && saved.d===d && saved.id===q.id ? saved.sel : null;
   const sel=new Set(done||[]);
@@ -356,7 +356,7 @@ function paintDaily(){
     $('#dv').innerHTML=`<div class="verdict"><div class="v ${exact?'ok':part?'part':'bad'}">${exact?'إجابة صحيحة':part?'إجابة ناقصة':'إجابة خاطئة'}</div>
       <p><b>الجواب: ${q.c.length?q.c.map(i=>LTR[i]).join(' + '):'لا شيء منها صحيح'}</b> — ${md(q.x)}</p>
       <div class="src"><b>${esc(q.law)}</b>، ${esc(q.ref)}</div>
-      <div class="dfoot"><a class="btn" href="app/#daily">أجب في التطبيق لتُحتسب لك</a><a class="btn2" href="app/">تدرّب على المزيد</a></div></div>`;
+      <div class="dfoot"><a class="btn" href="/#daily">أجب في التطبيق لتُحتسب لك</a><a class="btn2" href="/">تدرّب على المزيد</a></div></div>`;
   };
   opts.forEach(x=>x.onclick=()=>{ const i=+x.dataset.i; sel.has(i)?sel.delete(i):sel.add(i); refresh(); });
   go.onclick=()=>{ ls.set('daily',{ d, id:q.id, sel:[...sel] }); reveal(); };

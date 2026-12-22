@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.16.1';                      // آخر حزمة سُلّمت (v8.16.1، 22 دجنبر 2026)
+const LATEST = '8.17.0';                      // آخر حزمة سُلّمت (v8.17، 22 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -125,8 +125,8 @@ function docLocal() {
   if (JUR) info(`مكتبة القرارات: ${JUR.n} قراراً`);
   if (KB) info(`بنك الأسئلة المبني: ${KB.n} سؤالاً`);
   if (!exists('dist/site/index.html') || !KB) fault('لا بناء على الجهاز (dist/): شغّل python3 build.py ثم انشر');
-  else if (LAWS && exists('dist/site/app/lib/index.json')) {
-    const built = JSON.parse(read('dist/site/app/lib/index.json')).laws.length;
+  else if (LAWS && exists('dist/site/lib/index.json')) {
+    const built = JSON.parse(read('dist/site/lib/index.json')).laws.length;
     if (built !== LAWS.laws) fault(`البناء في dist/ أقدم من البيانات (${built} قانوناً مقابل ${LAWS.laws}): شغّل python3 build.py ثم انشر`);
   }
   if (!DOC) note('لا مكتبة خاصة على هذا الجهاز (private/doctrine): يُفحص عددها على الخادم وحده');
@@ -206,7 +206,7 @@ function docLocal() {
       // ما يتركه firebase.json («ignore»): الملفات المخفية وملفات ‎.bak
       const files = walk(dir).filter(f => !f.split('/').some(s => s.startsWith('.')) && !f.endsWith('.bak') && f !== 'firebase.json');
       const bust = 'qtv=' + Date.now();
-      // cleanUrls: ‎/privacy.html يُخدم من ‎/privacy، و‎/app/index.html من ‎/app/
+      // cleanUrls: ‎/privacy.html يُخدم من ‎/privacy، و‎/about.html من ‎/about، و‎/app/index.html (صفحة النقل إلى الجذر، v8.17) من ‎/app/
       const urlOf = f => {
         const p = f === 'index.html' ? '' : f.endsWith('/index.html') ? f.slice(0, -10) : f.endsWith('.html') ? f.slice(0, -5) : f;
         return SITE + '/' + p.split('/').map(encodeURIComponent).join('/') + '?' + bust;
@@ -237,6 +237,13 @@ function docLocal() {
           + ' (وإن كنت أعدت python3 build.py بعد النشر فهذا متوقع: أعد النشر)');
         if (miss.length) fault(`${cnt(miss.length, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً')} غير منشور (أولها: ${miss.slice(0, 4).join('، ')})`);
         if (same) info(`${cnt(same, 'ملف واحد مطابق', 'ملفان مطابقان', 'ملفات مطابقة', 'ملفاً مطابقة')}`);
+      }
+      // v8.17: التطبيق في جذر الموقع، وعنوانه القديم ‎/app/ ينقل إليه، وملفاته القديمة (‎/app/questions.json…) تُحوَّل إلى الجذر
+      {
+        let rd = null;
+        try { const res = await fetch(SITE + '/app/questions.json?' + bust, { redirect: 'manual' }); rd = { status: res.status, loc: res.headers.get('location') || '' }; } catch {}
+        if (rd && rd.status === 301 && /\/questions\.json(?:\?|$)/.test(rd.loc.replace(/^https?:\/\/[^/]+/, '')) && !/\/app\//.test(rd.loc)) good('التطبيق في جذر الموقع، وملفات عنوانه القديم ‎/app/ تُحوَّل إليه');
+        else fault(`ملفات عنوان التطبيق القديم ‎/app/ لا تُحوَّل إلى الجذر (${rd ? rd.status + ' ' + rd.loc : 'الشبكة'}): انشر الموقع بـ firebase.json الجديد`);
       }
       // v8.15: رابط «تحدَّ صديقاً» ‎/c/<الرمز> يُوجَّه إلى صفحة فتح التحدي في التطبيق (firebase.json: rewrites)
       if (fs.existsSync(path.join(dir, 'c', 'index.html'))) {

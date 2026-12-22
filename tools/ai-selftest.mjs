@@ -157,7 +157,7 @@ const arn = (s) => String(s || '').replace(/[ً-ْٰ]/g, '').replace(/[إأآا]
 
 // ---------- مادة الفحص من التطبيق نفسه ----------
 function bank() {
-  for (const p of ['dist/app/questions.json', 'dist/site/app/questions.json']) {
+  for (const p of ['dist/app/questions.json', 'dist/site/questions.json']) {
     try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')).questions || []; } catch { /* التالي */ }
   }
   return [];

@@ -1,4 +1,4 @@
-// الموقع: يعرض البيانات المبنية، ويتصل بالخدمات الحية (بدائل في بيئة الاختبار)، ويعمل كاملاً دونها
+// الموقع: صفحة التعريف (‎/about منذ v8.17) تعرض البيانات المبنية، وتتصل بالخدمات الحية (بدائل في بيئة الاختبار)، وتعمل كاملاً دونها
 const { chromium } = require('playwright');
 const path = require('path'), os = require('os'), fs = require('fs');
 const OUT = process.env.QT_SHOTS || path.join(os.tmpdir(), 'qt-shots'); fs.mkdirSync(OUT, { recursive: true });
@@ -35,7 +35,7 @@ async function run(live) {
     const page = await ctx.newPage();
     page.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::|ERR_|Failed to load resource/.test(m.text())) errs.push(name + ' console: ' + m.text()); });
-    await page.goto(SITE_URL + '/');
+    await page.goto(SITE_URL + '/about.html');            // صفحة التعريف (v8.17: ‎/about؛ والجذر هو التطبيق، e2e_v817.js)
     await page.waitForSelector('#dq .stem');
     ok(await page.$$eval('#dq .opt', x => x.length) === 4, `${name}${live ? '' : ' (دون اتصال)'}: سؤال اليوم بخياراته الأربعة`);
     ok(await page.$$eval('#ros polygon.pf', x => x.length) === 13, `${name}: وردة البنك بثلاث عشرة بتلة`);
@@ -110,8 +110,8 @@ async function run(live) {
       await page.goto(`${SITE_URL}/terms.html?lang=ar`); await page.waitForSelector('article.L[lang="ar"] h1');
       await page.screenshot({ path: `${OUT}/site-terms-ar.png`, fullPage: false });
       const sm = await (await fetch(`${SITE_URL}/sitemap.xml`)).text();
-      ok(/\/terms</.test(sm) && /\/delete-data</.test(sm) && /\/privacy</.test(sm), 'خريطة الموقع فيها الصفحات الثلاث');
-      await page.goto(SITE_URL + '/'); await page.waitForSelector('footer');
+      ok(/\/terms</.test(sm) && /\/delete-data</.test(sm) && /\/privacy</.test(sm) && /\/about</.test(sm) && !/\/app\//.test(sm), 'خريطة الموقع فيها الصفحات الثلاث وصفحة التعريف، لا ‎/app/');
+      await page.goto(SITE_URL + '/about.html'); await page.waitForSelector('footer');
       ok(await page.$$eval('footer a', as => ['terms', 'privacy', 'delete-data'].every(h => as.some(a => a.getAttribute('href') === h))), 'تذييل الموقع: البنود والخصوصية وحذف البيانات');
       await page.goto(SITE_URL + '/admin.html'); await page.waitForSelector('#send');
       ok(/noindex/.test(await page.content()), 'لوحة المؤلف خارج الفهرسة');

@@ -40,7 +40,7 @@ if [[ "$SKIP" != *",github,"* ]]; then
 fi
 
 echo
-echo "✓ انتهى. الموقع: https://qanon-47831.web.app  ·  التطبيق على الويب: https://qanon-47831.web.app/app/"
+echo "✓ انتهى. التطبيق على الويب: https://qanon-47831.web.app  ·  صفحة التعريف: https://qanon-47831.web.app/about"
 echo "  تطبيق أندرويد: https://github.com/${GH_USER:-zayntahiri1-netizen}/${GH_REPO:-qanontahiro}/actions ← آخر تشغيل ← Artifacts"
 echo "    gms-google-play-aab ← Google Play · gms-test-apk ← اختبار · huawei-appgallery-apk ← AppGallery"
 echo "    أو بعد انتهاء البناء: bash tools/fetch-builds.sh (ينزّلها إلى Download/qanoun-tahiro-builds)"

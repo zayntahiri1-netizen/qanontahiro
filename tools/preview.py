@@ -6,7 +6,7 @@
 # الاستعمال (بعد python3 build.py):
 #   python3 tools/preview.py          ← المنفذ 8080
 #   python3 tools/preview.py 8090     ← منفذ آخر إن كان 8080 مشغولاً
-# ثم افتح في متصفح الهاتف نفسه:  http://127.0.0.1:8080/  (الموقع)  و  http://127.0.0.1:8080/app/  (التطبيق)
+# ثم افتح في متصفح الهاتف نفسه:  http://127.0.0.1:8080/  (التطبيق، في جذر الموقع منذ v8.17)  و  http://127.0.0.1:8080/about  (صفحة التعريف)
 # المعاينة تتصل بالخادم الحقيقي (Supabase) كالنسخة المنشورة تماماً. وللإيقاف: Ctrl+C
 # =========================================================================
 import http.server
@@ -56,15 +56,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8080
-    if not os.path.isfile(os.path.join(ROOT, 'index.html')) or not os.path.isfile(os.path.join(ROOT, 'app', 'index.html')):
+    if not os.path.isfile(os.path.join(ROOT, 'index.html')) or not os.path.isfile(os.path.join(ROOT, 'about.html')):
         sys.exit('✗ لا بناء بعد: شغّل أولاً  python3 build.py')
     try:
         srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler)
     except OSError:
         sys.exit(f'✗ المنفذ {port} مشغول: جرّب  python3 tools/preview.py {port + 10}')
     print('معاينة قانون تاهيرو — افتح في متصفح هذا الجهاز:')
-    print(f'  الموقع:            http://127.0.0.1:{port}/')
-    print(f'  التطبيق على الويب: http://127.0.0.1:{port}/app/')
+    print(f'  التطبيق على الويب: http://127.0.0.1:{port}/')
+    print(f'  صفحة التعريف:      http://127.0.0.1:{port}/about')
     print(f'  البنود والخصوصية:  http://127.0.0.1:{port}/terms  ·  http://127.0.0.1:{port}/privacy')
     print('  (يتصل بالخادم الحقيقي كالنسخة المنشورة؛ والإيقاف: Ctrl+C)')
     try:

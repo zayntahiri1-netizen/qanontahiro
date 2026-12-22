@@ -116,9 +116,17 @@ for _p in list(D.rglob("*.html")) + list(D.rglob("*.js")) + list(D.rglob("*.json
     if _p.stat().st_size < 3_000_000:
         ok(not _SECRETS.search(_p.read_text(encoding="utf-8", errors="ignore")), f"سر خادم في ملف يُشحن: {_p.relative_to(D)}")
 _site = D / "site"
-for _f in ("index.html", "privacy.html", "admin.html", "404.html", "robots.txt", "sitemap.xml", "app/index.html", "app/questions.json", "app/sw.js"):
+# v8.17: التطبيق في جذر الموقع (index.html وquestions.json وsw.js)، وصفحة التعريف about.html، وفي app/ صفحة النقل وعامل الإخلاء
+for _f in ("index.html", "about.html", "privacy.html", "admin.html", "404.html", "robots.txt", "sitemap.xml", "questions.json", "sw.js",
+           "manifest.webmanifest", "app/index.html", "app/sw.js"):
     ok((_site / _f).exists(), f"الموقع بلا {_f}")
-_sh = (_site / "index.html").read_text(encoding="utf-8")
+ok(not (_site / "app" / "questions.json").exists(), "نسخة ثانية من التطبيق في app/ (صار في الجذر)")
+_root = (_site / "index.html").read_text(encoding="utf-8")
+ok('<section id="login">' in _root and '<meta name="description"' in _root and 'property="og:title"' in _root and not re.search(r"__(SITE|N|V|AMD|JU|LDJSON|FONTS)__", _root),
+   "جذر الموقع ليس قشرة التطبيق بوصفها ومعاينتها")
+ok("location.replace(" in (_site / "app" / "index.html").read_text(encoding="utf-8") and "unregister()" in (_site / "app" / "sw.js").read_text(encoding="utf-8"),
+   "العنوان القديم /app/: لا صفحة نقل أو لا عامل إخلاء")
+_sh = (_site / "about.html").read_text(encoding="utf-8")
 ok(not re.search(r"__[A-Z]+__", _sh), "علامة حقن متروكة في الموقع")
 ok("@gmail.com" not in _sh + (_site / "privacy.html").read_text(encoding="utf-8"), "بريد شخصي منشور في صفحة عامة")
 ok("noindex" in (_site / "admin.html").read_text(encoding="utf-8"), "لوحة المؤلف قابلة للفهرسة")
@@ -132,7 +140,7 @@ const V=B.questions.filter(q=>q.conf!=='r').sort((a,b)=>a.id<b.id?-1:a.id>b.id?1
 console.log(Object.entries(W).filter(([d,id])=>V[hash('qt-daily|'+d)%V.length].id!==id).map(([d])=>d).join(','));""")
     _pd = fh.name
 _want = {d: v["id"] for d, v in _sd["daily"].items()}
-_r = subprocess.run(["node", _pd, str(D / "app" / "questions.json"), json.dumps(_want)], capture_output=True, text=True)
+_r = subprocess.run(["node", _pd, str(_site / "questions.json"), json.dumps(_want)], capture_output=True, text=True)
 ok(_r.returncode == 0 and not _r.stdout.strip(), "سؤال اليوم في الموقع يخالف التطبيق: " + (_r.stdout.strip() or _r.stderr[:200]))
 _mig = (D.parent / "supabase" / "migrations" / "20261118000000_qanoun_tahiro.sql").read_text(encoding="utf-8")
 ok(_mig.count("security definer") >= 13 and "enable row level security" in _mig, "الهجرة بلا دوال آمنة أو RLS")

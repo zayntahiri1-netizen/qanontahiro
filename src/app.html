@@ -5424,7 +5424,7 @@ function backBoot(){
    وفي الملف المستقل تُجلب من الموقع. البحث محلي: تطبيع عربي (التشكيل وصور الألف والياء والتاء المربوطة) وكل الكلمات مطلوبة. */
 const TX = { idx:null, laws:{}, busy:{}, base:null };
 const txBase = () => TX.base || (TX.base = (window.Capacitor || window.QT_CAP || (!INLINE && /^https?:$/.test(location.protocol)))
-  ? 'lib/' : String((CLOUD && CLOUD.site) || '').replace(/\/+$/, '') + '/app/lib/');
+  ? 'lib/' : String((CLOUD && CLOUD.site) || '').replace(/\/+$/, '') + '/lib/');
 async function txGet(f){ const r=await within(fetch(txBase()+f), 30000, 'lib timeout'); if(!r.ok) throw new Error('lib '+r.status); return r.json(); }
 async function txIndex(){ if(!TX.idx) TX.idx=await txGet('index.json'); return TX.idx; }
 function txLaw(slug){
@@ -6687,7 +6687,7 @@ function regSW(){
   $('#qx2').onclick=()=>{ i.value=''; paintSearch(); i.focus(); };
   const last=await Store.get('u:last');
   if(last&&last.lang) S.lang=last.lang;
-  // رابط دعوة في نسخة الويب (‎/app/#ref=<الرمز>): يُحفظ الرمز حتى يدخل المستخدم (v8.16)
+  // رابط دعوة في نسخة الويب (‎<الموقع>/#ref=<الرمز>، وصارت في جذر الموقع منذ v8.17): يُحفظ الرمز حتى يدخل المستخدم (v8.16)
   { let h=''; try{ h=decodeURIComponent(location.hash||''); }catch(e){ h=location.hash||''; }
     const m=h.match(/^#ref=(.+)$/i), c=m && refInText(m[1]);
     if(m){ try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){} }

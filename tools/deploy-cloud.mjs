@@ -254,7 +254,9 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   for (const u of [site + '/**', NATIVE_CB]) if (u && u !== '/**') allow.add(u);
   const authCfg = { external_anonymous_users_enabled: true, security_manual_linking_enabled: true, uri_allow_list: [...allow].join(','),
                     rate_limit_anonymous_users: Number(process.env.QT_ANON_PER_HOUR || 120) };
-  if (site && !(cur.ok && cur.data && cur.data.site_url && !/localhost|127\.0\.0\.1/.test(cur.data.site_url))) authCfg.site_url = site + '/app/';
+  // عنوان الموقع لدى Supabase: جذره، حيث التطبيق منذ v8.17 (ويُصحَّح إن بقي ‎/app/ القديم أو فارغاً أو محلياً)
+  const curSite = String((cur.ok && cur.data && cur.data.site_url) || '').replace(/\/+$/, '');
+  if (site && (!curSite || /localhost|127\.0\.0\.1/.test(curSite) || curSite === site + '/app')) authCfg.site_url = site + '/';
   if (gid) Object.assign(authCfg, { external_google_enabled: true, external_google_client_id: gid, external_google_secret: gsec });
   const au = await call('PATCH', API + '/config/auth', { token, json: authCfg });
   if (!au.ok) fail(`تعذّر ضبط المصادقة (${au.status}): ${short(au.data)}`);

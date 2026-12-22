@@ -27,7 +27,7 @@ const CODE = 'QT-1A2B3C-XA-K7';
   ok(fs.existsSync(PAGE), 'البناء كتب dist/site/c/index.html');
   const html = fs.readFileSync(PAGE, 'utf8');
   ok(!/__SITE__|__CFG__|__FONTS__/.test(html), 'لا عنصر نائب باقٍ في الصفحة');
-  ok(/<meta property="og:title" content="تحدٍّ في قانون تاهيرو">/.test(html) && html.includes(`<meta property="og:image" content="${CLOUD.site.replace(/\/+$/, '')}/app/icon-512.png">`)
+  ok(/<meta property="og:title" content="تحدٍّ في قانون تاهيرو">/.test(html) && html.includes(`<meta property="og:image" content="${CLOUD.site.replace(/\/+$/, '')}/icon-512.png">`)
      && /<meta name="robots" content="noindex">/.test(html), 'معاينة الرابط في المحادثات (og) بأيقونة التطبيق، ولا فهرسة');
   const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8')).hosting;
   ok((fb.rewrites || []).some(r => r.source === '/c/**' && r.destination === '/c/index.html'), 'firebase.json: ‎/c/** إلى صفحة التحدي');
@@ -75,7 +75,8 @@ const CODE = 'QT-1A2B3C-XA-K7';
   ok(s.code === CODE && s.codeOn && s.open === intent, 'أندرويد: الرمز ظاهر، وزر «افتح التحدي في التطبيق» إلى intent بمخطط التطبيق وحزمته');
   ok(s.went.length === 1 && s.went[0] === intent && /نفتح التحدي في التطبيق/.test(s.st), 'أندرويد: تنتقل فوراً إلى التطبيق المثبت (intent)');
   ok(s.play === CLOUD.play && !s.ios, 'أندرويد: زر Google Play لمن لم يثبّت التطبيق، ولا App Store');
-  ok(!s.links.some(h => /\/app\/?(?:[?#]|$)|\/app\/index|#duel=/.test(h)), 'لا رابط إلى نسخة الويب من التطبيق: ' + s.links.join(' '));
+  // ولا إلى جذر الموقع: نسخة الويب من التطبيق فيه منذ v8.17
+  ok(!s.links.some(h => /\/app\/?(?:[?#]|$)|\/app\/index|#duel=/.test(h) || new URL(h).pathname === '/'), 'لا رابط إلى نسخة الويب من التطبيق: ' + s.links.join(' '));
   await sleep(2400);
   ok(/لم يُفتح التطبيق؟ نزّله أولاً/.test((await state(A)).st), 'أندرويد: إن بقيت الصفحة ظاهرة قيل «لم يُفتح التطبيق؟ نزّله أولاً»');
   await A.screenshot({ path: OUT + '/v815-challenge-android.png' });
@@ -117,7 +118,7 @@ const CODE = 'QT-1A2B3C-XA-K7';
   ok(fs.existsSync(RPAGE), 'البناء كتب dist/site/r/index.html');
   const rhtml = fs.readFileSync(RPAGE, 'utf8');
   ok(!/__SITE__|__CFG__|__FONTS__/.test(rhtml) && /<meta property="og:title" content="دعوة إلى قانون تاهيرو">/.test(rhtml)
-     && rhtml.includes(`<meta property="og:image" content="${CLOUD.site.replace(/\/+$/, '')}/app/icon-512.png">`) && /<meta name="robots" content="noindex">/.test(rhtml),
+     && rhtml.includes(`<meta property="og:image" content="${CLOUD.site.replace(/\/+$/, '')}/icon-512.png">`) && /<meta name="robots" content="noindex">/.test(rhtml),
      'صفحة الدعوة: لا عنصر نائب، ومعاينة الرابط بأيقونة التطبيق، ولا فهرسة');
   ok((fb.rewrites || []).some(r => r.source === '/r/**' && r.destination === '/r/index.html')
      && (fb.headers || []).some(h => h.source === '/r/**' && h.headers.some(x => x.key === 'X-Robots-Tag')), 'firebase.json: ‎/r/** إلى صفحة الدعوة، ولا فهرسة');
@@ -140,7 +141,7 @@ const CODE = 'QT-1A2B3C-XA-K7';
   ok(s.code === RC && s.open === rintent && s.went.length === 1 && s.went[0] === rintent && /نفتح الدعوة في التطبيق/.test(s.st),
      'دعوة في أندرويد: الرمز ظاهر، والانتقال فوراً إلى التطبيق المثبت (intent://ref بمخطط التطبيق وحزمته)');
   ok(s.play === CLOUD.play && !s.ios && /500 توكن لكلٍّ منكما/.test(s.sub), 'دعوة في أندرويد: زر Google Play، والهدية مذكورة');
-  ok(!s.links.some(h => /\/app\/?(?:[?#]|$)|\/app\/index|#ref=/.test(h)), 'دعوة: لا رابط إلى نسخة الويب من التطبيق');
+  ok(!s.links.some(h => /\/app\/?(?:[?#]|$)|\/app\/index|#ref=/.test(h) || new URL(h).pathname === '/'), 'دعوة: لا رابط إلى نسخة الويب من التطبيق');
   await RA.screenshot({ path: OUT + '/v816-invite-android.png' });
   await RA.context().close();
   RA = await openR('android', `${SITE_URL}/r/${RC}?noapp=1`);

@@ -10,10 +10,27 @@
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(self), geolocation=()" } ] },
       { "source": "**/*.@(html|json|js|webmanifest)", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
       { "source": "**/*.@(png|svg)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=604800" } ] },
+      { "source": "/", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "/app{,/}", "headers": [ { "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Robots-Tag", "value": "noindex" } ] },
       { "source": "/admin", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+      { "source": "/lib/**", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] },
       { "source": "/app/lib/**", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] },
       { "source": "/c/**", "headers": [ { "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Robots-Tag", "value": "noindex" } ] },
       { "source": "/r/**", "headers": [ { "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Robots-Tag", "value": "noindex" } ] }
+    ],
+    "redirects": [
+      { "source": "/app/questions.json", "destination": "/questions.json", "type": 301 },
+      { "source": "/app/manifest.webmanifest", "destination": "/manifest.webmanifest", "type": 301 },
+      { "source": "/app/icon.svg", "destination": "/icon.svg", "type": 301 },
+      { "source": "/app/icon-32.png", "destination": "/icon-32.png", "type": 301 },
+      { "source": "/app/icon-180.png", "destination": "/icon-180.png", "type": 301 },
+      { "source": "/app/icon-192.png", "destination": "/icon-192.png", "type": 301 },
+      { "source": "/app/icon-512.png", "destination": "/icon-512.png", "type": 301 },
+      { "source": "/app/icon-maskable-512.png", "destination": "/icon-maskable-512.png", "type": 301 },
+      { "source": "/app/fonts/:rest*", "destination": "/fonts/:rest", "type": 301 },
+      { "source": "/app/lib/:rest*", "destination": "/lib/:rest", "type": 301 },
+      { "source": "/app/juris/:rest*", "destination": "/juris/:rest", "type": 301 },
+      { "source": "/app/img/:rest*", "destination": "/img/:rest", "type": 301 }
     ],
     "rewrites": [
       { "source": "/c/**", "destination": "/c/index.html" },
