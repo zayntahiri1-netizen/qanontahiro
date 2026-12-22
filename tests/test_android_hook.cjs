@@ -6,6 +6,7 @@
 //     وتثبيت نطاقات النسخة الواحدة ([x]) لحزم الشبكات (v8.9: سبب سقوط بناء gms في v8.8)
 //   • AppGallery (هواوي): لا google-services ولا AdMob ولا Firebase ولا AD_ID، وUnity Ads مباشرة، وUnityAdsPlugin.java
 //     بحزمة MainActivity ومسجَّل قبل super.onCreate (في قالبي MainActivity: بـ onCreate وفارغاً)
+//   • رابط «تحدَّ صديقاً» (v8.15): com.qanontahiro.app://duel وApp Links لـ ‎/c/ في النسختين
 //   • التكرار لا يغيّر شيئاً، والتبديل بين النسختين في المجلد نفسه لا يترك أثراً للأخرى، وتعارض المتجر مع native.js يوقف البناء
 // التشغيل: node tests/test_android_hook.cjs
 // =========================================================================
@@ -169,6 +170,10 @@ let man = read(R, 'src', 'main', 'AndroidManifest.xml'), g = read(R, 'build.grad
 ok(man.includes(`android:value="${CLOUD.admob.app}"`) && man.includes('com.google.android.gms.permission.AD_ID')
    && man.includes('firebase_analytics_collection_enabled') && man.includes('android:host="auth-callback"'),
    'Google Play: معرّف AdMob وإذن AD_ID والإحصاءات بموافقة ورابط Google في البيان');
+const duelOk = m => count(m, 'android:host="duel"') === 1 && m.includes('<data android:scheme="com.qanontahiro.app" android:host="duel" />')
+  && count(m, '<intent-filter android:autoVerify="true">') === 1
+  && m.includes(`<data android:scheme="https" android:host="${new URL(CLOUD.site).host}" android:pathPrefix="/c/" />`);
+ok(duelOk(man), 'Google Play: رابط «تحدَّ صديقاً» (v8.15) يفتح التطبيق: com.qanontahiro.app://duel، وApp Links لـ ‎/c/ في الموقع');
 ok(exists(R, 'google-services.json'), 'Google Play: google-services.json في android/app');
 const NEVER = ['READ_PHONE_STATE', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'ACCESS_BACKGROUND_LOCATION',
   'QUERY_ALL_PACKAGES', 'REQUEST_INSTALL_PACKAGES', 'GET_ACCOUNTS', 'CAMERA'];
@@ -238,6 +243,7 @@ for (const [label, tpl] of [['قالب onCreate', MAIN_ONCREATE], ['قالب ف�
      && !man.includes('google_analytics') && man.includes('android:host="auth-callback"') && man.includes('RECORD_AUDIO'),
      `AppGallery (${label}): البيان بلا AdMob ولا AD_ID ولا Firebase، ومعه رابط Google والميكروفون`);
   ok(!exists(R, 'google-services.json'), `AppGallery (${label}): لا google-services.json`);
+  ok(duelOk(man), `AppGallery (${label}): رابط «تحدَّ صديقاً» يفتح التطبيق كذلك`);
   ok(blocked(man), `AppGallery (${label}): الأذونات الحساسة محذوفة كذلك`);
   ok(g.includes("implementation 'com.unity3d.ads:unity-ads:4.22.0'") && count(g, '// QT-UNITY-DIRECT:BEGIN') === 1
      && !g.includes('play-services-ads') && !g.includes('com.google.ads.mediation') && !g.includes('QT-MEDIATION') && !g.includes('bytedance'),

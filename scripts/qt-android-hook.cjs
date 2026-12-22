@@ -17,6 +17,7 @@
 //   2) الأيقونات وشاشة البدء والألوان ← android/app/src/main/res (من resources/android/res)
 //   3) AndroidManifest.xml:
 //        • رابط العودة من Google: com.qanontahiro.app://auth-callback (VIEW/BROWSABLE على MainActivity)
+//        • رابط «تحدَّ صديقاً» (v8.15): com.qanontahiro.app://duel/<الرمز>، و‎https://<الموقع>/c/<الرمز> (App Links بـ autoVerify)
 //        • Google Play: الإحصاءات موقوفة افتراضياً حتى موافقة المستخدم، ولا تجمع Firebase Analytics معرّف الإعلانات؛
 //          ومعرّف تطبيق AdMob (APPLICATION_ID) من config/cloud.json، وإذن AD_ID الذي تحتاجه الإعلانات
 //        • الميكروفون (RECORD_AUDIO وMODIFY_AUDIO_SETTINGS) للجواب الشفوي بالصوت (v8) والسؤال بالصوت لـ TAHIRO AI (v8.2): يُطلب الإذن حين يضغط المستخدم الميكروفون فقط
@@ -36,7 +37,7 @@ if ((process.env.CAPACITOR_PLATFORM_NAME || 'android') !== 'android') process.ex
 const ROOT = process.env.CAPACITOR_ROOT_DIR || process.cwd();
 const APP = path.join(ROOT, 'android', 'app');
 const MAIN = path.join(APP, 'src', 'main');
-const SCHEME = 'com.qanontahiro.app', HOST = 'auth-callback';
+const SCHEME = 'com.qanontahiro.app', HOST = 'auth-callback', DUEL = 'duel';
 const CLOUD = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const ADMOB_APP = ((CLOUD.admob || {}).app || '').trim();
 const say = m => console.log('[qt-android-hook] ' + m);
@@ -175,6 +176,27 @@ if (!man.includes(`android:host="${HOST}"`)) {
     `\n                <data android:scheme="${SCHEME}" android:host="${HOST}" />` +
     '\n            </intent-filter>' + close);
 }
+// رابط «تحدَّ صديقاً» (v8.15) يفتح التطبيق لا الموقع: com.qanontahiro.app://duel/<الرمز> (تفتحه صفحة /c/ في الموقع)،
+// و‎https://<الموقع>/c/<الرمز> نفسه (App Links: يفتح التطبيق مباشرة متى وثّق assetlinks.json النطاق، وإلا مرّ بتلك الصفحة)
+const SITE_HOST = (() => { try { return new URL(CLOUD.site || '').host; } catch (e) { return ''; } })();
+if (!man.includes(`android:host="${DUEL}"`)) {
+  const re = /(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)([\s\S]*?)(\n\s*<\/activity>)/;
+  if (!re.test(man)) die('لم أجد نشاط MainActivity في AndroidManifest.xml: رابط التحدي لن يفتح التطبيق');
+  man = man.replace(re, (all, open, body, close) => open + body +
+    '\n\n            <!-- قانون تاهيرو: رابط «تحدَّ صديقاً» يفتح التحدي في التطبيق -->' +
+    '\n            <intent-filter>' +
+    '\n                <action android:name="android.intent.action.VIEW" />' +
+    '\n                <category android:name="android.intent.category.DEFAULT" />' +
+    '\n                <category android:name="android.intent.category.BROWSABLE" />' +
+    `\n                <data android:scheme="${SCHEME}" android:host="${DUEL}" />` +
+    '\n            </intent-filter>' +
+    (SITE_HOST ? '\n            <intent-filter android:autoVerify="true">' +
+      '\n                <action android:name="android.intent.action.VIEW" />' +
+      '\n                <category android:name="android.intent.category.DEFAULT" />' +
+      '\n                <category android:name="android.intent.category.BROWSABLE" />' +
+      `\n                <data android:scheme="https" android:host="${SITE_HOST}" android:pathPrefix="/c/" />` +
+      '\n            </intent-filter>' : '') + close);
+}
 // أذونات لا يحتاجها التطبيق ولا تذكرها سياسة الخصوصية (v8.7): إن أعلنتها مكتبة إعلانات (Unity Ads أو Pangle أو غيرهما)
 // تُحذف من البيان المدموج، فلا يطلب التطبيق موقعاً ولا حالة الهاتف ولا الحسابات، ولا يقع في أذونات Google Play المقيّدة
 // (قائمة التطبيقات وتثبيت الحزم). والكاميرا منها: «التقط صورة» تفتح تطبيق الكاميرا في النظام، وإعلان الإذن يُلزم بطلبه.
@@ -190,7 +212,7 @@ for (const perm of NEVER) {
   if (man === before) die('لم أجد </manifest> في AndroidManifest.xml');
 }
 // فحص نهائي: كل ما سبق موجود، والملف ما زال XML متوازن الوسوم الأساسية
-const MUST = [`android:host="${HOST}"`, `android:scheme="${SCHEME}"`, '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+const MUST = [`android:host="${HOST}"`, `android:scheme="${SCHEME}"`, `android:host="${DUEL}"`, '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
   ...NEVER.map(p => `<uses-permission android:name="${p}" tools:node="remove" />`)];
 if (!HUAWEI) MUST.push('firebase_analytics_collection_enabled', 'google_analytics_adid_collection_enabled', `android:value="${ADMOB_APP}"`, AD_ID);
 for (const must of MUST) if (!man.includes(must)) die('فحص AndroidManifest.xml فشل: ' + must);

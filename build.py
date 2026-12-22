@@ -22,6 +22,8 @@ APP  = ROOT / "dist" / "app"
 LAWS = ROOT / "data" / "laws.json"
 CLOUDCFG = ROOT / "config" / "cloud.json"
 SITE = ROOT / "dist" / "site"
+# معرّف التطبيق في المتاجر ومخطط روابطه (com.qanontahiro.app://…): من capacitor.config.json
+APP_ID = json.loads((ROOT / "capacitor.config.json").read_text(encoding="utf-8"))["appId"]
 # ما لا يجوز أن يصل إلى أي ملف يُشحن للعميل: أسرار الخوادم. مفتاح Ably الجذر يُعرف باسمه (لا بسره).
 SECRET_MARKERS = [r"sb_secret_", r"service_role", r"bjCE2A\.7YUitA", r"-----BEGIN [A-Z ]*PRIVATE KEY",
                   r"\"type\"\s*:\s*\"service_account\"", r"\bsbp_[0-9a-f]{20,}", r"\bAQ\.[A-Za-z0-9_-]{30,}",
@@ -883,6 +885,20 @@ def write_site(out, cloud, version):
         return s
     for page in ("privacy", "terms", "delete-data"):
         (SITE / f"{page}.html").write_text(tiered(fill((ROOT / "src" / f"{page}.html").read_text(encoding="utf-8"))), encoding="utf-8")
+    # رابط «تحدَّ صديقاً» (v8.15): /c/<الرمز> يفتح التحدي في التطبيق لا في الموقع (firebase.json يوجّه /c/** إلى هذه الصفحة)
+    chal = {"scheme": APP_ID, "pkg": APP_ID, "play": (cloud or {}).get("play", ""), "appstore": (cloud or {}).get("appstore", "")}
+    (SITE / "c").mkdir(parents=True, exist_ok=True)
+    (SITE / "c" / "index.html").write_text(fill((ROOT / "src" / "challenge.html").read_text(encoding="utf-8"))
+                                           .replace("<!--__FONTS__-->", fonts_html("/app/fonts/")).replace("/*__CFG__*/null", js(chal)), encoding="utf-8")
+    # App Links في أندرويد: متى وُضعت بصمة شهادة التوقيع (SHA-256) في config/cloud.json ← "android_sha256" فتح أندرويد رابط /c/
+    # في التطبيق مباشرة دون المرور بالمتصفح؛ ويُقدَّم الملف عند /.well-known/assetlinks.json (توجيه في firebase.json)
+    sha = [str(x).strip().upper() for x in ((cloud or {}).get("android_sha256") or []) if str(x).strip()]
+    bad_sha = [x for x in sha if not re.fullmatch(r"(?:[0-9A-F]{2}:){31}[0-9A-F]{2}", x)]
+    if bad_sha:
+        sys.exit("✗ config/cloud.json: android_sha256 بصمة SHA-256 بصيغة AA:BB:… (32 زوجاً): " + ", ".join(bad_sha))
+    if sha:
+        (SITE / "assetlinks.json").write_text(json.dumps([{"relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {"namespace": "android_app", "package_name": APP_ID, "sha256_cert_fingerprints": sha}}], indent=2), encoding="utf-8")
     (SITE / "admin.html").write_text((ROOT / "src" / "admin.html").read_text(encoding="utf-8")
                                      .replace("/*__CLOUD__*/null", js(public)), encoding="utf-8")
     (SITE / "404.html").write_text(

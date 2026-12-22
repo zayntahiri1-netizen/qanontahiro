@@ -2749,7 +2749,8 @@ Deno.serve(async (req) => {
     if (he || !h) walletOn = false;
     else if (!h.ok) {
       await sb.rpc("qt_ai_ungate", { p_uid: user.id, p_lane: lane });
-      return reply({ ok: false, error: h.why === "tokens" ? "tokens" : "ai", tok: { bal: Number(h.bal ?? 0), need: held, next_gift: Number(h.next_gift ?? 0) } });
+      // v8.15: login_gift = هدية اليوم لم تُمنح وتنتظر تسجيل الدخول (الطلب لا يمنحها)
+      return reply({ ok: false, error: h.why === "tokens" ? "tokens" : "ai", tok: { bal: Number(h.bal ?? 0), need: held, next_gift: Number(h.next_gift ?? 0), login_gift: h.login_gift === true } });
     }
   }
   const t0 = Date.now(), ctx: Ctx = { until: t0 + LIMIT_MS(kind), detail: b.detail === true && kind !== "tts" && kind !== "stt", keepDia,

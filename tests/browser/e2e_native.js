@@ -212,6 +212,38 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   ok(await B.evaluate(() => window.__exchanges) === 1, 'ولا يُعاد استبدال الرمز عند وصوله ثانية');
   ok(!/gErr|تعذّر/.test(await B.evaluate(() => (document.querySelector('.toast') || {}).textContent || '')), 'ولا رسالة خطأ');
 
+  // ===== 6) رابط «تحدَّ صديقاً» (v8.15) يفتح التحدي في التطبيق لا في الموقع =====
+  // الرابط الذي يشاركه التطبيق صار ‎/c/<الرمز> في الموقع، وصفحته تفتح com.qanontahiro.app://duel/<الرمز>
+  const shared = await A.evaluate(() => duelLinkLine('QT-ABC123-XA-K7'));
+  ok(/\/c\/QT-ABC123-XA-K7$/.test(shared) && !/\/app\/|#duel=/.test(shared), 'الرابط المشارَك: ‎/c/<الرمز>، لا نسخة الويب (‎/app/#duel=) — ' + shared.trim());
+  // والتطبيق مفتوح في الردهة: الرابط يبدأ التحدي نفسه
+  await A.evaluate(() => document.querySelectorAll('.sheet').forEach(x => x.remove()));
+  const dcode = await A.evaluate(() => makeCode('X', 10));
+  await fire(A, 'App:appUrlOpen', { url: 'com.qanontahiro.app://duel/' + dcode });
+  await A.waitForFunction(c => window.S && S.sess && S.sess.bid === 'duel' && S.sess.code === c, dcode, { timeout: 8000 }).catch(() => null);
+  ok(await A.evaluate(c => !!(S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode), 'رابط التحدي والتطبيق مفتوح: يبدأ التحدي نفسه برمزه');
+  // ورابط الموقع نفسه (App Links: ‎https://<الموقع>/c/<الرمز>) يفتحه كذلك، والرمز غير الصالح لا يفتح شيئاً
+  const site = await A.evaluate(() => siteUrl().replace(/\/+$/, ''));
+  const dcode2 = await A.evaluate(() => makeCode('0', 10));
+  await fire(A, 'App:appUrlOpen', { url: site + '/c/' + dcode2 });
+  await A.waitForFunction(c => window.S && S.sess && S.sess.code === c, dcode2, { timeout: 8000 }).catch(() => null);
+  ok(await A.evaluate(c => !!(S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode2), 'ورابط الموقع ‎/c/<الرمز> (App Links) يفتح التحدي في التطبيق');
+  ok(await A.evaluate(() => duelFromUrl('com.qanontahiro.app://duel/QT-BAD') === null && duelFromUrl('https://example.com/c/QT-ABC123-XA-K7') === null),
+     'رمز غير صالح أو موقع آخر: لا تحدّي');
+  // إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به ثم يبدأ التحدي
+  const C1 = await device(browser, 'C', true);
+  await C1.goto(URL0); await C1.fill('#alias', 'سناء'); await C1.click('#enter');
+  await acceptTerms(C1); await skipOnb(C1);
+  await C1.waitForFunction(() => window.S && S.user && S.user.alias === 'سناء', null, { timeout: 12000 }).catch(() => null);
+  const dcode3 = await C1.evaluate(() => makeCode('X', 10));
+  await C1.evaluate(c => { window.__launchUrl = 'com.qanontahiro.app://duel/' + c; }, dcode3);
+  await C1.addInitScript(c => { window.__launchUrl = 'com.qanontahiro.app://duel/' + c; }, dcode3);
+  await C1.reload();
+  await C1.waitForFunction(c => window.S && S.sess && S.sess.bid === 'duel' && S.sess.code === c, dcode3, { timeout: 15000 }).catch(() => null);
+  ok(await C1.evaluate(c => !!(S.user && S.user.alias === 'سناء' && S.sess && S.sess.bid === 'duel' && S.sess.code === c), dcode3),
+     'إقلاع بارد من رابط التحدي والاسم محفوظ: يدخل به ويبدأ التحدي');
+  await C1.screenshot({ path: OUT + '/native-duel-link.png' });
+
   console.log('\n' + (errs.length ? errs.join('\n') : 'لا أخطاء في الصفحات ولا في وحدة التحكم'));
   await browser.close();
   process.exit(errs.length ? 1 : 0);

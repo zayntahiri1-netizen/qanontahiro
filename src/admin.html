@@ -111,7 +111,7 @@ function provRow(p){
 }
 function tokRows(t){
   if(!t) return '';
-  return `<tr><td>محفظة التوكن: المحافظ كلها / هدايا ترحيب اليوم / مضاعفات اليوم</td><td>${t.wallets||0} / ${t.gifts||0} / ${t.doubles||0}</td></tr>
+  return `<tr><td>محفظة التوكن: المحافظ كلها / هدايا اليوم (الترحيب والدخول اليومي) / مضاعفات اليوم</td><td>${t.wallets||0} / ${t.gifts||0} / ${t.doubles||0}</td></tr>
       <tr><td>محطات «عروض التوكن» اليوم / مكافآت موثّقة من AdMob (محطات ومضاعفات)</td><td>${t.ads||0} / ${t.ssv||0}</td></tr>
       <tr><td>توكن اليوم: مكتسب / مُنفق / طلبات خُصمت</td><td>${t.earned||0} / ${t.spent||0} / ${t.charges||0}</td></tr>`;
 }

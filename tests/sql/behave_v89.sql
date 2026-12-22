@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP 1
--- v8.9: هدية 1000 توكن كل 24 ساعة (عند الدخول، وعند الحجز للنسخ السابقة من التطبيق، وعند المكافآت)، ومضاعفة كل هدية مرة
--- واحدة لهدية اليوم الجارية وحدها، وموعد الهدية التالية، والجمع عند استرداد الاسم المستعار، والصلاحيات؛
+-- v8.9 (كما صار في v8.15): مضاعفة كل هدية دخول مرة واحدة، وموعد الهدية التالية، والحجز دون هدية، والجمع عند استرداد
+-- الاسم المستعار، والصلاحيات؛
 -- وتحميل نسخة جديدة من مكتبة القوانين يُبطل أجوبة الدردشة المحفوظة والخرائط الذهنية
 create or replace function public.t_ok(c boolean, m text) returns void language plpgsql as $$
 begin if c is not true then raise exception 'FAIL: %', m; end if; end $$;
@@ -13,25 +13,22 @@ insert into auth.users(id, is_anonymous) values
   ('00000000-0000-0000-0000-0000000089a1', true), ('00000000-0000-0000-0000-0000000089a2', true),
   ('00000000-0000-0000-0000-0000000089b1', true), ('00000000-0000-0000-0000-0000000089b2', true);
 
--- الهدية الأولى: ترحيب، وموعد التالية بعد 24 ساعة
+-- (v8.15) هدية الدخول نفسها — مرة في اليوم بتوقيت المغرب، عند تسجيل الدخول وحده — في behave_v815.sql؛ وهنا ما بقي من v8.9:
+-- مضاعفة كل هدية مرة واحدة، والمضاعفة المتأخرة بالتحقق الموقَّع، والحجز ورفضه، والجمع عند الاسترداد
+-- الهدية الأولى: ترحيب، وموعد التالية بعد منتصف الليل
 set role authenticated;
 select t_as('00000000-0000-0000-0000-0000000089a1');
-select t_ok((qt_tok_me()->>'bal')::int = 1000 and (qt_tok_me()->>'first')::boolean, 'first: the welcome gift');
-select t_ok((qt_tok_me()->>'next_gift')::int between 86000 and 86400, 'first: the next gift in about 24 hours');
+select t_ok((qt_tok_login()->>'bal')::int = 1000 and (qt_tok_me()->>'first')::boolean, 'first: the welcome gift');
+select t_ok((qt_tok_me()->>'next_gift')::int between 1 and 90000 and not (qt_tok_me()->>'login_gift')::boolean, 'first: the next gift after midnight');
 select qt_tok_seen();
 reset role;
--- قبل 24 ساعة: لا هدية ثانية
-update qt_tok_wallet set gift_at = now() - interval '23 hours', dbl_at = now() - interval '23 hours' where uid = '00000000-0000-0000-0000-0000000089a1';
+-- دخول في يوم جديد: هدية جديدة بإشعار، ومضاعفتها متاحة من جديد
+update qt_tok_wallet set gift_at = (qt_tok_day()::timestamp at time zone 'Africa/Casablanca') - interval '1 minute',
+                         dbl_at = (qt_tok_day()::timestamp at time zone 'Africa/Casablanca') - interval '1 minute'
+ where uid = '00000000-0000-0000-0000-0000000089a1';
 set role authenticated;
 select t_as('00000000-0000-0000-0000-0000000089a1');
-select t_ok((qt_tok_me()->>'bal')::int = 1000 and not (qt_tok_me()->>'gift')::boolean, 'daily: nothing before 24 hours');
-select t_ok((qt_tok_me()->>'next_gift')::int between 3500 and 3600, 'daily: about one hour left');
-reset role;
--- بعد 24 ساعة: هدية جديدة بإشعار، ومضاعفتها متاحة من جديد
-update qt_tok_wallet set gift_at = now() - interval '24 hours 1 minute' where uid = '00000000-0000-0000-0000-0000000089a1';
-set role authenticated;
-select t_as('00000000-0000-0000-0000-0000000089a1');
-select t_ok((qt_tok_me()->>'bal')::int = 2000, 'daily: +1000 after 24 hours');
+select t_ok((qt_tok_login()->>'bal')::int = 2000, 'daily: +1000 at the login of a new day');
 select t_ok((qt_tok_me()->>'gift')::boolean and (qt_tok_me()->>'dbl')::boolean and not (qt_tok_me()->>'first')::boolean,
             'daily: popup again, doubling open again, not the welcome gift');
 select t_ok((qt_tok_me()->>'bal')::int = 2000, 'daily: granted once only');
@@ -46,21 +43,23 @@ reset role;
 select t_ok((select count(*) from qt_tok_ledger where uid = '00000000-0000-0000-0000-0000000089a1' and why = 'gift') = 2
         and (select count(*) from qt_tok_ledger where uid = '00000000-0000-0000-0000-0000000089a1' and why = 'gift2') = 1,
         'daily: two gifts and one doubling in the history');
--- مضاعفة هدية انقضى يومها: تُمنح الهدية الجديدة أولاً، والمضاعفة لها
+-- مضاعفة متأخرة بالتحقق الموقَّع: تُضاعَف الهدية الأخيرة، ولا هدية دخول معها (المكافأة ليست دخولاً، v8.15)
 update qt_tok_wallet set gift_at = now() - interval '25 hours', dbl_at = null where uid = '00000000-0000-0000-0000-0000000089a1';
 select t_ok((qt_tok_ssv('00000000-0000-0000-0000-0000000089a1', 'double', null, null, 'late-d')->>'got')::int = 1000, 'late ssv double: granted');
-select t_ok((select bal from qt_tok_wallet where uid = '00000000-0000-0000-0000-0000000089a1') = 5000
-        and (select gift_at > now() - interval '1 minute' and dbl_at is not null from qt_tok_wallet where uid = '00000000-0000-0000-0000-0000000089a1'),
-        'late ssv double: the new daily gift first (+1000), then its doubling (+1000)');
+select t_ok((select bal from qt_tok_wallet where uid = '00000000-0000-0000-0000-0000000089a1') = 4000
+        and (select count(*) from qt_tok_ledger where uid = '00000000-0000-0000-0000-0000000089a1' and why = 'gift') = 2,
+        'late ssv double: +1000 for the last gift, and no login gift with it');
 
--- النسخ السابقة من التطبيق (لا تقرأ المحفظة): الهدية الدورية تصل عند حجز أول طلب بعد 24 ساعة
+-- الحجز لا يمنح هدية الدخول (الطلب ليس دخولاً، v8.15)، ورفضه يقول إنها تنتظر تسجيل الدخول
 select qt_tok_open('00000000-0000-0000-0000-0000000089a2');
 update qt_tok_wallet set bal = 10, gift_at = now() - interval '30 hours', dbl_at = now() - interval '30 hours', seen = true
  where uid = '00000000-0000-0000-0000-0000000089a2';
-select t_ok((qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 40)->>'bal')::int = 970, 'hold: the daily gift arrives before the hold');
-select t_ok((qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 5000)->>'why') = 'tokens'
-        and (qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 5000)->>'next_gift')::int between 86000 and 86400,
-        'hold: when it is not enough, the time of the next gift is reported');
+select t_ok((qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 40)->>'why') = 'tokens'
+        and (qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 40)->>'bal')::int = 10
+        and (qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 40)->>'login_gift')::boolean
+        and (qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 40)->>'next_gift')::int = 0,
+        'hold: no login gift before the hold; the rejection says it awaits a login');
+select t_ok((qt_tok_hold('00000000-0000-0000-0000-0000000089a2', 4)->>'bal')::int = 6, 'hold: deducts without a gift');
 
 -- الجمع عند الاسترداد: موعد الهدية التالية من أحدث الهديتين، ولا مضاعفة إن ضوعفت إحداهما
 select qt_tok_open('00000000-0000-0000-0000-0000000089b1');
@@ -70,7 +69,8 @@ update qt_tok_wallet set gift_at = now() - interval '2 hours', dbl_at = null whe
 select qt_tok_move('00000000-0000-0000-0000-0000000089b1', '00000000-0000-0000-0000-0000000089b2');
 select t_ok((select bal = 2000 and gift_at > now() - interval '3 hours' and dbl_at is not null from qt_tok_wallet
               where uid = '00000000-0000-0000-0000-0000000089b2'), 'merge: next gift from the latest one, no extra doubling');
-select t_ok((qt_tok_view('00000000-0000-0000-0000-0000000089b2')->>'next_gift')::int between 79000 and 79300, 'merge: about 22 hours left');
+select t_ok((qt_tok_view('00000000-0000-0000-0000-0000000089b2')->>'next_gift')::int = qt_tok_next_gift(now() - interval '2 hours'),
+            'merge: the next gift follows the day of the latest gift');
 
 -- الصلاحيات: الهدية الدورية للخادم وحده
 set role authenticated;

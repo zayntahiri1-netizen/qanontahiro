@@ -3,7 +3,8 @@
 //     ولغة النص تختار المزوّد والصوت، وإخفاق الصوت لا يعطّل المزوّد في الدردشة (إلا المفتاح المرفوض)
 //   • الدردشة: «المادة 14» دون مفتاحها تُربط بالمادة المجلوبة، وإلا «أقرب النصوص»؛ ولا ذاكرة لجواب أعرض عن المكتبة؛ وfresh للمؤلف
 //   • فحص المؤلف للمزوّدين يجرّب النموذج الخفيف التالي إن كان الأول مشغولاً، ويقف عند طلب الاشتراك
-//   • المحفظة: هدية 1000 كل 24 ساعة تُمنح عند الطلب، ورفض «tokens» يحمل موعد الهدية التالية (next_gift)
+//   • المحفظة (كما صارت في v8.15): الطلب لا يمنح هدية الدخول، ورفض «tokens» يحمل موعد الهدية التالية (next_gift)
+//     وهل تنتظر هدية اليوم تسجيل الدخول (login_gift)؛ وبعد الدخول (qt_tok_login) يُخصم الطلب منها
 import { sql, sqlRaw, USERS } from './mock-sb-ai.mjs';
 const fails = []; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails.push(m); };
 // مفاتيح تجريبية قصيرة لا تطابق علامات الأسرار في أدوات البناء
@@ -172,19 +173,25 @@ ok(P.openrouter && P.openrouter.ok && P.openrouter.model === 'openrouter/free', 
 ok(P.cloudflare && P.cloudflare.ok && P.gemini && P.gemini.ok && !P.cloudflare.after, 'Cloudflare وGemini يجيبان من أول نموذج');
 await reset();
 
-// ---------- 4) المحفظة: الهدية اليومية عند الطلب، وموعدها في رفض «tokens» ----------
+// ---------- 4) المحفظة (v8.15): الطلب لا يمنح هدية الدخول، ورفض «tokens» يقول متى تأتي وهل تنتظر الدخول ----------
 ENV.QT_TOK = 'on';
 const bal = id => +sql(`select coalesce((select bal from qt_tok_wallet where uid = '${id}'), -1)`).split('\n').pop();
+const login = id => sqlRaw(`set role authenticated; select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', false); select qt_tok_login()->>'login';`).split('\n').pop();
 r = await call(C, { kind: 'why', id: nextLab(), sel: [0] });
 ok(r.b.ok && r.b.tok && bal(idc) === 1000 - r.b.tok.cost, 'أول طلب: هدية الترحيب 1000 ثم الخصم');
 sql(`update qt_tok_wallet set bal = 5 where uid = '${idc}'`);
 r = await call(C, { kind: 'chat', q: 'ما شروط صحة عقد الشغل محدد المدة؟', web: false });
-ok(r.b.ok === false && r.b.error === 'tokens' && r.b.tok.bal === 5 && r.b.tok.next_gift > 86000 && r.b.tok.next_gift <= 86400,
-   'رصيد لا يكفي قبل مرور 24 ساعة: «tokens» ومعه موعد الهدية التالية بالثواني (next_gift)');
-sql(`update qt_tok_wallet set gift_at = now() - interval '24 hours 5 minutes' where uid = '${idc}'`);
+ok(r.b.ok === false && r.b.error === 'tokens' && r.b.tok.bal === 5 && r.b.tok.next_gift > 0 && r.b.tok.next_gift <= 90000 && r.b.tok.login_gift === false,
+   'رصيد لا يكفي وهدية اليوم مأخوذة: «tokens» ومعه الثواني حتى منتصف الليل بتوقيت المغرب (next_gift)');
+sql(`update qt_tok_wallet set gift_at = now() - interval '30 hours' where uid = '${idc}'`);
 n0 = CALLS.length; r = await call(C, { kind: 'why', id: nextLab(), sel: [0] });
-ok(r.b.ok && r.b.tok && r.b.tok.bal === 5 + 1000 - r.b.tok.cost && since(n0).length > 0, 'مرّت 24 ساعة: الطلب نفسه يمنح هدية اليوم (1000) ثم يُخصم منها');
-ok(sql(`select string_agg(why, ',' order by id) from qt_tok_ledger where uid = '${idc}' and why = 'gift'`).split('\n').pop() === 'gift,gift', 'السجل: هديتان (الترحيب واليوم التالي)');
+ok(r.b.ok === false && r.b.error === 'tokens' && r.b.tok.bal === 5 && r.b.tok.next_gift === 0 && r.b.tok.login_gift === true && since(n0).length === 0,
+   'يوم جديد دون تسجيل دخول: الطلب لا يمنح الهدية ولا يُرسل، والرفض يقول إنها تنتظر الدخول (login_gift)');
+ok(login(idc) === 'true', 'تسجيل الدخول (qt_tok_login) يمنح هدية اليوم');
+n0 = CALLS.length; r = await call(C, { kind: 'why', id: nextLab(), sel: [0] });
+ok(r.b.ok && r.b.tok && r.b.tok.bal === 5 + 1000 - r.b.tok.cost && since(n0).length > 0, 'بعد الدخول: الطلب يُخصم من هدية اليوم (1000)');
+ok(login(idc) === 'false', 'ودخول ثانٍ في اليوم نفسه لا يمنح شيئاً');
+ok(sql(`select string_agg(why, ',' order by id) from qt_tok_ledger where uid = '${idc}' and why = 'gift'`).split('\n').pop() === 'gift,gift', 'السجل: هديتان (الترحيب ودخول اليوم التالي)');
 ENV.QT_TOK = 'off';
 
 console.log(fails.length ? `✗ ${fails.length} فشل` : '✓ TAHIRO AI v8.9 (الصوت والدردشة والفحص والهدية): كل الفحوص نجحت');

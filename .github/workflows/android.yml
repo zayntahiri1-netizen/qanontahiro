@@ -171,6 +171,18 @@ jobs:
           echo "merged manifest: $MAN"
           grep -q 'android:host="auth-callback"' "$MAN" || { echo "::error::Google sign-in deep link missing"; exit 1; }
           grep -q 'android:scheme="com.qanontahiro.app"' "$MAN" || { echo "::error::deep link scheme missing"; exit 1; }
+          grep -q 'android:host="duel"' "$MAN" || { echo "::error::challenge link (com.qanontahiro.app://duel) missing"; exit 1; }
+          grep -q 'android:pathPrefix="/c/"' "$MAN" || { echo "::error::challenge App Link (https://<site>/c/) missing"; exit 1; }
+          # بصمة شهادة التوقيع (v8.15): لـ config/cloud.json ← android_sha256، فيفتح أندرويد روابط التحدي في التطبيق مباشرة
+          APKSIGNER=$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            SHA=$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr 'a-f' 'A-F' | sed 's/../&:/g;s/:$//' || true)
+            if [ -n "$SHA" ]; then
+              echo "Signing certificate SHA-256 ($QT_STORE): $SHA"
+              { echo "### Signing certificate SHA-256 — $QT_STORE"; echo; echo "\`$SHA\`"; echo;
+                echo "For challenge links to open the app directly: add it to config/cloud.json → android_sha256 (for Google Play installs, add the app signing key SHA-256 from Play Console → App integrity)."; } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
           grep -q 'android.permission.RECORD_AUDIO' "$MAN" || { echo "::error::RECORD_AUDIO permission missing (voice oral answers)"; exit 1; }
           test -s www/lib/index.json && test -s www/lib/labour.json || { echo "::error::law texts library missing from www/lib"; exit 1; }
           grep -q " assets/public/lib/index.json\$" "$RUNNER_TEMP/apk-list.txt" || { echo "::error::law texts library missing from APK"; exit 1; }

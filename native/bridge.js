@@ -5,6 +5,7 @@
  *
  * يكشف للتطبيق window.QT_CAP:
  *   App        ← عودة الدخول بـ Google عبر الرابط com.qanontahiro.app://auth-callback (appUrlOpen / getLaunchUrl)
+ *                وروابط «تحدَّ صديقاً» (v8.15): com.qanontahiro.app://duel/<الرمز> و‎https://<الموقع>/c/<الرمز> تفتح التحدي نفسه
  *   Browser    ← فتح صفحة Google في متصفح النظام (Custom Tabs في أندرويد، وSafari في iPhone)؛ Google يمنع الدخول داخل WebView
  *   FirebaseAnalytics ← الإحصاءات الأصلية في أندرويد (ملف google-services.json)، ولا تعمل إلا بعد موافقة المستخدم
  *   SystemBars ← لون أيقونات شريط الحالة يتبع سمة التطبيق (ليل/نهار)

@@ -209,6 +209,24 @@ Terms of use: https://qanon-47831.web.app/terms
 
 ---
 
+## ملاحظات الإصدار 8.15 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
+
+> الإصدارات 8.13 و8.14 لم تغيّر التطبيق إلا بمكتبة النصوص (تصل مع هذا الإصدار): 230 قانوناً ونصاً.
+
+- **العربية** (`<ar>` في Play):
+  `جديد في 8.15: رابط «تحدَّ صديقاً» يفتح التحدي في التطبيق مباشرة، ومن لم يثبّته يصل إلى صفحة تنزيله. وهدية 1000 توكن تصلك في كل يوم تسجّل فيه الدخول. ومكتبة النصوص صارت 230 قانوناً ونصاً و19199 مادة.`
+- **Français** (`<fr-FR>`) :
+  `Nouveau en 8.15 : le lien « Défier un ami » ouvre le défi directement dans l’application, et mène à son téléchargement si elle n’est pas installée. Un cadeau de 1 000 jetons chaque jour où vous vous connectez. La bibliothèque compte 230 lois et textes (19 199 articles).`
+- **English** (`<en-US>`):
+  `New in 8.15: the “Challenge a friend” link opens the challenge right in the app, and leads to the download page if it isn’t installed. A 1,000-token gift every day you sign in. The texts library now has 230 laws and texts (19,199 articles).`
+- **App Store (iPhone)**: النصوص الثلاثة نفسها.
+
+**البنود والخصوصية**: النسخة نفسها (12 دجنبر 2026) بنص محدَّث لهدية الدخول (في كل يوم يسجّل فيه المستخدم الدخول، مرة في اليوم بتوقيت
+المغرب، ولا هدية عن يوم بلا دخول)، كما فُعل في 8.9؛ فلا تُطلب موافقة جديدة.
+**Data safety / App Privacy**: لا تغيير في الأنواع ولا الأغراض.
+
+---
+
 ## ملاحظات الإصدار 8.12 (Google Play: Release notes ≤500 · App Store: What's New in This Version)
 
 > الإصدار 8.11 لم يُنشر في المتاجر وحده: التطبيق التالي 8.12 يحمل جديده (مكتبة القرارات). والمكتبة الخاصة لـ TAHIRO AI (8.12) لا تُذكر: لا تُعرض.
@@ -275,7 +293,7 @@ and compliance** (إن لم يكونا محددين): سجل حركات محفظ
 من قد يستعمل المحتوى لتحسين منتجاته في خدمته المجانية تبقى **Shared = Yes** لهذه الثلاثة (كما في قسم المستوى المجاني أعلاه) ولو انتقلت Google إلى المدفوع.
 
 **App Privacy (App Store)**: أضف تحت **Data Linked to You**: **Usage Data → Product Interaction** (Purpose = **App Functionality**، Tracking = No):
-سجل حركات المحفظة وسجل TAHIRO AI التقني مربوطان بالحساب. ولا إعلانات في نسخة iPhone: التوكن فيها هدية 1000 كل 24 ساعة (v8.9)، ولا شراء.
+سجل حركات المحفظة وسجل TAHIRO AI التقني مربوطان بالحساب. ولا إعلانات في نسخة iPhone: التوكن فيها هدية 1000 في كل يوم يسجّل فيه المستخدم الدخول (v8.15؛ وكانت كل 24 ساعة في v8.9)، ولا شراء.
 
 **Promotional Text** في App Store (≤170): `جديد: رصيد توكن مجاني يبدأ بهدية 1000 توكن ويتجدد كل يوم، وأجوبة موجزة أو مفصّلة، و«أضف إلى ملاحظاتي» تحت كل جواب من TAHIRO AI.`
 
@@ -350,7 +368,7 @@ and compliance** (إن لم يكونا محددين): سجل حركات محفظ
 No account or password is needed: type any alias on the first screen and tap the enter button.
 "Sign in with Google" is optional; the alias sign-in collects no name or e-mail.
 TAHIRO AI (the floating bubble and the "TAHIRO" tools) runs on several AI providers through our server (Groq, Mistral AI, OpenRouter and Cloudflare Workers AI, with Google Gemini as the final fallback). It asks the user to confirm being 18+ first.
-AI use is metered by a free in-app token balance (a free 1,000-token gift every 24 hours, the first one on sign-up). Tokens cannot be bought and have no cash value; the iPhone version has no ads and no purchases.
+AI use is metered by a free in-app token balance (a free 1,000-token gift for each day the user signs in, the first one on sign-up). Tokens cannot be bought and have no cash value; the iPhone version has no ads and no purchases.
 It answers first from the Moroccan law texts bundled in the app (shown under each answer), then may add web results with their sources; it is educational, not legal advice.
 After registering, users must accept the terms of use (educational app, not legal advice) before entering; links to the terms,
 privacy policy and data-deletion pages are on the first screen and at the bottom of the home screen.

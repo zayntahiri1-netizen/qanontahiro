@@ -1,5 +1,5 @@
 {
-  "_note": "مفاتيح عامة آمنة للعميل فقط. لا يوضع هنا أبداً مفتاح Ably Root ولا sb_secret ولا service_role: تلك أسرار خادم تُضبط بـ supabase secrets set. | ai.tier: مستوى خدمة TAHIRO AI لدى Google — free (مفتاح دون فوترة: حصص يومية صغيرة، ودون بحث في الإنترنت، وقد تستعمل Google ما يُرسل لتحسين منتجاتها) أو paid (بعد تفعيل الفوترة). غيّره ثم ابنِ وانشر (docs/v8-guide.md القسم 1). | unity: نسخة AppGallery (هواوي) وحدها — Unity Ads مباشرة دون AdMob ولا خدمات Google (game معرّف اللعبة، وhuawei مواضع الشريط والبيني والمكافأة، ويجوز فيه game مستقل لمشروع Unity خاص بـ AppGallery). أما نسخة Google Play فيزايد فيها Unity وPangle داخل وساطة AdMob، وربطهما في لوحة AdMob (config/ad-sources.json).",
+  "_note": "مفاتيح عامة آمنة للعميل فقط. لا يوضع هنا أبداً مفتاح Ably Root ولا sb_secret ولا service_role: تلك أسرار خادم تُضبط بـ supabase secrets set. | ai.tier: مستوى خدمة TAHIRO AI لدى Google — free (مفتاح دون فوترة: حصص يومية صغيرة، ودون بحث في الإنترنت، وقد تستعمل Google ما يُرسل لتحسين منتجاتها) أو paid (بعد تفعيل الفوترة). غيّره ثم ابنِ وانشر (docs/v8-guide.md القسم 1). | unity: نسخة AppGallery (هواوي) وحدها — Unity Ads مباشرة دون AdMob ولا خدمات Google (game معرّف اللعبة، وhuawei مواضع الشريط والبيني والمكافأة، ويجوز فيه game مستقل لمشروع Unity خاص بـ AppGallery). أما نسخة Google Play فيزايد فيها Unity وPangle داخل وساطة AdMob، وربطهما في لوحة AdMob (config/ad-sources.json). | روابط «تحدَّ صديقاً» (v8.15): appstore رابط التطبيق في App Store متى نُشر (فارغاً: لا زر App Store في صفحة /c/)، وandroid_sha256 بصمات شهادة توقيع تطبيق أندرويد (SHA-256 بصيغة AA:BB:…): لنسخة Google Play بصمة «مفتاح توقيع التطبيق» من Play Console ← Protected with Play ← Play Store distribution ← Go to Play app signing، وبصمة APK يبنيه GitHub تظهر في ملخص تشغيله؛ متى وُضعت فتح أندرويد روابط /c/ في التطبيق مباشرة دون المرور بالمتصفح (assetlinks.json)، وفارغة: تمرّ الروابط بصفحة /c/ التي تفتح التطبيق.",
   "supabase": {
     "url": "https://zorbawbrcgmchvzdtekq.supabase.co",
     "key": "sb_publishable_UO9u0LzSb90jvY-WXrxD_g_C7pgW1AO"
@@ -23,6 +23,8 @@
   },
   "site": "https://qanon-47831.web.app",
   "play": "https://play.google.com/store/apps/details?id=com.qanontahiro.app",
+  "appstore": "",
+  "android_sha256": [],
   "admob": {
     "app": "ca-app-pub-1725525147318224~9300192286",
     "banner": "ca-app-pub-1725525147318224/1940577012",

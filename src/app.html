@@ -947,6 +947,10 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
 .tknext{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:var(--display);font-size:13.5px;color:var(--brass);
   margin:10px auto 2px;padding:6px 12px;border:1px dashed var(--brass-dim);border-radius:999px;width:fit-content;max-width:100%;font-variant-numeric:tabular-nums}
 .tknext.hidden{display:none}
+/* هدية اليوم تنتظر تسجيل الدخول (v8.15): النص وزر «سجّل الدخول الآن» في سطر واحد، ويلتفّان في الشاشة الضيقة */
+.tknext{flex-wrap:wrap}
+.tknext .tklog{width:auto;padding:5px 14px;font-size:13.5px;border-radius:999px;border-color:var(--brass-dim);color:var(--brass)}
+.tkout .tknext+.btn[data-relogin]{margin-top:10px}
 .tkhow,.tkhist{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
 .tkhow summary,.tkhist summary{cursor:pointer;font-family:var(--display);font-size:14px;color:var(--fes);padding:5px 0}
 .tkhow p{font-size:14px;line-height:1.85;color:var(--txt2);margin:4px 0 0}
@@ -1188,7 +1192,7 @@ const T = {
     cGlobal:'لوحة عالمية: الترتيب نفسه لكل المستخدمين، واسمك المستعار ونقطك مرئية لهم.', cBoardLocal:'اللوحة العالمية غير متاحة الآن؛ هذه نتائج هذا الجهاز.',
     cRepSent:'أُرسل البلاغ إلى المؤلف. شكراً لك.', annT:'إعلان', annMore:'التفاصيل',
     anaT:'إحصاءات الاستعمال', anaQ:'هل تساعدنا على تحسين التطبيق بإحصاءات استعمال مجهولة؟ لا تتضمن اسمك المستعار ولا نصوص أجوبتك، ويمكنك إيقافها متى شئت من الإعدادات.',
-    anaYes:'موافق', anaNo:'لا، شكراً', privacy:'سياسة الخصوصية', copy:'نسخ', duelLink:'افتح التحدي مباشرة:',
+    anaYes:'موافق', anaNo:'لا، شكراً', privacy:'سياسة الخصوصية', copy:'نسخ', duelLink:'افتح التحدي في التطبيق:',
     gOr:'أو', gBtn:'المتابعة بحساب Google', gLink:'ربط حساب Google', gLinkSub:'يصبح Google وسيلة دخولك واسترجاع حسابك على أي جهاز دون رمز.',
     gLinked:'مرتبط بـ Google', gOut:'تسجيل الخروج', gOutQ:'سيُسجَّل خروجك من هذا الجهاز، ويبقى تقدمك محفوظاً في حسابك. هل تتابع؟', gDone:'رُبط حسابك بـ Google',
     gBusy:'جارٍ الدخول بحساب Google…', gErr:'تعذّر الدخول بحساب Google', gPick:'اختر اسمك المستعار', gNew:'أهلاً بك. اختر اسماً مستعاراً يظهر في اللوحة العالمية:', gHello:'أهلاً بك. اسمك في اللوحة العالمية: {n}', gBase:'طالب',
@@ -1336,7 +1340,7 @@ const T = {
     cGlobal:'Classement mondial : le même ordre pour tous, et votre pseudo et vos points sont visibles.', cBoardLocal:'Le classement mondial est indisponible ; voici les résultats de cet appareil.',
     cRepSent:'Signalement envoyé à l’auteur. Merci.', annT:'Annonce', annMore:'Détails',
     anaT:'Statistiques d’usage', anaQ:'Nous aidez-vous à améliorer l’application avec des statistiques d’usage anonymes ? Elles n’incluent ni votre pseudonyme ni le texte de vos réponses, et vous pouvez les désactiver à tout moment dans les réglages.',
-    anaYes:'D’accord', anaNo:'Non merci', privacy:'Politique de confidentialité', copy:'Copier', duelLink:'Ouvrir le défi directement :',
+    anaYes:'D’accord', anaNo:'Non merci', privacy:'Politique de confidentialité', copy:'Copier', duelLink:'Ouvrir le défi dans l’application :',
     gOr:'ou', gBtn:'Continuer avec Google', gLink:'Associer un compte Google', gLinkSub:'Google devient votre moyen de connexion et de récupération sur tout appareil, sans code.',
     gLinked:'Associé à Google', gOut:'Se déconnecter', gOutQ:'Vous serez déconnecté de cet appareil ; votre progression reste dans votre compte. Continuer ?', gDone:'Compte associé à Google',
     gBusy:'Connexion avec Google…', gErr:'Échec de la connexion Google', gPick:'Choisissez votre pseudonyme', gNew:'Bienvenue. Choisissez un pseudonyme visible au classement mondial :', gHello:'Bienvenue. Votre nom au classement mondial : {n}', gBase:'Étudiant',
@@ -1484,7 +1488,7 @@ const T = {
     cGlobal:'Global board: the same order for everyone, and your alias and points are visible.', cBoardLocal:'The global board is unavailable; showing this device’s results.',
     cRepSent:'Report sent to the author. Thank you.', annT:'Notice', annMore:'Details',
     anaT:'Usage statistics', anaQ:'Will you help improve the app with anonymous usage statistics? They never include your alias or the text of your answers, and you can turn them off any time in settings.',
-    anaYes:'Agree', anaNo:'No thanks', privacy:'Privacy policy', copy:'Copy', duelLink:'Open the challenge directly:',
+    anaYes:'Agree', anaNo:'No thanks', privacy:'Privacy policy', copy:'Copy', duelLink:'Open the challenge in the app:',
     gOr:'or', gBtn:'Continue with Google', gLink:'Link a Google account', gLinkSub:'Google becomes your way to sign in and recover your account on any device, no code needed.',
     gLinked:'Linked to Google', gOut:'Sign out', gOutQ:'You will be signed out on this device; your progress stays in your account. Continue?', gDone:'Account linked to Google',
     gBusy:'Signing in with Google…', gErr:'Google sign-in failed', gPick:'Choose your alias', gNew:'Welcome. Pick an alias to show on the global board:', gHello:'Welcome. Your name on the global board: {n}', gBase:'Student',
@@ -1565,7 +1569,7 @@ const T = {
 Object.assign(T.ar, {
   tkUnit:'توكن', tkOffers:'عروض التوكن', tkBal:'رصيدك', tkPathT:'عروض التوكن',
   tkPathSub:'شاهد إعلاناً قصيراً عند كل محطة واحصل على توكن لـ TAHIRO AI. تُفتح المحطات بالترتيب، وتتجدد كل يوم.',
-  tkWallet:'رصيد التوكن', tkWalletSub:'رصيدك لـ TAHIRO AI. تصلك {n} توكن هدية عند الدخول كل 24 ساعة.',
+  tkWallet:'رصيد التوكن', tkWalletSub:'رصيدك لـ TAHIRO AI. تصلك {n} توكن هدية في كل يوم تسجّل فيه الدخول.',
   tkSt:'المحطة {n}: {a} توكن', tkStDone:'تمّت', tkStNext:'اضغط للمشاهدة', tkStLock:'تُفتح بعد المحطة {n}', tkStWait:'تُفتح بعد {s} ث',
   tkToday:'ربحت اليوم {a} من {b} توكن', tkAllDone:'أنهيت محطات اليوم. تتجدد بعد {t}.', tkReset:'تتجدد المحطات بعد {t}',
   tkGotT:'حصلت على {n} توكن', tkClaimFail:'تعذّر تسجيل المكافأة الآن، وستُضاف تلقائياً حين يعود الاتصال.', tkOrder:'تحدّث المسار؛ تابع من المحطة التالية.',
@@ -1573,16 +1577,17 @@ Object.assign(T.ar, {
   tkHist:'آخر الحركات', tkH_gift:'هدية الدخول', tkH_gift2:'مضاعفة الهدية', tkH_ad:'المحطة {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'تسوية',
   tkHow:'كيف يُحسب الاستهلاك؟',
   tkHowS:'يُخصم من رصيدك عند كل طلب إلى TAHIRO AI بقدر طول السؤال والجواب: السؤال القصير بضع توكنات، والتحليل الطويل أكثر. والجواب المحفوظ مسبقاً والطلب الذي يتعذّر لا يُخصم منهما شيء، والأجوبة الموجزة أوفر من المفصّلة.',
-  tkGiftT:'هدية الترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها. وتصلك هدية جديدة كل 24 ساعة.',
-  tkDayT:'هدية اليوم', tkDayS:'مرّت 24 ساعة: أضفنا إلى رصيدك {n} توكن جديدة لـ TAHIRO AI. وتصلك الهدية التالية بعد 24 ساعة.',
+  tkGiftT:'هدية الترحيب', tkGiftS:'أضفنا إلى رصيدك {n} توكن مجاناً، لتسأل TAHIRO AI وتستعمل أدواته كلها. وتصلك هدية جديدة في كل يوم تسجّل فيه الدخول.',
+  tkDayT:'هدية الدخول اليومي', tkDayS:'سجّلت دخولك اليوم، فأضفنا إلى رصيدك {n} توكن جديدة لـ TAHIRO AI. سجّل الدخول غداً لتصلك الهدية التالية.',
   tkGiftX2:'ضاعف هديتك', tkGiftX2S:'شاهد إعلاناً قصيراً حتى آخره واحصل على {n} توكن أخرى.',
   tkGiftGo:'شاهد وضاعف', tkGiftOk:'رائع', tkDoubled:'تضاعفت هديتك: +{n} توكن',
-  tkNextGift:'هديتك التالية ({n} توكن) بعد {t}', tkEarnH:'كيف أحصل على توكن؟',
-  tkEarnS:'تصلك {n} توكن هدية عند الدخول كل 24 ساعة، ويمكنك مضاعفة كل هدية بمشاهدة إعلان قصير. وتربح المزيد من محطات اليوم الخمس: لكل محطة إعلان مكافأة تشاهده حتى آخره.',
-  tkEarnSW:'تصلك {n} توكن هدية عند الدخول كل 24 ساعة.',
+  tkNextGift:'هدية دخولك التالية ({n} توكن) بعد {t}', tkEarnH:'كيف أحصل على توكن؟',
+  tkLoginGift:'هدية اليوم ({n} توكن) تنتظرك: تُمنح عند تسجيل الدخول.', tkLoginGo:'سجّل الدخول الآن',
+  tkEarnS:'تصلك {n} توكن هدية في كل يوم تسجّل فيه الدخول (مرة في اليوم بتوقيت المغرب، ولا هدية عن يوم لم تدخل فيه)، ويمكنك مضاعفة كل هدية بمشاهدة إعلان قصير. وتربح المزيد من محطات اليوم الخمس: لكل محطة إعلان مكافأة تشاهده حتى آخره.',
+  tkEarnSW:'تصلك {n} توكن هدية في كل يوم تسجّل فيه الدخول (مرة في اليوم بتوقيت المغرب، ولا هدية عن يوم لم تدخل فيه).',
   tkEmptyT:'نفد رصيدك', tkEmptyS:'شاهد إعلاناً قصيراً حتى آخره واحصل على توكن، ثم تابع من حيث توقفت.',
   tkEmptyNeed:'يحتاج هذا الطلب نحو {n} توكن، ورصيدك {b}.', tkEmptyDone:'أنهيت محطات اليوم، وتتجدد بعد {t}. والأجوبة الموجزة أوفر لرصيدك.',
-  tkEmptyW:'تتابع من حيث توقفت حين تصلك هديتك التالية. والأجوبة الموجزة أوفر لرصيدك.',
+  tkEmptyW:'تتابع من حيث توقفت بهدية دخولك التالية. والأجوبة الموجزة أوفر لرصيدك.',
   tkEmptyGo:'شاهد الإعلان مقابل توكن', tkLater:'لاحقاً', tkGet:'احصل على توكن',
   tkCostT:'ما خُصم من رصيدك لهذا الجواب',
   aiTokens:'رصيدك من التوكن لا يكفي لهذا الطلب.', aiLong:'النص أطول من الحد ({n} حرف). اختصره ثم أعد الإرسال.', aiWait:'انتظر حتى ينتهي الطلب الحالي.',
@@ -1595,7 +1600,7 @@ Object.assign(T.ar, {
 Object.assign(T.fr, {
   tkUnit:'jetons', tkOffers:'Offres de jetons', tkBal:'Votre solde', tkPathT:'Offres de jetons',
   tkPathSub:'Regardez une courte publicité à chaque étape pour gagner des jetons TAHIRO AI. Les étapes s’ouvrent dans l’ordre et se renouvellent chaque jour.',
-  tkWallet:'Solde de jetons', tkWalletSub:'Votre solde TAHIRO AI. Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures.',
+  tkWallet:'Solde de jetons', tkWalletSub:'Votre solde TAHIRO AI. Vous recevez {n} jetons en cadeau chaque jour où vous vous connectez.',
   tkSt:'Étape {n} : {a} jetons', tkStDone:'Terminée', tkStNext:'Touchez pour regarder', tkStLock:'S’ouvre après l’étape {n}', tkStWait:'S’ouvre dans {s} s',
   tkToday:'Gagnés aujourd’hui : {a} sur {b} jetons', tkAllDone:'Étapes du jour terminées. Renouvellement dans {t}.', tkReset:'Renouvellement des étapes dans {t}',
   tkGotT:'Vous avez gagné {n} jetons', tkClaimFail:'Récompense non enregistrée pour l’instant ; elle sera ajoutée automatiquement au retour de la connexion.', tkOrder:'Parcours actualisé : continuez à l’étape suivante.',
@@ -1603,16 +1608,17 @@ Object.assign(T.fr, {
   tkHist:'Derniers mouvements', tkH_gift:'Cadeau de connexion', tkH_gift2:'Cadeau doublé', tkH_ad:'Étape {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Ajustement',
   tkHow:'Comment la consommation est-elle calculée ?',
   tkHowS:'Chaque demande à TAHIRO AI est déduite de votre solde selon la longueur de la question et de la réponse : une question courte coûte quelques jetons, une longue analyse davantage. Une réponse déjà enregistrée ou une demande qui échoue ne coûte rien, et les réponses concises sont plus économiques que les détaillées.',
-  tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils. Un nouveau cadeau vous attend toutes les 24 heures.',
-  tkDayT:'Cadeau du jour', tkDayS:'24 heures sont passées : nous avons ajouté {n} nouveaux jetons TAHIRO AI à votre solde. Prochain cadeau dans 24 heures.',
+  tkGiftT:'Cadeau de bienvenue', tkGiftS:'Nous avons ajouté {n} jetons gratuits à votre solde pour interroger TAHIRO AI et utiliser tous ses outils. Un nouveau cadeau vous attend chaque jour où vous vous connectez.',
+  tkDayT:'Cadeau de connexion du jour', tkDayS:'Vous vous êtes connecté aujourd’hui : nous avons ajouté {n} nouveaux jetons TAHIRO AI à votre solde. Connectez-vous demain pour le prochain cadeau.',
   tkGiftX2:'Doublez votre cadeau', tkGiftX2S:'Regardez une courte publicité jusqu’au bout et recevez {n} jetons de plus.',
   tkGiftGo:'Regarder et doubler', tkGiftOk:'Super', tkDoubled:'Cadeau doublé : +{n} jetons',
-  tkNextGift:'Prochain cadeau ({n} jetons) dans {t}', tkEarnH:'Comment obtenir des jetons ?',
-  tkEarnS:'Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures, et vous pouvez doubler chaque cadeau en regardant une courte publicité. Gagnez-en davantage avec les cinq étapes du jour : à chaque étape, une publicité récompensée regardée jusqu’au bout.',
-  tkEarnSW:'Vous recevez {n} jetons en cadeau à la connexion toutes les 24 heures.',
+  tkNextGift:'Prochain cadeau de connexion ({n} jetons) dans {t}', tkEarnH:'Comment obtenir des jetons ?',
+  tkLoginGift:'Le cadeau du jour ({n} jetons) vous attend : il est accordé à la connexion.', tkLoginGo:'Se connecter maintenant',
+  tkEarnS:'Vous recevez {n} jetons en cadeau chaque jour où vous vous connectez (une fois par jour, heure du Maroc ; rien pour un jour sans connexion), et vous pouvez doubler chaque cadeau en regardant une courte publicité. Gagnez-en davantage avec les cinq étapes du jour : à chaque étape, une publicité récompensée regardée jusqu’au bout.',
+  tkEarnSW:'Vous recevez {n} jetons en cadeau chaque jour où vous vous connectez (une fois par jour, heure du Maroc ; rien pour un jour sans connexion).',
   tkEmptyT:'Solde épuisé', tkEmptyS:'Regardez une courte publicité jusqu’au bout pour gagner des jetons, puis reprenez là où vous en étiez.',
   tkEmptyNeed:'Cette demande nécessite environ {n} jetons ; votre solde : {b}.', tkEmptyDone:'Étapes du jour terminées ; renouvellement dans {t}. Les réponses concises ménagent votre solde.',
-  tkEmptyW:'Vous reprendrez là où vous en étiez à l’arrivée de votre prochain cadeau. Les réponses concises ménagent votre solde.',
+  tkEmptyW:'Vous reprendrez là où vous en étiez avec votre prochain cadeau de connexion. Les réponses concises ménagent votre solde.',
   tkEmptyGo:'Regarder une publicité contre des jetons', tkLater:'Plus tard', tkGet:'Obtenir des jetons',
   tkCostT:'Déduit de votre solde pour cette réponse',
   aiTokens:'Votre solde de jetons ne suffit pas pour cette demande.', aiLong:'Texte trop long (limite : {n} caractères). Raccourcissez-le puis renvoyez.', aiWait:'Patientez jusqu’à la fin de la demande en cours.',
@@ -1625,7 +1631,7 @@ Object.assign(T.fr, {
 Object.assign(T.en, {
   tkUnit:'tokens', tkOffers:'Token offers', tkBal:'Your balance', tkPathT:'Token offers',
   tkPathSub:'Watch a short ad at each stop to earn tokens for TAHIRO AI. Stops open in order and renew every day.',
-  tkWallet:'Token balance', tkWalletSub:'Your TAHIRO AI balance. You get {n} tokens as a sign-in gift every 24 hours.',
+  tkWallet:'Token balance', tkWalletSub:'Your TAHIRO AI balance. You get {n} tokens as a gift every day you sign in.',
   tkSt:'Stop {n}: {a} tokens', tkStDone:'Done', tkStNext:'Tap to watch', tkStLock:'Opens after stop {n}', tkStWait:'Opens in {s}s',
   tkToday:'Earned today: {a} of {b} tokens', tkAllDone:'You’ve finished today’s stops. They renew in {t}.', tkReset:'Stops renew in {t}',
   tkGotT:'You got {n} tokens', tkClaimFail:'Couldn’t record the reward right now; it will be added automatically when you’re back online.', tkOrder:'The path was updated; continue from the next stop.',
@@ -1633,16 +1639,17 @@ Object.assign(T.en, {
   tkHist:'Recent activity', tkH_gift:'Sign-in gift', tkH_gift2:'Gift doubled', tkH_ad:'Stop {n}', tkH_ai:'TAHIRO AI · {k}', tkH_admin:'Adjustment',
   tkHow:'How is usage counted?',
   tkHowS:'Each TAHIRO AI request is deducted from your balance according to the length of the question and the answer: a short question costs a few tokens, a long analysis more. A previously saved answer or a failed request costs nothing, and concise answers are cheaper than detailed ones.',
-  tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools. A new gift arrives every 24 hours.',
-  tkDayT:'Today’s gift', tkDayS:'24 hours have passed: we added {n} new TAHIRO AI tokens to your balance. Your next gift arrives in 24 hours.',
+  tkGiftT:'Welcome gift', tkGiftS:'We added {n} free tokens to your balance so you can ask TAHIRO AI and use all its tools. A new gift awaits you every day you sign in.',
+  tkDayT:'Daily sign-in gift', tkDayS:'You signed in today, so we added {n} new TAHIRO AI tokens to your balance. Sign in tomorrow for your next gift.',
   tkGiftX2:'Double your gift', tkGiftX2S:'Watch a short ad to the end and get {n} more tokens.',
   tkGiftGo:'Watch & double', tkGiftOk:'Great', tkDoubled:'Gift doubled: +{n} tokens',
-  tkNextGift:'Next gift ({n} tokens) in {t}', tkEarnH:'How do I get tokens?',
-  tkEarnS:'You get {n} tokens as a sign-in gift every 24 hours, and you can double each gift by watching a short ad. Earn more from today’s five stops: each stop is one rewarded ad watched to the end.',
-  tkEarnSW:'You get {n} tokens as a sign-in gift every 24 hours.',
+  tkNextGift:'Next sign-in gift ({n} tokens) in {t}', tkEarnH:'How do I get tokens?',
+  tkLoginGift:'Today’s gift ({n} tokens) is waiting: it is granted when you sign in.', tkLoginGo:'Sign in now',
+  tkEarnS:'You get {n} tokens as a gift every day you sign in (once a day, Morocco time; nothing for a day without signing in), and you can double each gift by watching a short ad. Earn more from today’s five stops: each stop is one rewarded ad watched to the end.',
+  tkEarnSW:'You get {n} tokens as a gift every day you sign in (once a day, Morocco time; nothing for a day without signing in).',
   tkEmptyT:'You’re out of tokens', tkEmptyS:'Watch a short ad to the end to get tokens, then pick up where you left off.',
   tkEmptyNeed:'This request needs about {n} tokens; your balance is {b}.', tkEmptyDone:'You’ve finished today’s stops; they renew in {t}. Concise answers save tokens.',
-  tkEmptyW:'You can pick up where you left off when your next gift arrives. Concise answers save tokens.',
+  tkEmptyW:'You can pick up where you left off with your next sign-in gift. Concise answers save tokens.',
   tkEmptyGo:'Watch an ad for tokens', tkLater:'Later', tkGet:'Get tokens',
   tkCostT:'Deducted from your balance for this answer',
   aiTokens:'Your token balance isn’t enough for this request.', aiLong:'The text is over the limit ({n} characters). Shorten it and send again.', aiWait:'Wait for the current request to finish.',
@@ -1975,6 +1982,7 @@ async function start(){
   } finally { starting=false; }
   S.user={ alias, seed:hash(alias) };
   S.p = p;
+  TOK.login=true;                 // تسجيل الدخول: أول قراءة للمحفظة تمنح هدية اليوم إن لم تُمنح (v8.15)
   rollChallenges(); rollWeek();
   await Store.set('u:last',{alias,lang:S.lang});
   $('#login').classList.add('hidden');
@@ -3088,7 +3096,25 @@ const LIVE = { online:0, daily:null, ann:null, room:null, rivals:{} };
 let SB=null, PN=null, AB=null, FA=null, PN_ID='', pushT=0, pushLast=0, pushing=false, hideT=0;
 
 const siteUrl = p => CLOUD && CLOUD.site ? CLOUD.site.replace(/\/+$/,'')+'/'+(p||'') : '';
-const duelLinkLine = code => siteUrl() ? `\n${t('duelLink')} ${siteUrl('app/')}#duel=${code}` : '';
+// رابط التحدي (v8.15) يفتح التطبيق لا الموقع: صفحة /c/<الرمز> تفتح التحدي في التطبيق المثبت مباشرة (أندرويد: intent إلى
+// com.qanontahiro.app://duel/<الرمز>، وiPhone: الرابط نفسه بزر)، وإلا تعرض الرمز وزر تنزيل التطبيق من متجره؛ ولا رابط فيها إلى نسخة الويب
+const duelLinkLine = code => siteUrl() ? `\n${t('duelLink')} ${siteUrl('c/')}${encodeURIComponent(code)}` : '';
+// رمز التحدي من رابط يفتح التطبيق: com.qanontahiro.app://duel/<الرمز>، أو رابط الموقع /c/<الرمز> (App Links في أندرويد)
+function duelFromUrl(url){
+  let m=String(url||'').match(/^com\.qanontahiro\.app:\/\/duel\/([^?#/]+)/i);
+  if(!m && siteUrl()){ const site=siteUrl().replace(/\/+$/,'').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); m=String(url||'').match(new RegExp('^'+site+'/c/([^?#/]+)', 'i')); }
+  if(!m) return null;
+  let c=m[1]; try{ c=decodeURIComponent(c); }catch(e){}
+  const p=parseCode(c); return p ? p.code : null;
+}
+// تحدٍّ وصل برابط والتطبيق يعمل: داخل الردهة يبدأ فوراً؛ وعند شاشة الدخول بالاسم المحفوظ يدخل به ثم يبدأ (كروابط الويب)،
+// وإلا انتظر الرمز في الرابط حتى يدخل المستخدم (deepLink في start)
+function openDuelLink(code){
+  try{ history.replaceState(null, '', location.pathname+location.search+'#duel='+code); }catch(e){ try{ location.hash='duel='+code; }catch(e2){} }
+  track('duel_link', {});
+  if(S.p) deepLink();
+  else if($('#alias').value.trim().length>=2) start();
+}
 const errMsg = e => (e && (e.message || e.error_description || e.msg)) || String(e);
 const within = (p, ms, what) => Promise.race([p, new Promise((_,no)=>setTimeout(()=>no(new Error(what||'timeout')), ms))]);
 function cs(k, st, msg){ CS[k]={ st, msg:msg?String(msg).slice(0,180):'' }; try{ CS.onchange && CS.onchange(); }catch(e){} }
@@ -3627,9 +3653,13 @@ async function googleSignOut(){
 function nativeAuthListen(){
   const app=window.QT_CAP && window.QT_CAP.App; if(!app || !isNative()) return;
   // الرابط نفسه قد يصل مرتين (getLaunchUrl عند إقلاع بارد ثم appUrlOpen): الرمز لا يُستبدل إلا مرة واحدة
-  let seen='';
+  let seen='', seenAt=0;
   const handle=url=>{
-    url=String(url||''); if(!url.startsWith(NATIVE_CB) || url===seen) return; seen=url;
+    url=String(url||'');
+    // رابط تحدٍّ من صديق (v8.15): يفتح التحدي نفسه في التطبيق (والرابط نفسه بعد ثوانٍ تحدٍّ جديد يُفتح من جديد)
+    const duel=duelFromUrl(url);
+    if(duel){ if(url===seen && Date.now()-seenAt<5000) return; seen=url; seenAt=Date.now(); openDuelLink(duel); return; }
+    if(!url.startsWith(NATIVE_CB) || url===seen) return; seen=url;
     try{ const br=window.QT_CAP.Browser; if(br) br.close().catch(()=>{}); }catch(e){}
     oauthReturn(new URL(url).searchParams);
   };
@@ -5632,15 +5662,17 @@ function openAds(){
 }
 
 /* =========================================================================
-   محفظة التوكن (v8.8–v8.9): رصيد لكل مستخدم لـ TAHIRO AI، وهدية دخول (1000) كل 24 ساعة تُضاعَف كل واحدة منها بإعلان
-   مكافأة، ومسار مكافآت بخمس محطات يومية بالترتيب (100 ثم 250 ثم 450 ثم 700 ثم 1000)، لكل محطة إعلان مكافأة واحد.
-   الحساب كله في الخادم (qt_tok_* وqt-ai): الهدية تُمنح عند أول قراءة للمحفظة أو أول طلب بعد مرور 24 ساعة، والتطبيق يعرض
+   محفظة التوكن (v8.8–v8.15): رصيد لكل مستخدم لـ TAHIRO AI، وهدية دخول (1000) في كل يوم يسجّل فيه الدخول تُضاعَف كل واحدة
+   منها بإعلان مكافأة، ومسار مكافآت بخمس محطات يومية بالترتيب (100 ثم 250 ثم 450 ثم 700 ثم 1000)، لكل محطة إعلان مكافأة واحد.
+   الحساب كله في الخادم (qt_tok_* وqt-ai). هدية الدخول (v8.15): مرة في اليوم بتوقيت المغرب، يمنحها الخادم عند تسجيل الدخول
+   وحده (qt_tok_login، يستدعيها التطبيق أول ما يقرأ المحفظة بعد start)؛ فاليوم الذي لا يدخل فيه المستخدم لا هدية له، والتطبيق
+   المفتوح من أمس لا تصله هدية اليوم حتى يسجّل الدخول (وزر «سجّل الدخول الآن» في المحفظة يعيده إلى شاشة الدخول). والتطبيق يعرض
    الرصيد وموعد الهدية التالية، ويطالب بالمكافأة بعد مشاهدة إعلانها، ويرسل مع الإعلان معرّف المستخدم ونوع المكافأة (SSV)
    فتصل من خادم AdMob نفسه ولو انقطع التطبيق. الكسب بالإعلان وحده (v8.9): حيث لا إعلانات (iPhone والويب) لا محطات ولا
-   مضاعفة، بل الرصيد والهدية كل 24 ساعة؛ وإن تعذّر الإعلان لحظتها قيل ذلك ولم يُستبدل بشيء.
+   مضاعفة، بل الرصيد وهدية الدخول؛ وإن تعذّر الإعلان لحظتها قيل ذلك ولم يُستبدل بشيء.
    ========================================================================= */
 const TOK = { w:null, at:0, uid:'', off:false, err:false, started:false, loading:null, giftShown:false, busy:false, claiming:0,
-              subs:new Set(), emptyAt:0, soonT:0, syncAt:0, pendBusy:false, dayT:0 };
+              subs:new Set(), emptyAt:0, soonT:0, syncAt:0, pendBusy:false, dayT:0, login:false };
 const TOK_GIFT = 1000;
 // مراكز المحطات في صورة المسار (٪ من العرض والارتفاع): على لافتاتها المرقّمة من 1 إلى 5
 const TOK_ST = [[44.7,91.1],[45.4,76.4],[29.4,57.3],[23.4,44.1],[64.4,28.6]];
@@ -5676,6 +5708,15 @@ const tokLeft = k => { const p=TOK.w && TOK.w.path; return p ? Math.max(0, Math.
 const tokAds = () => !!adsP();
 // ثوانٍ حتى الهدية التالية (من آخر قراءة للمحفظة)
 const tokNext = () => TOK.w && TOK.w.nextAt ? Math.max(0, Math.ceil((TOK.w.nextAt-Date.now())/1000)) : 0;
+// هدية اليوم لم تُمنح وتنتظر تسجيل الدخول (v8.15): كما قال الخادم، أو مرّ منتصف الليل بتوقيت المغرب منذ آخر قراءة
+const tokLoginDue = () => !!(TOK.w && (TOK.w.loginGift || (TOK.w.nextAt && Date.now()>=TOK.w.nextAt)));
+// «سجّل الدخول الآن»: تُرفع آخر التغييرات ثم شاشة الدخول بالاسم نفسه، فيمنح الدخولُ هدية اليوم
+async function tokRelogin(){
+  track('tok_relogin', {});
+  try{ await cloudPush(); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){}
+  location.reload();
+}
 const tokImg = (k, label) => IMG[k] ? `<img src="${esc(IMG[k])}" alt="" decoding="async" draggable="false">` : `<span class="tkci" aria-hidden="true">${esc(label||'')}</span>`;
 const tokPillHTML = from => tokOn() ? `<button class="tokpill${tokKnown() ? (TOK.w.bal<60 ? ' low' : '') : ' hidden'}" data-tokopen="${esc(from||'pill')}" title="${esc(t(tokAds() ? 'tkOffers' : 'tkWallet'))}" aria-label="${esc(t('tkBal'))}"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : '…'}</b></button>` : '';
 const aiModeMsg = () => t('aiModeT')+': '+t(S.cfg.aiDetail ? 'aiDetail' : 'aiBrief')+(S.cfg.aiDetail ? ' — '+t('aiDetailS') : '');
@@ -5683,9 +5724,10 @@ const aiModeMsg = () => t('aiModeT')+': '+t(S.cfg.aiDetail ? 'aiDetail' : 'aiBri
 function tokTake(r){
   if(!r || typeof r.bal!=='number') return;
   const prev=TOK.w ? TOK.w.bal : null, hadGift=!!(TOK.w && TOK.w.gift);
-  // هدية جديدة (مرّت 24 ساعة) والتطبيق مفتوح: تُعرض نافذتها مرة أخرى
+  // هدية جديدة (دخول في يوم جديد): تُعرض نافذتها مرة أخرى
   if(r.gift && !hadGift) TOK.giftShown=false;
   TOK.w={ bal:Math.max(0, r.bal|0), gift:!!r.gift, dbl:!!r.dbl, first:!!r.first, earned:r.earned|0, spent:r.spent|0, hist:Array.isArray(r.hist) ? r.hist : [],
+          loginGift:!!r.login_gift,
           nextAt:Number(r.next_gift)>0 ? Date.now()+Number(r.next_gift)*1000 : 0,
           path:Object.assign({ day:'', n:0, rewards:[100,250,450,700,1000], wait:0, reset:0 }, r.path||{}) };
   TOK.at=Date.now(); TOK.err=false;
@@ -5710,8 +5752,15 @@ async function tokSync(force){
   TOK.loading=(async()=>{
     try{
       await sbClient(); if(!CS.auth) await sbAuth();
-      const r=await rpc('qt_tok_me');
-      if(r && r.ok){ TOK.uid=CS.uid||''; tokTake(r); tokPendRun(); }
+      // أول قراءة بعد تسجيل الدخول (start) تسجّله في الخادم فيمنح هدية اليوم إن لم تُمنح (v8.15)؛ وما بعدها قراءة فقط.
+      // خادم لم يُرحَّل بعد (لا qt_tok_login): القراءة القديمة كما هي
+      const login=!!TOK.login;
+      let r;
+      if(login){
+        try{ r=await rpc('qt_tok_login'); }
+        catch(e){ if(/PGRST202|42883|qt_tok_login|Could not find the function/i.test(String((e && ((e.code||'')+' '+(e.message||''))) || e))) r=await rpc('qt_tok_me'); else throw e; }
+      } else r=await rpc('qt_tok_me');
+      if(r && r.ok){ if(login) TOK.login=false; TOK.uid=CS.uid||''; tokTake(r); tokPendRun(); }
       else if(r && r.why==='auth'){ CS.auth=false; }
     }catch(e){
       const m=String((e && ((e.code||'')+' '+(e.message||''))) || e);
@@ -5740,21 +5789,21 @@ function tokSaw(tk){
 async function tokStart(){
   if(!cloudAI()) return;
   if(TOK.started && (!CS.uid || !TOK.uid || TOK.uid===CS.uid)) return;
-  if(TOK.started){ TOK.w=null; TOK.giftShown=false; tokPaint(); }           // حساب آخر على الجهاز نفسه (Google مثلاً)
+  if(TOK.started){ TOK.w=null; TOK.giftShown=false; TOK.login=true; tokPaint(); }   // حساب آخر على الجهاز نفسه (الدخول بـ Google مثلاً)
   TOK.started=true; TOK.uid=CS.uid||'';
   try{ const q=await aiCall('quota'); TOK.off=!(q && q.tokens===true); }catch(e){}
   if(TOK.off){ tokPaint(); return; }
   await tokSync(true);
   tokGiftSoon();
-  // الهدية التالية والتطبيق مفتوح أو عائد من الخلفية: قراءة المحفظة تمنحها في الخادم، ثم تظهر نافذتها
+  // منتصف الليل والتطبيق مفتوح أو عائد من الخلفية: تُقرأ المحفظة فتقول إن هدية اليوم تنتظر تسجيل الدخول (القراءة لا تمنحها، v8.15)
   if(!TOK.dayT){
-    const due=()=>{ if(tokKnown() && TOK.w.nextAt && Date.now()>=TOK.w.nextAt && !TOK.loading && Date.now()-TOK.syncAt>20e3) tokSync(true).then(tokGiftSoon); };
+    const due=()=>{ if(tokKnown() && TOK.w.nextAt && Date.now()>=TOK.w.nextAt && !TOK.loading && Date.now()-TOK.syncAt>20e3) tokSync(true); };
     TOK.dayT=setInterval(due, 30e3);
     document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') due(); });
   }
 }
 
-/* ---------- هدية الدخول: الترحيب أولاً، ثم هدية كل 24 ساعة ---------- */
+/* ---------- هدية الدخول: الترحيب أولاً، ثم هدية في كل يوم يسجّل فيه المستخدم الدخول ---------- */
 function tokGiftSoon(){
   if(!tokKnown() || !TOK.w.gift || TOK.giftShown) return;
   TOK.giftShown=true;
@@ -5878,14 +5927,18 @@ async function openPath(o={}){
   w.classList.add('tokp'); w.firstElementChild.setAttribute('aria-labelledby', 'tkpH');
   const map=w.querySelector('[data-map]'), sub=w.querySelector('[data-sub]'), day=w.querySelector('[data-day]'), hl=w.querySelector('[data-hl]'), hd=w.querySelector('[data-hist]');
   const nx=w.querySelector('[data-next]');
+  nx.onclick=e=>{ if(e.target.closest && e.target.closest('[data-relogin]')) tokRelogin(); };
   const paint=()=>{
     if(!w.isConnected) return;
     const k=tokKnown(), n=tokN(), ws=tokLeft('wait'), R=tokRew();
     const s0=ads ? t('tkPathSub') : t('tkWalletSub').replace('{n}', fmtN(TOK_GIFT)); if(sub.textContent!==s0) sub.textContent=s0;
-    const ng=k ? tokNext() : 0, nt=k && TOK.w.nextAt ? t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)) : '';
-    if(nx.textContent!==nt) nx.textContent=nt;
+    // هدية اليوم تنتظر تسجيل الدخول (ومعها زره)، وإلا موعد هدية الدخول التالية بعدّ تنازلي حتى منتصف الليل بتوقيت المغرب
+    const ng=k ? tokNext() : 0, lg=k && tokLoginDue();
+    const nt=lg ? t('tkLoginGift').replace('{n}', fmtN(TOK_GIFT)) : k && TOK.w.nextAt ? t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)) : '';
+    const nh=esc(nt)+(lg ? `<button class="btn2 tklog" data-relogin>${esc(t('tkLoginGo'))}</button>` : '');
+    if(nx.dataset.h!==nh){ nx.dataset.h=nh; nx.innerHTML=nh; }
     nx.classList.toggle('hidden', !nt);
-    if(k && TOK.w.nextAt && ng<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true).then(tokGiftSoon);   // حان موعد الهدية
+    if(k && TOK.w.nextAt && ng<=0 && !TOK.loading && Date.now()-TOK.syncAt>8000) tokSync(true);   // منتصف الليل: هدية اليوم تنتظر الدخول
     if(map) map.querySelectorAll('.tkst').forEach(b=>{
       const s=+b.dataset.st, st=!k ? 'lock' : s<=n ? 'done' : s===n+1 ? (ws>0 ? 'wait' : 'next') : 'lock';
       if(!b.classList.contains(st)){ b.classList.remove('done','next','wait','lock'); b.classList.add(st); }
@@ -5938,17 +5991,20 @@ function tokDepleted(tk){
   if(!tokOn()) return;
   if(tk && typeof tk.bal==='number' && TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, tk.bal|0); tokPaint(prev); }
   if(tk && Number(tk.next_gift)>0 && TOK.w) TOK.w.nextAt=Date.now()+Number(tk.next_gift)*1000;
+  if(tk && tk.login_gift && TOK.w) TOK.w.loginGift=true;
   if(Date.now()-TOK.emptyAt<5000 || document.querySelector('.sheet.tkout,.sheet.tokp')) return;
   TOK.emptyAt=Date.now();
-  const ads=tokAds(), done=tokKnown() && tokN()>=5, ng=tokNext();
+  const ads=tokAds(), done=tokKnown() && tokN()>=5, ng=tokNext(), lg=tokKnown() && tokLoginDue();
   const w=sheet(`<div class="tkeimg">${tokImg(ads ? 'badge' : 's5', '')}</div><h2 id="tkeH">${esc(t('tkEmptyT'))}</h2>
     ${tk && tk.need ? `<p class="meta">${esc(t('tkEmptyNeed').replace('{n}', fmtN(tk.need)).replace('{b}', fmtN(tk.bal|0)))}</p>` : ''}
-    ${ng>0 ? `<p class="tknext">${esc(t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)))}</p>` : ''}
+    ${lg ? `<p class="tknext">${esc(t('tkLoginGift').replace('{n}', fmtN(TOK_GIFT)))}</p><button class="btn" data-relogin>${esc(t('tkLoginGo'))}</button>`
+      : ng>0 ? `<p class="tknext">${esc(t('tkNextGift').replace('{n}', fmtN(TOK_GIFT)).replace('{t}', fmtSecs(ng)))}</p>` : ''}
     <p>${esc(!ads ? t('tkEmptyW') : done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t('tkEmptyS'))}</p>
     ${ads && !done ? `<button class="btn" data-go>${ICO.play} ${esc(t('tkEmptyGo'))}</button>` : ''}
     <button class="btn2" data-later style="width:100%;margin-top:8px">${esc(t('tkLater'))}</button>`);
   w.classList.add('tkout'); w.firstElementChild.setAttribute('aria-labelledby', 'tkeH');
   const go=w.querySelector('[data-go]'); if(go) go.onclick=()=>{ w.remove(); openPath({ from:'empty' }); };
+  const rl=w.querySelector('[data-relogin]'); if(rl) rl.onclick=()=>{ w.remove(); tokRelogin(); };
   w.querySelector('[data-later]').onclick=()=>w.remove();
   track('tok_empty', { need:(tk && tk.need)|0 });
 }

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.14.0';                      // آخر حزمة سُلّمت (v8.14، 21 دجنبر 2026)
+const LATEST = '8.15.0';                      // آخر حزمة سُلّمت (v8.15، 22 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -237,6 +237,18 @@ function docLocal() {
           + ' (وإن كنت أعدت python3 build.py بعد النشر فهذا متوقع: أعد النشر)');
         if (miss.length) fault(`${cnt(miss.length, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً')} غير منشور (أولها: ${miss.slice(0, 4).join('، ')})`);
         if (same) info(`${cnt(same, 'ملف واحد مطابق', 'ملفان مطابقان', 'ملفات مطابقة', 'ملفاً مطابقة')}`);
+      }
+      // v8.15: رابط «تحدَّ صديقاً» ‎/c/<الرمز> يُوجَّه إلى صفحة فتح التحدي في التطبيق (firebase.json: rewrites)
+      if (fs.existsSync(path.join(dir, 'c', 'index.html'))) {
+        let cr = null;
+        try { const res = await fetch(SITE + '/c/QT-0-XA-00?' + bust, { headers: { 'Cache-Control': 'no-cache' } }); cr = { status: res.status, buf: Buffer.from(await res.arrayBuffer()) }; } catch {}
+        if (cr && cr.status === 200 && hash(cr.buf) === hash(fs.readFileSync(path.join(dir, 'c', 'index.html')))) good('رابط التحدي (‎/c/<الرمز>) يفتح صفحة فتح التحدي في التطبيق');
+        else fault(`رابط التحدي (‎/c/<الرمز>) لا يصل إلى صفحته (${cr ? cr.status : 'الشبكة'}): انشر الموقع بـ firebase.json الجديد`);
+      }
+      if (fs.existsSync(path.join(dir, 'assetlinks.json'))) {
+        const al = await call('GET', SITE + '/.well-known/assetlinks.json?' + bust);
+        if (al.status === 200) good('‎/.well-known/assetlinks.json منشور: أندرويد يفتح روابط التحدي في التطبيق مباشرة');
+        else fault(`‎/.well-known/assetlinks.json غير منشور (${al.status})`);
       }
       const pv = await call('GET', SITE + '/private/doctrine/index.json?' + bust);
       if (pv.status === 404) good('المكتبة الخاصة غير منشورة على الموقع (404)');
