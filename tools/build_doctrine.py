@@ -108,6 +108,7 @@ def page_bad(t):
     return (len(re.sub(r"\s", "", t)) < 80 or (ar >= 300 and (g * 1000 / ar < 8 or (b > g and b >= 3)))
             or (la >= 300 and ar < la and fr * 1000 / la < 12)
             or t.count("\ufffd") > max(3, len(t) // 400)                      # حروف بلا مقابل (خط لم يُفك ترميزه)
+            or (len(re.sub(r"\s", "", t)) >= 80 and ar + la < 0.3 * len(re.sub(r"[\s\d\W_]", "", t)))   # v8.18: خط بترميز خاص («ȓʆȮȆɐɦ…»)
             or (len(ws) >= 60 and sum(bool(ART.search(w)) for w in ws) * 1000 / len(ws) > 25))
 
 
@@ -256,10 +257,37 @@ def kind_of(name, pages, img=False):
     n = name.lower()
     if img: return "pages"
     if re.search(r"أطروحة|اطروحة|these|thèse|رسالة|memoire|mémoire", n): return "thesis"
-    if re.search(r"^bo_|الجريدة|note-|نظام-رواتب|loi-", n): return "official"
+    if re.search(r"^bo_|الجريدة|note-|نظام-رواتب|loi-|^تقرير|التقرير السنوي|النشرة الإحصائية|^دوريات|مدونة الأخلاقيات", n): return "official"
     if re.search(r"نماذج|مباريات|qcm", n): return "qcm"
     if re.search(r"دليل|الدليل|guide", n): return "guide"
     return "book" if pages > 150 else "article"
+
+
+# اسم ملف بلا معنى (v8.18: معرّف UUID، أو doc_12، أو أرقام): العنوان من أول صفحات المرجع نفسه
+OPAQUE = re.compile(r"^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|doc[_ -]?\d+|\d+)(?:\s*\(\d+\))?\.(?:pdf|jpe?g|png)$", re.I)
+HEAD_SKIP = re.compile(r"^(?:دراسات|رأي قانوني|اجتهاد حديث|المملكة المغربية|بسم الله|مقال منشور|منشور بموقع|حرر بتاريخ|تاريخ الإنجاز|"
+                       r"(?:مجلة|نشرة|قضاء)\b.{0,40}عدد|العدد|من إعداد|من إنجاز|إعداد|بقلم|ذة?\s*\.|دة?\s*\.|الدكتور|الأستاذ|طالب|باحث|قاض|القاضي|رئيس|"
+                       r"مستشار|نائب|وكيل|عضو|خريج|جامعة|كلية|وزارة|محكمة الاستئناف|المحكمة|رئاسة النيابة|النيابة العامة|الموضوع|موضوع|تقديم|مقدمة|"
+                       r"ملخص|إهداء|شكر|فهرس|royaume|universit|facult|minist|cour d|tribunal|r[ée]alis[ée]|pr[ée]sent[ée]|magistrat|docteur)", re.I)
+
+
+# رؤوس الصفحات الرسمية وإن أفسد OCR حروفها («السلكةالمغزية»، «المكيرية العامة»)، وسطر الناشر في أي موضع منه
+HEAD_ANY = re.compile(r"(?:مملكة|سملكة|سلكة|مسلكة)\s?ال?مغ[رز]?[بي]?ية|ال?م[كد]يرية العامة|منشور بموقع|ملحق رئيس|cspj\.ma|www\.", re.I)
+
+
+def title_from_pages(pages):
+    """أول سطر أو سطرين ذوي معنى في الصفحات الثلاث الأولى، دون رؤوس المجلات والمؤسسات وأسماء المؤلفين وصفاتهم"""
+    got = []
+    for p in pages[:3]:
+        for raw in p.split("\n"):
+            l = re.sub(r"[\s\u200e\u200f]+", " ", clean_line(raw)).strip(" -–—:.،؛*\"'«»()")
+            l = re.sub(r"^[\d\W_]+(?=\w)", "", l)
+            if len(l) < 10 or len(l) > 160 or HEAD_SKIP.match(l) or HEAD_ANY.search(l) or noisy(l): continue
+            if sum(c.isdigit() for c in l) > len(l) * 0.3 or re.search(r"\.{4,}|…{2,}", l): continue
+            got.append(l)
+            if len(got) == 2 or len(" ".join(got)) >= 45: return " ".join(got)[:150]
+        if got: return " ".join(got)[:150]
+    return ""
 
 
 def title_of(name):
@@ -382,7 +410,8 @@ def chunk_stage(docs, work, out):
     for f in out.glob("c*.json"): f.unlink()
     seen, meta, rows = set(), [], []
     for d in docs:
-        cs = chunk_doc(doc_pages(d, work))
+        pages = doc_pages(d, work)
+        cs = chunk_doc(pages)
         n = 0
         for page, t in cs:
             lang = chunk_ok(t)
@@ -393,8 +422,9 @@ def chunk_stage(docs, work, out):
             rows.append(dict(id=f"{d['doc']}-{n:05d}", doc=d["doc"], page=(page or 0) + 1, lang=lang, text=t))
         if n:
             langs = collections.Counter(r["lang"] for r in rows[-n:])
-            meta.append(dict(doc=d["doc"], title=title_of(d["name"]), kind=kind_of(d["name"], d["pages"], d["img"]), lang=langs.most_common(1)[0][0],
-                             pages=d["pages"], chunks=n, sha=d["sha"]))
+            title = (OPAQUE.match(d["name"]) and title_from_pages(pages)) or title_of(d["name"])
+            meta.append(dict(doc=d["doc"], title=title, kind=kind_of(title if OPAQUE.match(d["name"]) else d["name"], d["pages"], d["img"]),
+                             lang=langs.most_common(1)[0][0], pages=d["pages"], chunks=n, sha=d["sha"]))
     part, size, k = [], 0, 0
     for r in rows:
         part.append(r); size += len(r["text"].encode())

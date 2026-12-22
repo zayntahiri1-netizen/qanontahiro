@@ -1038,6 +1038,24 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
 .ant{white-space:pre-line;padding:6px 12px 8px;font-size:calc(15px * var(--fz));line-height:1.9;color:var(--txt2);border-top:1px dashed var(--line);overflow-wrap:anywhere}
 .anote .aiRow{padding:0 12px 10px;margin-top:0}
 .aib.dang{color:var(--qirmiz);border-color:var(--qirmiz)}
+/* إعلانات الويب (v8.18، Google AdSense): موضع ثابت بعلامة «إعلان»، بعيد عن الأزرار؛ والموضع الذي لا يُملأ يُطوى */
+.adw{display:block;width:100%;margin:0;min-height:0}
+.adw[hidden]{display:none!important}
+.adw.on{margin:26px 0 14px;padding-top:14px;border-top:1px dashed var(--line)}
+.adw>small{display:block;font-size:11.5px;letter-spacing:.03em;color:var(--muted);margin:0 0 6px;text-align:center}
+.adw ins.adsbygoogle{display:block;min-height:0}
+.adw:has(> ins[data-ad-status="unfilled"]){display:none}
+#adwLobby{flex:none;padding-inline:16px;box-sizing:border-box}
+.adwh .adw.on{margin-bottom:6px}
+/* نسخة الويب (v8.18): تعريف موجز تحت الدخول، وتطبيق أندرويد من Google Play */
+.lweb{width:100%;max-width:420px;text-align:center;margin:18px auto 0;color:var(--muted);font-size:14px;line-height:1.75}
+.lweb p{margin:0 0 10px}
+.lwb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lwb .btn2,.plybtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.lwb .btn2{padding:9px 14px;font-size:14px}
+.lwb svg,.plybtn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.plybtn{width:100%;margin:10px 0 2px;color:var(--jibs)}
+.tkplys{margin:4px 2px 0;font-size:13px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -1067,6 +1085,7 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
   <button class="btn2 gbtn hidden" id="gsign"></button>
   <div class="lref hidden" id="lRef"></div>
   <div class="langrow" id="lLang"></div>
+  <div class="lweb hidden" id="lWeb"></div>
   </div>
   <nav class="legal hidden" id="lLegal" aria-label="البنود والخصوصية"></nav>
 </section>
@@ -1095,6 +1114,7 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + env(safe-area-inset-bott
   <div id="qres" class="hidden"></div>
   <div class="pick"><h2 id="lbPick">اختر فرعاً</h2><em id="lbSwipe">اسحب للتصفح</em></div>
   <div class="rail"><div class="track" id="track"></div></div>
+  <div class="adw" id="adwLobby" data-adw="display" data-key="lobby" hidden></div>
   <nav class="legal hidden" id="lbLegal" aria-label="البنود والخصوصية"></nav>
 </main>
 
@@ -1312,7 +1332,7 @@ const T = {
     terms4:'«TAHIRO AI» لمن بلغ 18 سنة فأكثر.',
     termsChk:'قرأت البنود والشروط وسياسة الخصوصية، وأوافق عليها.', termsOk:'أوافق وأدخل', termsNo:'لا أوافق',
     termsNeed:'لا يمكن استعمال التطبيق دون الموافقة على البنود والشروط.', termsAt:'وافقت على البنود والشروط في {d}',
-    termsUpd:'حدّثنا البنود في 12 دجنبر 2026: رصيد التوكن لـ TAHIRO AI وعروضه (البنود 5 و7 و9). اقرأها، ثم وافق لتتابع.',
+    termsUpd:'حدّثنا البنود في 22 دجنبر 2026: إعلانات Google AdSense في الموقع ونسخة الويب، وإعلانات المكافأة للتوكن فيها (البندان 5 و9). اقرأها، ثم وافق لتتابع.',
     aiBusy:'TAHIRO AI مزدحم الآن. أعد المحاولة بعد دقيقة.', aiBlocked:'تعذّر الجواب عن هذا الطلب. أعد صياغته.', aiInput:'المدخل ناقص أو قصير جداً.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'نصوص التطبيق أولاً · ثم شرح TAHIRO AI · ثم المصادر الرسمية · ثم الإنترنت', tSubL:'نصوص التطبيق أولاً · ثم شرح TAHIRO AI', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أجيبك أولاً من نصوص القوانين وبنك الأسئلة في التطبيق، ثم أشرح لك وأبسّط بالأمثلة، ثم أستعين بالمصادر الرسمية خارج التطبيق، ثم بالإنترنت آخراً. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أجيبك أولاً من نصوص القوانين وبنك الأسئلة في التطبيق، ثم أشرح لك وأبسّط بالأمثلة. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في المصادر الرسمية ثم في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من نصوص التطبيق ومكتبته', tAI:'شرح TAHIRO AI', tWebSec:'من الإنترنت', tOffSec:'من المصادر الرسمية خارج التطبيق', tOffNote:'من موقع رسمي مغربي خارج التطبيق؛ والعبرة بالنص المنشور في الجريدة الرسمية.', tSrcOff:'رسمي', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من مواقع غير رسمية على الإنترنت: تحقق منه، والعبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة (رجالي أو نسائي) لأجوبة TAHIRO AI والمواد والأسئلة: يقرأ بصوت من الجنس الذي تختاره، وبالصوت نفسه حين يتاح. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كمن يشرح درساً', v_Sadaltager:'واثق', vd_Sadaltager:'متمكّن ثابت النبرة', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
   fr:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Banque de QCM du droit marocain',
@@ -1468,7 +1488,7 @@ const T = {
     terms4:'TAHIRO AI est réservé aux 18 ans et plus.',
     termsChk:'J’ai lu les conditions d’utilisation et la politique de confidentialité, et je les accepte.', termsOk:'J’accepte et j’entre', termsNo:'Je refuse',
     termsNeed:'L’application ne peut pas être utilisée sans accepter les conditions d’utilisation.', termsAt:'Conditions acceptées le {d}',
-    termsUpd:'Conditions mises à jour le 12 décembre 2026 : le solde de jetons de TAHIRO AI et ses offres (sections 5, 7 et 9). Lisez-les, puis acceptez pour continuer.',
+    termsUpd:'Conditions mises à jour le 22 décembre 2026 : publicités Google AdSense sur le site et la version web, et publicités récompensées pour les jetons (sections 5 et 9). Lisez-les, puis acceptez pour continuer.',
     aiBusy:'TAHIRO AI est saturé. Réessayez dans une minute.', aiBlocked:'Impossible de répondre à cette demande. Reformulez-la.', aiInput:'Saisie incomplète ou trop courte.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'Les textes de l’application d’abord · puis l’explication de TAHIRO AI · puis les sources officielles · puis Internet', tSubL:'Les textes de l’application d’abord · puis l’explication de TAHIRO AI', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je réponds d’abord à partir des textes de loi et de la banque de questions de l’application, puis j’explique et je simplifie avec des exemples, puis je consulte les sources officielles hors de l’application, et Internet en dernier. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je réponds d’abord à partir des textes de loi et de la banque de questions de l’application, puis j’explique et je simplifie avec des exemples. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés dans les sources officielles, puis sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Textes et bibliothèque de l’application', tAI:'Explication de TAHIRO AI', tWebSec:'Depuis Internet', tOffSec:'Sources officielles hors de l’application', tOffNote:'D’un site officiel marocain hors de l’application ; seul fait foi le texte publié au Bulletin officiel.', tSrcOff:'officiel', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis des sites non officiels : vérifiez-le ; seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture (masculine ou féminine) des réponses, des articles et des questions : TAHIRO AI lit avec une voix du même genre, et avec cette voix précise quand elle est disponible. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme pour expliquer un cours', v_Sadaltager:'Assuré', vd_Sadaltager:'maîtrisé, au ton ferme', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
   en:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Moroccan law MCQ bank',
@@ -1624,7 +1644,7 @@ const T = {
     terms4:'TAHIRO AI is for people aged 18 or over.',
     termsChk:'I have read the terms of use and the privacy policy, and I accept them.', termsOk:'Accept and enter', termsNo:'I decline',
     termsNeed:'The app cannot be used without accepting the terms of use.', termsAt:'Terms accepted on {d}',
-    termsUpd:'Terms updated on 12 December 2026: the TAHIRO AI token balance and its offers (sections 5, 7 and 9). Read them, then accept to continue.',
+    termsUpd:'Terms updated on 22 December 2026: Google AdSense ads on the website and the web version, and rewarded ads for tokens there (sections 5 and 9). Read them, then accept to continue.',
     aiBusy:'TAHIRO AI is busy right now. Try again in a minute.', aiBlocked:'Could not answer this request. Please rephrase it.', aiInput:'Input missing or too short.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI is very busy right now. Please come back shortly.', aiRate:'Too many requests in a short time. Wait a minute, then try again.', tSub:'The app’s texts first · then TAHIRO AI’s explanation · then official sources · then the web', tSubL:'The app’s texts first · then TAHIRO AI’s explanation', tHello:'Hi, I’m TAHIRO AI', tHelloS:'I answer first from the law texts and question bank in the app, then explain and simplify with examples, then turn to official sources outside the app, and to the web last. Every article or law number I cite is checked against the app’s texts; anything I can’t find there, I flag. Type your question or tap the mic to ask out loud.', tHelloSL:'I answer first from the law texts and question bank in the app, then explain and simplify with examples. Every article or law number I cite is checked against the app’s texts; anything I can’t find there, I flag. Type your question or tap the mic to ask out loud.', tSug1:'What is the difference between absolute and relative nullity?', tSug2:'When does a mother lose custody (hadana)?', tSug3:'What is the deadline to appeal in civil procedure?', tSug4:'Explain unfair dismissal and its effects', tNewsChip:'Latest updates in Moroccan law', tPh:'Ask TAHIRO AI…', tMic:'Ask by voice', tSend:'Send', tWeb:'Web', tWebOn:'Searches official sources, then the web, for the latest updates', tWebOff:'App library and knowledge only', tNoWeb:'Answers from the app library first, then from its knowledge', tvDev:'The service voice is busy right now, so your device’s voice reads instead.', tLib:'From the app’s texts and library', tAI:'TAHIRO AI’s explanation', tWebSec:'From the web', tOffSec:'Official sources outside the app', tOffNote:'From an official Moroccan website outside the app; the text published in the Official Bulletin prevails.', tSrcOff:'official', tSources:'Sources', tAINote:'An explanation by TAHIRO AI beyond the library texts: check it before relying on it.', tWebNote:'From unofficial websites: check it; the text published in the Official Bulletin prevails.', tGuard:'Note: this section contains a number or reference not found in the library texts; check it.', tWebBudget:'Web search is paused for today; this answer comes from the library and TAHIRO AI’s knowledge.', tWebDown:'Web search didn’t go through this time; this answer comes from the library and TAHIRO AI’s knowledge. Ask again shortly to get the latest updates.', tS1:'Searching the law library…', tS2:'Reading the relevant articles…', tS3:'Searching the web for the latest updates…', tS4:'Writing the answer…', tS5:'Still working; complex questions take longer…', tListen:'Listen', tStopL:'Stop', tCopy:'Copy', tRetry:'Try again', tReadAll:'Read the whole conversation', tNew:'New conversation', tNewQ:'A new conversation starts and this one is erased from your device. Continue?', tClose:'Close', tRecCancel:'Cancel recording', tRecSend:'Send recording', tHeard:'I didn’t hear anything clear. Please try again.', tTranscribing:'Turning your voice into text…', tVoiceMsg:'By voice', tRecMax:'One minute at most · tap ✓ to send', tNewsQ:'Updates: {l}', tNewsAll:'Latest updates in Moroccan law', tFab:'Ask TAHIRO AI', tvT:'TAHIRO AI voice', tvSub:'Choose the reading voice (male or female) for answers, articles and questions: TAHIRO AI reads with a voice of the same gender, and with this exact voice when it is available. Tap ▶ to hear a sample.', tvSpeed:'Reading speed', tvAuto:'Read answers automatically', tvSample:'Hello, I’m TAHIRO AI. This is the voice I will use to read you articles and answers.', tvM:'Male', tvF:'Female', tvErr:'Couldn’t read aloud right now. Try again shortly.', v_Charon:'Steady', vd_Charon:'calm and informative, like a lesson being explained', v_Sadaltager:'Confident', vd_Sadaltager:'knowledgeable and composed', v_Iapetus:'Clear', vd_Iapetus:'crisp, precise diction', v_Algieba:'Smooth', vd_Algieba:'soft, for long listening', v_Puck:'Lively', vd_Puck:'upbeat and energetic', v_Kore:'Firm', vd_Kore:'clear and assured', v_Sulafat:'Warm', vd_Sulafat:'friendly and close', v_Vindemiatrix:'Gentle', vd_Vindemiatrix:'calm and soft', v_Zephyr:'Bright', vd_Zephyr:'clear and full of energy', voxPlaying:'Now reading', aiChatT:'Ask TAHIRO AI', aiNews:'Updates radar', aiNewsSub:'TAHIRO AI searches the web for the latest in Morocco: Official Bulletin amendments, new laws and decrees, bills under review and Court of Cassation rulings, compared with the text in the library.', aiNewsGo:'Search for updates', aiNewsAll:'All laws (overview)', txNews:'Updates on this law', updAI:'Search for the latest with TAHIRO AI', aiMap:'Mind map', aiMapSub:'TAHIRO AI draws a mind map of a topic or a chapter of a law from the library texts: short branches and nodes, each with its article, for quick revision before the exam.', aiMapPh:'Map topic… e.g. appeal deadlines in civil procedure', aiMapGo:'Draw the map', aiMapLib:'For a whole chapter: open the law in “Legal texts” and tap “Mind map” under the chapter.', mapHook:'Remember', mapListen:'Listen to the map', mapGen:'Request exercises on this law', txMap:'Mind map', txListenCh:'Listen to the chapter', aiWeak:'Mistakes notebook', aiWeakSub:'TAHIRO AI groups your mistakes into themes, diagnoses the recurring confusion in each, writes you a mini-lesson and a memory trick, then drills you on that theme.', aiWeakN:'{n} questions you have not fixed yet (the latest 40 are analysed).', aiWeakFew:'Not enough mistakes yet (at least 3). Answer more questions, then come back.', aiWeakGo:'Diagnose my mistakes', weakWhy:'The confusion', weakLesson:'Mini-lesson', weakTip:'Memory trick', weakTrain:'Practise this theme ({n})', weakMore:'Request similar exercises', weakListen:'Listen to the lesson', spT:'Minute sprint', spSub:'60 seconds: statement after statement from the bank — judge fast: is the option a correct answer to the question? Each right call is 1 point, then 2 after five in a row.', spGo:'Start the sprint', spTrue:'True', spFalse:'False', spAsk:'Is this a correct answer to the question?', spBest:'Your best: {n}', spScore:'Your score', spNewBest:'New record!', spAcc:'Accuracy {p}%', spAgain:'Play again', spMiss:'Review your mistakes', spOpen:'Open the full question', spCombo:'Streak ×{n}', spShare:'Share my score', spShareT:'I scored {n} in the “Minute sprint” on Qanoun Tahiro. Can you beat me?', spWas:'Correct answer to the question: {a}', exT:'My exam', exSet:'Set your exam or competition date', exSub:'Enter your exam or competition and its date: the app counts the days left, suggests a matching daily question goal, and “My plan” takes it into account.', exName:'Exam or competition name', exNamePh:'e.g. judicial attachés competition', exDate:'Date', exTarget:'My daily goal (questions)', exSuggest:'Suggested: {n} questions a day to cover what is left before the date.', exSave:'Save', exDel:'Remove the date', exPlan:'Request a plan for this date', exLeft:'in {d}', exToday:'It’s the day — good luck!', exPast:'The date has passed: set a new one', exGoal:'Today {a}/{b}', exDone:'Today’s goal reached', exBad:'Pick a future date.', ntT:'My note', ntAdd:'Add a note', ntEdit:'Edit', ntPh:'Your note on this article: an idea, a memory trick, a link to another article…', ntSave:'Save', ntDel:'Delete', ntSaved:'Note saved', ntMine:'My notes', ntCopyAll:'Copy all my notes', ntMark:'Mark', ntM1:'Important', ntM2:'To review', ntM3:'Understood', ntM4:'Hard', ntM0:'Note', }
 };
@@ -1785,6 +1805,31 @@ Object.assign(T.en, {
   anT:'My notes', anSub:'TAHIRO AI answers you kept, and your notes on law articles.', anAI:'From TAHIRO AI ({n})', anArts:'On articles ({n})',
   anEmpty:'No notes yet. Tap “Add to my notes” under any TAHIRO AI answer, or add your note to any article in Legal texts.',
   anDelQ:'This note will be deleted permanently. Continue?', anShare:'Share', anCopyAll:'Copy all notes',
+});
+// v8.18: إعلانات الويب (Google AdSense)، وتطبيق أندرويد من Google Play في نسخة الويب
+Object.assign(T.ar, {
+  adLabel:'إعلان',
+  adsIntroW:'الإعلانات تموّل التطبيق المجاني و«TAHIRO AI»، ولها في الويب قواعد ثابتة: لا إعلان في سؤال ولا في تحدٍّ ولا في دردشة TAHIRO AI؛ وإنما موضع أسفل الردهة، وبين القوانين وبين القرارات، وآخر نص المادة وآخر القرار، وآخر نتيجة الجلسة، وكلٌّ بعلامة «إعلان».',
+  plyT:'تطبيق أندرويد', plyGo:'حمّل التطبيق من Google Play',
+  lWebS:'بنك أسئلة القانون المغربي بمراجعه، ومكتبة النصوص القانونية وقرارات محكمة النقض، وTAHIRO AI.', lWebAbout:'عن قانون تاهيرو',
+  tkPlay:'اكسب توكن أكثر في تطبيق أندرويد',
+  tkPlayS:'في تطبيق أندرويد تضاعف هدية دخولك وتربح محطات اليوم الخمس بإعلانات المكافأة؛ والرصيد واحد إن دخلت بحساب Google نفسه في الويب والتطبيق.',
+});
+Object.assign(T.fr, {
+  adLabel:'Publicité',
+  adsIntroW:'Les publicités financent l’application gratuite et TAHIRO AI, avec des règles fixes sur le web : aucune publicité dans une question, un défi ou la discussion avec TAHIRO AI ; seulement un emplacement en bas de l’accueil, entre les lois et entre les décisions, à la fin d’un article et d’une décision, et à la fin des résultats d’une session, chacun signalé « Publicité ».',
+  plyT:'Application Android', plyGo:'Télécharger sur Google Play',
+  lWebS:'La banque de QCM du droit marocain avec ses références, la bibliothèque des textes juridiques, les décisions de la Cour de cassation et TAHIRO AI.', lWebAbout:'À propos de Qanoun Tahiro',
+  tkPlay:'Gagnez plus de jetons dans l’application Android',
+  tkPlayS:'Dans l’application Android, vous doublez votre cadeau de connexion et gagnez les cinq étapes du jour grâce aux publicités récompensées ; le solde est le même si vous vous connectez avec le même compte Google sur le web et dans l’application.',
+});
+Object.assign(T.en, {
+  adLabel:'Advertisement',
+  adsIntroW:'Ads fund the free app and TAHIRO AI, under fixed rules on the web: no ad in a question, a challenge or the TAHIRO AI chat; only one spot at the bottom of the lobby, between laws and between decisions, at the end of an article and of a decision, and at the end of session results, each labelled “Advertisement”.',
+  plyT:'Android app', plyGo:'Download from Google Play',
+  lWebS:'The Moroccan law MCQ bank with its references, the library of legal texts, Court of Cassation decisions and TAHIRO AI.', lWebAbout:'About Qanoun Tahiro',
+  tkPlay:'Earn more tokens in the Android app',
+  tkPlayS:'In the Android app you double your sign-in gift and earn today’s five stops with rewarded ads; the balance is the same when you sign in with the same Google account on the web and in the app.',
 });
 const LEVELS = {
   ar:['مبتدئ','طالب','متمرّن','باحث','مستشار','فقيه'],
@@ -2083,6 +2128,7 @@ function paintLogin(){
   $('#lseal').innerHTML=seal(v?hash(v):7, 108, v?hue(hash(v)%360):'var(--brass)');
   paintLegal($('#lLegal'));
   paintLoginRef();
+  paintLoginWeb();
 }
 $('#alias').addEventListener('input',e=>{
   $('#enter').disabled = e.target.value.trim().length<2;
@@ -2139,6 +2185,7 @@ function paintLobby(){
   $('#openMore .pip').classList.toggle('hidden', !hasNewUpd());
   if($('#q').value) paintSearch();
   paintLegal($('#lbLegal'));
+  adwLobby();
 }
 function paintHero(){
   const p=S.p;
@@ -2559,12 +2606,14 @@ function showResults(timeUp){
           <p><b>${q.correct.length?q.correct.map(k=>LTR[k]).join(' + '):esc(T.ar.none)}</b> — ${md(q.explain)}</p>
           <div class="src"><b>${esc(q.source.law)}</b>، ${esc(q.source.ref)}${prov(q)}</div>
         </div>`;}).join('')}</div>
+      ${s.bid!=='duel' && s.answers.filter(a=>!a.skip).length>=ADP.minAnswers ? adwSlot('multiplex', 'res:'+s.t0) : ''}
     </div>
     <div class="qfoot">${s.bid==='duel'
       ? `<div class="duo"><button class="btn" id="go">${t('duelResult')}</button><button class="btn2" id="qx3">${t('close')}</button></div>`
       : `<button class="btn" id="go">${t('again')}</button>`}</div>`;
   $('#qx').onclick=()=>{ closeQuiz(); adsBreak(s); };
   $('#quiz').querySelectorAll('.res').forEach(el=>el.onclick=()=>$('#rx'+el.dataset.i).classList.toggle('hidden'));
+  adwFill($('#quiz'));
   if(s.bid==='duel'){
     $('#go').onclick=()=>{ track('share', { content_type:'duel_result' }); shareText(t('duelMsg').replace('{s}',`${ok}/${n}`).replace('{c}',s.code)+duelLinkLine(s.code)); };
     $('#qx3').onclick=()=>{ closeQuiz(); adsBreak(s); };
@@ -2918,7 +2967,8 @@ function paintLegal(el){ if(!el) return; el.innerHTML=legalHTML(); el.classList.
 
 // البنود والشروط: موافقة صريحة بعد التسجيل وقبل الدخول. تغيير TERMS_V (تاريخ نسختها) يعيد طلبها من الجميع.
 // v8.8: نسخة 12 دجنبر 2026 (محفظة التوكن وعروضها في البندين 5 و9، والتحايل على المكافآت في البند 7)
-const TERMS_V = '2026-12-12';
+// v8.18: نسخة 22 دجنبر 2026 (إعلانات Google AdSense في الموقع ونسخة الويب، وإعلانات المكافأة فيها: البندان 5 و9)
+const TERMS_V = '2026-12-22';
 const termsOk = p => !!(p && p.terms && p.terms.v===TERMS_V);
 // upd: وافق المستخدم على نسخة أقدم، فيُقال له لماذا تُعرض عليه البنود ثانية
 function termsGate(upd){
@@ -3097,12 +3147,13 @@ function openMore(){
   if(CLOUD) items.unshift(['cloud',ICO.cloud,t('cloudT')]);
   if(tokKnown()) items.splice(CLOUD ? 1 : 0, 0, ['tok',ICO.coin,t(tokAds() ? 'tkOffers' : 'tkWallet')]);
   if(tokKnown() && !REF.off) items.splice(CLOUD ? 2 : 1, 0, ['ref',ICO.invite,t('rfT')]);
-  if(ADS.on) items.splice(items.length-1, 0, ['ads',ICO.ad,t('adsT')]);
+  if(ADS.on || adwRewardOk()) items.splice(items.length-1, 0, ['ads',ICO.ad,t('adsT')]);
+  if(playUrl()) items.splice(items.length-1, 0, ['play',ICO.dl,t('plyT')]);
   const w=sheet(`<h2>${t('more')}</h2>${items.map(([k,ic,l,dot])=>
     `<button class="li" data-k="${k}">${ic}<span class="nm">${esc(l)}</span>${k==='tok' ? `<span class="tokpill"><span class="tkc" aria-hidden="true"></span><b data-tokbal>${fmtN(TOK.w.bal)}</b></span>` : ''}${dot?`<span class="newtag">${t('updNew')}</span>`:''}</button>`).join('')}`);
   w.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{ w.remove(); ({ upd:openUpdates, lib:openLibrary, custom:openBuilder, cloud:openCloud,
     duel:openDuel, analytics:openAnalytics, links:openLinks, settings:openSettings, backup:openBackup, reports:openReports, help:onboarding, ads:openAds,
-    notes:openNotes, tok:()=>openPath({ from:'more' }), ref:()=>openInvite({ from:'more' }) })[el.dataset.k](); });
+    notes:openNotes, tok:()=>openPath({ from:'more' }), ref:()=>openInvite({ from:'more' }), play:()=>openPlay('more') })[el.dataset.k](); });
 }
 $('#openMore').onclick=openMore;
 $('#openLang').onclick=()=>{
@@ -3375,6 +3426,9 @@ async function rpc(fn, args){
   if(r.error) throw r.error;
   return r.data;
 }
+// دالة غير موجودة في خادم لم يُرحَّل بعد (فتختفي ميزتها) — لا مهلة انتهت على شبكة بطيئة (رسالتها «<الدالة> timeout»): تلك تُعاد
+// في المرة التالية ولا تُخفي شيئاً (v8.18: كانت المهلة تُحسب خادماً قديماً فتختفي المحفظة حتى يُعاد فتح التطبيق)
+const rpcMissing = (e, re) => { const m=String((e && ((e.code||'')+' '+(e.message||''))) || e); return !/ timeout$/.test(m) && re.test(m); };
 async function cloudStart(){
   if(!CLOUD || CS.started || !S.user) return;
   CS.started=true;
@@ -4618,6 +4672,7 @@ const ORB = `<svg viewBox="0 0 32 32" class="orb" aria-hidden="true"><defs><radi
   <circle cx="16" cy="16" r="15.2" fill="url(#tog)"/><path d="M9.6 10.4h12.8a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-5.3l-4.1 3.2v-3.2H9.6a2 2 0 0 1-2-2v-6.6a2 2 0 0 1 2-2z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
   <path class="spk" d="M16 12.1l.95 2.35 2.35.95-2.35.95L16 18.7l-.95-2.35-2.35-.95 2.35-.95z" fill="#fff"/></svg>`;
 Object.assign(ICO, {
+  dl:'<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7.2v7.2M9.1 11.6 12 14.5l2.9-2.9"/><path d="M10.6 18.3h2.8"/></svg>',
   send:'<svg viewBox="0 0 24 24"><path d="M4 12.2 20 4.5l-5.6 15.4-3.1-6.3z"/><path d="M11.3 13.6 20 4.5"/></svg>',
   globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.5 2.5 2.5 14.7 0 17.2M12 3.4c-2.5 2.5-2.5 14.7 0 17.2"/></svg>',
   gov:'<svg viewBox="0 0 24 24"><path d="M3.5 9.2 12 4.2l8.5 5z"/><path d="M5.2 9.4v8.1M9.4 9.4v8.1M14.6 9.4v8.1M18.8 9.4v8.1M3.5 19.8h17"/></svg>',
@@ -5478,7 +5533,7 @@ function bankFor(meta, n){
 }
 const txFavs = () => S.p.txFav || (S.p.txFav={});
 async function openTexts(slug0, n0){
-  const w=sheet(`<div id="txv" class="txv"></div>`), v=w.querySelector('#txv'), box=w.firstElementChild;
+  const w=sheet(`<div id="txv" class="txv"></div><div class="adwh"></div>`), v=w.querySelector('#txv'), box=w.firstElementChild, ah=w.querySelector('.adwh');
   const hist=[]; let cur=null, seq=0;
   const go=(st, push=true)=>{ if(push && cur) hist.push(cur); cur=st; box.scrollTop=0; paint(); };
   const backHTML=()=>`<button class="back" data-bk>${document.body.dir==='rtl'?'→':'←'} ${t('back')}</button>`;
@@ -5505,9 +5560,9 @@ async function openTexts(slug0, n0){
             return L?`<button data-a="${esc(k)}">${esc((L.word||'المادة')+' '+n)} · <small>${esc(L.short||L.title)}</small></button>`:''; }).join('')}</div>`:''}
           ${notesHTML(ix)}
           <button class="li" data-juris><span class="nm"><bdi>${esc(t('juOpenTx'))}</bdi><small>${esc(t('juLinkS'))}</small></span><span class="ct">›</span></button>
-          <h3>${t('txLawsH')}</h3>${ix.laws.map(lawLi).join('')}
+          <h3>${t('txLawsH')}</h3>${ix.laws.map((l,i)=>lawLi(l)+(i===7 && ix.laws.length>12 ? adwSlot('infeed', 'tx-home', true) : '')).join('')}
           <p class="disc">${esc(t('txDisc'))}</p>`;
-        bindLaws(); bindHits(v); bindBack();
+        bindLaws(); bindHits(v); bindBack(); adwHost(ah); adwFill(v);
         const jl=v.querySelector('[data-juris]'); if(jl) jl.onclick=()=>openJuris();
         const nc=v.querySelector('[data-ncopy]'); if(nc) nc.onclick=()=>copyText(notesText(ix));
         const f=v.querySelector('#txf'), qi=v.querySelector('#txq'), res=v.querySelector('#txr');
@@ -5541,7 +5596,7 @@ async function openTexts(slug0, n0){
           <form id="tlf"><input class="inp" id="tlq" type="search" enterkeyhint="search" placeholder="${esc(t('txLawPh'))}" style="width:100%"></form><div id="tlr"></div>
           <div class="toc">${groups.map((g,i)=>{ const segs=(g.p||'').split(' ← '), head=segs.pop()||meta.title;
             return `<details class="txg" data-g="${i}"><summary><span><bdi>${esc(head)}</bdi>${segs.length?`<small>${esc(segs.join(' ← '))}</small>`:''}</span><em>${g.items.length}</em></summary><div class="achips"></div></details>`; }).join('')}</div>`;
-        bindBack();
+        bindBack(); adwHost(ah);
         const xg=v.querySelector('[data-xg]'); if(xg) xg.onclick=()=>openAI('gen', { slug:s.slug, n:'' });
         const xn=v.querySelector('[data-xn]'); if(xn) xn.onclick=()=>openTahiro({ news:s.slug, newsTitle:meta.title, from:'lib' });
         v.querySelectorAll('.txg').forEach(d=>d.addEventListener('toggle', ()=>{ const c=d.querySelector('.achips'); if(!d.open || c.childElementCount) return;
@@ -5579,7 +5634,7 @@ async function openTexts(slug0, n0){
           ${qs.length?`<button class="aib" data-x="bank">${ICO.lib}${esc(t('txBank').replace('{n}', qs.length))}</button>`:''}
           ${a.t?`<button class="aib" data-x="copy">${ICO.save}${t('txCopy')}</button>`:''}</div>
         <p class="disc">${esc(t('txDisc'))}</p>`;
-      bindBack(); bindLaws(); bindNote(v, fk, ()=>paint()); voxPaint();
+      bindBack(); bindLaws(); bindNote(v, fk, ()=>paint()); voxPaint(); adwHost(ah, 'inarticle', 'art:'+fk);
       v.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.dataset.nav) go({ v:'art', slug:s.slug, n:b.dataset.nav }, false); });
       v.querySelector('[data-fav]').onclick=e=>{ const F=txFavs(); if(F[fk]) delete F[fk]; else F[fk]=1; save(); paint(); };
       v.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{
@@ -5672,7 +5727,7 @@ function juItem(h, toks){
   return `<button class="hit ju" data-ju="${esc(r.id)}"><b>${esc(juNumT(r))}</b> <small>${esc(juCourt(r))} · ${fmtDate(r.date)}${r.ch?' · '+esc(juChName(r.ch)):''}</small><span dir="rtl">${body}</span></button>`;
 }
 async function openJuris(id0, o={}){
-  const w=sheet(`<div id="juv" class="txv juv"></div>`), v=w.querySelector('#juv'), box=w.firstElementChild;
+  const w=sheet(`<div id="juv" class="txv juv"></div><div class="adwh"></div>`), v=w.querySelector('#juv'), box=w.firstElementChild, ah=w.querySelector('.adwh');
   const hist=[]; let cur=null, seq=0;
   const go=(st, push=true)=>{ if(push && cur) hist.push(cur); cur=st; box.scrollTop=0; paint(); };
   const backHTML=()=>`<button class="back" data-bk>${document.body.dir==='rtl'?'→':'←'} ${t('back')}</button>`;
@@ -5680,12 +5735,12 @@ async function openJuris(id0, o={}){
   const fail=e=>{ v.innerHTML=`${backHTML()}<div class="empty">${esc(t('txFail'))}<br><button class="btn2" data-rt style="margin-top:12px">${t('txRetry')}</button></div>`;
     bindBack(); const r=v.querySelector('[data-rt]'); if(r) r.onclick=()=>paint(); };
   const bindItems=(root, ids)=>root.querySelectorAll('[data-ju]').forEach(b=>b.onclick=()=>go({ v:'one', id:b.dataset.ju, ids }));
-  // قائمة طويلة: 60 ثم «المزيد»
-  const listInto=(el, hits, toks)=>{ let k=0; const ids=hits.map(h=>h.r.id);
-    const more=()=>{ const part=hits.slice(k, k+60); k+=part.length;
+  // قائمة طويلة: 60 ثم «المزيد»؛ وفي نسخة الويب (v8.18) إعلان ضمن الخلاصة بعد القرار السادس من القوائم الطويلة (feed: مفتاحه)
+  const listInto=(el, hits, toks, feed)=>{ let k=0; const ids=hits.map(h=>h.r.id);
+    const more=()=>{ const k0=k, part=hits.slice(k, k+60); k+=part.length;
       el.querySelector('[data-more]') && el.querySelector('[data-more]').remove();
-      el.insertAdjacentHTML('beforeend', part.map(h=>juItem(h, toks)).join('') + (k<hits.length ? `<button class="btn2" data-more style="width:100%;margin-top:8px">${esc(t('juMore'))} (${hits.length-k})</button>` : ''));
-      bindItems(el, ids); const m=el.querySelector('[data-more]'); if(m) m.onclick=more; };
+      el.insertAdjacentHTML('beforeend', part.map((h,i)=>juItem(h, toks)+(feed && k0===0 && i===5 && hits.length>10 ? adwSlot('infeed', feed, true) : '')).join('') + (k<hits.length ? `<button class="btn2" data-more style="width:100%;margin-top:8px">${esc(t('juMore'))} (${hits.length-k})</button>` : ''));
+      bindItems(el, ids); const m=el.querySelector('[data-more]'); if(m) m.onclick=more; adwFill(el); };
     more(); };
   const paint=async()=>{
     const my=++seq, s=cur;
@@ -5703,7 +5758,7 @@ async function openJuris(id0, o={}){
             <button data-ch="*">${esc(t('juAll'))}<em>${fmtN(ix.list.length)}</em></button></div>
           <h3>${t('juTpH')}</h3>${ix.topics.map((n,i)=>tc[i]?`<button class="li" data-tp="${i}"><span class="nm"><bdi>${esc(n)}</bdi><small>${esc(t('juN').replace('{n}', fmtN(tc[i])))}</small></span><span class="ct">›</span></button>`:'').join('')}
           <p class="disc">${esc(t('juDisc'))}</p>`;
-        bindBack();
+        bindBack(); adwHost(ah);
         if(fav.length) listInto(v.querySelector('#jufav'), fav.map(k=>({ r:ix.byId[k] })).sort((a,b)=>a.r.date<b.r.date?1:-1));
         v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go({ v:'list', ch:b.dataset.ch }));
         v.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>go({ v:'list', tp:+b.dataset.tp }));
@@ -5735,7 +5790,7 @@ async function openJuris(id0, o={}){
         const title=s.ch!==undefined ? (s.ch==='*' ? t('juAll') : juChName(s.ch)) : ix.topics[s.tp];
         v.innerHTML=`${backHTML()}<h2><bdi>${esc(title)}</bdi></h2><p class="meta" style="margin:-8px 0 6px">${esc(t('juN').replace('{n}', fmtN(L.length)))}</p><div data-l></div>
           <p class="disc">${esc(t('juDisc'))}</p>`;
-        bindBack(); listInto(v.querySelector('[data-l]'), L.map(r=>({ r })));
+        bindBack(); adwHost(ah); listInto(v.querySelector('[data-l]'), L.map(r=>({ r })), null, 'ju-list:'+(s.ch!==undefined ? 'c'+s.ch : 't'+s.tp));
         return;
       }
       // القرار
@@ -5754,7 +5809,7 @@ async function openJuris(id0, o={}){
         <div class="aiRow txact">${cloud?`<button class="aib" data-x="ask">${ICO.chat}${t('juAsk')}</button><button class="aib" data-x="listen" data-vo="ju:${esc(r.id)}" data-vl="tListen">${ICO.speak}<span class="vl">${t('tListen')}</span></button>`:''}
           <button class="aib" data-x="copy">${ICO.save}${t('juCopy')}</button></div>
         <p class="disc">${esc(t('juDisc'))}</p>`;
-      bindBack(); voxPaint();
+      bindBack(); voxPaint(); adwHost(ah, 'inarticle', 'ju:'+r.id);
       v.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.dataset.nav) go({ v:'one', id:b.dataset.nav, ids }, false); });
       v.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>go({ v:'list', tp:+b.dataset.tp }));
       const fb=v.querySelector('[data-fav]'); if(fb) fb.onclick=()=>{ const F=juFavs(); if(F[r.id]) delete F[r.id]; else F[r.id]=1; save(); paint(); };
@@ -5935,7 +5990,8 @@ async function adsResume(){
 // إعلان المكافأة: يُحمَّل عند الطلب ← true إن شوهد حتى آخره (null: لا إعلان متاح، false: أُغلق قبل آخره).
 // ssv { userId, customData }: للتحقق الموقَّع من AdMob (لا تدعمه Unity Ads، فيكتفي التطبيق بالمطالبة بعد المشاهدة)
 async function adsReward(kind, ssv){
-  const A=adsP(); if(!A || !ADS.ready || ADS.full || ADS.reward.busy) return null;
+  const A=adsP(); if(!A) return adwRewardOk() ? adwReward() : null;          // الويب (v8.18): إعلان المكافأة من AdSense
+  if(!ADS.ready || ADS.full || ADS.reward.busy) return null;
   ADS.reward.busy=true; ADS.reward.earned=false; adsSync();   // لا شريط أثناء التحميل والعرض
   const tst=toastHold(t('adLoading'));
   try{
@@ -5953,7 +6009,7 @@ async function adsRewardFree(){
   const got=await adsReward('adfree');
   if(got===null) return toast(t('adNoFill'));
   if(!got) return toast(t('adNoReward'));
-  ADS.st.free=Date.now()+ADP.adFreeMs; adsSave(); adsSync();
+  ADS.st.free=Date.now()+ADP.adFreeMs; adsSave(); adsSync(); adwSync();
   track('ad_reward', { kind:'adfree', ok:true });
   toast(t('adFreeOn'));
 }
@@ -5961,12 +6017,14 @@ async function adsRewardFree(){
 // مركز الإعلانات في «المزيد»: القواعد، وساعة دون إعلانات، وخيارات الخصوصية حيث يلزم
 function openAds(){
   const hm=ts=>new Date(ts).toLocaleTimeString(S.lang==='ar'?'ar-MA':S.lang, { hour:'2-digit', minute:'2-digit' });
-  const w=sheet(`<h2>${t('adsT')}</h2><p class="meta sub" style="line-height:1.8">${esc(t('adsIntro'))}</p>
-    ${ADS.test?`<p class="meta" style="color:var(--brass)">${esc(t(ADS.net==='unity'?'adTestU':'adTest'))}</p>`:''}
+  const web=!ADS.on && adwRewardOk();                          // نسخة الويب (v8.18): AdSense وقواعده
+  if(web && !ADS.st) ADS.st={ first:today(), day:'', n:0, open:0, free:0 };
+  const w=sheet(`<h2>${t('adsT')}</h2><p class="meta sub" style="line-height:1.8">${esc(t(web ? 'adsIntroW' : 'adsIntro'))}</p>
+    ${ADS.on && ADS.test?`<p class="meta" style="color:var(--brass)">${esc(t(ADS.net==='unity'?'adTestU':'adTest'))}</p>`:''}
     ${tokKnown() && tokAds() ? `<div class="aiCard"><b>${esc(t('tkOffers'))}</b><p class="meta" style="margin:4px 0 10px">${esc(t('tkPathSub'))}</p>
       <button class="btn2" data-tokopen="ads" style="width:100%">${ICO.coin} ${esc(t('tkOffers'))} · <span data-tokbal>${fmtN(TOK.w.bal)}</span></button></div>` : ''}
     <div class="aiCard"><b>${esc(t('adFreeT'))}</b><p class="meta" style="margin:4px 0 10px">${esc(adsFree() ? t('adFreeLeft').replace('{t}', hm(ADS.st.free)) : t('adFreeS'))}</p>
-      <button class="btn2" id="adfree" style="width:100%" ${adsFree()||!ADS.ready?'disabled':''}>${ICO.ad} ${esc(t('adFreeT'))}</button></div>
+      <button class="btn2" id="adfree" style="width:100%" ${adsFree()||!(ADS.ready||web)?'disabled':''}>${ICO.ad} ${esc(t('adFreeT'))}</button></div>
     ${ADS.privacy?`<button class="li" id="adpriv">${ICO.gear}<span class="nm">${esc(t('adPriv'))}</span></button>`:''}`);
   const f=w.querySelector('#adfree'); if(f) f.onclick=async()=>{ w.remove(); await adsRewardFree(); };
   const p=w.querySelector('#adpriv'); if(p) p.onclick=async()=>{
@@ -5974,6 +6032,117 @@ function openAds(){
     try{ await A.showPrivacyOptionsForm(); const i=await A.requestConsentInfo({}); ADS.privacy=i.privacyOptionsRequirementStatus==='REQUIRED'; }catch(e){}
     adsSync();
   };
+}
+
+/* ---------- إعلانات الويب (v8.18): Google AdSense في نسخة الويب وحدها ----------
+   في الموقع المعتمد وحده (CLOUD.site: لا المعاينة المحلية ولا firebaseapp.com)، ولا شيء منها في تطبيق الهاتف (فيه AdMob أو
+   Unity Ads، وAdSense فيه ممنوع). المواضع ثابتة ومن صنفها: إعلان صوري أسفل الردهة، وإعلان ضمن الخلاصة بين القوانين وبين القرارات،
+   وإعلان داخل المقالة آخر نص المادة وآخر القرار، وإعلان متعدد آخر نتيجة الجلسة. والقواعد كقواعد الهاتف: لا إعلان في سؤال ولا في
+   تحدٍّ ولا في دردشة TAHIRO AI ولا في الدخول والبنود والنماذج؛ وكل موضع بعلامة «إعلان» وفاصل يبعده عن الأزرار؛ ويُطلب حين يقترب
+   من الشاشة وحده، ولا يُعاد ما بقيت شاشته (رسمها من جديد لا يمسه)، ولا يُطلب إعلان جديد في المكتبة قبل ADW_GAP من سابقه
+   (تقليب المواد سريعاً لا يطلب إعلاناً لكل مادة)؛ والموضع الذي لا يُملأ يُطوى. و«ساعة دون إعلانات» تشملها.
+   وإعلان المكافأة (rewarded، وحدة AdSense التجريبية) متى أُنشئت وحدته في config/cloud.json ← adsense.rewarded: للتوكن ولساعة
+   دون إعلانات، باختيار المستخدم وحده، ولا تُمنح مكافأته إلا لإعلان شوهد إلى آخره (status = viewed).
+   ووضع الاختبار (qt:adw-test = 1 في ذاكرة المتصفح): إعلانات تجريبية لا تُحتسب، على أي نطاق (للمعاينة). */
+const ADW = { script:false, io:null, libAt:0, n:0 };
+const ADW_GAP = 30e3;
+const adwCfg = () => { const a=CLOUD && CLOUD.adsense; return a && /^ca-pub-\d{16}$/.test(a.client||'') ? a : null; };
+const adwTest = () => { try{ return !!LS && LS.getItem('qt:adw-test')==='1'; }catch(e){ return false; } };
+const adwHostOk = () => { try{ return location.protocol==='https:' && location.hostname===new URL(CLOUD.site).hostname; }catch(e){ return false; } };
+const adwWeb = () => !isNative() && !!adwCfg() && (adwHostOk() || adwTest());
+const adwOn = () => adwWeb() && !adsFree();
+const adwRewardOk = () => adwWeb() && /^\d{8,12}$/.test(String(adwCfg().rewarded||''));
+// تطبيق أندرويد من Google Play: في نسخة الويب وحدها (لا في تطبيق الهاتف نفسه، ولا رابط Google Play في iPhone)
+const playUrl = () => !isNative() && CLOUD && /^https:\/\/play\.google\.com\//.test(CLOUD.play||'') ? CLOUD.play : '';
+function openPlay(from){ const u=playUrl(); if(!u) return; track('play_open', { from:from||'' }); try{ window.open(u, '_blank', 'noopener'); }catch(e){ location.href=u; } }
+document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('a[data-ply]'); if(a) track('play_open', { from:a.dataset.ply }); });
+function paintLoginWeb(){
+  const el=$('#lWeb'); if(!el) return;
+  if(isNative()){ el.classList.add('hidden'); return; }
+  const u=playUrl(), site=/^https?:$/.test(location.protocol);
+  el.innerHTML=`<p>${esc(t('lWebS'))}</p><div class="lwb">${site ? `<a class="btn2" href="/about">${ICO.book}<span>${esc(t('lWebAbout'))}</span></a>` : ''}${u ? `<a class="btn2" href="${esc(u)}" target="_blank" rel="noopener" data-ply="login">${ICO.dl}<span>${esc(t('plyGo'))}</span></a>` : ''}</div>`;
+  el.classList.remove('hidden');
+}
+const ADW_U = { display:a=>({ slot:a.display, at:{ 'data-ad-format':'auto', 'data-full-width-responsive':'true' } }),
+                infeed:a=>({ slot:a.infeed, at:{ 'data-ad-format':'fluid', 'data-ad-layout-key':a.infeedKey } }),
+                inarticle:a=>({ slot:a.inarticle, st:'display:block;text-align:center', at:{ 'data-ad-layout':'in-article', 'data-ad-format':'fluid' } }),
+                multiplex:a=>({ slot:a.multiplex, at:{ 'data-ad-format':'autorelaxed' } }) };
+function adwScript(){
+  if(ADW.script) return; ADW.script=true;
+  const s=document.createElement('script'); s.async=true; s.crossOrigin='anonymous';
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(adwCfg().client);
+  if(adwTest()) s.setAttribute('data-adtest', 'on');
+  document.head.appendChild(s);
+}
+// موضع إعلان (فارغ حتى يقترب من الشاشة): kind display|infeed|inarticle|multiplex، وkey يميّز الشاشة، وlib إعلان المكتبة (يخضع لـ ADW_GAP)
+function adwSlot(kind, key, lib){
+  if(!adwOn()) return '';
+  const u=ADW_U[kind] && ADW_U[kind](adwCfg()); if(!u || !u.slot) return '';
+  return `<div class="adw" data-adw="${kind}" data-key="${esc(key||kind)}"${lib ? ' data-lib="1"' : ''}></div>`;
+}
+function adwFill(root){
+  if(!root || !adwOn()) return;
+  const els=[...root.querySelectorAll('.adw[data-adw]:not([data-io])')]; if(!els.length) return;
+  if(!ADW.io) ADW.io='IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ ADW.io.unobserve(e.target); adwPush(e.target); } }), { rootMargin:'250px 0px' }) : null;
+  els.forEach(el=>{ el.dataset.io='1'; if(ADW.io) ADW.io.observe(el); else adwPush(el); });
+}
+function adwPush(el){
+  if(!el.isConnected || el.hidden || !adwOn() || el.querySelector('ins')) return;
+  const a=adwCfg(), u=ADW_U[el.dataset.adw] && ADW_U[el.dataset.adw](a); if(!u || !u.slot) return;
+  if(el.dataset.lib){ if(Date.now()-ADW.libAt<ADW_GAP) return; ADW.libAt=Date.now(); }
+  adwScript();
+  const ins=document.createElement('ins'); ins.className='adsbygoogle'; ins.style.cssText=u.st||'display:block';
+  ins.setAttribute('data-ad-client', a.client); ins.setAttribute('data-ad-slot', u.slot);
+  for(const k in u.at) if(u.at[k]) ins.setAttribute(k, u.at[k]);
+  if(adwTest()) ins.setAttribute('data-adtest', 'on');
+  const lab=document.createElement('small'); lab.textContent=t('adLabel');
+  el.append(lab, ins); el.classList.add('on'); ADW.n++;
+  try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){}
+}
+// موضع خارج ما يُرسم من جديد (آخر المادة وآخر القرار): يبقى إعلانه ما بقيت الشاشة نفسها (key)، ويُفرغ في شاشة بلا إعلان
+function adwHost(h, kind, key){
+  if(!h) return;
+  if(!kind || !adwOn()){ if(h.dataset.key){ if(ADW.io) h.querySelectorAll('.adw').forEach(x=>ADW.io.unobserve(x)); h.innerHTML=''; delete h.dataset.key; } return; }
+  if(h.dataset.key===key) return;
+  if(ADW.io) h.querySelectorAll('.adw').forEach(x=>ADW.io.unobserve(x));
+  h.innerHTML=adwSlot(kind, key, true); h.dataset.key=key; adwFill(h);
+}
+function adwLobby(){
+  const el=$('#adwLobby'); if(!el) return;
+  const on=adwOn() && !!(adwCfg() || {}).display;
+  el.hidden=!on; if(on) adwFill(el.parentNode);
+}
+function adwSync(){ const on=adwOn(); document.querySelectorAll('.adw').forEach(el=>{ el.hidden=!on; }); if(on) adwLobby(); }
+async function adwBoot(){
+  if(!adwWeb()) return;
+  if(!ADS.st){ ADS.st=Object.assign({ first:'', day:'', n:0, open:0, free:0 }, (await Store.get('ads'))||{}); if(!ADS.st.first){ ADS.st.first=today(); adsSave(); } }
+  adwSync();
+  setInterval(()=>{ if(ADS.st && ADS.st.free && ADS.st.free<=Date.now() && document.querySelector('.adw[hidden]')) adwSync(); }, 60e3);   // انتهت ساعة دون إعلانات
+}
+// إعلان المكافأة في الويب (وحدة AdSense التجريبية): يُطلب عند الضغط، فإن جاء عُرض ← true إن شوهد حتى آخره،
+// وfalse إن أُغلق قبله، وnull إن لم يتح إعلان (لا وحدة، أو مانع إعلانات، أو لا إعلان الآن)
+function adwRewardLoad(){
+  return new Promise(res=>{
+    let done=false; const end=v=>{ if(done) return false; done=true; clearTimeout(tm); res(v); return true; };
+    const tm=setTimeout(()=>end(null), 15000);
+    try{
+      adwScript();
+      (window.adsbygoogle=window.adsbygoogle||[]).push({ params:{ google_ad_client:adwCfg().client, google_ad_slot:String(adwCfg().rewarded),
+        google_ad_format:'rewarded', google_ad_loaded_callback:ad=>{ if(!end(ad || null) && ad && ad.disposeAd) try{ ad.disposeAd(); }catch(e){} } } });
+    }catch(e){ end(null); }
+  });
+}
+async function adwReward(){
+  if(!adwRewardOk() || ADS.reward.busy) return null;
+  ADS.reward.busy=true;
+  const tst=toastHold(t('adLoading'));
+  try{
+    const ad=await adwRewardLoad(); tst();
+    if(!ad || typeof ad.show!=='function') return null;
+    const r=await within(new Promise(res=>{ try{ ad.show(x=>res(x || {})); }catch(e){ res({ status:'error' }); } }), 300000, 'show').catch(()=>({ status:'error' }));
+    ADS.lastReward=Date.now();
+    return r.status==='viewed' ? true : r.status==='dismissed' ? false : null;
+  } finally { tst(); ADS.reward.busy=false; }
 }
 
 /* =========================================================================
@@ -6020,7 +6189,7 @@ const tokN = () => ((TOK.w && TOK.w.path && TOK.w.path.n)|0);
 // ما بقي من «wait» (الفاصل بين محطتين) أو «reset» (تجدد المسار عند منتصف الليل بتوقيت المغرب) منذ آخر قراءة
 const tokLeft = k => { const p=TOK.w && TOK.w.path; return p ? Math.max(0, Math.ceil((p[k]|0) - (Date.now()-TOK.at)/1000)) : 0; };
 // الكسب بإعلان المكافأة وحده، في نسخة أندرويد حيث الإعلانات (Google Play بـ AdMob، وAppGallery بـ Unity Ads)
-const tokAds = () => !!adsP();
+const tokAds = () => !!adsP() || adwRewardOk();
 // ثوانٍ حتى الهدية التالية (من آخر قراءة للمحفظة)
 const tokNext = () => TOK.w && TOK.w.nextAt ? Math.max(0, Math.ceil((TOK.w.nextAt-Date.now())/1000)) : 0;
 // هدية اليوم لم تُمنح وتنتظر تسجيل الدخول (v8.15): كما قال الخادم، أو مرّ منتصف الليل بتوقيت المغرب منذ آخر قراءة
@@ -6075,14 +6244,13 @@ async function tokSync(force){
       let r;
       if(login){
         try{ r=await rpc('qt_tok_login'); }
-        catch(e){ if(/PGRST202|42883|qt_tok_login|Could not find the function/i.test(String((e && ((e.code||'')+' '+(e.message||''))) || e))) r=await rpc('qt_tok_me'); else throw e; }
+        catch(e){ if(rpcMissing(e, /PGRST202|42883|qt_tok_login|Could not find the function/i)) r=await rpc('qt_tok_me'); else throw e; }
       } else r=await rpc('qt_tok_me');
       if(r && r.ok){ if(login) TOK.login=false; TOK.uid=CS.uid||''; tokTake(r); tokPendRun(); }
       else if(r && r.why==='auth'){ CS.auth=false; }
     }catch(e){
-      const m=String((e && ((e.code||'')+' '+(e.message||''))) || e);
       // قاعدة لم تُرحَّل بعد (الدالة غير موجودة): لا محفظة في هذا الخادم، فتختفي واجهتها
-      if(/PGRST202|42883|qt_tok_me|Could not find the function/i.test(m)){ TOK.off=true; tokPaint(); }
+      if(rpcMissing(e, /PGRST202|42883|qt_tok_me|Could not find the function/i)){ TOK.off=true; tokPaint(); }
       else TOK.err=true;
     }
     return TOK.w;
@@ -6241,6 +6409,7 @@ async function openPath(o={}){
     <p class="tkday" data-day aria-live="polite"></p>` : ''}
     <p class="tknext" data-next aria-live="polite"></p>
     ${REF.off ? '' : `<button class="btn2 rfbtn" data-refopen="path">${ICO.invite}<span>${esc(t('rfWallet').replace(/\{n\}/g, fmtN(REF_GIFT)))}</span></button>`}
+    ${!ads && playUrl() ? `<a class="btn2 plybtn" href="${esc(playUrl())}" target="_blank" rel="noopener" data-ply="path">${ICO.dl}<span>${esc(t('tkPlay'))}</span></a><p class="meta tkplys">${esc(t('tkPlayS'))}</p>` : ''}
     <details class="tkhow"><summary>${esc(t('tkEarnH'))}</summary><p>${esc(t(ads ? 'tkEarnS' : 'tkEarnSW').replace('{n}', fmtN(TOK_GIFT)))}</p></details>
     <details class="tkhow"><summary>${esc(t('tkHow'))}</summary><p>${esc(t('tkHowS'))}</p></details>
     <details class="tkhist hidden" data-hist><summary>${esc(t('tkHist'))}</summary><div data-hl></div></details>`);
@@ -6322,6 +6491,7 @@ function tokDepleted(tk){
     <p>${esc(!ads ? t('tkEmptyW') : done ? t('tkEmptyDone').replace('{t}', fmtSecs(tokLeft('reset'))) : t('tkEmptyS'))}</p>
     ${ads && !done ? `<button class="btn" data-go>${ICO.play} ${esc(t('tkEmptyGo'))}</button>` : ''}
     ${REF.off ? '' : `<button class="btn2 rfbtn" data-refopen="empty">${ICO.invite}<span>${esc(t('rfEmpty').replace('{n}', fmtN(REF_GIFT)))}</span></button>`}
+    ${!ads && playUrl() ? `<a class="btn2 plybtn" href="${esc(playUrl())}" target="_blank" rel="noopener" data-ply="empty">${ICO.dl}<span>${esc(t('tkPlay'))}</span></a>` : ''}
     <button class="btn2" data-later style="width:100%;margin-top:8px">${esc(t('tkLater'))}</button>`);
   w.classList.add('tkout'); w.firstElementChild.setAttribute('aria-labelledby', 'tkeH');
   const go=w.querySelector('[data-go]'); if(go) go.onclick=()=>{ w.remove(); openPath({ from:'empty' }); };
@@ -6364,7 +6534,7 @@ function refFromUrl(url){
 const refLink = c => siteUrl() ? siteUrl('r/')+c : '';
 const refOn = () => !!(tokOn() && !REF.off);
 const refErr = why => t('rfErr_'+(/^(unknown|bad|self|used|old|mutual|alias|limit|off)$/.test(why||'') ? why : 'net'));
-const refMissing = e => /PGRST202|42883|qt_ref_|Could not find the function/i.test(String((e && ((e.code||'')+' '+(e.message||''))) || e));
+const refMissing = e => rpcMissing(e, /PGRST202|42883|qt_ref_|Could not find the function/i);
 const refInvTitle = n => t(n===1 ? 'rfInvT' : n===2 ? 'rfInvT2' : n<=10 ? 'rfInvTn' : 'rfInvTm').replace('{k}', n);
 // رمز الدعوة وأرقامه من الخادم (خادم لم يُرحَّل بعد: لا دعوة فيه، فتختفي واجهتها)
 async function refLoad(){
@@ -6701,6 +6871,7 @@ function regSW(){
   nativeAuthListen();
   backBoot();
   adsBoot();
+  adwBoot();
   regSW();
   // فهرس النصوص القانونية صغير: يُحمَّل في الخلفية فيظهر زر «نص المادة» تحت كل سؤال يقابله نص في المكتبة
   setTimeout(()=>txIndex().catch(()=>{}), 1500);

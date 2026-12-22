@@ -158,8 +158,8 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.waitForSelector('.sheet .code', { timeout: 15000 });
   ok(!(await P.$('.sheet.tkpop')), 'رمز الاسترجاع يظهر أولاً، والهدية تنتظره');
   const uidP = await P.evaluate(() => CS.uid);
-  ok(await P.evaluate(() => TERMS_V === '2026-12-12' && S.p.terms.v === TERMS_V && !termsOk({ terms: { v: '2026-11-24' } })),
-     'البنود الجديدة (12 دجنبر 2026: محفظة التوكن) مسجلة، ومن وافق على نسخة 2026-11-24 تُطلب موافقته من جديد');
+  ok(await P.evaluate(() => TERMS_V >= '2026-12-12' && S.p.terms.v === TERMS_V && !termsOk({ terms: { v: '2026-11-24' } }) && !termsOk({ terms: { v: '2026-12-12' } })),
+     'البنود الجديدة (12 دجنبر 2026: محفظة التوكن؛ ثم 22 دجنبر: إعلانات الويب) مسجلة، ومن وافق على نسخة أقدم تُطلب موافقته من جديد');
   ok(bal(uidP) === 1000 && /^gift:1000:/.test(ledger(uidP)), 'المحفظة تُفتح بهدية 1000 توكن مسجلة في سجل الحركات');
   await P.click('#rcx');
   await P.waitForSelector('.sheet.tkpop', { timeout: 12000 });
@@ -362,7 +362,7 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.reload(); await P.waitForSelector('#alias'); await P.click('#enter');
   await P.waitForSelector('#tgate #tgC', { timeout: 10000 });
   const upd = await P.evaluate(() => ({ t: (document.querySelector('#tgate .tgupd') || {}).textContent || '', n: document.querySelectorAll('#tgate li').length }));
-  ok(/حدّثنا البنود في 12 دجنبر 2026/.test(upd.t) && /البنود 5 و7 و9/.test(upd.t) && upd.n === 4, 'البنود الجديدة تُعرض ثانية لمن وافق على نسخة أقدم، ومعها سبب عرضها');
+  ok(/حدّثنا البنود في 22 دجنبر 2026/.test(upd.t) && /AdSense/.test(upd.t) && /البندان 5 و9/.test(upd.t) && upd.n === 4, 'البنود الجديدة تُعرض ثانية لمن وافق على نسخة أقدم، ومعها سبب عرضها');
   await P.screenshot({ path: OUT + '/v88-terms-upd.png' });
   await acceptTerms(P);
   await P.waitForSelector('#lobby:not(.hidden)', { timeout: 10000 });

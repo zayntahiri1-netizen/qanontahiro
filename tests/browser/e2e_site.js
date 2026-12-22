@@ -39,7 +39,8 @@ async function run(live) {
     await page.waitForSelector('#dq .stem');
     ok(await page.$$eval('#dq .opt', x => x.length) === 4, `${name}${live ? '' : ' (دون اتصال)'}: سؤال اليوم بخياراته الأربعة`);
     ok(await page.$$eval('#ros polygon.pf', x => x.length) === 13, `${name}: وردة البنك بثلاث عشرة بتلة`);
-    ok(await page.$$eval('#tl .tli', x => x.length) === 6, `${name}: ستة تعديلات في خط المستجدات`);
+    ok(await page.$$eval('#tl .tli', x => x.length) === 3 && await page.$$eval('#tl .tli, #tl2 .tli', x => x.length) === 6,
+       `${name}: ستة تعديلات في خط المستجدات (ثلاثة ثم موضع الإعلان ضمن الخلاصة ثم ثلاثة، v8.18)`);
     ok(await page.$$eval('#brs .brow', x => x.length) === 13, `${name}: الفروع الثلاثة عشر بأعدادها`);
     if (live) {
       await page.waitForSelector('#bb table');

@@ -186,6 +186,28 @@ td.p{font-family:var(--display);color:var(--brass);font-weight:600;font-variant-
 footer{padding:46px 0 40px;margin-top:40px;border-top:1px solid var(--line);color:var(--muted);font-size:15.5px;
   display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 footer .sp{flex:1}
+
+/* حمّل التطبيق (v8.18): Google Play، وAppGallery متى نُشر فيه (وقبله «قريباً»)، والويب */
+.btn2 svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stores{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.store{display:inline-flex;align-items:center;gap:12px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--ink2);
+  color:var(--jibs);min-width:220px;text-decoration:none;transition:transform .15s,border-color .15s}
+.store:hover{text-decoration:none;border-color:var(--brass-dim);transform:translateY(-1px)}
+.store svg{width:30px;height:30px;flex:none;stroke:var(--brass);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.store span{display:flex;flex-direction:column;line-height:1.3}
+.store small{color:var(--muted);font-size:13.5px}
+.store b{font-family:var(--display);font-weight:600;font-size:19px}
+.store.soon{opacity:.62;cursor:default}
+.store.soon:hover{transform:none;border-color:var(--line)}
+.legalnote{color:var(--muted);font-size:13px;margin:14px 0 0}
+
+/* الإعلانات (v8.18): Google AdSense في مواضع ثابتة بين الأقسام، بعلامة «إعلان»، بعيدة عن الأزرار؛ والموضع الذي لا يُملأ يُطوى */
+.adslot{display:block;min-height:0}
+.adslot.on{margin:30px auto 6px;padding-top:12px;border-top:1px dashed var(--line)}
+.adslot>small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:.03em;margin:0 0 6px;text-align:center}
+.adslot ins.adsbygoogle{display:block}
+.adslot:has(> ins[data-ad-status="unfilled"]){display:none}
+#upd .adslot.on{margin:4px 0 24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -198,7 +220,7 @@ footer .sp{flex:1}
 
 <header class="top wrap">
   <a class="brand" href="about" aria-label="قانون تاهيرو"><img src="/icon-180.png" alt="" width="38" height="38"><b>قانون تاهيرو</b></a>
-  <nav aria-label="أقسام الصفحة"><a href="#daily">سؤال اليوم</a><a href="#board">الترتيب</a><a href="#feat">المزايا</a><a href="#upd">المستجدات</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#daily">سؤال اليوم</a><a href="#board">الترتيب</a><a href="#feat">المزايا</a><a href="#upd">المستجدات</a><a href="#get">حمّل التطبيق</a></nav>
   <a class="btn sm" href="/">افتح التطبيق</a>
 </header>
 
@@ -208,7 +230,7 @@ footer .sp{flex:1}
     <p class="kicker">بنك أسئلة القانون المغربي</p>
     <h1>تدرّب على النص<br>كما <em>يُمتحن</em> فيه</h1>
     <p class="lead"><b id="nq">__N__</b> سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً، من الأسهل إلى الأصعب. لكل جواب مرجعه في القانون والمادة، وتحت كل خيار سبب صحته أو خطئه.</p>
-    <div class="cta"><a class="btn" href="/">جرّب الآن في المتصفح</a><a class="btn2 hidden" id="play" href="#" rel="noopener">Google Play</a></div>
+    <div class="cta"><a class="btn" href="/">جرّب الآن في المتصفح</a><a class="btn2 hidden" id="play" href="#" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7.2v7.2M9.1 11.6 12 14.5l2.9-2.9"/><path d="M10.6 18.3h2.8"/></svg>حمّل من Google Play</a></div>
     <div class="pulse" aria-live="polite"><span class="chip hidden" id="onl"><i></i><b>0</b> يتدربون الآن</span><span class="chip hidden" id="dchip"></span></div>
   </div>
   <figure class="hfig"><div id="ros"></div><figcaption>بتلة لكل فرع بقدر أسئلته</figcaption></figure>
@@ -221,6 +243,7 @@ footer .sp{flex:1}
   <p class="sub">سؤال واحد لكل المستخدمين في اليوم نفسه، يتجدد عند منتصف الليل. جرّبه هنا، ثم أجب عنه في التطبيق لتُحتسب لك النقاط ويدخل في نبض اليوم.</p>
   <div class="decree" id="dq"></div>
 </section>
+<div class="adslot wrap" data-ad="display"></div>
 
 <section class="sec wrap" id="board">
   <h2>لوحة المتنافسين</h2>
@@ -247,6 +270,8 @@ footer .sp{flex:1}
   </div>
 </section>
 
+<div class="adslot wrap" data-ad="inarticle"></div>
+
 <section class="sec wrap" id="branches">
   <h2>الفروع الثلاثة عشر</h2>
   <p class="sub"><b id="nv">__V__</b> سؤالاً منها مُثبَّت المرجع، والباقي يحمل شارة «يحتاج تثبيتاً» حتى يُقرأ في نصه.</p>
@@ -257,7 +282,22 @@ footer .sp{flex:1}
   <h2>المستجدات التشريعية</h2>
   <p class="sub">آخر التعديلات المنشورة في الجريدة الرسمية التي روجعت أسئلة البنك على ضوئها.</p>
   <div class="tl" id="tl"></div>
+  <div class="adslot" data-ad="infeed"></div>
+  <div class="tl" id="tl2"></div>
 </section>
+
+<section class="sec wrap" id="get">
+  <h2>حمّل التطبيق</h2>
+  <p class="sub">قانون تاهيرو على هاتفك من Google Play، وعلى الويب من هذا الموقع مباشرة. وبحساب Google نفسه تجد تقدمك ورصيدك من التوكن في الاثنين.</p>
+  <div class="stores">
+    <a class="store hidden" id="gplay" href="#" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7.2v7.2M9.1 11.6 12 14.5l2.9-2.9"/><path d="M10.6 18.3h2.8"/></svg><span><small>حمّله لأندرويد من</small><b>Google Play</b></span></a>
+    <a class="store hidden" id="agal" href="#" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7.2v7.2M9.1 11.6 12 14.5l2.9-2.9"/><path d="M10.6 18.3h2.8"/></svg><span><small>حمّله لهواتف هواوي من</small><b>AppGallery</b></span></a>
+    <span class="store soon hidden" id="agsoon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M12 7.2v7.2M9.1 11.6 12 14.5l2.9-2.9"/><path d="M10.6 18.3h2.8"/></svg><span><small>قريباً لهواتف هواوي على</small><b>AppGallery</b></span></span>
+    <a class="store" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.5 2.5 2.5 14.7 0 17.2M12 3.4c-2.5 2.5-2.5 14.7 0 17.2"/></svg><span><small>أو افتحه الآن في</small><b>المتصفح</b></span></a>
+  </div>
+  <p class="legalnote hidden" id="tmk"></p>
+</section>
+<div class="adslot wrap" data-ad="multiplex"></div>
 </main>
 
 <footer class="wrap">
@@ -267,6 +307,7 @@ footer .sp{flex:1}
   <a href="privacy">سياسة الخصوصية</a>
   <a href="delete-data">حذف البيانات</a>
   <a href="/">التطبيق على الويب</a>
+  <a class="hidden" id="fplay" href="#" rel="noopener">Google Play</a>
   <span id="ver"></span>
 </footer>
 
@@ -325,11 +366,56 @@ function paintStatic(){
   const max=Math.max(...SITE.branches.map(b=>b.n));
   $('#brs').innerHTML=SITE.branches.slice().sort((a,b)=>b.n-a.n).map(b=>`<div class="brow"><span class="nm">${esc(b.ar)}</span>
     <span class="bar"><i style="width:${Math.round(b.n/max*100)}%;background:${hue(b.hue)}"></i></span><span class="ct">${fmtN(b.n)}</span></div>`).join('');
-  $('#tl').innerHTML=SITE.upd.map(a=>`<div class="tli"><span class="d">${fmtDate(a.d)}</span>
-    <h3>${esc(/^\d/.test(a.l)?'القانون '+a.l:a.l)}</h3><p>${esc(a.s)}</p><small>${esc(a.n)}${a.bo?` · ج.ر. عدد ${esc(a.bo)}`:''}</small></div>`).join('');
+  const tli=a=>`<div class="tli"><span class="d">${fmtDate(a.d)}</span>
+    <h3>${esc(/^\d/.test(a.l)?'القانون '+a.l:a.l)}</h3><p>${esc(a.s)}</p><small>${esc(a.n)}${a.bo?` · ج.ر. عدد ${esc(a.bo)}`:''}</small></div>`;
+  $('#tl').innerHTML=SITE.upd.slice(0, 3).map(tli).join('');
+  $('#tl2').innerHTML=SITE.upd.slice(3).map(tli).join('');
+  $('#tl2').classList.toggle('hidden', SITE.upd.length<=3);
   $('#yr').textContent=new Date().getFullYear();
   $('#ver').textContent='إصدار '+SITE.version;
-  if(C.play){ const p=$('#play'); p.href=C.play; p.classList.remove('hidden'); }
+}
+/* روابط التطبيق في المتجر (v8.18): Google Play (config/cloud.json ← play)، وAppGallery متى وُضع رابطه (← appgallery)، وإلا «قريباً» */
+function paintStores(){
+  if(C.play) ['#play', '#gplay', '#fplay'].forEach(id=>{ const a=$(id); a.href=C.play; a.classList.remove('hidden'); });
+  if(C.appgallery){ const a=$('#agal'); a.href=C.appgallery; a.classList.remove('hidden'); } else $('#agsoon').classList.remove('hidden');
+  $('#tmk').textContent=[C.play ? 'Google Play علامة تجارية لشركة Google LLC.' : '', 'وAppGallery علامة تجارية لشركة Huawei.'].filter(Boolean).join(' ').replace(/^و/, '');
+  $('#tmk').classList.remove('hidden');
+}
+/* إعلانات Google AdSense (v8.18): في الموقع المعتمد وحده (config/cloud.json ← site؛ لا المعاينة المحلية ولا firebaseapp.com)،
+   في مواضع ثابتة بين الأقسام (الصوري بعد سؤال اليوم، وداخل المقالة بعد المزايا، وضمن الخلاصة بين المستجدات، والمتعدد آخر الصفحة)،
+   بعلامة «إعلان»؛ يُطلب كلٌّ حين يقترب من الشاشة، ولا يُعاد ما بقيت الصفحة (تغيير السمة لا يمسه)، والموضع الذي لا يُملأ يُطوى.
+   ووضع الاختبار (qts:adtest = 1 في ذاكرة المتصفح): إعلانات تجريبية لا تُحتسب، على أي نطاق. */
+function ads(){
+  const A=C.adsense; if(!A || !/^ca-pub-\d{16}$/.test(A.client||'')) return;
+  let host=false; try{ host = location.protocol==='https:' && location.hostname===new URL(C.site).hostname; }catch(e){}
+  const test = ls.get('adtest')===1;
+  if(!host && !test) return;
+  const U={ display:{ slot:A.display, at:{ 'data-ad-format':'auto', 'data-full-width-responsive':'true' } },
+            infeed:{ slot:A.infeed, at:{ 'data-ad-format':'fluid', 'data-ad-layout-key':A.infeedKey } },
+            inarticle:{ slot:A.inarticle, st:'display:block;text-align:center', at:{ 'data-ad-layout':'in-article', 'data-ad-format':'fluid' } },
+            multiplex:{ slot:A.multiplex, at:{ 'data-ad-format':'autorelaxed' } } };
+  const slots=[...document.querySelectorAll('.adslot[data-ad]')].filter(el=>U[el.dataset.ad] && U[el.dataset.ad].slot);
+  if(!slots.length) return;
+  let loaded=false;
+  const fill=el=>{
+    if(el.querySelector('ins')) return;
+    if(!loaded){ loaded=true; const s=document.createElement('script'); s.async=true; s.crossOrigin='anonymous';
+      s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(A.client);
+      if(test) s.setAttribute('data-adtest', 'on');
+      document.head.appendChild(s); }
+    const u=U[el.dataset.ad], ins=document.createElement('ins');
+    ins.className='adsbygoogle'; ins.style.cssText=u.st||'display:block';
+    ins.setAttribute('data-ad-client', A.client); ins.setAttribute('data-ad-slot', u.slot);
+    for(const k in u.at) if(u.at[k]) ins.setAttribute(k, u.at[k]);
+    if(test) ins.setAttribute('data-adtest', 'on');
+    const lab=document.createElement('small'); lab.textContent='إعلان';
+    el.append(lab, ins); el.classList.add('on');
+    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){}
+  };
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); fill(e.target); } }), { rootMargin:'300px 0px' });
+    slots.forEach(el=>io.observe(el));
+  } else slots.forEach(fill);
 }
 
 /* سؤال اليوم: الاختيار نفسه في التطبيق (البذرة = التاريخ)، والجواب يُحفظ في هذا المتصفح لليوم */
@@ -439,7 +525,7 @@ async function ably(){
   }catch(e){}
 }
 
-paintStatic(); paintDaily();
+paintStatic(); paintDaily(); paintStores(); ads();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>paintBoard(b.dataset.v));
 LIGHT.addEventListener && LIGHT.addEventListener('change', ()=>{ paintStatic(); paintBoard('all'); });
 if(C.supabase){

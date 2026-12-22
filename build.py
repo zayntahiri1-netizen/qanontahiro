@@ -771,6 +771,11 @@ def load_cloud():
     for pat in SECRET_MARKERS:
         if re.search(pat, text):
             sys.exit(f"✗ config/cloud.json يحمل سراً لا يجوز شحنه للعميل ({pat}). الأسرار تُضبط على الخادم فقط.")
+    adsense_cfg(cfg)                                     # v8.18: صيغة AdSense قبل أي بناء (يتوقف عند الخطأ)
+    for k in ("play", "appgallery"):
+        u = str(cfg.get(k) or "")
+        if u and not re.fullmatch(r"https://[\w.-]+/[\w./?=&%-]*", u):
+            sys.exit(f"✗ config/cloud.json: {k} رابط https كامل لصفحة التطبيق في المتجر: {u!r}")
     return cfg
 
 
@@ -830,6 +835,35 @@ def app_ads_txt(cloud, text=None, sources=None):
     return text
 
 
+ADSENSE_UNITS = ("display", "infeed", "inarticle", "multiplex", "rewarded")
+
+
+def adsense_cfg(cloud):
+    """Google AdSense للموقع ونسخة الويب من التطبيق (v8.18): من config/cloud.json ← "adsense".
+    client: ca-pub- و16 رقماً؛ adsTxt: سطر ads.txt كما أعطاه AdSense (الحساب نفسه)؛ ووحدات الإعلانات: display (الصوري)،
+    infeed (ضمن الخلاصة، ومعه infeedKey: مفتاح التخطيط)، inarticle (داخل المقالة)، multiplex (المتعدد)، rewarded (بمكافأة،
+    ويبقى فارغاً حتى تُنشأ وحدته في AdSense). وحدة فارغة لا تُعرض؛ وخطأ في الصيغة يوقف البناء (رقم وحدة ناقص يُضيّع الإعلان بصمت).
+    والتطبيق المثبّت من المتجر لا يعرض AdSense أبداً (فيه AdMob أو Unity Ads)."""
+    a = (cloud or {}).get("adsense")
+    if not a:
+        return None
+    fail = lambda m: sys.exit("✗ config/cloud.json ← adsense: " + m)
+    client = str(a.get("client") or "")
+    if not re.fullmatch(r"ca-pub-\d{16}", client):
+        fail(f"client بصيغة ca-pub- و16 رقماً: {client!r}")
+    txt = str(a.get("adsTxt") or "").strip()
+    if txt != f"google.com, {client[3:]}, DIRECT, f08c47fec0942fa0":
+        fail(f"adsTxt سطر ads.txt للحساب نفسه (google.com, {client[3:]}, DIRECT, f08c47fec0942fa0): {txt!r}")
+    for k in ADSENSE_UNITS:
+        v = str(a.get(k) or "")
+        if v and not re.fullmatch(r"\d{8,12}", v):
+            fail(f"{k}: رقم الوحدة أرقام وحدها (data-ad-slot): {v!r}")
+    key = str(a.get("infeedKey") or "")
+    if a.get("infeed") and not re.fullmatch(r"[-+a-z0-9]{6,40}", key):
+        fail(f"infeedKey مفتاح تخطيط الإعلان ضمن الخلاصة (data-ad-layout-key): {key!r}")
+    return {"client": client, "adsTxt": txt, "infeedKey": key, **{k: str(a.get(k) or "") for k in ADSENSE_UNITS}}
+
+
 def js_hash(s):
     """مطابقة لدالة hash في التطبيق: h = h*33 + رمز الحرف، في 32 بتاً بلا إشارة."""
     h = 0
@@ -862,7 +896,10 @@ def write_site(out, cloud, version):
     branches = [{"id": b["id"], "ar": b["ar"], "fr": b["fr"], "en": b["en"], "hue": b["hue"], "n": count.get(b["id"], 0)}
                 for b in out["branches"]]
     amends = sorted(({**a, "n": L["n"]} for L in out["laws"] for a in L["a"]), key=lambda a: a["d"], reverse=True)
-    public = {k: v for k, v in (cloud or {}).items() if k in ("supabase", "pubnub", "ably", "play", "site")}
+    public = {k: v for k, v in (cloud or {}).items() if k in ("supabase", "pubnub", "ably", "play", "site", "appgallery")}
+    adsense = adsense_cfg(cloud)
+    if adsense:
+        public["adsense"] = {k: v for k, v in adsense.items() if k != "adsTxt"}
     data = {"cloud": public, "n": len(qs), "v": len(verified), "branches": branches, "daily": daily,
             "upd": amends[:6], "amd": len(amends), "built": today.isoformat(), "version": version}
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "قانون تاهيرو",
@@ -871,6 +908,8 @@ def write_site(out, cloud, version):
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"},
           "author": {"@type": "Person", "name": "Ahmed Bakkali Tahiri"},
           "description": f"بنك أسئلة القانون المغربي: {len(qs)} سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً."}
+    if (cloud or {}).get("play"):
+        ld["downloadUrl"] = cloud["play"]
     # يُهرَّب «</» داخل JSON المحقون في <script> حتى لا يُغلق نص سؤالٍ الوسمَ قبل أوانه
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     fill = lambda s: (s.replace("__SITE__", site_url).replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
@@ -961,6 +1000,9 @@ def write_site(out, cloud, version):
     appads = app_ads_txt(cloud)
     if appads:
         (SITE / "app-ads.txt").write_text(appads, encoding="utf-8")
+    # ads.txt (v8.18) في جذر الموقع: البائع المأذون له في إعلانات الموقع ونسخة الويب (Google AdSense)، كما أعطاه AdSense
+    if adsense:
+        (SITE / "ads.txt").write_text(adsense["adsTxt"] + "\n", encoding="utf-8")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/about", "/privacy", "/terms", "/delete-data"))

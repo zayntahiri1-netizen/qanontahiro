@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.17.0';                      // آخر حزمة سُلّمت (v8.17، 22 دجنبر 2026)
+const LATEST = '8.18.0';                      // آخر حزمة سُلّمت (v8.18، 22 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -244,6 +244,14 @@ function docLocal() {
         try { const res = await fetch(SITE + '/app/questions.json?' + bust, { redirect: 'manual' }); rd = { status: res.status, loc: res.headers.get('location') || '' }; } catch {}
         if (rd && rd.status === 301 && /\/questions\.json(?:\?|$)/.test(rd.loc.replace(/^https?:\/\/[^/]+/, '')) && !/\/app\//.test(rd.loc)) good('التطبيق في جذر الموقع، وملفات عنوانه القديم ‎/app/ تُحوَّل إليه');
         else fault(`ملفات عنوان التطبيق القديم ‎/app/ لا تُحوَّل إلى الجذر (${rd ? rd.status + ' ' + rd.loc : 'الشبكة'}): انشر الموقع بـ firebase.json الجديد`);
+      }
+      // v8.18: ads.txt في جذر الموقع لإعلانات Google AdSense (البائع المأذون له)، كما بُني من config/cloud.json ← adsense.adsTxt
+      if (fs.existsSync(path.join(dir, 'ads.txt'))) {
+        let at = null;
+        try { const res = await fetch(SITE + '/ads.txt?' + bust); at = { status: res.status, type: res.headers.get('content-type') || '', body: await res.text() }; } catch {}
+        const want = fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8').trim();
+        if (at && at.status === 200 && /text\/plain/.test(at.type) && at.body.trim() === want) good('ads.txt منشور في جذر الموقع (Google AdSense: ' + want.split(',')[1].trim() + ')');
+        else fault(`ads.txt غير منشور كما في البناء (${at ? at.status + ' ' + at.type : 'الشبكة'}): انشر الموقع:  QT_SKIP=cloud,github bash tools/deploy-all.sh`);
       }
       // v8.15: رابط «تحدَّ صديقاً» ‎/c/<الرمز> يُوجَّه إلى صفحة فتح التحدي في التطبيق (firebase.json: rewrites)
       if (fs.existsSync(path.join(dir, 'c', 'index.html'))) {

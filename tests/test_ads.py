@@ -135,5 +135,57 @@ for page in ("privacy", "terms", "delete-data"):
     ok(s.count("Unity Ads") >= 4 and s.count("Pangle") >= 4 and s.count("AppGallery") >= 4,
        f"{page}.html لا يذكر Unity Ads وPangle وAppGallery بلغاته الأربع")
 
-print("\n".join("✗ " + f for f in fails) if fails else f"✓ الإعلانات: {n} فحصاً — app-ads.txt (166 سجلاً) ووساطة AdMob ومسار AppGallery")
+# ---------- v8.18: Google AdSense في الموقع ونسخة الويب ----------
+A = cloud.get("adsense") or {}
+ok(A.get("client") == "ca-pub-1725525147318224" and A.get("adsTxt") == "google.com, pub-1725525147318224, DIRECT, f08c47fec0942fa0",
+   "cloud.json ← adsense: الحساب وسطر ads.txt ليسا كما أعطاهما AdSense")
+ok((A.get("display"), A.get("infeed"), A.get("infeedKey"), A.get("inarticle"), A.get("multiplex")) ==
+   ("4955723750", "5829821724", "-fb+5w+4e-db+86", "7385098474", "5968909176"), "cloud.json ← adsense: أرقام الوحدات الأربع ليست كما أعطاها AdSense")
+ok(A.get("rewarded", None) == "" or (A.get("rewarded") or "").isdigit(), "cloud.json ← adsense.rewarded فارغ أو رقم وحدة")
+ok(B.adsense_cfg(cloud)["client"] == A["client"], "مدقق AdSense في build.py يرفض الإعداد الحالي")
+def ad_rejects(patch):
+    c = json.loads(json.dumps(cloud)); c["adsense"].update(patch)
+    try: B.adsense_cfg(c)
+    except SystemExit: return True
+    return False
+for name, patch in (("حساب بلا ca-pub", {"client": "pub-1725525147318224"}), ("حساب ناقص رقماً", {"client": "ca-pub-172552514731822"}),
+                    ("سطر ads.txt لحساب آخر", {"adsTxt": "google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0"}),
+                    ("سطر ads.txt RESELLER", {"adsTxt": "google.com, pub-1725525147318224, RESELLER, f08c47fec0942fa0"}),
+                    ("وحدة بحروف", {"display": "49557x3750"}), ("وحدة المكافأة بحروف", {"rewarded": "abc"}),
+                    ("مفتاح تخطيط فارغ", {"infeedKey": ""})):
+    ok(ad_rejects(patch), "مدقق AdSense لم يرفض: " + name)
+site = ROOT / "dist" / "site"
+if (site / "ads.txt").exists():
+    ok((site / "ads.txt").read_text(encoding="utf-8") == A["adsTxt"] + "\n", "dist/site/ads.txt ليس سطر AdSense وحده")
+    about = (site / "about.html").read_text(encoding="utf-8")
+    for k in ("display", "inarticle", "infeed", "multiplex"):
+        ok(about.count(f'data-ad="{k}"') == 1, f"صفحة التعريف: موضع {k} ليس واحداً")
+    ok('"adsense":{"client":"ca-pub-1725525147318224"' in about and '"adsTxt"' not in about, "صفحة التعريف: إعداد AdSense لا يصل إليها (أو يصلها سطر ads.txt)")
+    ok("location.hostname===new URL(C.site).hostname" in about and "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" in about,
+       "صفحة التعريف: الإعلانات لا تُحصر في الموقع المعتمد، أو رمز AdSense غائب")
+    ok(about.index('data-ad="display"') > about.index('id="dq"') and about.index('data-ad="multiplex"') > about.index('id="get"'),
+       "صفحة التعريف: الإعلان الصوري ليس بعد سؤال اليوم، أو المتعدد ليس آخر الصفحة")
+    for f in ("privacy.html", "terms.html", "delete-data.html", "404.html", "admin.html", "c/index.html", "r/index.html", "app/index.html"):
+        t = (site / f).read_text(encoding="utf-8")
+        ok("adsbygoogle" not in t and "data-ad-slot" not in t, f"{f}: لا إعلانات في الصفحات القانونية وصفحات الروابط والخطأ ولوحة المؤلف")
+    root = (site / "index.html").read_text(encoding="utf-8")
+    ok('id="adwLobby"' in root and "const adwWeb = () => !isNative()" in root and "adwHostOk()" in root, "نسخة الويب: وحدة AdSense لا تُحصر في الويب والموقع المعتمد")
+    ok('"adsense":{"client":"ca-pub-1725525147318224"' in root, "نسخة الويب: إعداد AdSense لا يصل إلى التطبيق")
+app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+ok("const tokAds = () => !!adsP() || adwRewardOk();" in app and "if(!A) return adwRewardOk() ? adwReward() : null;" in app,
+   "إعلان المكافأة في الويب لا يمر بمسار التوكن نفسه")
+ok("r.status==='viewed' ? true" in app and "google_ad_format:'rewarded'" in app, "مكافأة الويب لا تُمنح إلا لإعلان شوهد إلى آخره (status = viewed)")
+quiz = app[app.index("function openQuiz("):app.index("function showResults(")]
+ok("adwSlot(" not in quiz and "adwSlot(" not in app[app.index("async function openTahiro("):app.index("async function openMap(")],
+   "لا إعلان ويب في الأسئلة ولا في دردشة TAHIRO AI")
+for page in ("privacy", "terms"):
+    t = (ROOT / "src" / f"{page}.html").read_text(encoding="utf-8")
+    ok(t.count("AdSense") >= 4, f"{page}.html لا يذكر Google AdSense بلغاته الأربع")
+pv = (ROOT / "src" / "privacy.html").read_text(encoding="utf-8")
+ok(pv.count("https://adssettings.google.com") == 4 and pv.count("https://www.aboutads.info/choices") == 4,
+   "privacy.html: طريقة إيقاف الإعلانات المخصصة (إعدادات Google وaboutads.info) لا تظهر بلغاته الأربع")
+ok("ولا إعلانات في نسخة iPhone ولا على الموقع ولا في نسخة الويب" not in pv and "There are no ads in the iPhone version or the web version" not in
+   (ROOT / "src" / "terms.html").read_text(encoding="utf-8"), "الصفحات القانونية ما زالت تقول إن الموقع والويب بلا إعلانات")
+
+print("\n".join("✗ " + f for f in fails) if fails else f"✓ الإعلانات: {n} فحصاً — app-ads.txt (166 سجلاً) ووساطة AdMob ومسار AppGallery، وAdSense وads.txt في الموقع ونسخة الويب")
 sys.exit(1 if fails else 0)

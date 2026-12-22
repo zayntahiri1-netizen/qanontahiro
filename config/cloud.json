@@ -24,6 +24,7 @@
   "site": "https://qanon-47831.web.app",
   "play": "https://play.google.com/store/apps/details?id=com.qanontahiro.app",
   "appstore": "",
+  "appgallery": "",
   "android_sha256": [
     "F7:85:F1:22:91:C2:0F:39:D6:3E:C8:DF:0D:99:ED:56:49:13:30:B8:39:33:1C:D2:3F:FE:A1:C9:80:7A:03:E2",
     "47:76:30:15:5D:FC:67:78:5F:5B:D9:C0:72:52:39:92:66:24:9D:CB:30:2A:48:42:F4:51:2A:EB:17:17:79:14"
@@ -37,6 +38,16 @@
     "native": "ca-app-pub-1725525147318224/3144566219",
     "appOpen": "ca-app-pub-1725525147318224/4221632131",
     "appAdsTxt": "google.com, pub-1725525147318224, DIRECT, f08c47fec0942fa0"
+  },
+  "adsense": {
+    "client": "ca-pub-1725525147318224",
+    "adsTxt": "google.com, pub-1725525147318224, DIRECT, f08c47fec0942fa0",
+    "display": "4955723750",
+    "infeed": "5829821724",
+    "infeedKey": "-fb+5w+4e-db+86",
+    "inarticle": "7385098474",
+    "multiplex": "5968909176",
+    "rewarded": ""
   },
   "unity": {
     "game": "800489955",

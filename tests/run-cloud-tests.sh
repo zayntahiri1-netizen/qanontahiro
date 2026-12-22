@@ -8,6 +8,8 @@
 #       وصفحة رابط «ادعُ صديقاً» (‎/r/<الرمز>) مثلها (v8.16)
 #   3ب2) tests/browser/e2e_v817.js: التطبيق في جذر الموقع (v8.17)، وصفحة التعريف في ‎/about، والعنوان القديم ‎/app/ ينقل إليه، ومن فتحه
 #       منه قبلُ يصل إليه ببياناته (عامل الخدمة القديم يُخلي مكانه)، وعامل الجذر لا يخزّن غير ملفات التطبيق (منفذه 8767)
+#   3ب3) tests/browser/e2e_v818.js: إعلانات Google AdSense في الموقع ونسخة الويب (ads.txt، والمواضع، ووضع الاختبار، والمكافأة في الويب)،
+#       ورابط Google Play، ولا AdSense في تطبيق الهاتف (منفذه 8768، وAdSense بديل)
 #   3ج) tests/browser/e2e_v816.js : غرفة التحدي (ينتقل من فيها إلى الأسئلة معاً بعدٍّ تنازلي واحد، ثلاثة وأكثر، ومن يلحق بعد البدء)،
 #       و«ادعُ صديقاً» (الرمز ورابطه، و500 للصديق و500 للداعي، ونافذتاهما، وشاشة الدخول، والرفض للحساب القديم)
 #   4) tests/fn/run.mjs           : دالة النبض بشيفرتها نفسها
@@ -108,6 +110,7 @@ node tests/browser/e2e_cloud.js | grep -E "^(✓|✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_site.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_challenge.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v817.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v818.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v816.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"
