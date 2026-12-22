@@ -31,6 +31,20 @@ const CODE = 'QT-1A2B3C-XA-K7';
      && /<meta name="robots" content="noindex">/.test(html), 'معاينة الرابط في المحادثات (og) بأيقونة التطبيق، ولا فهرسة');
   const fb = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8')).hosting;
   ok((fb.rewrites || []).some(r => r.source === '/c/**' && r.destination === '/c/index.html'), 'firebase.json: ‎/c/** إلى صفحة التحدي');
+  // v8.16.1: بصمات شهادة توقيع التطبيق (Google Play: التوقيع الهجين، المفتاح الكلاسيكي ومفتاح ما بعد الحوسبة الكمية) في
+  // ‎/.well-known/assetlinks.json، فيفتح أندرويد رابطَي ‎/c/ و‎/r/ في التطبيق مباشرة دون الصفحة
+  const SHA = (CLOUD.android_sha256 || []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
+  const AL = path.join(ROOT, 'dist', 'site', 'assetlinks.json');
+  if (SHA.length) {
+    const al = JSON.parse(fs.readFileSync(AL, 'utf8'));
+    const appId = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8')).appId;
+    ok(Array.isArray(al) && al.length === 1 && JSON.stringify(al[0].relation) === '["delegate_permission/common.handle_all_urls"]'
+       && al[0].target.namespace === 'android_app' && al[0].target.package_name === appId
+       && JSON.stringify(al[0].target.sha256_cert_fingerprints) === JSON.stringify(SHA)
+       && SHA.every(x => /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x)),
+       `assetlinks.json: الحزمة ${appId} وبصمات التوقيع (${SHA.length}) كما في config/cloud.json`);
+    ok((fb.rewrites || []).some(r => r.source === '/.well-known/assetlinks.json' && r.destination === '/assetlinks.json'), 'firebase.json: ‎/.well-known/assetlinks.json إليه');
+  } else ok(!fs.existsSync(AL), 'لا بصمات في config/cloud.json: لا assetlinks.json');
 
   const browser = await chromium.launch();
   const open = async (ua, url, lang = 'ar-MA') => {

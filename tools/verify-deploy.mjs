@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.16.0';                      // آخر حزمة سُلّمت (v8.16، 22 دجنبر 2026)
+const LATEST = '8.16.1';                      // آخر حزمة سُلّمت (v8.16.1، 22 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -254,7 +254,7 @@ function docLocal() {
       }
       if (fs.existsSync(path.join(dir, 'assetlinks.json'))) {
         const al = await call('GET', SITE + '/.well-known/assetlinks.json?' + bust);
-        if (al.status === 200) good('‎/.well-known/assetlinks.json منشور: أندرويد يفتح روابط التحدي في التطبيق مباشرة');
+        if (al.status === 200) good('‎/.well-known/assetlinks.json منشور: أندرويد يفتح روابط التحدي والدعوة في التطبيق مباشرة');
         else fault(`‎/.well-known/assetlinks.json غير منشور (${al.status})`);
       }
       const pv = await call('GET', SITE + '/private/doctrine/index.json?' + bust);
