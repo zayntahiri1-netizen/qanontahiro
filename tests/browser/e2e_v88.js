@@ -362,7 +362,7 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.reload(); await P.waitForSelector('#alias'); await P.click('#enter');
   await P.waitForSelector('#tgate #tgC', { timeout: 10000 });
   const upd = await P.evaluate(() => ({ t: (document.querySelector('#tgate .tgupd') || {}).textContent || '', n: document.querySelectorAll('#tgate li').length }));
-  ok(/حدّثنا البنود في 22 دجنبر 2026/.test(upd.t) && /AdSense/.test(upd.t) && /البندان 5 و9/.test(upd.t) && upd.n === 4, 'البنود الجديدة تُعرض ثانية لمن وافق على نسخة أقدم، ومعها سبب عرضها');
+  ok(/حدّثنا البنود في 23 دجنبر 2026/.test(upd.t) && /AdSense/.test(upd.t) && /البندان 5 و9/.test(upd.t) && upd.n === 4, 'البنود الجديدة تُعرض ثانية لمن وافق على نسخة أقدم، ومعها سبب عرضها');
   await P.screenshot({ path: OUT + '/v88-terms-upd.png' });
   await acceptTerms(P);
   await P.waitForSelector('#lobby:not(.hidden)', { timeout: 10000 });

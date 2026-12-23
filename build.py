@@ -864,6 +864,70 @@ def adsense_cfg(cloud):
     return {"client": client, "adsTxt": txt, "infeedKey": key, **{k: str(a.get(k) or "") for k in ADSENSE_UNITS}}
 
 
+ABR_FILE = ROOT / "config" / "adsense-abr.html"
+ABR_PROTECT_FILE = ROOT / "config" / "adsense-error-protection.html"
+
+
+def adsense_abr(cloud, site_url):
+    """«الاستجابة لحظر الإعلانات» من Google AdSense (v8.20): العلامات كما أعطاها AdSense حرفياً («الخصوصية والرسائل» ←
+    «الاستجابة لحظر الإعلانات» ← «وضع العلامات»): config/adsense-abr.html (علامة الاستجابة نفسها وإشارة googlefcPresent) و
+    config/adsense-error-protection.html (رسالة الحماية من الخطأ، اختيارية: شريط Google بالإنجليزية أسفل الصفحة لمن يحجب مانعُه
+    رسائل Google). تُدقَّق: الحساب نفسه في العلامة وفي الإعداد المرمَّز داخل رسالة الحماية، ونطاقات Google وحدها في روابطه، ولا وسم
+    </script> داخلها. وتعيد ما يوضع في <head> الصفحتين اللتين فيهما إعلانات (التطبيق على الويب ‎/ وصفحة التعريف ‎/about): العلامات
+    نفسها داخل شرط واحد ‎window.__qtAbr: الموقع المعتمد (https والنطاق نفسه) أو وضع الاختبار (qt:adw-test أو qts:adtest)، ولا شيء في
+    تطبيق الهاتف (Capacitor). وdist/app (أصل تطبيق الهاتف) لا يمسه شيء منها. ولا ملف ← لا علامات."""
+    import base64, urllib.parse
+    a = adsense_cfg(cloud)
+    if not a or not ABR_FILE.exists():
+        return ""
+    fail = lambda f, m: sys.exit(f"✗ {f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}: {m}")
+    pub = a["client"][3:]
+    tag = ABR_FILE.read_text(encoding="utf-8").strip()
+    m = re.fullmatch(r'<script async src="(https://fundingchoicesmessages\.google\.com/i/(pub-\d{16})\?ers=1)"></script>'
+                     r"<script>(.*)</script>", tag, re.S)
+    if not m:
+        fail(ABR_FILE, "علامة الاستجابة لحظر الإعلانات كما يعطيها AdSense: <script async src=\"https://fundingchoicesmessages.google.com/i/pub-…?ers=1\"></script><script>…</script>")
+    src, tpub, signal = m.groups()
+    if tpub != pub:
+        fail(ABR_FILE, f"العلامة لحساب آخر ({tpub}) غير حساب AdSense في config/cloud.json ({pub})")
+    if "googlefcPresent" not in signal or "</script" in signal.lower() or "<script" in signal.lower():
+        fail(ABR_FILE, "الشيفرة بعد العلامة ليست إشارة googlefcPresent التي يعطيها AdSense")
+    protect = ""
+    if ABR_PROTECT_FILE.exists():
+        t = ABR_PROTECT_FILE.read_text(encoding="utf-8").strip()
+        if not (t.startswith("<script>") and t.endswith("</script>")) or t.lower().count("</script") != 1 or t.lower().count("<script") != 1:
+            fail(ABR_PROTECT_FILE, "رسالة الحماية من الخطأ وسم <script>…</script> واحد كما يعطيها AdSense")
+        protect = t[len("<script>"):-len("</script>")]
+        calls = re.findall(r'window\.(__\w+__)\("([A-Za-z0-9+/=]{40,})"\)', protect)
+        if len(calls) != 1 or not protect.rstrip().rstrip(";").endswith(f'window.{calls[0][0]}("{calls[0][1]}")'):
+            fail(ABR_PROTECT_FILE, "لا استدعاء واحد لإعدادها المرمَّز في آخرها (window.__…__(\"…\"))")
+        try:
+            cfgp = json.loads(base64.b64decode(calls[0][1]).decode("utf-8"))
+        except Exception:
+            fail(ABR_PROTECT_FILE, "إعدادها المرمَّز (base64) لا يُقرأ: نُسخ ناقصاً؟")
+        def strings(v):
+            if isinstance(v, str):
+                yield v
+            elif isinstance(v, list):
+                for x in v:
+                    yield from strings(x)
+        if not isinstance(cfgp, list) or not cfgp or cfgp[0] != pub:
+            fail(ABR_PROTECT_FILE, f"إعدادها المرمَّز لحساب آخر غير {pub}")
+        bad = [u for u in strings(cfgp) if re.match(r"https?:", u) and not re.match(r"https://(fundingchoicesmessages\.google\.com|www\.gstatic\.com)/", u)]
+        if bad:
+            fail(ABR_PROTECT_FILE, "رابط خارج نطاقات Google في إعدادها: " + ", ".join(bad))
+    host = urllib.parse.urlparse(site_url).hostname or ""
+    guard = ("window.__qtAbr=(function(){try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return false;var t=false;"
+             "try{t=localStorage.getItem('qt:adw-test')==='1'||localStorage.getItem('qts:adtest')==='1'}catch(e){}"
+             f"return t||(location.protocol==='https:'&&location.hostname==={json.dumps(host)})}}catch(e){{return false}}}})();")
+    out = ("<!-- v8.20: «الاستجابة لحظر الإعلانات» من Google AdSense (العلامات كما أعطاها AdSense، في الموقع المعتمد وحده) -->"
+           f"<script>{guard}if(window.__qtAbr)(function(){{var s=document.createElement('script');s.async=true;s.src={json.dumps(src)};document.head.appendChild(s);}})();</script>"
+           f"<script>if(window.__qtAbr){{{signal}}}</script>")
+    if protect:
+        out += f"<script>if(window.__qtAbr){{{protect}}}</script>"
+    return out
+
+
 def js_hash(s):
     """مطابقة لدالة hash في التطبيق: h = h*33 + رمز الحرف، في 32 بتاً بلا إشارة."""
     h = 0
@@ -921,7 +985,10 @@ def write_site(out, cloud, version):
                        .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("/fonts/"))
                        .replace("__JU__", str(json.loads((JURIS / "index.json").read_text(encoding="utf-8"))["total"]) if (JURIS / "index.json").exists() else ""))
     tpl = (ROOT / "src" / "site.html").read_text(encoding="utf-8")
-    (SITE / "about.html").write_text(fill(tpl).replace("__LDJSON__", js(ld)).replace("/*__DATA__*/null", js(data)), encoding="utf-8")
+    # v8.20: علامات «الاستجابة لحظر الإعلانات» في <head> الصفحتين اللتين فيهما إعلانات وحدهما (هنا وفي جذر الموقع)
+    abr = adsense_abr(cloud, site_url)
+    head = lambda h, name: h.replace("</head>", abr + "</head>") if h.count("</head>") == 1 else sys.exit(f"✗ {name}: لا وسم </head> واحد لعلامات AdSense")
+    (SITE / "about.html").write_text(head(fill(tpl).replace("__LDJSON__", js(ld)).replace("/*__DATA__*/null", js(data)), "src/site.html"), encoding="utf-8")
     # جذر الموقع هو التطبيق (v8.17): قشرته نفسها، ومعها وصف ومعاينة للرابط في المحادثات ومحركات البحث
     shell = (SITE / "index.html").read_text(encoding="utf-8")
     if shell.count("<title>قانون تاهيرو</title>") != 1:
@@ -936,7 +1003,7 @@ def write_site(out, cloud, version):
            f'<meta property="og:url" content="{site_url}/"><meta property="og:image" content="{site_url}/icon-maskable-512.png">'
            '<meta name="twitter:card" content="summary">'
            f'<script type="application/ld+json">{js(ld)}</script>')
-    (SITE / "index.html").write_text(shell.replace("<title>قانون تاهيرو</title>", "<title>قانون تاهيرو</title>" + seo), encoding="utf-8")
+    (SITE / "index.html").write_text(head(shell.replace("<title>قانون تاهيرو</title>", "<title>قانون تاهيرو</title>" + seo), "src/app.html"), encoding="utf-8")
     # العنوان القديم /app/ (قبل v8.17): صفحة تنقل إلى الجذر بالرابط نفسه (الوسم # والاستعلام ?)، وعامل خدمة في مكان القديم
     # يُفرغ ذاكرته ويُلغي نفسه وينقل نوافذه إلى الجذر: يتحقق المتصفح من /app/sw.js عند الزيارة التالية فيجده (لا تحويل له،
     # فالمتصفح يرفض عامل خدمة محوَّلاً)، فيصل من فتح التطبيق أو ثبّته من /app/ إلى الجذر، وتقدمه معه (التخزين للنطاق كله)

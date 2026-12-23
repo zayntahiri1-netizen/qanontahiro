@@ -154,6 +154,34 @@ for name, patch in (("حساب بلا ca-pub", {"client": "pub-1725525147318224"
                     ("وحدة بحروف", {"display": "49557x3750"}), ("وحدة المكافأة بحروف", {"rewarded": "abc"}),
                     ("مفتاح تخطيط فارغ", {"infeedKey": ""})):
     ok(ad_rejects(patch), "مدقق AdSense لم يرفض: " + name)
+# v8.20: «الاستجابة لحظر الإعلانات» — العلامتان كما أعطاهما AdSense، ومدققهما يرفض المنسوخ ناقصاً أو لحساب آخر أو بروابط خارج Google
+import base64, tempfile
+abr_tag = B.ABR_FILE.read_text(encoding="utf-8")
+abr_pro = B.ABR_PROTECT_FILE.read_text(encoding="utf-8")
+head = B.adsense_abr(cloud, cloud["site"])
+ok("https://fundingchoicesmessages.google.com/i/pub-1725525147318224?ers=1" in head and "googlefcPresent" in head and "window.__h82AlnkH6D91__(" in head
+   and head.count("if(window.__qtAbr)") == 3 and 'location.hostname==="qanon-47831.web.app"' in head and "isNativePlatform()" in head,
+   "علامات الاستجابة لحظر الإعلانات: العلامة وإشارتها ورسالة الحماية، كلها داخل شرط الموقع المعتمد ووضع الاختبار ولا تطبيق الهاتف")
+ok("var s=" not in head.replace("(function(){var s=", ""), "علامة الاستجابة تُنشئ متغيراً عاماً في الصفحة (قد يصطدم بالتطبيق)")
+def abr_rejects(tag=None, pro=None):
+    d = pathlib.Path(tempfile.mkdtemp()); old = (B.ABR_FILE, B.ABR_PROTECT_FILE)
+    (d / "a.html").write_text(abr_tag if tag is None else tag, encoding="utf-8"); (d / "p.html").write_text(abr_pro if pro is None else pro, encoding="utf-8")
+    B.ABR_FILE, B.ABR_PROTECT_FILE = d / "a.html", d / "p.html"
+    try: B.adsense_abr(cloud, cloud["site"])
+    except SystemExit: return True
+    finally: B.ABR_FILE, B.ABR_PROTECT_FILE = old
+    return False
+_b64 = re.search(r'window\.__\w+__\("([A-Za-z0-9+/=]+)"\)', abr_pro).group(1)
+_cfg = json.loads(base64.b64decode(_b64)); _cfg[1][3] = "https://evil.example/b.js"
+for name, kw in (("علامة لحساب آخر", {"tag": abr_tag.replace("pub-1725525147318224", "pub-1111111111111111")}),
+                 ("علامة بلا إشارة googlefcPresent", {"tag": abr_tag.replace("googlefcPresent", "x")}),
+                 ("علامة على نطاق آخر", {"tag": abr_tag.replace("fundingchoicesmessages.google.com", "fundingchoices.example.com")}),
+                 ("رسالة حماية منسوخة ناقصة", {"pro": abr_pro[:-200] + "</script>"}),
+                 ("رسالة حماية بوسمين", {"pro": abr_pro.replace("</script>", "</script><script>alert(1)</script>")}),
+                 ("رسالة حماية لحساب آخر", {"pro": abr_pro.replace(_b64, base64.b64encode(json.dumps(["pub-1111111111111111"] + json.loads(base64.b64decode(_b64))[1:]).encode()).decode())}),
+                 ("رسالة حماية برابط خارج Google", {"pro": abr_pro.replace(_b64, base64.b64encode(json.dumps(_cfg).encode()).decode())})):
+    ok(abr_rejects(**kw), "مدقق الاستجابة لحظر الإعلانات لم يرفض: " + name)
+ok(not abr_rejects(), "مدقق الاستجابة لحظر الإعلانات يرفض العلامتين كما أعطاهما AdSense")
 site = ROOT / "dist" / "site"
 if (site / "ads.txt").exists():
     ok((site / "ads.txt").read_text(encoding="utf-8") == A["adsTxt"] + "\n", "dist/site/ads.txt ليس سطر AdSense وحده")
@@ -167,7 +195,14 @@ if (site / "ads.txt").exists():
        "صفحة التعريف: الإعلان الصوري ليس بعد سؤال اليوم، أو المتعدد ليس آخر الصفحة")
     for f in ("privacy.html", "terms.html", "delete-data.html", "about-us.html", "contact.html", "404.html", "admin.html", "c/index.html", "r/index.html", "app/index.html"):
         t = (site / f).read_text(encoding="utf-8")
-        ok("adsbygoogle" not in t and "data-ad-slot" not in t, f"{f}: لا إعلانات في الصفحات القانونية وصفحات الروابط والخطأ ولوحة المؤلف")
+        ok("adsbygoogle" not in t and "data-ad-slot" not in t and "fundingchoicesmessages" not in t and "__qtAbr=" not in t,
+           f"{f}: لا إعلانات ولا علامات الاستجابة لحظر الإعلانات في الصفحات القانونية وصفحات الروابط والخطأ ولوحة المؤلف")
+    for f in ("index.html", "about.html"):
+        t = (site / f).read_text(encoding="utf-8")
+        ok(t.index(head) < t.index("</head>") and t.count(head) == 1, f"{f}: علامات الاستجابة لحظر الإعلانات ليست في <head> مرة واحدة")
+    for f in (ROOT / "dist" / "app" / "index.html", ROOT / "www" / "index.html"):
+        if f.exists():
+            ok("fundingchoicesmessages" not in f.read_text(encoding="utf-8"), f"{f.relative_to(ROOT)}: علامات الاستجابة لحظر الإعلانات في أصل تطبيق الهاتف")
     root = (site / "index.html").read_text(encoding="utf-8")
     ok('id="adwLobby"' in root and "const adwWeb = () => !isNative()" in root and "adwHostOk()" in root, "نسخة الويب: وحدة AdSense لا تُحصر في الويب والموقع المعتمد")
     ok('"adsense":{"client":"ca-pub-1725525147318224"' in root, "نسخة الويب: إعداد AdSense لا يصل إلى التطبيق")

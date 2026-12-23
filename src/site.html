@@ -209,6 +209,8 @@ footer .sp{flex:1}
 .adslot:has(> ins[data-ad-status="unfilled"]){display:none}
 #upd .adslot.on{margin:4px 0 24px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* v8.20: شريط Google السفلي («الاستجابة لحظر الإعلانات» ← رسالة الحماية من الخطأ): يُحجز ارتفاعه (--fcb) فلا يغطي آخر الصفحة */
+body{padding-bottom:var(--fcb,0px)}
 </style>
 </head>
 <body>
@@ -528,7 +530,22 @@ async function ably(){
   }catch(e){}
 }
 
-paintStatic(); paintDaily(); paintStores(); ads();
+// v8.20: شريط Google السفلي («الاستجابة لحظر الإعلانات» ← رسالة الحماية من الخطأ، بالإنجليزية): يُعرف بشكله ونصه، ويُحجز ارتفاعه
+function fcbWatch(){
+  if(!window.__qtAbr || !document.body || !('MutationObserver' in window)) return;
+  let cur=null, ro=null;
+  const isBar=el=>el && el.nodeType===1 && el.tagName==='DIV' && el.style.position==='fixed' && el.style.bottom==='0px'
+    && parseFloat(el.style.width)>=100 && /blocking software/i.test(el.textContent||'');
+  const set=()=>{ const h=cur && cur.isConnected ? Math.ceil(cur.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--fcb', h+'px'); };
+  const scan=()=>{ const el=[...document.body.children].find(isBar)||null;
+    if(el!==cur){ if(ro) ro.disconnect(); ro=null; cur=el; if(cur && 'ResizeObserver' in window){ ro=new ResizeObserver(set); ro.observe(cur); } }
+    if(cur && cur.dir!=='ltr'){ cur.dir='ltr'; cur.lang='en'; }          // نصه إنجليزي: لا يرث اتجاه الصفحة العربية
+    set(); };
+  new MutationObserver(scan).observe(document.body, { childList:true });
+  addEventListener('resize', set);
+  scan();
+}
+paintStatic(); paintDaily(); paintStores(); ads(); fcbWatch();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>paintBoard(b.dataset.v));
 LIGHT.addEventListener && LIGHT.addEventListener('change', ()=>{ paintStatic(); paintBoard('all'); });
 if(C.supabase){

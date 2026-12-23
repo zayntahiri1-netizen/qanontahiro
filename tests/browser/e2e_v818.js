@@ -8,6 +8,9 @@
 //   • المكافأة في الويب: دون وحدة المكافأة «رصيد التوكن» وزر تطبيق أندرويد؛ ومعها (وحدة AdSense التجريبية) محطات المسار ومضاعفة
 //     الهدية بإعلان شوهد إلى آخره (status = viewed) والمطالبة من الخادم، ولا مكافأة لإعلان أُغلق قبل آخره، ولا شيء دون إعلان
 //   • تطبيق الهاتف (Capacitor): لا AdSense أبداً، ولا رابط Google Play
+//   • v8.20 «الاستجابة لحظر الإعلانات»: علامات AdSense في <head> الصفحتين اللتين فيهما إعلانات وحدهما (لا الصفحات القانونية ولا
+//     dist/app ولا تطبيق الهاتف)، وفي الموقع المعتمد أو وضع الاختبار وحدهما؛ ومانع يحجب رسائل Google ويخفي العناصر: شريط Google السفلي
+//     بالإنجليزية ويُحجز مكانه (--fcb) فلا يغطي شاشات التطبيق ولا أزراره ولا آخر صفحة التعريف؛ وحجب الشبكة وحده أو رسائل تعمل: لا شريط
 // AdSense نفسه بديل (adsbygoogle.js من هنا، لا من الشبكة)، وSupabase على Postgres حقيقي بكل الهجرات كما في e2e_v88.
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
@@ -108,6 +111,7 @@ async function setup(ctx) {
   // لا شبكة حقيقية: واجهة Supabase المباشرة (لوحة الموقع وإحصاء سؤال اليوم) وصفحة Google Play بديلتان
   await ctx.route(/\.supabase\.co\//, r => r.fulfill({ contentType: 'application/json', body: /rpc\/qt_board/.test(r.request().url()) ? '[]' : 'null' }));
   await ctx.route(/play\.google\.com/, r => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>Google Play</title><p>Play</p>' }));
+  await ctx.route(/www\.gstatic\.com\/(0emn|images\/icons)\//, r => r.abort());   // v8.20: ملف رسالة الحماية وأيقونتها (لا شبكة)
   await ctx.route(/googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|fundingchoicesmessages/, r => {
     ADSREQ.push(r.request().url());
     if (/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d{16}$/.test(r.request().url())) return r.fulfill({ contentType: 'application/javascript', body: ADS_STUB });
@@ -116,12 +120,24 @@ async function setup(ctx) {
   await ctx.exposeBinding('__sbSignIn', () => { const id = crypto.randomUUID(); sql(`insert into auth.users(id) values ('${id}')`); return id; });
   await ctx.exposeBinding('__sbRpc', (src, uid, fn, args) => rpc(uid, fn, args));
 }
-async function device(browser, name, { test = true, native = false, siteTest = false } = {}) {
+// v8.20: fc = 'block' مانع يحجب رسائل Google (الشبكة) ويخفي عناصرها (التجميل، كـ uBlock)، و'ok' رسائل Google تعمل (بديلة)
+const FC_PUB = AS.client.slice(3), FC_KEY = Buffer.from(FC_PUB).toString('base64');
+async function device(browser, name, { test = true, native = false, siteTest = false, fc = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-MA', serviceWorkers: 'block' });
   await setup(ctx);
   if (test) await ctx.addInitScript(() => { try { localStorage.setItem('qt:adw-test', '1'); } catch (e) {} });
   if (siteTest) await ctx.addInitScript(() => { try { localStorage.setItem('qts:adtest', '1'); } catch (e) {} });
   if (native) await ctx.addInitScript(NATIVE);
+  if (fc === 'block') {
+    await ctx.route(/fundingchoicesmessages\.google\.com|www\.gstatic\.com\/0emn/, r => { ADSREQ.push(r.request().url()); return r.abort(); });
+    await ctx.addInitScript(() => { const add = () => { const st = document.createElement('style'); st.textContent = '.div-gpt-ad{display:none!important}';
+      document.documentElement.appendChild(st); }; if (document.documentElement) add(); else document.addEventListener('readystatechange', add, { once: true }); });
+  } else if (fc === 'ok') {
+    await ctx.route(/fundingchoicesmessages\.google\.com/, r => { ADSREQ.push(r.request().url()); const u = r.request().url();
+      if (/\/b\/pub-/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: `window[${JSON.stringify(FC_KEY)}]=btoa(JSON.stringify([${JSON.stringify(FC_PUB)}]));` });
+      if (/\/i\/pub-/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: 'window.__fcLoaded=1;' });
+      return r.fulfill({ status: 204, body: '' }); });
+  }
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|net::|ERR_|gstatic|googlesyndication|Failed to load resource/.test(m.text())) errs.push(name + ' console: ' + m.text()); });
@@ -150,10 +166,17 @@ async function enter(page, alias) {
 (async () => {
   // ===== الملفات المبنية =====
   ok(fs.readFileSync(path.join(SITE, 'ads.txt'), 'utf8') === AS.adsTxt + '\n', 'ads.txt في جذر الموقع: سطر AdSense كما أعطاه (google.com, pub-…, DIRECT, f08c47fec0942fa0)');
-  ok(!/googlesyndication|adsbygoogle/.test(['privacy.html', 'terms.html', 'delete-data.html', 'about-us.html', 'contact.html', '404.html', 'c/index.html', 'r/index.html'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('')),
+  ok(!/googlesyndication|adsbygoogle|fundingchoicesmessages|__qtAbr/.test(['privacy.html', 'terms.html', 'delete-data.html', 'about-us.html', 'contact.html', '404.html', 'c/index.html', 'r/index.html', 'admin.html', 'app/index.html'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('')),
      'لا AdSense في الصفحات القانونية ولا في «من نحن» و«اتصل بنا» ولا في صفحتي رابطَي التحدي والدعوة ولا في صفحة الخطأ');
   const www = path.join(ROOT, 'www', 'index.html');
   if (fs.existsSync(www)) ok(/const adwWeb = \(\) => !isNative\(\)/.test(fs.readFileSync(www, 'utf8')), 'تطبيق الهاتف (www): وحدة AdSense نفسها محصورة في الويب (isNative)');
+  // v8.20: علامات «الاستجابة لحظر الإعلانات» في <head> الصفحتين اللتين فيهما إعلانات وحدهما، ولا شيء منها في أصل تطبيق الهاتف
+  const head820 = f => { const t = fs.readFileSync(path.join(SITE, f), 'utf8'); return t.slice(0, t.indexOf('</head>')); };
+  ok(['index.html', 'about.html'].every(f => { const h = head820(f); return h.includes(`https://fundingchoicesmessages.google.com/i/${AS.client.slice(3)}?ers=1`)
+       && h.includes("window.frames['googlefcPresent']") && /window\.__h82AlnkH6D91__\("[A-Za-z0-9+/=]{40,}"\)/.test(h) && h.includes('window.__qtAbr=(function(){'); }),
+     'v8.20: علامة الاستجابة لحظر الإعلانات وإشارتها ورسالة الحماية من الخطأ في <head> التطبيق على الويب وصفحة التعريف');
+  ok(![path.join(ROOT, 'dist', 'app', 'index.html'), www].filter(f => fs.existsSync(f)).some(f => /fundingchoicesmessages|__h82AlnkH6D91__/.test(fs.readFileSync(f, 'utf8'))),
+     'ولا شيء منها في أصل تطبيق الهاتف (dist/app وwww)');
 
   const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: SITE, stdio: 'ignore' });
   const browser = await chromium.launch();
@@ -230,9 +253,12 @@ async function enter(page, alias) {
       ply: (document.querySelector('#lWeb a[data-ply="login"]') || {}).href, tgt: (document.querySelector('#lWeb a[data-ply]') || {}).target, ads: !!document.querySelector('#login .adw.on, #login ins') }));
     ok(/بنك أسئلة القانون المغربي/.test(lw.t) && lw.about && lw.ply === CLOUD.play && lw.tgt === '_blank' && !lw.ads,
        'شاشة الدخول في الويب: تعريف موجز، وزر «عن قانون تاهيرو» (/about)، وزر Google Play في نافذة جديدة؛ ولا إعلان في الدخول');
-    ok(ADSREQ.length === 1 && /adsbygoogle\.js/.test(ADSREQ[0]) && await W.evaluate(() => (window.__ads || {}).loads === 1 && !window.__ads.pushes.length
-         && !window.__ads.orphan && !document.querySelector('ins.adsbygoogle')),
-       'v8.19: رمز AdSense وحده عند فتح نسخة الويب (لرسائل الموافقة)، ولا وحدة إعلانية ولا طلب إعلان في شاشة الدخول');
+    ok(ADSREQ.filter(u => /adsbygoogle\.js/.test(u)).length === 1 && ADSREQ.every(u => /adsbygoogle\.js|fundingchoicesmessages\.google\.com\//.test(u))
+       && await W.evaluate(() => (window.__ads || {}).loads === 1 && !window.__ads.pushes.length && !window.__ads.orphan && !document.querySelector('ins.adsbygoogle')),
+       'v8.19: رمز AdSense وحده عند فتح نسخة الويب (لرسائل الموافقة، ومعه علامة الاستجابة لحظر الإعلانات v8.20)، ولا وحدة إعلانية ولا طلب إعلان في شاشة الدخول');
+    ok(ADSREQ.includes(`https://fundingchoicesmessages.google.com/i/${FC_PUB}?ers=1`) && await W.evaluate(() => window.__qtAbr === true
+         && !!document.querySelector('iframe[name="googlefcPresent"]') && !getComputedStyle(document.documentElement).getPropertyValue('--fcb').replace(/^0px$/, '')),
+       'v8.20: علامة الاستجابة لحظر الإعلانات عند الفتح (حساب AdSense نفسه) وإشارة googlefcPresent؛ وحجب الشبكة وحده (دون إخفاء العناصر): لا شريط');
     await W.screenshot({ path: OUT + '/v818-login-web.png' });
     await enter(W, 'سهام');
     const uid = await W.evaluate(() => CS.uid);
@@ -387,6 +413,58 @@ async function enter(page, alias) {
     ok(await W.evaluate(() => !document.querySelector('.sheet .adw')), 'ولا موضع إعلان جديد خلالها');
     await closeSheets(W);
     await W.context().close();
+
+    /* =================== v8.20: الاستجابة لحظر الإعلانات — مانع يحجب رسائل Google ويخفي عناصرها =================== */
+    const bar = page => page.evaluate(() => { const el = [...document.body.children].find(x => x.style && x.style.position === 'fixed' && x.style.bottom === '0px'
+        && /blocking software/i.test(x.textContent || ''));
+      return el ? { h: Math.ceil(el.getBoundingClientRect().height), t: el.textContent.replace(/\s+/g, ' ').trim(), fcb: getComputedStyle(document.documentElement).getPropertyValue('--fcb').trim() } : null; });
+    const B1 = await device(browser, 'B1', { fc: 'block' });
+    await B1.goto(BASE + '/'); await B1.waitForSelector('#alias', { timeout: 8000 });
+    await until(B1, () => [...document.body.children].some(x => x.style && x.style.position === 'fixed' && /blocking software/i.test(x.textContent || '')), null, 9000);
+    await until(B1, () => { const el = [...document.body.children].find(x => x.style && x.style.position === 'fixed' && /blocking software/i.test(x.textContent || ''));
+      return el && getComputedStyle(document.documentElement).getPropertyValue('--fcb').trim() === Math.ceil(el.getBoundingClientRect().height) + 'px'; }, null, 5000);
+    let bb = await bar(B1);
+    ok(bb && /You are seeing this message because ad or script blocking software is interfering with this page\./.test(bb.t) && /Disable any ad or script blocking software, then reload this page\./.test(bb.t),
+       'مانع يحجب رسائل Google ويخفي عناصرها: رسالة الحماية من الخطأ كما أعطاها AdSense (شريط بالإنجليزية أسفل الصفحة)');
+    ok(bb && bb.h > 30 && bb.fcb === bb.h + 'px' && await B1.evaluate(h => getComputedStyle(document.querySelector('#login')).bottom === h + 'px', bb.h),
+       `ويُحجز ارتفاعه (--fcb = ${bb && bb.fcb}): شاشة الدخول تنتهي فوقه`);
+    await B1.screenshot({ path: OUT + '/v820-login-bar.png' });
+    await enter(B1, 'مريم');
+    await B1.waitForSelector('#tfab', { state: 'visible', timeout: 8000 }).catch(() => null);
+    bb = await bar(B1);
+    const lay820 = await B1.evaluate(h => { const H = innerHeight, r = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); };
+      const tf = r('#tfab'), tk = r('#tokfab'), lb = getComputedStyle(document.querySelector('#lobby')).paddingBottom;
+      return { tf: tf ? Math.round(tf.bottom) : null, tk: tk && tk.width ? Math.round(tk.bottom) : null, lim: H - h, lb: parseFloat(lb) }; }, bb ? bb.h : 0);
+    ok(bb && lay820.tf != null && lay820.tf <= lay820.lim && (lay820.tk == null || lay820.tk <= lay820.lim) && lay820.lb >= bb.h,
+       `الردهة: فقاعة TAHIRO AI وفقاعة التوكن فوق الشريط، وأسفل الردهة يُدفع فوقه (${JSON.stringify(lay820)})`);
+    // أسفل الردهة: يُملأ موضع الإعلان حين يقترب فيطول المحتوى، فيُعاد التمرير إلى آخره بعده
+    for (let k = 0; k < 3; k++) { await B1.evaluate(() => { const l = document.getElementById('lobby'); l.scrollTop = l.scrollHeight; }); await sleep(300); }
+    const legal820 = await B1.evaluate(h => { const l = document.getElementById('lobby'), as = [...document.querySelectorAll('#lbLegal a')];
+      return { ok: as.length > 0 && as.every(a => a.getBoundingClientRect().bottom <= innerHeight - h + 1), max: Math.round(Math.max(...as.map(a => a.getBoundingClientRect().bottom))),
+        lim: innerHeight - h, st: Math.round(l.scrollTop), sh: l.scrollHeight, ch: l.clientHeight, lb: getComputedStyle(l).paddingBottom, body: document.body.className }; }, bb ? bb.h : 0);
+    ok(legal820.ok, 'آخر الردهة (روابط الصفحات) يُرى فوق الشريط ' + JSON.stringify(legal820));
+    await B1.screenshot({ path: OUT + '/v820-lobby-bar.png' });
+    await B1.evaluate(() => { openQuiz('labour'); }); await B1.waitForSelector('#quiz:not(.hidden)', { timeout: 8000 });
+    ok(await B1.evaluate(h => getComputedStyle(document.querySelector('#quiz')).bottom === h + 'px', bb ? bb.h : 0), 'شاشة الأسئلة تنتهي فوق الشريط');
+    await B1.context().close();
+    // صفحة التعريف: يُحجز ارتفاعه أسفل الصفحة
+    const B2 = await device(browser, 'B2', { test: false, siteTest: true, fc: 'block' });
+    await B2.goto(BASE + '/about.html'); await B2.waitForSelector('#dq .stem, #dq .btn', { timeout: 8000 });
+    await until(B2, () => [...document.body.children].some(x => x.style && x.style.position === 'fixed' && /blocking software/i.test(x.textContent || '')), null, 9000);
+    await until(B2, () => { const el = [...document.body.children].find(x => x.style && x.style.position === 'fixed' && /blocking software/i.test(x.textContent || ''));
+      return el && getComputedStyle(document.body).paddingBottom === Math.ceil(el.getBoundingClientRect().height) + 'px'; }, null, 5000);
+    const b2 = await bar(B2);
+    ok(b2 && b2.h > 30 && await B2.evaluate(h => getComputedStyle(document.body).paddingBottom === h + 'px', b2.h), 'صفحة التعريف: الشريط ويُحجز ارتفاعه أسفل الصفحة، فيبقى التذييل ظاهراً');
+    await B2.evaluate(() => window.scrollTo(0, 1e6)); await sleep(200);
+    await B2.screenshot({ path: OUT + '/v820-site-bar.png' });
+    await B2.context().close();
+    // رسائل Google تعمل (لا مانع): لا شريط
+    ADSREQ.length = 0;
+    const B3 = await device(browser, 'B3', { fc: 'ok' });
+    await B3.goto(BASE + '/'); await B3.waitForSelector('#alias', { timeout: 8000 }); await sleep(2500);
+    ok(!(await bar(B3)) && ADSREQ.some(u => /\/b\/pub-/.test(u)) && await B3.evaluate(() => window.__fcLoaded === 1 && getComputedStyle(document.documentElement).getPropertyValue('--fcb').trim() === '0px'),
+       'رسائل Google تعمل (لا مانع): العلامة تُحمَّل، ورسالة الحماية تتحقق ولا تُظهر شيئاً');
+    await B3.context().close();
 
     /* =================== تطبيق الهاتف (Capacitor): لا AdSense ولا رابط Google Play =================== */
     ADSREQ.length = 0;

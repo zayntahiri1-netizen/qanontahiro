@@ -49,6 +49,8 @@ const count = (w = 'true') => +sql(`select count(*) from qt_contact where ${w}`)
 async function setup(ctx) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await ctx.route(/gstatic\.com\/firebasejs|googlesyndication\.com|doubleclick\.net/, r => r.abort());
+  // مكتبات الخدمات السحابية لا تُجلب (شاشة الدخول وحدها تُختبر هنا): لا عميل Supabase حقيقي ولا اتصال لحظي (WebSocket) بالخادم
+  await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase|unpkg\.com\/@supabase|pubnub|cdn\.ably\.com|npm\/ably@/, r => r.abort());
   await ctx.route(/\.supabase\.co\//, async r => {
     const u = r.request().url(), h = r.request().headers();
     if (/\/rest\/v1\/rpc\/qt_contact_send$/.test(u) && r.request().method() === 'POST') {
