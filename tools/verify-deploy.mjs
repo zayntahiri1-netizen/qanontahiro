@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.21.1';                      // آخر حزمة سُلّمت (v8.21.1، 23 دجنبر 2026)
+const LATEST = '8.21.2';                      // آخر حزمة سُلّمت (v8.21.2، 23 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -319,6 +319,12 @@ function docLocal() {
         if (!cm) fault('تعذّر التحقق من «مجتمع القانونيين» في القاعدة');
         else if (yes(cm.feed) && yes(cm.mod) && yes(cm.adm) && cm.words > 100 && !yes(cm.open)) good(`«مجتمع القانونيين» في القاعدة: الدوال، و${cm.words} لفظاً في قائمة الإشراف، والجداول مغلقة أمام التطبيق`);
         else fault('«مجتمع القانونيين» ناقص في القاعدة (أو جداوله مفتوحة للتطبيق): أعد خطوة الخادم');
+        // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
+        const ac = await call('GET', API + '/config/auth', { token });
+        if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);
+        else if (ac.data.external_email_enabled === false && ac.data.external_phone_enabled === false && ac.data.external_anonymous_users_enabled === true)
+          good('المصادقة: الاسم المستعار وGoogle مفتوحان، والتسجيل بالبريد وبالهاتف مقفل');
+        else fault('التسجيل بالبريد أو بالهاتف مفتوح في Supabase (فيكتب في «مجتمع القانونيين» من ليس له Google): أعد خطوة الخادم');
         // الدوال الثلاث
         const fl = await call('GET', API + '/functions', { token });
         const fns = fl.ok && Array.isArray(fl.data) ? fl.data : null;

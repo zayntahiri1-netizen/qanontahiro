@@ -132,6 +132,20 @@ Terms of use: https://qanon-47831.web.app/terms
 - ترويج الأنشطة أو المنتجات المقيدة بالعمر أو بيعها: **لا** لكل الأسئلة (والإعلانات لا تدخل في التصنيف). متنوع: الموقع **لا**، والمشتريات الرقمية **لا**،
   والذكاء الاصطناعي التوليدي **نعم**.
 
+**v8.21 — تفاصيل تسجيل الدخول** (Sign-in details، سابقاً App access): «هل تم تقييد الوصول إلى أي ميزة؟» **نعم** — الكتابة في «مجتمع القانونيين»
+تحتاج Google، وكل ما عداها بلا دخول (والتسجيل بالبريد وبالهاتف مقفل في Supabase منذ 8.21.2، فلا طريق آخر للكتابة). ← «+ إضافة تعليمات جديدة»:
+الاسم `Legal Community (Google Sign-In)`، واسم المستخدم بريد حساب Google المخصص للمراجعة، وكلمة مروره، وفي «أي تعليمات أخرى» (بالإنجليزية،
+أقل من 500 حرف؛ وضع مكان `<RECOVERY EMAIL>` بريد الاسترداد الذي أضفته إلى حساب المراجعة):
+
+```
+Only posting in the Legal Community needs Google Sign-In (this account); nothing else needs login. 1) First screen: English > Continue with Google; tick the terms box > Accept and enter. 2) Below the branch cards: Legal Community > Public feed. 3) Write a post: any name > Save > tick 18+ > I accept > post a short academic text (no links, phones or emails). Report/Block: ⋯ menu of a post. If Google asks to verify, choose Confirm your recovery email: <RECOVERY EMAIL>
+```
+حساب المراجعة: جديد ومخصص (لا الشخصي). Google تطلب رقم هاتف لإنشائه: يُدخل رقم المؤلف للتحقق، ثم «تخطي» إن سُئل عن إضافته إلى الحساب
+(رقم مضاف قد يجعل Google يرسل رمزاً إلى الهاتف حين يدخل المراجع من جهاز آخر، فيتعطل الدخول)، ويُضاف بريد المؤلف بريداً للاسترداد (فيجيب المراجع
+عن «تأكيد بريد الاسترداد» بكتابته). وفي myaccount.google.com ← «الأمان»: «التحقق بخطوتين» معطَّل، ولا رقم هاتف للاسترداد. وكلمة المرور لا تُغيَّر
+بعد إرسالها (تبقى صالحة دائماً ومن أي بلد). ويُجرَّب في نافذة تصفح خاصة على الموقع (English ← Continue with Google ← المجتمع ← Write a post،
+والتوقف عند «Your community name»)، لا في التطبيق على هاتف المؤلف: الدخول بـ Google على جهاز يملك اسماً مستعاراً يربط Google بذلك الحساب.
+
 ### Data safety — الأجوبة
 - Does your app collect or share any of the required user data types? **Yes**. Is all data encrypted in transit? **Yes**.
   Do you provide a way for users to request that their data is deleted? **Yes** (داخل التطبيق: «حذف بياناتي من السحابة»، ودونه: `https://qanon-47831.web.app/delete-data`).

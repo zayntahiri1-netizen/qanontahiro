@@ -252,7 +252,10 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   const allow = new Set(String((cur.ok && cur.data && cur.data.uri_allow_list) || '').split(',').map(x => x.trim()).filter(Boolean));
   const site = String(CFG.site || '').replace(/\/+$/, '');
   for (const u of [site + '/**', NATIVE_CB]) if (u && u !== '/**') allow.add(u);
+  // v8.21.2: البريد والهاتف مقفلان صراحة (Supabase يفتح البريد افتراضياً). التطبيق لا يستعملهما، و«مجتمع القانونيين» يعدّ كل حساب غير مجهول
+  // حساب Google؛ فحساب بالبريد يُنشأ من الواجهة البرمجية كان سيكتب فيه دون Google. والدخول المجهول وGoogle لا يتأثران (مساران مستقلان في Supabase Auth)
   const authCfg = { external_anonymous_users_enabled: true, security_manual_linking_enabled: true, uri_allow_list: [...allow].join(','),
+                    external_email_enabled: false, external_phone_enabled: false,
                     rate_limit_anonymous_users: Number(process.env.QT_ANON_PER_HOUR || 120) };
   // عنوان الموقع لدى Supabase: جذره، حيث التطبيق منذ v8.17 (ويُصحَّح إن بقي ‎/app/ القديم أو فارغاً أو محلياً)
   const curSite = String((cur.ok && cur.data && cur.data.site_url) || '').replace(/\/+$/, '');
@@ -261,6 +264,7 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   const au = await call('PATCH', API + '/config/auth', { token, json: authCfg });
   if (!au.ok) fail(`تعذّر ضبط المصادقة (${au.status}): ${short(au.data)}`);
   say('  ✓ الدخول المجهول، وربط الهويات، وعناوين العودة: ' + [...allow].join('  '));
+  say('  ✓ التسجيل بالبريد وبالهاتف مقفل: الكتابة في «مجتمع القانونيين» بحساب Google وحده');
   say(gid ? '  ✓ مزوّد Google مفعّل' : (cur.ok && cur.data && cur.data.external_google_enabled ? '  · مزوّد Google باقٍ كما هو (مفعّل)' : '  ⚠ مزوّد Google غير مفعّل بعد: أعد الأمر مع GOOGLE_CLIENT_ID'));
 
   // ---------- 3) الأسرار ----------
