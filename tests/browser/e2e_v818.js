@@ -150,8 +150,8 @@ async function enter(page, alias) {
 (async () => {
   // ===== الملفات المبنية =====
   ok(fs.readFileSync(path.join(SITE, 'ads.txt'), 'utf8') === AS.adsTxt + '\n', 'ads.txt في جذر الموقع: سطر AdSense كما أعطاه (google.com, pub-…, DIRECT, f08c47fec0942fa0)');
-  ok(!/googlesyndication|adsbygoogle/.test(['privacy.html', 'terms.html', 'delete-data.html', '404.html', 'c/index.html', 'r/index.html'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('')),
-     'لا AdSense في الصفحات القانونية ولا في صفحتي رابطَي التحدي والدعوة ولا في صفحة الخطأ');
+  ok(!/googlesyndication|adsbygoogle/.test(['privacy.html', 'terms.html', 'delete-data.html', 'about-us.html', 'contact.html', '404.html', 'c/index.html', 'r/index.html'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('')),
+     'لا AdSense في الصفحات القانونية ولا في «من نحن» و«اتصل بنا» ولا في صفحتي رابطَي التحدي والدعوة ولا في صفحة الخطأ');
   const www = path.join(ROOT, 'www', 'index.html');
   if (fs.existsSync(www)) ok(/const adwWeb = \(\) => !isNative\(\)/.test(fs.readFileSync(www, 'utf8')), 'تطبيق الهاتف (www): وحدة AdSense نفسها محصورة في الويب (isNative)');
 
@@ -184,6 +184,8 @@ async function enter(page, alias) {
     await S1.goto(BASE + '/about.html'); await S1.waitForSelector('#dq .stem, #dq .btn', { timeout: 8000 }); await sleep(700);
     const top = await pushes(S1);
     ok(top.length <= 1, 'أول الصفحة: لا يُطلب إلا ما قرب من الشاشة (' + top.map(x => x.slot).join(',') + ')');
+    ok(await S1.evaluate(() => (window.__ads || {}).loads === 1) && ADSREQ.filter(u => /adsbygoogle\.js/.test(u)).length === 1,
+       'v8.19: رمز AdSense عند فتح الصفحة (لرسائل الموافقة) قبل أن يقترب أي موضع آخر من الشاشة');
     for (let y = 0; y < 30; y++) { await S1.evaluate(k => window.scrollTo(0, k * 500), y); await sleep(120); }
     await until(S1, () => (window.__ads || {}).pushes && window.__ads.pushes.length >= 4, null, 6000);
     const sp = await pushes(S1), loads = await S1.evaluate(() => window.__ads.loads);
@@ -228,7 +230,9 @@ async function enter(page, alias) {
       ply: (document.querySelector('#lWeb a[data-ply="login"]') || {}).href, tgt: (document.querySelector('#lWeb a[data-ply]') || {}).target, ads: !!document.querySelector('#login .adw.on, #login ins') }));
     ok(/بنك أسئلة القانون المغربي/.test(lw.t) && lw.about && lw.ply === CLOUD.play && lw.tgt === '_blank' && !lw.ads,
        'شاشة الدخول في الويب: تعريف موجز، وزر «عن قانون تاهيرو» (/about)، وزر Google Play في نافذة جديدة؛ ولا إعلان في الدخول');
-    ok(!ADSREQ.length, 'لا طلب إلى AdSense في شاشة الدخول');
+    ok(ADSREQ.length === 1 && /adsbygoogle\.js/.test(ADSREQ[0]) && await W.evaluate(() => (window.__ads || {}).loads === 1 && !window.__ads.pushes.length
+         && !window.__ads.orphan && !document.querySelector('ins.adsbygoogle')),
+       'v8.19: رمز AdSense وحده عند فتح نسخة الويب (لرسائل الموافقة)، ولا وحدة إعلانية ولا طلب إعلان في شاشة الدخول');
     await W.screenshot({ path: OUT + '/v818-login-web.png' });
     await enter(W, 'سهام');
     const uid = await W.evaluate(() => CS.uid);

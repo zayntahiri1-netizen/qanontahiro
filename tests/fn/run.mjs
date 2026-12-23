@@ -42,6 +42,23 @@ r = await j(await call('POST', JSON.stringify({ type: 'hide', alias: 'مخالف
 ok(r.s === 200 && sql(`select hidden from qt_profiles where alias = 'مخالف'`) === 't', 'إخفاء اسم مخالف من اللوحات');
 r = await j(await call('POST', JSON.stringify({ type: 'hide', alias: 'مخالف', hidden: false }), { 'x-qt-admin': 'adm-123' }));
 ok(sql(`select hidden from qt_profiles where alias = 'مخالف'`) === 'f', 'إعادة إظهاره');
+// v8.19: رسائل «اتصل بنا» للمؤلف وحده، وحالتها وحذفها
+sql(`delete from qt_contact; insert into qt_contact(name, email, topic, body, lang) values ('سلمى', 'salma@example.ma', 'app', 'لم يظهر لي سؤال اليوم', 'ar'), (null, 'b@b.ma', 'suggest', 'اقتراح وضع ليلي', 'fr')`);
+ok((await call('POST', JSON.stringify({ type: 'contact' }))).status === 403, 'رسائل «اتصل بنا» دون سر المؤلف مرفوضة');
+r = await j(await call('POST', JSON.stringify({ type: 'contact' }), { 'x-qt-admin': 'adm-123' }));
+ok(r.s === 200 && r.b.messages.length === 2 && r.b.messages[0].email === 'b@b.ma' && r.b.messages[1].name === 'سلمى' && r.b.messages[1].status === 'new'
+   && !('ip_hash' in r.b.messages[0]), 'رسائل «اتصل بنا» للمؤلف: الأحدث أولاً، بلا بصمة العنوان');
+const mid = r.b.messages[1].id;
+r = await j(await call('POST', JSON.stringify({ type: 'contact_set', id: mid, status: 'done' }), { 'x-qt-admin': 'adm-123' }));
+ok(r.s === 200 && sql(`select status from qt_contact where id = ${mid}`) === 'done', 'تغيير حالة رسالة (تمت)');
+ok((await call('POST', JSON.stringify({ type: 'contact_set', id: mid, status: 'bogus' }), { 'x-qt-admin': 'adm-123' })).status === 400
+   && (await call('POST', JSON.stringify({ type: 'contact_set', id: 'x', status: 'read' }), { 'x-qt-admin': 'adm-123' })).status === 400, 'حالة أو معرّف غير صالح مرفوض');
+ok((await call('POST', JSON.stringify({ type: 'contact_set', id: mid, status: 'delete' }))).status === 403, 'الحذف دون سر مرفوض');
+r = await j(await call('POST', JSON.stringify({ type: 'contact_set', id: mid, status: 'delete' }), { 'x-qt-admin': 'adm-123' }));
+ok(r.s === 200 && r.b.deleted === true && sql(`select count(*) from qt_contact`) === '1', 'حذف رسالة');
+r = await j(await call('POST', JSON.stringify({ type: 'stats' }), { 'x-qt-admin': 'adm-123' }));
+ok(r.b.contact === 1, 'عدد رسائل «اتصل بنا» في الأرقام العامة');
+sql(`delete from qt_contact`);
 ok((await call('POST', JSON.stringify({ type: 'nope' }), { 'x-qt-admin': 'adm-123' })).status === 400, 'نوع مجهول مرفوض');
 console.log(fails.length ? `✗ ${fails.length} فشل` : '✓ دالة النبض: كل الفحوص نجحت');
 process.exit(fails.length ? 1 : 0);

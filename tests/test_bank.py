@@ -118,7 +118,7 @@ for _p in list(D.rglob("*.html")) + list(D.rglob("*.js")) + list(D.rglob("*.json
 _site = D / "site"
 # v8.17: التطبيق في جذر الموقع (index.html وquestions.json وsw.js)، وصفحة التعريف about.html، وفي app/ صفحة النقل وعامل الإخلاء
 for _f in ("index.html", "about.html", "privacy.html", "admin.html", "404.html", "robots.txt", "sitemap.xml", "questions.json", "sw.js",
-           "manifest.webmanifest", "app/index.html", "app/sw.js"):
+           "manifest.webmanifest", "app/index.html", "app/sw.js", "about-us.html", "contact.html"):
     ok((_site / _f).exists(), f"الموقع بلا {_f}")
 ok(not (_site / "app" / "questions.json").exists(), "نسخة ثانية من التطبيق في app/ (صار في الجذر)")
 _root = (_site / "index.html").read_text(encoding="utf-8")
@@ -128,7 +128,15 @@ ok("location.replace(" in (_site / "app" / "index.html").read_text(encoding="utf
    "العنوان القديم /app/: لا صفحة نقل أو لا عامل إخلاء")
 _sh = (_site / "about.html").read_text(encoding="utf-8")
 ok(not re.search(r"__[A-Z]+__", _sh), "علامة حقن متروكة في الموقع")
-ok("@gmail.com" not in _sh + (_site / "privacy.html").read_text(encoding="utf-8"), "بريد شخصي منشور في صفحة عامة")
+_pub = "".join((_site / f).read_text(encoding="utf-8") for f in ("privacy.html", "terms.html", "delete-data.html", "about-us.html", "contact.html"))
+ok("@gmail.com" not in _sh + _pub, "بريد شخصي منشور في صفحة عامة")
+# v8.19: «من نحن» و«اتصل بنا» مملوءتان، وفي خريطة الموقع، وفي صفحة الاتصال إعداد Supabase العام وحده
+ok(not re.search(r"__[A-Z]+__", (_site / "about-us.html").read_text(encoding="utf-8") + (_site / "contact.html").read_text(encoding="utf-8")),
+   "علامة حقن متروكة في «من نحن» أو «اتصل بنا»")
+ok(all(f"/{x}</loc>" in (_site / "sitemap.xml").read_text(encoding="utf-8") for x in ("about-us", "contact")), "خريطة الموقع بلا «من نحن» أو «اتصل بنا»")
+_ct = (_site / "contact.html").read_text(encoding="utf-8")
+ok('/rest/v1/rpc/qt_contact_send' in _ct and '"supabase":{' in _ct and not any(k in _ct for k in ('"pubnub"', '"ably"', '"adsense"', "sb_secret_", "service_role")),
+   "«اتصل بنا»: إعداد الخادم ليس العام وحده، أو لا إرسال إلى qt_contact_send")
 ok("noindex" in (_site / "admin.html").read_text(encoding="utf-8"), "لوحة المؤلف قابلة للفهرسة")
 _sd = json.loads(re.search(r"const SITE = (\{.*?\});\n\(\(\)=>", _sh, re.S).group(1))
 ok(_sd["n"] == len(qs) and len(_sd["branches"]) == len(bank["branches"]), "أعداد الموقع لا تطابق البنك")

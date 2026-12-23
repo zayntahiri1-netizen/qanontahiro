@@ -874,7 +874,7 @@ def js_hash(s):
 
 def write_site(out, cloud, version):
     """الموقع (v8.17): نسخة الويب من التطبيق في جذره (/)، وصفحة التعريف الحية في /about، والخصوصية والبنود وحذف البيانات
-    (أربع لغات)، ولوحة المؤلف، وصفحتا رابطَي التحدي والدعوة. وفي /app/ (عنوان التطبيق قبل v8.17) صفحة تنقل إلى الجذر بالرابط
+    و«من نحن» (‎/about-us) و«اتصل بنا» (‎/contact، v8.19) بأربع لغات، ولوحة المؤلف، وصفحتا رابطَي التحدي والدعوة. وفي /app/ (عنوان التطبيق قبل v8.17) صفحة تنقل إلى الجذر بالرابط
     نفسه (#duel= و#daily و?code=…)، وعامل خدمة يُخلي مكان القديم فيصل من ثبّته إلى الجذر ببياناته (التخزين للنطاق كله)."""
     import shutil, datetime
     if SITE.exists():
@@ -912,7 +912,12 @@ def write_site(out, cloud, version):
         ld["downloadUrl"] = cloud["play"]
     # يُهرَّب «</» داخل JSON المحقون في <script> حتى لا يُغلق نص سؤالٍ الوسمَ قبل أوانه
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # v8.19: عدد القوانين والمواد في المكتبة (صفحة «من نحن»)، ورابط Google Play
+    libx = json.loads((SITE / "lib" / "index.json").read_text(encoding="utf-8"))["laws"] if (SITE / "lib" / "index.json").exists() else []
+    play = (cloud or {}).get("play") or f"https://play.google.com/store/apps/details?id={APP_ID}"
     fill = lambda s: (s.replace("__SITE__", site_url).replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
+                       .replace("__LAWS__", str(len(libx))).replace("__ARTS__", str(sum(int(x.get("n") or 0) for x in libx)))
+                       .replace("__PLAY__", play)
                        .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("/fonts/"))
                        .replace("__JU__", str(json.loads((JURIS / "index.json").read_text(encoding="utf-8"))["total"]) if (JURIS / "index.json").exists() else ""))
     tpl = (ROOT / "src" / "site.html").read_text(encoding="utf-8")
@@ -966,8 +971,17 @@ def write_site(out, cloud, version):
         if re.search(r"<!--/?(free|paid)-->", s):
             sys.exit("✗ وسم مستوى غير مغلق في صفحة قانونية")
         return s
-    for page in ("privacy", "terms", "delete-data"):
+    for page in ("privacy", "terms", "delete-data", "about-us"):
         (SITE / f"{page}.html").write_text(tiered(fill((ROOT / "src" / f"{page}.html").read_text(encoding="utf-8"))), encoding="utf-8")
+    # «اتصل بنا» (v8.19): نموذج يُرسل إلى الخادم (qt_contact_send) بالمفتاح العام وحده، ولا بريد منشوراً في الصفحة
+    contact = fill((ROOT / "src" / "contact.html").read_text(encoding="utf-8"))
+    if contact.count("/*__CLOUD__*/null") != 1:
+        sys.exit("✗ src/contact.html: موضع إعداد الخادم /*__CLOUD__*/null مفقود أو مكرر")
+    (SITE / "contact.html").write_text(contact.replace("/*__CLOUD__*/null", js({"supabase": public.get("supabase")} if public.get("supabase") else None)),
+                                       encoding="utf-8")
+    left = [f"{n}: {m}" for n in ("about-us", "contact") for m in re.findall(r"__[A-Z]+__", (SITE / f"{n}.html").read_text(encoding="utf-8"))]
+    if left:
+        sys.exit("✗ موضع لم يُملأ في صفحات الموقع: " + ", ".join(sorted(set(left))))
     # رابط «تحدَّ صديقاً» (v8.15): /c/<الرمز> يفتح التحدي في التطبيق لا في الموقع (firebase.json يوجّه /c/** إلى هذه الصفحة)
     chal = {"scheme": APP_ID, "pkg": APP_ID, "play": (cloud or {}).get("play", ""), "appstore": (cloud or {}).get("appstore", "")}
     (SITE / "c").mkdir(parents=True, exist_ok=True)
@@ -992,7 +1006,8 @@ def write_site(out, cloud, version):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>الصفحة غير موجودة — قانون تاهيرو</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;'
         'background:#0D1A22;color:#F0E7D6;font-family:system-ui;text-align:center"><div><h1 style="font-weight:500">الصفحة غير موجودة</h1>'
-        '<p><a style="color:#3E9DB1" href="/">التطبيق</a> · <a style="color:#3E9DB1" href="/about">عن قانون تاهيرو</a></p></div></body></html>',
+        '<p><a style="color:#3E9DB1" href="/">التطبيق</a> · <a style="color:#3E9DB1" href="/about">عن قانون تاهيرو</a>'
+        ' · <a style="color:#3E9DB1" href="/about-us">من نحن</a> · <a style="color:#3E9DB1" href="/contact">اتصل بنا</a></p></div></body></html>',
         encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {site_url}/sitemap.xml\n", encoding="utf-8")
     # app-ads.txt في جذر موقع المطوّر (الموقع المذكور في صفحة التطبيق على Google Play وAppGallery):
@@ -1005,7 +1020,7 @@ def write_site(out, cloud, version):
         (SITE / "ads.txt").write_text(adsense["adsTxt"] + "\n", encoding="utf-8")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/about", "/privacy", "/terms", "/delete-data"))
+        + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/about", "/about-us", "/contact", "/privacy", "/terms", "/delete-data"))
         + "</urlset>\n", encoding="utf-8")
     leaks = [str(p.relative_to(ROOT)) for p in SITE.rglob("*") if p.is_file() and p.suffix in (".html", ".js", ".json", ".txt", ".xml")
              and any(re.search(m, p.read_text(encoding="utf-8", errors="ignore")) for m in SECRET_MARKERS)]
@@ -1093,7 +1108,7 @@ def main():
 
     # (3) الموقع: يُبنى من البنك نفسه ويحمل التطبيق المقسوم في app/
     n_days = write_site(out, cloud, version)
-    print(f"→ {SITE.relative_to(ROOT)}/  (الرئيسية + الخصوصية والبنود وحذف البيانات بأربع لغات + لوحة المؤلف + app/، وسؤال اليوم لـ{n_days} يوماً)")
+    print(f"→ {SITE.relative_to(ROOT)}/  (الرئيسية + الخصوصية والبنود وحذف البيانات و«من نحن» و«اتصل بنا» بأربع لغات + لوحة المؤلف + app/، وسؤال اليوم لـ{n_days} يوماً)")
 
     kb = lambda p: p.stat().st_size / 1024
     print(f"\n→ {OUT.relative_to(ROOT)}  ({kb(OUT):.0f} ك.ب، {len(ship)} سؤالاً) — مستقل")

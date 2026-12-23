@@ -11,6 +11,7 @@ export function createClient(url, key) {
       insert: (row) => ({ select: () => ({ single: async () => {
         const cols = Object.keys(row), vals = cols.map(c => lit(row[c]));
         return { data: JSON.parse(sql(`insert into public.${t}(${cols}) values (${vals}) returning jsonb_build_object('id', id, 'created_at', created_at)`)), error: null }; } }) }),
+      delete: () => ({ eq: async (c, v) => { sql(`delete from public.${t} where ${c} = ${lit(v)}`); return { data: null, error: null }; } }),
       update: (row) => ({ eq: async (c, v) => { sql(`update public.${t} set ${Object.entries(row).map(([k, x]) => `${k} = ${typeof x === 'boolean' ? x : lit(x)}`).join(', ')} where ${c} = ${lit(v)}`); return { data: null, error: null }; } }),
       select: (cols, o) => o && o.head
         ? Promise.resolve({ count: +sql(`select count(*) from public.${t}`), error: null })

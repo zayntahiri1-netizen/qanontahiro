@@ -165,7 +165,7 @@ if (site / "ads.txt").exists():
        "صفحة التعريف: الإعلانات لا تُحصر في الموقع المعتمد، أو رمز AdSense غائب")
     ok(about.index('data-ad="display"') > about.index('id="dq"') and about.index('data-ad="multiplex"') > about.index('id="get"'),
        "صفحة التعريف: الإعلان الصوري ليس بعد سؤال اليوم، أو المتعدد ليس آخر الصفحة")
-    for f in ("privacy.html", "terms.html", "delete-data.html", "404.html", "admin.html", "c/index.html", "r/index.html", "app/index.html"):
+    for f in ("privacy.html", "terms.html", "delete-data.html", "about-us.html", "contact.html", "404.html", "admin.html", "c/index.html", "r/index.html", "app/index.html"):
         t = (site / f).read_text(encoding="utf-8")
         ok("adsbygoogle" not in t and "data-ad-slot" not in t, f"{f}: لا إعلانات في الصفحات القانونية وصفحات الروابط والخطأ ولوحة المؤلف")
     root = (site / "index.html").read_text(encoding="utf-8")
@@ -175,6 +175,13 @@ app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
 ok("const tokAds = () => !!adsP() || adwRewardOk();" in app and "if(!A) return adwRewardOk() ? adwReward() : null;" in app,
    "إعلان المكافأة في الويب لا يمر بمسار التوكن نفسه")
 ok("r.status==='viewed' ? true" in app and "google_ad_format:'rewarded'" in app, "مكافأة الويب لا تُمنح إلا لإعلان شوهد إلى آخره (status = viewed)")
+# v8.19: رمز AdSense عند فتح الصفحة (رسائل الموافقة)، في الويب وحده، وقبل أي وحدة
+boot = app[app.index("async function adwBoot(){"):app.index("function adwRewardLoad(")]
+ok(boot.index("if(!adwWeb()) return;") < boot.index("adwScript();"), "نسخة الويب: رمز AdSense لا يُحمَّل عند الفتح، أو يُحمَّل خارج الويب والموقع المعتمد")
+sh = (ROOT / "src" / "site.html").read_text(encoding="utf-8")
+fa = sh[sh.index("function ads(){"):sh.index("const fill=el=>")]
+ok("if(!host && !test) return;" in fa and fa.index("if(!host && !test) return;") < fa.index("document.head.appendChild(s);"),
+   "صفحة التعريف: رمز AdSense لا يُحمَّل عند الفتح، أو يُحمَّل خارج الموقع المعتمد")
 quiz = app[app.index("function openQuiz("):app.index("function showResults(")]
 ok("adwSlot(" not in quiz and "adwSlot(" not in app[app.index("async function openTahiro("):app.index("async function openMap(")],
    "لا إعلان ويب في الأسئلة ولا في دردشة TAHIRO AI")

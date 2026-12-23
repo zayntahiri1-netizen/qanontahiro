@@ -436,7 +436,7 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   // الإعدادات: الصفحات الثلاث وتاريخ الموافقة على البنود
   await B.evaluate(() => openSettings());
   await B.waitForSelector('.sheet .legal a');
-  ok(await B.$$eval('.sheet .legal a', x => x.length) === 3 && /وافقت على البنود والشروط/.test(await B.textContent('.sheet')), 'الإعدادات: الصفحات الثلاث وتاريخ الموافقة على البنود');
+  ok(await B.$$eval('.sheet .legal a', x => x.length) === 5 && /وافقت على البنود والشروط/.test(await B.textContent('.sheet')), 'الإعدادات: الصفحات الخمس وتاريخ الموافقة على البنود');
   await B.evaluate(() => document.querySelectorAll('.sheet').forEach(x => x.remove()));
 
   // ===== الجهاز 3: حساب مجهول يحاول ربط Google مرتبط بحساب آخر =====

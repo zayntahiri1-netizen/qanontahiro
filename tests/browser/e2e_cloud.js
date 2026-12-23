@@ -144,14 +144,15 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   // البنود والشروط (v8.1): أزرار الصفحات في شاشة الدخول، ثم الموافقة الإلزامية بعد التسجيل وقبل الردهة
   await A.goto(APP_URL); await A.waitForSelector('#alias');
   const lk = await A.$$eval('#lLegal a', as => as.map(a => [a.dataset.page, a.getAttribute('href'), a.target]));
-  ok(lk.length === 3 && /\/terms\?lang=ar$/.test(lk[0][1]) && /\/privacy\?lang=ar$/.test(lk[1][1]) && /\/delete-data\?lang=ar$/.test(lk[2][1]) && lk.every(x => x[2] === '_blank'),
-     'شاشة الدخول: أزرار البنود والخصوصية وحذف البيانات، تُفتح في المتصفح بلغة الواجهة');
+  ok(lk.length === 5 && /\/terms\?lang=ar$/.test(lk[0][1]) && /\/privacy\?lang=ar$/.test(lk[1][1]) && /\/delete-data\?lang=ar$/.test(lk[2][1])
+     && /\/about-us\?lang=ar$/.test(lk[3][1]) && /\/contact\?lang=ar$/.test(lk[4][1]) && lk.every(x => x[2] === '_blank'),
+     'شاشة الدخول: أزرار البنود والخصوصية وحذف البيانات و«من نحن» و«اتصل بنا» (v8.19)، تُفتح في المتصفح بلغة الواجهة');
   await A.fill('#alias', 'سلمى'); await A.click('#enter');
   await A.waitForSelector('#tgate #tgC');
   const tgx = await A.textContent('#tgate');
   ok(await A.isHidden('#lobby') && (await A.$$('#tgate li')).length === 4 && /ليس مستشاراً قانونياً/.test(tgx) && /لا يتحمل التطبيق ولا مطوّره أي مسؤولية/.test(tgx),
      'بعد التسجيل: البنود والشروط قبل الردهة، ومنها أن التطبيق ليس مستشاراً، وإخلاء المسؤولية عن الاستشارات');
-  ok(await A.isDisabled('#tgY') && (await A.$$('#tgate .legal a')).length === 3, 'الموافقة معطلة حتى تُؤشَّر الخانة، والصفحات الثلاث في متناوله');
+  ok(await A.isDisabled('#tgY') && (await A.$$('#tgate .legal a')).length === 5, 'الموافقة معطلة حتى تُؤشَّر الخانة، والصفحات الخمس في متناوله');
   await sleep(300); await A.screenshot({ path: OUT + '/terms-gate.png' });
   await A.click('#tgN');
   ok(/دون الموافقة/.test(await toastText(A)) && await A.isVisible('#login') && await A.isHidden('#lobby') && !(await A.$('#tgate')), 'من لا يوافق يبقى في شاشة الدخول');
@@ -179,7 +180,7 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   ok(sql(`select answered from qt_progress where alias='سلمى'`) === '3', 'التقدم في القاعدة = 3 أجوبة');
   ok(sql(`select data->'terms'->>'v' from qt_progress where alias='سلمى'`) === await A.evaluate(() => TERMS_V), 'الموافقة على البنود تصل إلى السحابة مع التقدم');
   const lb = await A.$$eval('#lbLegal a', as => as.map(a => a.dataset.page).join());
-  ok(lb === 'terms,privacy,del' && await A.isVisible('#lbLegal'), 'الردهة: أزرار الصفحات الثلاث في أسفلها');
+  ok(lb === 'terms,privacy,del,about,contact' && await A.isVisible('#lbLegal'), 'الردهة: أزرار الصفحات الخمس في أسفلها');
   await A.reload(); await A.waitForSelector('#alias'); await A.click('#enter');
   await A.waitForSelector('#lobby:not(.hidden)', { timeout: 8000 });
   ok(!(await A.$('#tgate')), 'من وافق لا تُعرض عليه البنود ثانية');

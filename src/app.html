@@ -1324,7 +1324,7 @@ const T = {
     genNote:'تمارين يكتبها TAHIRO AI بالذكاء الاصطناعي من نص المادة، فقد تخطئ: راجع النص دائماً، وأبلغ عن أي خطأ. لا تُحتسب في نقاطك ولا في ترتيبك.',
     genTag:'TAHIRO AI', genProv:'من TAHIRO AI على نص المادة — راجعه', genTitle:'تمارين TAHIRO AI', genEmpty:'هذه المادة بلا نص في المكتبة (منسوخة أو فارغة)؛ اختر مادة أخرى.',
     genNoArt:'لم أجد هذه المادة في القانون المختار.', genEnd:'انتهت التمارين: {c} من {n} صحيحة', trd:'لغز', hintBtn:'تلميح', txGen:'اطلب تمارين', txGenLaw:'اطلب تمارين من هذا القانون',
-    legT:'البنود والشروط', legPriv:'سياسة الخصوصية', legDel:'حذف البيانات',
+    legT:'البنود والشروط', legPriv:'سياسة الخصوصية', legDel:'حذف البيانات', legAbout:'من نحن', legContact:'اتصل بنا',
     termsT:'البنود والشروط', termsS:'«قانون تاهيرو» تطبيق للتعلّم والتدريب. هذه أهم بنوده؛ اقرأها، ثم وافق عليها لتدخل:',
     terms1:'التطبيق تعليمي وتدريبي فقط، وليس مستشاراً قانونياً، ولا يغني عن محامٍ أو مختص في أي قضية حقيقية.',
     terms2:'لا يتحمل التطبيق ولا مطوّره أي مسؤولية عن أي استشارة قانونية أو رأي أو جواب أو ما شابه داخل التطبيق، ولا عن أي قرار يُتخذ بناءً عليه.',
@@ -1480,7 +1480,7 @@ const T = {
     genNote:'Exercices rédigés par TAHIRO AI à partir du texte de l’article : ils peuvent contenir des erreurs. Vérifiez toujours le texte et signalez toute erreur. Ils ne comptent ni dans vos points ni dans le classement.',
     genTag:'TAHIRO AI', genProv:'Par TAHIRO AI à partir du texte — à vérifier', genTitle:'Exercices TAHIRO AI', genEmpty:'Cet article n’a pas de texte dans la bibliothèque (abrogé ou vide) ; choisissez-en un autre.',
     genNoArt:'Article introuvable dans la loi choisie.', genEnd:'Exercices terminés : {c} sur {n} justes', trd:'Énigme', hintBtn:'Indice', txGen:'Demander des exercices', txGenLaw:'Demander des exercices sur cette loi',
-    legT:'Conditions d’utilisation', legPriv:'Confidentialité', legDel:'Suppression des données',
+    legT:'Conditions d’utilisation', legPriv:'Confidentialité', legDel:'Suppression des données', legAbout:'À propos', legContact:'Nous contacter',
     termsT:'Conditions d’utilisation', termsS:'Qanoun Tahiro est une application d’apprentissage et d’entraînement. Voici l’essentiel ; lisez-le, puis acceptez pour entrer :',
     terms1:'L’application est uniquement éducative et d’entraînement : elle n’est pas un conseiller juridique et ne remplace pas un avocat ou un professionnel pour une affaire réelle.',
     terms2:'Ni l’application ni son développeur n’assument de responsabilité pour un conseil juridique, un avis, une réponse ou tout contenu similaire dans l’application, ni pour une décision prise sur cette base.',
@@ -1636,7 +1636,7 @@ const T = {
     genNote:'Exercises written by TAHIRO AI from the article text: they may contain errors. Always check the text and report any mistake. They do not count towards your points or ranking.',
     genTag:'TAHIRO AI', genProv:'By TAHIRO AI from the article text — check it', genTitle:'TAHIRO AI exercises', genEmpty:'This article has no text in the library (repealed or empty); pick another one.',
     genNoArt:'Article not found in the chosen law.', genEnd:'Exercises done: {c} of {n} correct', trd:'Riddle', hintBtn:'Hint', txGen:'Request exercises', txGenLaw:'Request exercises on this law',
-    legT:'Terms of use', legPriv:'Privacy', legDel:'Delete data',
+    legT:'Terms of use', legPriv:'Privacy', legDel:'Delete data', legAbout:'About us', legContact:'Contact us',
     termsT:'Terms of use', termsS:'Qanoun Tahiro is a learning and practice app. These are its key terms; read them, then accept to enter:',
     terms1:'The app is for education and practice only: it is not a legal adviser and does not replace a lawyer or professional for any real matter.',
     terms2:'Neither the app nor its developer accepts any liability for legal advice, opinions, answers or similar content in the app, or for any decision taken on that basis.',
@@ -2949,10 +2949,10 @@ function openBackup(){
   };
 }
 
-/* ---------- الصفحات القانونية (v8.1): البنود والشروط، والخصوصية، وحذف البيانات ----------
+/* ---------- الصفحات القانونية (v8.1): البنود والشروط، والخصوصية، وحذف البيانات؛ و«من نحن» و«اتصل بنا» (v8.19) ----------
    صفحات الموقع بأربع لغات (العربية والإنجليزية والفرنسية والإسبانية)، تُفتح في المتصفح بلغة الواجهة:
    في الهاتف بمتصفح النظام (Custom Tabs في أندرويد، وSafari في iPhone)، وفي الويب في لسان جديد. */
-const PAGES = { terms:'terms', privacy:'privacy', del:'delete-data' };
+const PAGES = { terms:'terms', privacy:'privacy', del:'delete-data', about:'about-us', contact:'contact' };
 const pageUrl = k => { const u=siteUrl(PAGES[k]); return u ? u+'?lang='+S.lang : ''; };
 function openPage(k, e){
   const url=pageUrl(k); if(!url) return;
@@ -2960,7 +2960,7 @@ function openPage(k, e){
   const br=window.QT_CAP && window.QT_CAP.Browser;
   if(isNative() && br){ if(e) e.preventDefault(); br.open({ url }).catch(()=>{ location.href=url; }); }
 }
-const legalHTML = () => siteUrl('privacy') ? [['terms','legT'],['privacy','legPriv'],['del','legDel']]
+const legalHTML = () => siteUrl('privacy') ? [['terms','legT'],['privacy','legPriv'],['del','legDel'],['about','legAbout'],['contact','legContact']]
   .map(([k,l])=>`<a href="${esc(pageUrl(k))}" target="_blank" rel="noopener" data-page="${k}">${esc(t(l))}</a>`).join('') : '';
 function bindLegal(root){ root.querySelectorAll('[data-page]').forEach(a=>a.onclick=e=>openPage(a.dataset.page, e)); }
 function paintLegal(el){ if(!el) return; el.innerHTML=legalHTML(); el.classList.toggle('hidden', !el.innerHTML); bindLegal(el); }
@@ -6041,6 +6041,8 @@ function openAds(){
    تحدٍّ ولا في دردشة TAHIRO AI ولا في الدخول والبنود والنماذج؛ وكل موضع بعلامة «إعلان» وفاصل يبعده عن الأزرار؛ ويُطلب حين يقترب
    من الشاشة وحده، ولا يُعاد ما بقيت شاشته (رسمها من جديد لا يمسه)، ولا يُطلب إعلان جديد في المكتبة قبل ADW_GAP من سابقه
    (تقليب المواد سريعاً لا يطلب إعلاناً لكل مادة)؛ والموضع الذي لا يُملأ يُطوى. و«ساعة دون إعلانات» تشملها.
+   v8.19: رمز AdSense نفسه يُحمَّل عند فتح التطبيق في الويب (ولو في ساعة دون إعلانات): به تظهر رسالة الموافقة (أوروبا) ورابط
+   «لا تبع معلوماتي أو تشاركها» (الولايات الأمريكية) قبل أي إعلان، كما يشترط «الخصوصية والرسائل» في AdSense؛ ولا وحدة قبل موضعها.
    وإعلان المكافأة (rewarded، وحدة AdSense التجريبية) متى أُنشئت وحدته في config/cloud.json ← adsense.rewarded: للتوكن ولساعة
    دون إعلانات، باختيار المستخدم وحده، ولا تُمنح مكافأته إلا لإعلان شوهد إلى آخره (status = viewed).
    ووضع الاختبار (qt:adw-test = 1 في ذاكرة المتصفح): إعلانات تجريبية لا تُحتسب، على أي نطاق (للمعاينة). */
@@ -6115,6 +6117,7 @@ function adwLobby(){
 function adwSync(){ const on=adwOn(); document.querySelectorAll('.adw').forEach(el=>{ el.hidden=!on; }); if(on) adwLobby(); }
 async function adwBoot(){
   if(!adwWeb()) return;
+  adwScript();                                                       // v8.19: رسائل الموافقة عند الفتح
   if(!ADS.st){ ADS.st=Object.assign({ first:'', day:'', n:0, open:0, free:0 }, (await Store.get('ads'))||{}); if(!ADS.st.first){ ADS.st.first=today(); adsSave(); } }
   adwSync();
   setInterval(()=>{ if(ADS.st && ADS.st.free && ADS.st.free<=Date.now() && document.querySelector('.adw[hidden]')) adwSync(); }, 60e3);   // انتهت ساعة دون إعلانات

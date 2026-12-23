@@ -9,7 +9,9 @@
 #   3ب2) tests/browser/e2e_v817.js: التطبيق في جذر الموقع (v8.17)، وصفحة التعريف في ‎/about، والعنوان القديم ‎/app/ ينقل إليه، ومن فتحه
 #       منه قبلُ يصل إليه ببياناته (عامل الخدمة القديم يُخلي مكانه)، وعامل الجذر لا يخزّن غير ملفات التطبيق (منفذه 8767)
 #   3ب3) tests/browser/e2e_v818.js: إعلانات Google AdSense في الموقع ونسخة الويب (ads.txt، والمواضع، ووضع الاختبار، والمكافأة في الويب)،
-#       ورابط Google Play، ولا AdSense في تطبيق الهاتف (منفذه 8768، وAdSense بديل)
+#       ورابط Google Play، ولا AdSense في تطبيق الهاتف (منفذه 8768، وAdSense بديل)؛ ورمز AdSense عند فتح الصفحة (v8.19)
+#   3ب4) tests/browser/e2e_v819.js: «من نحن» و«اتصل بنا» بأربع لغات، ونموذج المراسلة إلى Postgres حقيقي (التحقق والفخ والحدود)،
+#       والروابط في الموقع والتطبيق، ولوحة المؤلف (منفذه 8769)
 #   3ج) tests/browser/e2e_v816.js : غرفة التحدي (ينتقل من فيها إلى الأسئلة معاً بعدٍّ تنازلي واحد، ثلاثة وأكثر، ومن يلحق بعد البدء)،
 #       و«ادعُ صديقاً» (الرمز ورابطه، و500 للصديق و500 للداعي، ونافذتاهما، وشاشة الدخول، والرفض للحساب القديم)
 #   4) tests/fn/run.mjs           : دالة النبض بشيفرتها نفسها
@@ -42,7 +44,8 @@
 #    وbehave_v811.sql: مكتبة قرارات محكمة النقض — التحميل والتحديث والحذف، والبحث بوزن ندرة الجذور، والأرقام مع السنة، والصلاحيات،
 #    وbehave_v812.sql: المكتبة الخاصة — التحميل والحذف، والبحث ومقطعان على الأكثر من المرجع الواحد، وإبطال الذاكرة، ولا يقرؤها العميل،
 #    وbehave_v815.sql: هدية الدخول اليومية — عند تسجيل الدخول وحده، مرة في اليوم بتوقيت المغرب، ولا تعويض عن يوم بلا دخول، والصلاحيات،
-#    وbehave_v816.sql: «ادعُ صديقاً» — الرمز، و500 لكلٍّ منهما، ومرة لكل حساب، ولا رمزه هو، ولا تبادل، وللحسابات الجديدة، والحد، والنقل والحذف)
+#    وbehave_v816.sql: «ادعُ صديقاً» — الرمز، و500 لكلٍّ منهما، ومرة لكل حساب، ولا رمزه هو، ولا تبادل، وللحسابات الجديدة، والحد، والنقل والحذف،
+#    وbehave_v819.sql: نموذج «اتصل بنا» — التحقق، وفخ الروبوتات، وحدود الإغراق، وبصمة العنوان دون العنوان، والحفظ سنة، والجدول مغلق)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -71,6 +74,7 @@ $P -d qt -t -f tests/sql/behave_v811.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || {
 $P -d qt -t -f tests/sql/behave_v812.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.12"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v815.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.15"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v816.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.16"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v819.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.19"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -111,6 +115,7 @@ node tests/browser/e2e_site.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_challenge.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v817.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v818.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v819.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v816.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"

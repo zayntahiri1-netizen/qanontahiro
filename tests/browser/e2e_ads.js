@@ -196,7 +196,7 @@ const until = (page, fn, arg, ms = 6000) => page.waitForFunction(fn, arg, { time
   await sleep(250);
   const lg = await N.evaluate(() => { const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--adh')) || 0, H = window.innerHeight;
     return [...document.querySelectorAll('#lbLegal a')].map(a => { const r = a.getBoundingClientRect(); return { b: r.bottom, t: r.top, lim: H - h, w: r.width }; }); });
-  ok(lg.length === 3 && lg.every(x => x.w > 0 && x.t >= 0 && x.b <= x.lim), `أزرار البنود والخصوصية وحذف البيانات أسفل الردهة فوق الشريط الإعلاني (${lg.map(x => Math.round(x.b) + '≤' + Math.round(x.lim)).join('، ')})`);
+  ok(lg.length === 5 && lg.every(x => x.w > 0 && x.t >= 0 && x.b <= x.lim), `أزرار البنود والخصوصية وحذف البيانات و«من نحن» و«اتصل بنا» أسفل الردهة فوق الشريط الإعلاني (${lg.map(x => Math.round(x.b) + '≤' + Math.round(x.lim)).join('، ')})`);
   await N.screenshot({ path: OUT + '/ads-lobby-legal.png' });
   await N.evaluate(() => { document.getElementById('lobby').scrollTop = 0; });
 

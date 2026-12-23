@@ -54,6 +54,11 @@ code{direction:ltr;unicode-bidi:embed}
 <button class="b2" id="st">جلب الأرقام</button>
 <div id="o3"></div>
 
+<h2>رسائل «اتصل بنا»</h2>
+<p class="m">ما يرسله الزوار من صفحة «اتصل بنا» في الموقع (<span dir="ltr">/contact</span>): الأحدث أولاً. للرد اضغط البريد فيُفتح بريدك برسالة جاهزة. وتُحذف الرسائل تلقائياً بعد سنة.</p>
+<div class="row"><button class="b2" id="msg">جلب الرسائل</button><label style="margin:6px 0"><input type="checkbox" id="msgAll" style="width:auto"> مع المزعجة والمنتهية</label></div>
+<div id="o5"></div>
+
 <h2>إخفاء اسم مستعار مخالف</h2>
 <p class="m">يخرج الاسم من اللوحات العامة وأبطال الأسبوع، ويبقى حسابه وتقدمه كما هما. ويمكن إظهاره متى شئت.</p>
 <input id="hal" placeholder="الاسم المستعار">
@@ -119,7 +124,7 @@ function tokRows(t){
 $('#st').onclick=async()=>{
   try{ const j=await call({ type:'stats' });
     $('#o3').innerHTML=`<table><tr><td>الأسماء المستعارة المسجلة</td><td>${j.profiles}</td></tr><tr><td>الحسابات المزامَنة</td><td>${j.synced}</td></tr>
-      <tr><td>البلاغات</td><td>${j.reports}</td></tr><tr><td>سؤال اليوم (أجاب / أصاب)</td><td>${j.daily?j.daily.n:0} / ${j.daily?j.daily.ok:0}</td></tr>
+      <tr><td>البلاغات</td><td>${j.reports}</td></tr>${j.contact!=null?`<tr><td>رسائل «اتصل بنا» (كلها، تُحذف بعد سنة)</td><td>${j.contact}</td></tr>`:''}<tr><td>سؤال اليوم (أجاب / أصاب)</td><td>${j.daily?j.daily.n:0} / ${j.daily?j.daily.ok:0}</td></tr>
       <tr><td>مفتاح Ably على الخادم</td><td>${j.ably?'مضبوط':'غير مضبوط'}</td></tr>
       ${j.ai?`<tr><td>TAHIRO AI اليوم: أجوبة / من الذاكرة / فشل</td><td>${j.ai.calls} / ${j.ai.cached} / ${j.ai.failed}</td></tr>
       <tr><td>مستخدمو TAHIRO AI اليوم</td><td>${j.ai.users}</td></tr>
@@ -137,6 +142,32 @@ $('#st').onclick=async()=>{
       <tr><td>من شاهدوا إعلان مكافأة اليوم</td><td>${j.ads.users}</td></tr>`:''}</table>`; }
   catch(e){ show('#o3', false, e.message); }
 };
+// v8.19: رسائل «اتصل بنا»
+const TOPIC={ app:'سؤال عن التطبيق', question:'خطأ في سؤال أو جواب', suggest:'اقتراح', data:'بياناتي وحسابي', ads:'الإعلانات والشراكات', other:'موضوع آخر' };
+const STATUS={ new:'جديدة', read:'مقروءة', done:'تمت', spam:'مزعجة' };
+let MSGS=[];
+const when=s=>{ const d=new Date(s); return isNaN(d) ? '' : d.toLocaleString('fr-MA', { dateStyle:'short', timeStyle:'short' }); };   // بتوقيت جهازك
+function paintMsgs(){
+  const all=$('#msgAll').checked, L=MSGS.filter(m=>all || (m.status!=='spam' && m.status!=='done'));
+  $('#o5').innerHTML = L.length ? L.map(m=>{
+    const sub=encodeURIComponent('رد: '+(TOPIC[m.topic]||m.topic)+' — قانون تاهيرو');
+    return `<div style="border-top:1px solid var(--line);padding:10px 0" data-id="${m.id}">
+      <div class="row" style="justify-content:space-between"><b>${esc(TOPIC[m.topic]||m.topic)}</b><small style="color:var(--muted)"><span dir="ltr">${esc(when(m.created_at))}</span> · ${esc(m.lang||'')} · ${esc(STATUS[m.status]||m.status)}</small></div>
+      <div style="color:var(--muted);font-size:15px">${esc(m.name||'(بلا اسم)')} · <a href="mailto:${esc(m.email)}?subject=${sub}" style="color:var(--fes)" dir="ltr">${esc(m.email)}</a></div>
+      <p style="white-space:pre-wrap;margin:6px 0">${esc(m.body)}</p>
+      <div class="row">${['read','done','spam','new'].filter(k=>k!==m.status).map(k=>`<button class="b2" data-st="${k}" style="margin-top:0;padding:6px 12px">${STATUS[k]}</button>`).join('')}
+        <button class="b2" data-st="delete" style="margin-top:0;padding:6px 12px;color:var(--qirmiz)">حذف</button></div></div>`; }).join('')
+    : '<p class="m">لا رسائل.</p>';
+  $('#o5').querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{
+    const id=+b.closest('[data-id]').dataset.id, status=b.dataset.st;
+    if(status==='delete' && !confirm('تُحذف هذه الرسالة نهائياً. هل تتابع؟')) return;
+    try{ await call({ type:'contact_set', id, status });
+      if(status==='delete') MSGS=MSGS.filter(m=>m.id!==id); else MSGS.forEach(m=>{ if(m.id===id) m.status=status; });
+      paintMsgs(); }catch(e){ show('#o5', false, e.message); }
+  });
+}
+$('#msg').onclick=async()=>{ try{ const j=await call({ type:'contact' }); MSGS=j.messages||[]; paintMsgs(); }catch(e){ show('#o5', false, e.message); } };
+$('#msgAll').onchange=()=>{ if(MSGS.length) paintMsgs(); };
 const hide=async hidden=>{
   const alias=$('#hal').value.trim(); if(!alias) return show('#o4', false, 'اكتب الاسم المستعار');
   try{ await call({ type:'hide', alias, hidden }); show('#o4', true, (hidden?'أُخفي ':'أُظهر ')+alias); }catch(e){ show('#o4', false, e.message); }

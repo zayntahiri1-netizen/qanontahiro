@@ -303,6 +303,8 @@ footer .sp{flex:1}
 <footer class="wrap">
   <span>© <span id="yr">2026</span> أحمد البقالي الطاهري · Tahiro</span>
   <span class="sp"></span>
+  <a href="about-us">من نحن</a>
+  <a href="contact">اتصل بنا</a>
   <a href="terms">البنود والشروط</a>
   <a href="privacy">سياسة الخصوصية</a>
   <a href="delete-data">حذف البيانات</a>
@@ -390,19 +392,20 @@ function ads(){
   let host=false; try{ host = location.protocol==='https:' && location.hostname===new URL(C.site).hostname; }catch(e){}
   const test = ls.get('adtest')===1;
   if(!host && !test) return;
+  // v8.19: رمز AdSense عند فتح الصفحة، فتظهر رسالة الموافقة (أوروبا) ورابط «لا تبع معلوماتي أو تشاركها» (الولايات الأمريكية)
+  // قبل أي إعلان، كما يشترط «الخصوصية والرسائل» في AdSense؛ وتبقى المواضع تُملأ حين تقترب من الشاشة وحدها
+  const s=document.createElement('script'); s.async=true; s.crossOrigin='anonymous';
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(A.client);
+  if(test) s.setAttribute('data-adtest', 'on');
+  document.head.appendChild(s);
   const U={ display:{ slot:A.display, at:{ 'data-ad-format':'auto', 'data-full-width-responsive':'true' } },
             infeed:{ slot:A.infeed, at:{ 'data-ad-format':'fluid', 'data-ad-layout-key':A.infeedKey } },
             inarticle:{ slot:A.inarticle, st:'display:block;text-align:center', at:{ 'data-ad-layout':'in-article', 'data-ad-format':'fluid' } },
             multiplex:{ slot:A.multiplex, at:{ 'data-ad-format':'autorelaxed' } } };
   const slots=[...document.querySelectorAll('.adslot[data-ad]')].filter(el=>U[el.dataset.ad] && U[el.dataset.ad].slot);
   if(!slots.length) return;
-  let loaded=false;
   const fill=el=>{
     if(el.querySelector('ins')) return;
-    if(!loaded){ loaded=true; const s=document.createElement('script'); s.async=true; s.crossOrigin='anonymous';
-      s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(A.client);
-      if(test) s.setAttribute('data-adtest', 'on');
-      document.head.appendChild(s); }
     const u=U[el.dataset.ad], ins=document.createElement('ins');
     ins.className='adsbygoogle'; ins.style.cssText=u.st||'display:block';
     ins.setAttribute('data-ad-client', A.client); ins.setAttribute('data-ad-slot', u.slot);

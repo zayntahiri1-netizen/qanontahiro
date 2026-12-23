@@ -4,6 +4,7 @@
 //
 //   {type:"daily", day:"YYYY-MM-DD"}          يستدعيها التطبيق بعد جواب سؤال اليوم ← تنشر الإحصاء الحي للجميع
 //   {type:"announce", ar, fr?, en?, url?}      إعلان من المؤلف (ترويسة x-qt-admin) ← يُحفظ ويُبث فوراً
+//   {type:"contact"} / {type:"contact_set", id, status: read|done|spam|new|delete}   للمؤلف فقط (v8.19): رسائل «اتصل بنا» وحالتها
 //   {type:"reports"} / {type:"stats"}          للمؤلف فقط (ترويسة x-qt-admin): البلاغات الأخيرة وأرقام عامة وأرقام المساعد (ومعها حجم مكتبة القوانين) والإعلانات المكافئة
 //   {type:"hide", alias, hidden?}               للمؤلف فقط: إخفاء اسم مستعار مخالف من اللوحات العامة
 // =========================================================================
@@ -121,13 +122,36 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return count ?? 0;
       };
-      const [profiles, synced, reports, daily, ai, ads] = await Promise.all([
+      const [profiles, synced, reports, daily, ai, ads, contact] = await Promise.all([
         count("qt_profiles"), count("qt_progress"), count("qt_reports"),
         sb.rpc("qt_daily_stats", { p_day: today }).then((r: { data: unknown }) => r.data),
         sb.rpc("qt_ai_stats", { p_day: today }).then((r: { data: unknown }) => r.data).catch(() => null),
         sb.rpc("qt_ad_stats", { p_day: today }).then((r: { data: unknown }) => r.data).catch(() => null),
+        count("qt_contact").catch(() => null),                     // قبل هجرة v8.19: لا جدول
       ]);
-      return reply({ ok: true, profiles, synced, reports, daily, ai, ads, ably: !!ABLY_KEY });
+      return reply({ ok: true, profiles, synced, reports, daily, ai, ads, contact, ably: !!ABLY_KEY });
+    }
+
+    // v8.19: رسائل «اتصل بنا» (الموقع ‎/contact): آخر 200، وتغيير حالتها أو حذفها
+    if (b.type === "contact") {
+      const { data, error } = await sb.from("qt_contact")
+        .select("id, created_at, name, email, topic, body, lang, status")
+        .order("id", { ascending: false }).limit(200);
+      if (error) throw error;
+      return reply({ ok: true, messages: data });
+    }
+    if (b.type === "contact_set") {
+      const id = Number(b.id), st = String(b.status ?? "");
+      if (!Number.isSafeInteger(id) || id <= 0) return reply({ error: "id required" }, 400);
+      if (st === "delete") {
+        const { error } = await sb.from("qt_contact").delete().eq("id", id);
+        if (error) throw error;
+        return reply({ ok: true, id, deleted: true });
+      }
+      if (!["new", "read", "done", "spam"].includes(st)) return reply({ error: "status" }, 400);
+      const { error } = await sb.from("qt_contact").update({ status: st }).eq("id", id);
+      if (error) throw error;
+      return reply({ ok: true, id, status: st });
     }
 
     // إخفاء اسم مستعار مخالف من اللوحات العامة (أو إظهاره)
