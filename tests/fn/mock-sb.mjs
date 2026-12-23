@@ -6,7 +6,7 @@ const lit = v => v == null ? 'null' : `$q$${String(v)}$q$`;
 export function createClient(url, key) {
   globalThis.__sbKey = key;
   return {
-    rpc: async (fn, args) => ({ data: JSON.parse(sql(`select to_jsonb(public.${fn}(${Object.entries(args).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')}))`)), error: null }),
+    rpc: async (fn, args) => ({ data: JSON.parse(sql(`select to_jsonb(public.${fn}(${Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')}))`)), error: null }),
     from: (t) => ({
       insert: (row) => ({ select: () => ({ single: async () => {
         const cols = Object.keys(row), vals = cols.map(c => lit(row[c]));

@@ -37,7 +37,7 @@ export function createClient() {
     auth: { getUser: async jwt => ({ data: { user: USERS.get(jwt) ?? null }, error: null }) },
     from: builder,
     rpc: async (fn, args) => {
-      const named = Object.entries(args).map(([k, v]) => `${k} => ${lit(v)}`).join(', ');
+      const named = Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ');
       const tbl = TABLE_FNS.has(fn);
       const out = sql(tbl ? `select coalesce(jsonb_agg(t), '[]') from public.${fn}(${named}) t` : fn === 'qt_ai_refund' || fn === 'qt_ai_ungate' ? `select public.${fn}(${named}); select 'null'` : `select to_jsonb(public.${fn}(${named}))`);
       return { data: JSON.parse(out.split('\n').pop()), error: null };

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.20.0';                      // آخر حزمة سُلّمت (v8.20، 23 دجنبر 2026)
+const LATEST = '8.21.0';                      // آخر حزمة سُلّمت (v8.21، 23 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -313,6 +313,12 @@ function docLocal() {
         else if ((fx.ref === true || fx.ref === 't') && (fx.me === true || fx.me === 't') && (fx.login === true || fx.login === 't'))
           good('دوال «ادعُ صديقاً» وهدية الدخول اليومية في القاعدة');
         else fault('دوال «ادعُ صديقاً» أو هدية الدخول ناقصة في القاعدة: أعد خطوة الخادم');
+        // v8.21: «مجتمع القانونيين» — دوال التطبيق والإشراف، وقائمة الألفاظ الأولية، والجداول مغلقة أمام التطبيق
+        const cm = row(await sql("select to_regprocedure('public.qt_cm_feed(text,text,text,text,bigint,uuid,integer,integer)') is not null as feed, to_regprocedure('public.qt_cm_mod_apply(text,bigint,text,text,text,text)') is not null as mod, to_regprocedure('public.qt_cm_admin_act(text,text,bigint,uuid,text)') is not null as adm, (select count(*) from public.qt_cm_words)::int as words, has_table_privilege('authenticated', 'public.qt_cm_posts', 'select') as open;"));
+        const yes = v => v === true || v === 't';
+        if (!cm) fault('تعذّر التحقق من «مجتمع القانونيين» في القاعدة');
+        else if (yes(cm.feed) && yes(cm.mod) && yes(cm.adm) && cm.words > 100 && !yes(cm.open)) good(`«مجتمع القانونيين» في القاعدة: الدوال، و${cm.words} لفظاً في قائمة الإشراف، والجداول مغلقة أمام التطبيق`);
+        else fault('«مجتمع القانونيين» ناقص في القاعدة (أو جداوله مفتوحة للتطبيق): أعد خطوة الخادم');
         // الدوال الثلاث
         const fl = await call('GET', API + '/functions', { token });
         const fns = fl.ok && Array.isArray(fl.data) ? fl.data : null;

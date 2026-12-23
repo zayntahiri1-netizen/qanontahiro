@@ -7,6 +7,7 @@
  *   App        ← عودة الدخول بـ Google عبر الرابط com.qanontahiro.app://auth-callback (appUrlOpen / getLaunchUrl)
  *                وروابط «تحدَّ صديقاً» (v8.15): com.qanontahiro.app://duel/<الرمز> و‎https://<الموقع>/c/<الرمز> تفتح التحدي نفسه
  *   Browser    ← فتح صفحة Google في متصفح النظام (Custom Tabs في أندرويد، وSafari في iPhone)؛ Google يمنع الدخول داخل WebView
+ *   Share      ← ورقة المشاركة في النظام (v8.21، @capacitor/share): التحدي والدعوة ومنشورات «مجتمع القانونيين»؛ وإن غابت فالنسخ
  *   FirebaseAnalytics ← الإحصاءات الأصلية في أندرويد (ملف google-services.json)، ولا تعمل إلا بعد موافقة المستخدم
  *   SystemBars ← لون أيقونات شريط الحالة يتبع سمة التطبيق (ليل/نهار)
  *   AdMob      ← الإعلانات في نسخة Google Play (@capacitor-community/admob): الموافقة (UMP)، والشريط، والبينية، والمكافأة،
@@ -47,6 +48,7 @@
     store: store,
     App: reg('App'),
     Browser: reg('Browser'),
+    Share: avail('Share'),
     FirebaseAnalytics: google ? opt('FirebaseAnalytics') : null,
     SystemBars: X.SystemBars || reg('SystemBars'),
     AdMob: google ? opt('AdMob') : null,

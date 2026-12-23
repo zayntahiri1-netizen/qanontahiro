@@ -12,7 +12,8 @@
     "preferredContentMode": "mobile",
     "includePlugins": [
       "@capacitor/app",
-      "@capacitor/browser"
+      "@capacitor/browser",
+      "@capacitor/share"
     ]
   },
   "plugins": {

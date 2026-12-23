@@ -59,6 +59,14 @@ code{direction:ltr;unicode-bidi:embed}
 <div class="row"><button class="b2" id="msg">جلب الرسائل</button><label style="margin:6px 0"><input type="checkbox" id="msgAll" style="width:auto"> مع المزعجة والمنتهية</label></div>
 <div id="o5"></div>
 
+<h2>«مجتمع القانونيين» — الإشراف</h2>
+<p class="m">ما حجزه الفحص (قائمة الألفاظ أو TAHIRO AI) أو أخفته البلاغات أو تأخر فحصه، مع سببه وبلاغاته وصاحبه ومخالفاته؛ والمستخدمون المبلَّغ عنهم، والموقوفون.
+«اعتماد ونشر» يرد مخالفة الذكاء الاصطناعي إن كان هو السبب (ويرفع الإيقاف التلقائي الذي سببته)، و«حذف نهائي» يمحو المحتوى ويبقى قرارك في السجل دون نصه،
+و«تجاهل البلاغ» يعيد ما أخفته البلاغات. والإيقاف يمنع صاحبه من كل كتابة في المجتمع (ويبقى له أن يقرأ)، ويبقى على حساب Google نفسه سنة إن حذفه وعاد.</p>
+<div class="row"><button class="b2" id="cmq">جلب ما ينتظر المراجعة</button><button class="b2" id="cmw">قائمة الألفاظ</button></div>
+<div id="o6"></div>
+<div id="o7"></div>
+
 <h2>إخفاء اسم مستعار مخالف</h2>
 <p class="m">يخرج الاسم من اللوحات العامة وأبطال الأسبوع، ويبقى حسابه وتقدمه كما هما. ويمكن إظهاره متى شئت.</p>
 <input id="hal" placeholder="الاسم المستعار">
@@ -173,6 +181,68 @@ const hide=async hidden=>{
   try{ await call({ type:'hide', alias, hidden }); show('#o4', true, (hidden?'أُخفي ':'أُظهر ')+alias); }catch(e){ show('#o4', false, e.message); }
 };
 $('#hide').onclick=()=>hide(true); $('#show').onclick=()=>hide(false);
+// v8.21: «مجتمع القانونيين» — ما ينتظر المراجعة والمبلَّغ عنهم والموقوفون، وأفعال المؤلف، وقائمة الألفاظ
+const CMK={ post:'منشور', comment:'تعليق', group:'مجموعة', user:'مستخدم' };
+const CMS={ checking:'ينتظر الفحص منذ أكثر من 10 دقائق', pending_review:'قيد المراجعة', hidden:'مخفي' };
+const CMR={ insult:'سب أو إهانة', threat:'تهديد', defamation:'تشهير', impersonation:'انتحال صفة', sexual:'محتوى جنسي', hate:'كراهية',
+  user_ad:'إعلان من مستخدم', consultation:'استشارة أو قضية شخصية', referral:'رابط إحالة', spam:'إغراق', other:'آخر' };
+const CMW={ insult:'سب', sexual:'جنسي', hate:'كراهية', ad:'إعلان وتواصل', consult:'استشارة', referral:'إحالة', spam:'إغراق' };
+const cmWhy=r=>{ r=String(r||''); if(!r) return ''; const m=r.match(/^(L1|AI):(.+)$/);
+  return m ? (m[1]==='L1' ? 'قائمة الألفاظ: ' : 'TAHIRO AI: ')+m[2] : r==='AI_UNAVAILABLE' ? 'تعذّر الفحص الآلي ثلاث مرات' : r==='reports' ? 'أخفته بلاغات ثلاثة مستخدمين' : r; };
+let CMQ=null;
+async function cmAct(body, ok){ try{ const j=await call(Object.assign({ type:'cm_act' }, body)); if(!j.ok) throw new Error(j.why||'تعذّر'); if(ok) ok(j); return j; }catch(e){ show('#o7', false, e.message); return null; } }
+function paintCm(){
+  const q=CMQ||{}, it=q.items||[], rp=q.reported||[], bn=q.banned||[], st=q.stats||{};
+  const userBtns=(uid, banned)=>uid ? (banned ? `<button class="b2" data-cu="unban" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px">رفع الإيقاف</button>`
+    : `<button class="b2" data-cu="ban" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px;color:var(--qirmiz)">إيقاف صاحبه</button>`) : '';
+  $('#o6').innerHTML=`<table><tr><td>أعضاء المجتمع / الموقوفون</td><td>${st.users||0} / ${st.banned||0}</td></tr>
+      <tr><td>منشورات منشورة / تعليقات / مجموعات نشطة</td><td>${st.posts||0} / ${st.comments||0} / ${st.groups||0}</td></tr>
+      <tr><td>تنتظر المراجعة / مخفية / بلاغات مفتوحة</td><td>${st.pending||0} / ${st.hidden||0} / ${st.reports||0}</td></tr>
+      <tr><td>اليوم: منشورات / هدايا توكن</td><td>${st.posts_today||0} / ${st.gifts_today||0}</td></tr><tr><td>ألفاظ القائمة</td><td>${st.words||0}</td></tr></table>
+    <h3 style="color:var(--muted);font-size:16px;margin:16px 0 4px">ما ينتظرك (${it.length})</h3>
+    ${it.length ? it.map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0" data-k="${x.k}" data-id="${x.id}">
+      <div class="row" style="justify-content:space-between"><b>${esc(CMK[x.k]||x.k)} #${x.id} — ${esc(CMS[x.status]||x.status)}</b><small style="color:var(--muted)" dir="ltr">${esc(when(x.at))}</small></div>
+      <div style="color:var(--muted);font-size:15px">${esc(x.name||'(محذوف)')} · مخالفات: ${x.strikes||0}${x.banned?' · <span class="er">موقوف</span>':''} · السبب: ${esc(cmWhy(x.reason))}${x.note?' — '+esc(x.note):''}</div>
+      <p style="white-space:pre-wrap;margin:6px 0;border-inline-start:3px solid var(--line);padding-inline-start:10px">${esc(x.text)}</p>
+      ${(x.reports||[]).length ? `<div style="font-size:14.5px;color:var(--muted)">البلاغات: ${x.reports.map(r=>esc(CMR[r.reason]||r.reason)+(r.note?' («'+esc(r.note)+'»)':'')).join(' · ')}</div>` : ''}
+      <div class="row"><button data-ca="approve" style="margin-top:6px;padding:7px 14px">اعتماد ونشر</button>
+        <button class="b2" data-ca="delete" style="margin-top:6px;padding:7px 14px;color:var(--qirmiz)">حذف نهائي</button>
+        ${(x.reports||[]).length ? `<button class="b2" data-ca="dismiss" style="margin-top:6px;padding:7px 14px">تجاهل البلاغ</button>` : ''}
+        ${userBtns(x.uid, x.banned)}</div></div>`).join('') : '<p class="m">لا شيء ينتظر المراجعة.</p>'}
+    <h3 style="color:var(--muted);font-size:16px;margin:16px 0 4px">بلاغات أخرى (${rp.length})</h3>
+    ${rp.length ? rp.map(x=>`<div style="border-top:1px solid var(--line);padding:8px 0" data-k="${x.k}" data-id="${x.id||''}" data-uid="${esc(x.uid||'')}">
+      <b>${esc(CMK[x.k]||x.k)}${x.id?' #'+x.id:''}</b> · ${esc(x.name||'')} · ${x.n} بلاغ: ${(x.reasons||[]).map(r=>esc(CMR[r]||r)).join('، ')}${(x.notes||[]).length?' — «'+x.notes.map(esc).join('» «')+'»':''}
+      <div class="row"><button class="b2" data-ca="dismiss" style="margin-top:6px;padding:6px 12px">تجاهل البلاغ</button>${x.k!=='user' ? `<button class="b2" data-ca="delete" style="margin-top:6px;padding:6px 12px;color:var(--qirmiz)">حذف نهائي</button>` : ''}${userBtns(x.uid, false)}</div></div>`).join('') : '<p class="m">لا بلاغات أخرى.</p>'}
+    <h3 style="color:var(--muted);font-size:16px;margin:16px 0 4px">الموقوفون (${bn.length})</h3>
+    ${bn.length ? bn.map(x=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0;justify-content:space-between"><span>${esc(x.name)} · ${x.by==='auto'?'آلياً بعد '+x.strikes+' مخالفات':x.by==='admin'?'بقرارك'+(x.why?' («'+esc(x.why)+'»)':''):esc(x.why||'')}</span>${userBtns(x.uid, true)}</div>`).join('') : '<p class="m">لا موقوفين.</p>'}`;
+  $('#o6').querySelectorAll('[data-ca]').forEach(b=>b.onclick=async()=>{
+    const box=b.closest('[data-k]'), k=box.dataset.k, id=box.dataset.id ? +box.dataset.id : null, act=b.dataset.ca;
+    if(act==='delete' && !confirm('يُحذف هذا المحتوى نهائياً. هل تتابع؟')) return;
+    const j=await cmAct(k==='user' ? { act, kind:'user', uid:box.dataset.uid } : { act, kind:k, id });
+    if(j){ show('#o7', true, ({ approve:'اعتُمد ونُشر', delete:'حُذف نهائياً', dismiss:'تُجوهل البلاغ' })[act]); $('#cmq').click(); }
+  });
+  $('#o6').querySelectorAll('[data-cu]').forEach(b=>b.onclick=async()=>{
+    const act=b.dataset.cu, uid=b.dataset.uid;
+    const note=act==='ban' ? prompt('سبب الإيقاف (يُحفظ معه، ولا يراه غيرك):', '') : '';
+    if(act==='ban' && note===null) return;
+    const j=await cmAct({ act, uid, note:note||'' });
+    if(j){ show('#o7', true, act==='ban' ? 'أُوقف الحساب في المجتمع' : 'رُفع الإيقاف'); $('#cmq').click(); }
+  });
+}
+$('#cmq').onclick=async()=>{ try{ CMQ=await call({ type:'cm_queue' }); paintCm(); }catch(e){ show('#o6', false, e.message); } };
+$('#cmw').onclick=async()=>{
+  try{
+    const j=await call({ type:'cm_words' }), by={};
+    (j.items||[]).forEach(w=>{ (by[w.cls]=by[w.cls]||[]).push(w.word); });
+    $('#o7').innerHTML=`<p class="m">ما يطابق القائمة يُحجز للمراجعة دون مخالفة (والروابط والهواتف والبريد تُرفض قبلها). لا تضف مصطلحات القانون الجنائي: يحكم عليها TAHIRO AI في سياقها.</p>
+      <div class="row"><input id="cmwi" placeholder="لفظ أو عبارة" style="flex:2"><select id="cmwc" style="flex:1;background:var(--ink2);color:var(--jibs);border:1px solid var(--line);border-radius:9px;padding:10px">
+        ${Object.entries(CMW).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="row"><button id="cmwa">إضافة</button><button class="b2" id="cmwd">حذف</button></div>
+      ${Object.entries(by).map(([k,ws])=>`<p style="margin:10px 0 2px"><b>${esc(CMW[k]||k)}</b> (${ws.length})</p><p class="m" style="direction:rtl">${ws.map(esc).join(' · ')}</p>`).join('')}`;
+    $('#cmwa').onclick=async()=>{ const w=$('#cmwi').value.trim(); if(!w) return; const r=await cmAct({ act:'word_add', kind:$('#cmwc').value, note:w }); if(r){ $('#cmw').click(); } };
+    $('#cmwd').onclick=async()=>{ const w=$('#cmwi').value.trim(); if(!w) return; const r=await cmAct({ act:'word_del', note:w }); if(r){ $('#cmw').click(); } };
+  }catch(e){ show('#o7', false, e.message); }
+};
 </script>
 </body>
 </html>

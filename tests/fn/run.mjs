@@ -59,6 +59,42 @@ ok(r.s === 200 && r.b.deleted === true && sql(`select count(*) from qt_contact`)
 r = await j(await call('POST', JSON.stringify({ type: 'stats' }), { 'x-qt-admin': 'adm-123' }));
 ok(r.b.contact === 1, 'عدد رسائل «اتصل بنا» في الأرقام العامة');
 sql(`delete from qt_contact`);
+// v8.21: «مجتمع القانونيين» — لوحة الإشراف للمؤلف وحده
+const U1 = '00000000-0000-0000-0000-000000821f01', U2 = '00000000-0000-0000-0000-000000821f02', ADMH = { 'x-qt-admin': 'adm-123' };
+sql(`reset role; insert into auth.users(id, is_anonymous) values ('${U1}', false), ('${U2}', false) on conflict do nothing;
+     insert into qt_cm_users(uid, name, name_norm) values ('${U1}', 'سلمى ب', 'سلمى ب'), ('${U2}', 'ياسين', 'ياسين') on conflict do nothing;
+     insert into qt_cm_posts(uid, category, body, status, mod_reason, mod_by) values ('${U1}', 'discussion', 'نص محجوز للمراجعة', 'pending_review', 'AI:INSULT', 'ai');
+     update qt_cm_users set strikes_count = 1 where uid = '${U1}'`);
+const pid = +sql(`select max(id) from qt_cm_posts`);
+ok((await call('POST', JSON.stringify({ type: 'cm_queue' }))).status === 403 && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'ban', uid: U2 }))).status === 403,
+   'لوحة المجتمع وأفعالها دون سر المؤلف مرفوضة');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_queue' }), ADMH));
+ok(r.s === 200 && r.b.items.some(i => i.k === 'post' && i.id === pid && i.reason === 'AI:INSULT' && i.name === 'سلمى ب' && i.strikes === 1)
+   && r.b.stats && r.b.stats.users >= 2 && Array.isArray(r.b.banned) && Array.isArray(r.b.reported), 'المجتمع للمؤلف: ما ينتظر المراجعة بسببه وصاحبه ومخالفاته، والموقوفون، والأرقام');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'approve', kind: 'post', id: pid }), ADMH));
+ok(r.s === 200 && r.b.ok === true && sql(`select status from qt_cm_posts where id = ${pid}`) === 'published'
+   && sql(`select strikes_count from qt_cm_users where uid = '${U1}'`) === '0', 'اعتماد منشور ونشره، ورد مخالفة الذكاء الاصطناعي');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'ban', uid: U2, note: 'إعلانات متكررة' }), ADMH));
+ok(r.b.ok === true && sql(`select is_banned from qt_cm_users where uid = '${U2}'`) === 't', 'إيقاف مستخدم في المجتمع');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_queue' }), ADMH));
+ok(r.b.banned.some(x => x.uid === U2 && x.by === 'admin'), 'الموقوفون في اللوحة');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'unban', uid: U2 }), ADMH));
+ok(r.b.ok === true && sql(`select is_banned from qt_cm_users where uid = '${U2}'`) === 'f', 'ورفع الإيقاف');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'word_add', kind: 'insult', note: 'كلمةتجريبية' }), ADMH));
+ok(r.b.ok === true && r.b.word === 'كلمهتجريبيه', 'إضافة لفظ إلى القائمة');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_words' }), ADMH));
+ok(r.s === 200 && r.b.items.some(w => w.word === 'كلمهتجريبيه' && w.cls === 'insult') && r.b.items.length > 100, 'قائمة الألفاظ');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'word_del', note: 'كلمةتجريبية' }), ADMH));
+ok(r.b.ok === true && r.b.deleted === true, 'وحذفه');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'delete', kind: 'post', id: pid }), ADMH));
+ok(r.b.ok === true && sql(`select count(*) from qt_cm_posts where id = ${pid}`) === '0', 'حذف منشور نهائياً');
+ok((await call('POST', JSON.stringify({ type: 'cm_act', act: 'nuke' }), ADMH)).status === 400
+   && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'ban', uid: 'x; drop table' }), ADMH)).status === 400
+   && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'delete', kind: 'post', id: -1 }), ADMH)).status === 400
+   && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'delete', kind: 'table', id: 1 }), ADMH)).status === 400, 'فعل أو معرّف أو نوع غير صالح مرفوض');
+r = await j(await call('POST', JSON.stringify({ type: 'stats' }), ADMH));
+ok(r.b.cm && typeof r.b.cm.users === 'number' && typeof r.b.cm.posts === 'number', 'أرقام المجتمع في الأرقام العامة');
+sql(`reset role; delete from auth.users where id in ('${U1}', '${U2}'); delete from qt_cm_moderation_logs`);
 ok((await call('POST', JSON.stringify({ type: 'nope' }), { 'x-qt-admin': 'adm-123' })).status === 400, 'نوع مجهول مرفوض');
 console.log(fails.length ? `✗ ${fails.length} فشل` : '✓ دالة النبض: كل الفحوص نجحت');
 process.exit(fails.length ? 1 : 0);

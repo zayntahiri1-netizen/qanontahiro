@@ -1060,6 +1060,160 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
 /* v8.20: شريط Google السفلي («الاستجابة لحظر الإعلانات» ← رسالة الحماية من الخطأ: بالإنجليزية، مثبت أسفل الصفحة، لمن يحجب مانعُه
    رسائل Google، في نسخة الويب وحدها): يُحجز ارتفاعه (--fcb، يضبطه fcbWatch) فلا يغطي أزرار التطبيق ولا شاشاته ولوحاته. ولا شريط ← 0 */
 #login,.sheet,#quiz,.tgate{bottom:var(--fcb,0px)}
+/* ---------- «مجتمع القانونيين» (v8.21): بطاقة تحت الفروع، ونافذة كاملة بخمسة ألسنة ---------- */
+.cmhub{flex:none;margin:6px 16px 14px;padding:14px 14px 12px;border:1px solid var(--brass-dim);border-radius:10px;background:var(--ink2);
+  box-shadow:inset 0 0 0 4px var(--ink2),inset 0 0 0 5px var(--brass-faint)}
+.cmhh{display:flex;align-items:flex-start;gap:11px;margin-bottom:8px}
+.cmhi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--brass-wash);color:var(--brass)}
+.cmhi svg,.cmgav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cmht{flex:1;min-width:0}.cmht h2{margin:0;font-size:18px;color:var(--brass);line-height:1.35}
+.cmht p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+.cmbd{font-style:normal;background:var(--qirmiz);color:#fff;font-family:var(--display);font-size:12px;min-width:21px;height:21px;border-radius:11px;
+  display:inline-grid;place-items:center;padding:0 6px;flex:none}
+.cmpv{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.cmmini{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--ink)}
+.cmmh{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.6}
+.cmmini small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.cmmini small svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;vertical-align:-2px;margin:0 3px 0 6px}
+.cmro{margin:8px 0 0;font-size:13px;text-align:center}
+.cmhub .duo .btn,.cmhub .duo .btn2{padding:11px 12px;font-size:15px}
+
+.sheet.cm>div{height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:0;
+  padding-bottom:var(--fcb,0px)}
+@media (min-width:700px){.sheet.cm>div{height:92%;max-height:92%;max-width:680px;border-radius:20px;border:1px solid var(--line)}}
+.sheet.cm .grab{display:none}
+.cmh{display:flex;align-items:center;gap:9px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;flex:none;background:var(--ink)}
+.cmti{flex:1;min-width:0}.cmti h2{margin:0;font-size:18.5px;line-height:1.25;color:var(--brass)}
+.cmti small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 8px;border-bottom:1px solid var(--line);flex:none;background:var(--ink)}
+.cmtabs::-webkit-scrollbar{display:none}
+.cmtabs button{flex:none;padding:9px 12px 8px;font-family:var(--display);font-size:15px;color:var(--muted);border-bottom:2px solid transparent;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cmtabs button[aria-selected="true"]{color:var(--brass);border-bottom-color:var(--brass)}
+.cmtabs .cmbd{min-width:18px;height:18px;font-size:11px}
+.cmbody{flex:1;overflow-y:auto;padding:12px 12px 96px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cmfab{position:absolute;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom) + var(--fcb,0px));display:flex;align-items:center;gap:7px;
+  background:var(--brass);color:var(--on-brass);font-family:var(--display);font-weight:600;border-radius:999px;padding:12px 18px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:2}
+.cmfab svg,.cmsm svg,.cmub svg,.cmhub .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet.cm>div{position:relative}
+.cmnotice{font-size:13.5px;line-height:1.75;color:var(--txt2);background:var(--fes-wash);border-inline-start:3px solid var(--fes);border-radius:6px;padding:8px 11px;margin:0 0 10px}
+.cmnote{font-size:13.5px;color:var(--muted);line-height:1.7}
+.cmhint{margin:0 0 10px;line-height:1.7}
+.cmsrch input{width:100%;background:var(--ink2);border:1px solid var(--line);color:var(--jibs);border-radius:var(--r);padding:10px 14px;font:inherit;font-size:15.5px;margin:0 0 9px}
+.cmsrch input:focus{border-color:var(--fes);outline:none}
+.cmcats{margin-bottom:8px}.cmsort{display:flex;gap:7px;margin:0 0 10px}
+.cmlist{display:flex;flex-direction:column;gap:10px}
+.cmwait,.cmempty{text-align:center;padding:18px 6px;line-height:1.8}
+.cmmorebtn{width:100%;margin-top:4px}
+
+.cmcard{border:1px solid var(--line);border-radius:10px;background:var(--ink2);padding:11px 12px 6px}
+.cmcard.st{border-style:dashed}
+.cmcard header{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.cmau{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:start}
+.cmau svg{flex:none}
+.cmnm{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.cmnm b{font-family:var(--display);font-weight:500;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmnm small{color:var(--muted);font-size:12.5px}
+.cmttl{font-style:normal;font-size:12px;color:var(--brass);border:1px solid var(--brass-dim);border-radius:999px;padding:0 8px;align-self:flex-start;line-height:1.6;margin:2px 0}
+.cmcat{flex:none;font-size:12.5px}
+.cmcat.k-article{color:var(--brass);border-color:var(--brass-dim)}.cmcat.k-qcm{color:var(--zel);border-color:var(--zel)}
+.cmcat.k-update{color:var(--qirmiz);border-color:var(--qirmiz)}
+.cmcard h3{font-size:17px;margin:2px 0 4px;line-height:1.55;color:var(--jibs)}
+.cmtx{font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmst{font-size:13.5px;margin:0 0 6px;padding:5px 9px;border-radius:6px;background:var(--brass-wash);color:var(--brass);line-height:1.6}
+.cmst.k-hidden,.cmst.k-pending_review{background:var(--qirmiz-wash);color:var(--qirmiz)}
+.cmqq{margin:8px 0 4px;border:1px solid var(--line);border-inline-start:3px solid var(--ch,var(--fes));border-radius:8px;padding:8px 11px;background:var(--ink)}
+.cmqq small{display:block;color:var(--muted);font-size:12.5px}.cmqq p{margin:4px 0 8px;font-size:15px;line-height:1.75}
+.cmqq .btn2{padding:7px 14px;font-size:14px}.cmqq.miss{color:var(--muted);font-size:14px}
+.cmq{margin:8px 0 4px;border:1px solid var(--brass-dim);border-radius:8px;padding:8px 11px;background:var(--ink)}
+.cmq.gone{color:var(--muted);font-size:14.5px;border-style:dashed;text-align:center}
+.cmqh{display:flex;align-items:center;gap:7px;width:100%;text-align:start;font-size:14.5px}
+.cmqh .tag{margin-inline-start:auto;font-size:12px}
+.cmqt{display:block;margin-top:4px;font-size:15px}
+.cmq p{margin:4px 0 4px;font-size:14.5px;line-height:1.75;color:var(--txt2);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmqa{font-size:13px}.cmqa .linkbtn{font-size:13px}
+.cmact{display:flex;align-items:center;justify-content:space-between;gap:0;border-top:1px solid var(--line);margin-top:8px;padding-top:3px}
+.cmact button{flex:1 1 auto;display:inline-flex;align-items:center;gap:3px;padding:7px 2px;border-radius:8px;color:var(--muted);font-size:13.5px;min-width:0;justify-content:center}
+@media (max-width:360px){.cmact button{font-size:12px;gap:2px}.cmact button svg{width:16px;height:16px}.cmcard{padding-inline:10px}}
+.cmact button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cmact button b{font-weight:500;font-variant-numeric:tabular-nums}
+.cmact button[aria-pressed="true"]{color:var(--brass)}
+.cmact button[data-a="dislike"][aria-pressed="true"]{color:var(--qirmiz)}
+.cmact button:active{background:var(--brass-wash)}
+
+.cmpd .cmcard{border:0;padding:0;background:none}
+.cmcmts{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.cmcmt{display:flex;gap:8px;align-items:flex-start}.cmcmt>svg{flex:none;margin-top:3px}
+.cmcb{flex:1;min-width:0;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.cmch{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cmch small{color:var(--muted);font-size:12px}
+.cmch .linkbtn{font-size:14.5px;color:var(--jibs)}
+.cmcb p{margin:2px 0;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmca .linkbtn{font-size:12.5px;color:var(--muted)}
+.cmcin{display:flex;align-items:flex-end;gap:8px;position:sticky;bottom:0;background:var(--ink);padding:8px 0 4px}
+.cmcin textarea{flex:1;min-width:0;min-height:46px;max-height:140px;resize:vertical;background:var(--ink2);border:1px solid var(--line);border-radius:23px;
+  padding:11px 15px;color:var(--jibs);font:inherit;font-size:15.5px;line-height:1.45;outline:none}
+.cmcin textarea:focus{border-color:var(--fes)}
+.cmcin .taisend svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+.cmta{width:100%;background:var(--ink2);border:1px solid var(--line);color:var(--jibs);border-radius:var(--r);padding:12px 14px;font:inherit;font-size:16px;
+  line-height:1.75;resize:vertical;margin-top:9px;outline:none}
+.cmta:focus{border-color:var(--fes)}
+.cmw .field input{margin-top:9px}
+.cmwcat{margin:2px 0 4px}.cmwq{margin:8px 0 2px}
+.cmwf{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:12.5px;line-height:1.5}
+.cmqprev{margin-bottom:4px}
+.cmwarn{color:var(--qirmiz);background:var(--qirmiz-wash);border-radius:8px;padding:8px 11px;font-size:14.5px;line-height:1.7;margin:6px 0}
+.cmwarn.soft{color:var(--brass);background:var(--brass-wash)}
+.cmttln{font-size:12.5px;margin:6px 0 0;line-height:1.6}
+.cmgate{text-align:center}.cmgate>div{text-align:center}
+.cmgi{width:58px;height:58px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;background:var(--brass-wash);color:var(--brass)}
+.cmgi svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7}
+.cmgs{line-height:1.95;font-size:16.5px;margin:0 0 14px}
+.cmrules{margin:0 0 10px;padding-inline-start:20px;line-height:1.85;font-size:15px}
+.cmrules li{margin-bottom:4px}
+.cmcf{white-space:pre-line;line-height:1.9;font-size:16px;margin:4px 0}
+.btn.cmdanger{background:var(--qirmiz);color:#fff}
+.li.cmred{color:var(--qirmiz)}
+.li svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cmrp{display:flex;flex-direction:column;gap:2px}
+.cmrpo{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15.5px;cursor:pointer}
+.cmrpo input{width:18px;height:18px;accent-color:var(--brass);flex:none}
+
+.cmuh{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.cmuh svg{flex:none}
+.cmuh h2{margin:0;font-size:20px}
+.cmstats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 12px}
+.cmstats div{padding:8px 2px;text-align:center}.cmstats b{display:block;font-family:var(--display);font-size:19px}
+.cmstats span{font-size:12.5px;color:var(--muted)}
+.cmub{margin:8px 0}.cmub .btn,.cmub .btn2{padding:11px 10px;font-size:15px}
+.cmnodm{font-size:12.5px;text-align:center;margin:2px 0 8px}
+.cmfl{display:flex;flex-wrap:wrap;gap:7px}
+.cmfp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:14px}
+.cmfp small{color:var(--brass);font-size:11.5px}
+.cmbal{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px}
+.cmbal svg{width:20px;height:20px;stroke:var(--brass);fill:none;stroke-width:1.7}
+.cmbal span{flex:1;color:var(--muted)}.cmbal b{font-family:var(--display);font-size:18px;color:var(--brass)}
+.cmlinks{border-top:1px solid var(--line)}
+.cmmt{margin:4px 0 10px}
+.cmdel{display:block;margin:22px auto 6px;color:var(--qirmiz);font-size:14.5px}
+.cmro2{text-align:center;padding:18px 6px}.cmro2 p{line-height:1.9;margin:0 0 14px}
+.cmpli{gap:9px}.cmpli .nm{min-width:0}
+.cmpn{text-align:start;color:var(--jibs);font-size:15.5px}
+.btn.cmsm,.btn2.cmsm{width:auto;max-width:none;padding:7px 12px;font-size:14px;flex:none}
+.cmgav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--fes-wash);color:var(--fes)}
+.cmgav.big{width:52px;height:52px}.cmgav.big svg{width:28px;height:28px}
+.cmgab{line-height:1.8;margin:0 0 8px;white-space:pre-wrap}
+.cmchr{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cmchr .nm{flex:1;min-width:0;line-height:1.5}.cmchr .nm b{font-family:var(--display);font-weight:500;font-size:15px;display:block}
+.cmchr .nm small{display:block;color:var(--muted);font-size:12.5px}
+.cmchr .cmchs{color:var(--txt2)}
+.cmchr.k-completed .cmchs b{color:var(--brass)}
+.cmchbox{display:flex;align-items:center;gap:12px;border:1px solid var(--brass-dim);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--brass-wash)}
+.cmchbox b{font-family:var(--display);font-size:17px}.cmchbox p{margin:2px 0 0}
+.cmeula .chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:15.5px;line-height:1.7;cursor:pointer}
+.cmeula .chk input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--brass)}
+.cmcard .linkbtn,.cmcmt .linkbtn,.cmq .linkbtn,.cmqq .linkbtn{margin-top:0;padding:2px 0}
+.cmch .linkbtn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -1117,6 +1271,8 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
   <div id="qres" class="hidden"></div>
   <div class="pick"><h2 id="lbPick">اختر فرعاً</h2><em id="lbSwipe">اسحب للتصفح</em></div>
   <div class="rail"><div class="track" id="track"></div></div>
+  <!-- v8.21: «مجتمع القانونيين» تحت بطاقات الفروع -->
+  <section class="cmhub hidden" id="cmHub" aria-labelledby="cmHubH"></section>
   <div class="adw" id="adwLobby" data-adw="display" data-key="lobby" hidden></div>
   <nav class="legal hidden" id="lbLegal" aria-label="البنود والخصوصية"></nav>
 </main>
@@ -1335,7 +1491,7 @@ const T = {
     terms4:'«TAHIRO AI» لمن بلغ 18 سنة فأكثر.',
     termsChk:'قرأت البنود والشروط وسياسة الخصوصية، وأوافق عليها.', termsOk:'أوافق وأدخل', termsNo:'لا أوافق',
     termsNeed:'لا يمكن استعمال التطبيق دون الموافقة على البنود والشروط.', termsAt:'وافقت على البنود والشروط في {d}',
-    termsUpd:'حدّثنا البنود في 23 دجنبر 2026: إعلانات Google AdSense في الموقع ونسخة الويب، ومنها نافذة Google التي قد تطلب مشاهدة إعلان قصير للمتابعة بعد عدد من الصفحات، ورسالة السماح بالإعلانات لمن يستعمل مانع إعلانات، وإعلانات المكافأة للتوكن (البندان 5 و9). اقرأها، ثم وافق لتتابع.',
+    termsUpd:'حدّثنا البنود في 23 دجنبر 2026: «مجتمع القانونيين» وقواعده (البند 15): فضاء للنقاش الأكاديمي والتدريب على QCM، لا إعلانات فيه ولا استشارات ولا روابط إحالة، بإشراف آلي وبشري، وبلاغ وحظر، وإيقاف بعد ثلاث مخالفات؛ ومعه في الموقع ونسخة الويب نافذة Google التي قد تطلب مشاهدة إعلان قصير، ورسالة السماح بالإعلانات لمن يستعمل مانعاً (البند 9). اقرأها، ثم وافق لتتابع.',
     aiBusy:'TAHIRO AI مزدحم الآن. أعد المحاولة بعد دقيقة.', aiBlocked:'تعذّر الجواب عن هذا الطلب. أعد صياغته.', aiInput:'المدخل ناقص أو قصير جداً.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'نصوص التطبيق أولاً · ثم شرح TAHIRO AI · ثم المصادر الرسمية · ثم الإنترنت', tSubL:'نصوص التطبيق أولاً · ثم شرح TAHIRO AI', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أجيبك أولاً من نصوص القوانين وبنك الأسئلة في التطبيق، ثم أشرح لك وأبسّط بالأمثلة، ثم أستعين بالمصادر الرسمية خارج التطبيق، ثم بالإنترنت آخراً. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أجيبك أولاً من نصوص القوانين وبنك الأسئلة في التطبيق، ثم أشرح لك وأبسّط بالأمثلة. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في المصادر الرسمية ثم في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من نصوص التطبيق ومكتبته', tAI:'شرح TAHIRO AI', tWebSec:'من الإنترنت', tOffSec:'من المصادر الرسمية خارج التطبيق', tOffNote:'من موقع رسمي مغربي خارج التطبيق؛ والعبرة بالنص المنشور في الجريدة الرسمية.', tSrcOff:'رسمي', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من مواقع غير رسمية على الإنترنت: تحقق منه، والعبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة (رجالي أو نسائي) لأجوبة TAHIRO AI والمواد والأسئلة: يقرأ بصوت من الجنس الذي تختاره، وبالصوت نفسه حين يتاح. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كمن يشرح درساً', v_Sadaltager:'واثق', vd_Sadaltager:'متمكّن ثابت النبرة', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
   fr:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Banque de QCM du droit marocain',
@@ -1491,7 +1647,7 @@ const T = {
     terms4:'TAHIRO AI est réservé aux 18 ans et plus.',
     termsChk:'J’ai lu les conditions d’utilisation et la politique de confidentialité, et je les accepte.', termsOk:'J’accepte et j’entre', termsNo:'Je refuse',
     termsNeed:'L’application ne peut pas être utilisée sans accepter les conditions d’utilisation.', termsAt:'Conditions acceptées le {d}',
-    termsUpd:'Conditions mises à jour le 23 décembre 2026 : publicités Google AdSense sur le site et la version web, dont la fenêtre de Google qui peut demander de regarder une courte publicité pour continuer après quelques pages, le message demandant aux utilisateurs de bloqueurs d’autoriser les publicités, et les publicités récompensées pour les jetons (sections 5 et 9). Lisez-les, puis acceptez pour continuer.',
+    termsUpd:'Conditions mises à jour le 23 décembre 2026 : la « Communauté des juristes » et ses règles (section 15) — un espace de débat académique et d’entraînement aux QCM, sans publicité, consultation ni lien de parrainage, modéré automatiquement et humainement, avec signalement, blocage et suspension après trois infractions ; et, sur le site et la version web, la fenêtre de Google qui peut demander de regarder une courte publicité et le message demandant aux utilisateurs de bloqueurs d’autoriser les publicités (section 9). Lisez-les, puis acceptez pour continuer.',
     aiBusy:'TAHIRO AI est saturé. Réessayez dans une minute.', aiBlocked:'Impossible de répondre à cette demande. Reformulez-la.', aiInput:'Saisie incomplète ou trop courte.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'Les textes de l’application d’abord · puis l’explication de TAHIRO AI · puis les sources officielles · puis Internet', tSubL:'Les textes de l’application d’abord · puis l’explication de TAHIRO AI', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je réponds d’abord à partir des textes de loi et de la banque de questions de l’application, puis j’explique et je simplifie avec des exemples, puis je consulte les sources officielles hors de l’application, et Internet en dernier. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je réponds d’abord à partir des textes de loi et de la banque de questions de l’application, puis j’explique et je simplifie avec des exemples. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés dans les sources officielles, puis sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Textes et bibliothèque de l’application', tAI:'Explication de TAHIRO AI', tWebSec:'Depuis Internet', tOffSec:'Sources officielles hors de l’application', tOffNote:'D’un site officiel marocain hors de l’application ; seul fait foi le texte publié au Bulletin officiel.', tSrcOff:'officiel', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis des sites non officiels : vérifiez-le ; seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture (masculine ou féminine) des réponses, des articles et des questions : TAHIRO AI lit avec une voix du même genre, et avec cette voix précise quand elle est disponible. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme pour expliquer un cours', v_Sadaltager:'Assuré', vd_Sadaltager:'maîtrisé, au ton ferme', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
   en:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Moroccan law MCQ bank',
@@ -1647,7 +1803,7 @@ const T = {
     terms4:'TAHIRO AI is for people aged 18 or over.',
     termsChk:'I have read the terms of use and the privacy policy, and I accept them.', termsOk:'Accept and enter', termsNo:'I decline',
     termsNeed:'The app cannot be used without accepting the terms of use.', termsAt:'Terms accepted on {d}',
-    termsUpd:'Terms updated on 23 December 2026: Google AdSense ads on the website and the web version, including Google’s window that may ask you to watch a short ad to continue after a few pages, the message asking ad-blocker users to allow ads, and rewarded ads for tokens (sections 5 and 9). Read them, then accept to continue.',
+    termsUpd:'Terms updated on 23 December 2026: the Legal Community and its rules (section 15) — a space for academic discussion and MCQ practice with no ads, consultations or referral links, moderated automatically and by people, with reporting, blocking and suspension after three violations; plus, on the website and the web version, Google’s window that may ask you to watch a short ad and the message asking ad-blocker users to allow ads (section 9). Read them, then accept to continue.',
     aiBusy:'TAHIRO AI is busy right now. Try again in a minute.', aiBlocked:'Could not answer this request. Please rephrase it.', aiInput:'Input missing or too short.',
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI is very busy right now. Please come back shortly.', aiRate:'Too many requests in a short time. Wait a minute, then try again.', tSub:'The app’s texts first · then TAHIRO AI’s explanation · then official sources · then the web', tSubL:'The app’s texts first · then TAHIRO AI’s explanation', tHello:'Hi, I’m TAHIRO AI', tHelloS:'I answer first from the law texts and question bank in the app, then explain and simplify with examples, then turn to official sources outside the app, and to the web last. Every article or law number I cite is checked against the app’s texts; anything I can’t find there, I flag. Type your question or tap the mic to ask out loud.', tHelloSL:'I answer first from the law texts and question bank in the app, then explain and simplify with examples. Every article or law number I cite is checked against the app’s texts; anything I can’t find there, I flag. Type your question or tap the mic to ask out loud.', tSug1:'What is the difference between absolute and relative nullity?', tSug2:'When does a mother lose custody (hadana)?', tSug3:'What is the deadline to appeal in civil procedure?', tSug4:'Explain unfair dismissal and its effects', tNewsChip:'Latest updates in Moroccan law', tPh:'Ask TAHIRO AI…', tMic:'Ask by voice', tSend:'Send', tWeb:'Web', tWebOn:'Searches official sources, then the web, for the latest updates', tWebOff:'App library and knowledge only', tNoWeb:'Answers from the app library first, then from its knowledge', tvDev:'The service voice is busy right now, so your device’s voice reads instead.', tLib:'From the app’s texts and library', tAI:'TAHIRO AI’s explanation', tWebSec:'From the web', tOffSec:'Official sources outside the app', tOffNote:'From an official Moroccan website outside the app; the text published in the Official Bulletin prevails.', tSrcOff:'official', tSources:'Sources', tAINote:'An explanation by TAHIRO AI beyond the library texts: check it before relying on it.', tWebNote:'From unofficial websites: check it; the text published in the Official Bulletin prevails.', tGuard:'Note: this section contains a number or reference not found in the library texts; check it.', tWebBudget:'Web search is paused for today; this answer comes from the library and TAHIRO AI’s knowledge.', tWebDown:'Web search didn’t go through this time; this answer comes from the library and TAHIRO AI’s knowledge. Ask again shortly to get the latest updates.', tS1:'Searching the law library…', tS2:'Reading the relevant articles…', tS3:'Searching the web for the latest updates…', tS4:'Writing the answer…', tS5:'Still working; complex questions take longer…', tListen:'Listen', tStopL:'Stop', tCopy:'Copy', tRetry:'Try again', tReadAll:'Read the whole conversation', tNew:'New conversation', tNewQ:'A new conversation starts and this one is erased from your device. Continue?', tClose:'Close', tRecCancel:'Cancel recording', tRecSend:'Send recording', tHeard:'I didn’t hear anything clear. Please try again.', tTranscribing:'Turning your voice into text…', tVoiceMsg:'By voice', tRecMax:'One minute at most · tap ✓ to send', tNewsQ:'Updates: {l}', tNewsAll:'Latest updates in Moroccan law', tFab:'Ask TAHIRO AI', tvT:'TAHIRO AI voice', tvSub:'Choose the reading voice (male or female) for answers, articles and questions: TAHIRO AI reads with a voice of the same gender, and with this exact voice when it is available. Tap ▶ to hear a sample.', tvSpeed:'Reading speed', tvAuto:'Read answers automatically', tvSample:'Hello, I’m TAHIRO AI. This is the voice I will use to read you articles and answers.', tvM:'Male', tvF:'Female', tvErr:'Couldn’t read aloud right now. Try again shortly.', v_Charon:'Steady', vd_Charon:'calm and informative, like a lesson being explained', v_Sadaltager:'Confident', vd_Sadaltager:'knowledgeable and composed', v_Iapetus:'Clear', vd_Iapetus:'crisp, precise diction', v_Algieba:'Smooth', vd_Algieba:'soft, for long listening', v_Puck:'Lively', vd_Puck:'upbeat and energetic', v_Kore:'Firm', vd_Kore:'clear and assured', v_Sulafat:'Warm', vd_Sulafat:'friendly and close', v_Vindemiatrix:'Gentle', vd_Vindemiatrix:'calm and soft', v_Zephyr:'Bright', vd_Zephyr:'clear and full of energy', voxPlaying:'Now reading', aiChatT:'Ask TAHIRO AI', aiNews:'Updates radar', aiNewsSub:'TAHIRO AI searches the web for the latest in Morocco: Official Bulletin amendments, new laws and decrees, bills under review and Court of Cassation rulings, compared with the text in the library.', aiNewsGo:'Search for updates', aiNewsAll:'All laws (overview)', txNews:'Updates on this law', updAI:'Search for the latest with TAHIRO AI', aiMap:'Mind map', aiMapSub:'TAHIRO AI draws a mind map of a topic or a chapter of a law from the library texts: short branches and nodes, each with its article, for quick revision before the exam.', aiMapPh:'Map topic… e.g. appeal deadlines in civil procedure', aiMapGo:'Draw the map', aiMapLib:'For a whole chapter: open the law in “Legal texts” and tap “Mind map” under the chapter.', mapHook:'Remember', mapListen:'Listen to the map', mapGen:'Request exercises on this law', txMap:'Mind map', txListenCh:'Listen to the chapter', aiWeak:'Mistakes notebook', aiWeakSub:'TAHIRO AI groups your mistakes into themes, diagnoses the recurring confusion in each, writes you a mini-lesson and a memory trick, then drills you on that theme.', aiWeakN:'{n} questions you have not fixed yet (the latest 40 are analysed).', aiWeakFew:'Not enough mistakes yet (at least 3). Answer more questions, then come back.', aiWeakGo:'Diagnose my mistakes', weakWhy:'The confusion', weakLesson:'Mini-lesson', weakTip:'Memory trick', weakTrain:'Practise this theme ({n})', weakMore:'Request similar exercises', weakListen:'Listen to the lesson', spT:'Minute sprint', spSub:'60 seconds: statement after statement from the bank — judge fast: is the option a correct answer to the question? Each right call is 1 point, then 2 after five in a row.', spGo:'Start the sprint', spTrue:'True', spFalse:'False', spAsk:'Is this a correct answer to the question?', spBest:'Your best: {n}', spScore:'Your score', spNewBest:'New record!', spAcc:'Accuracy {p}%', spAgain:'Play again', spMiss:'Review your mistakes', spOpen:'Open the full question', spCombo:'Streak ×{n}', spShare:'Share my score', spShareT:'I scored {n} in the “Minute sprint” on Qanoun Tahiro. Can you beat me?', spWas:'Correct answer to the question: {a}', exT:'My exam', exSet:'Set your exam or competition date', exSub:'Enter your exam or competition and its date: the app counts the days left, suggests a matching daily question goal, and “My plan” takes it into account.', exName:'Exam or competition name', exNamePh:'e.g. judicial attachés competition', exDate:'Date', exTarget:'My daily goal (questions)', exSuggest:'Suggested: {n} questions a day to cover what is left before the date.', exSave:'Save', exDel:'Remove the date', exPlan:'Request a plan for this date', exLeft:'in {d}', exToday:'It’s the day — good luck!', exPast:'The date has passed: set a new one', exGoal:'Today {a}/{b}', exDone:'Today’s goal reached', exBad:'Pick a future date.', ntT:'My note', ntAdd:'Add a note', ntEdit:'Edit', ntPh:'Your note on this article: an idea, a memory trick, a link to another article…', ntSave:'Save', ntDel:'Delete', ntSaved:'Note saved', ntMine:'My notes', ntCopyAll:'Copy all my notes', ntMark:'Mark', ntM1:'Important', ntM2:'To review', ntM3:'Understood', ntM4:'Hard', ntM0:'Note', }
 };
@@ -1833,6 +1989,325 @@ Object.assign(T.en, {
   lWebS:'The Moroccan law MCQ bank with its references, the library of legal texts, Court of Cassation decisions and TAHIRO AI.', lWebAbout:'About Qanoun Tahiro',
   tkPlay:'Earn more tokens in the Android app',
   tkPlayS:'In the Android app you double your sign-in gift and earn today’s five stops with rewarded ads; the balance is the same when you sign in with the same Google account on the web and in the app.',
+});
+// v8.21: «مجتمع القانونيين»
+Object.assign(T.ar, {
+  cmT:'مجتمع القانونيين', cmSubT:'نقاش أكاديمي وتدريب على QCM — بلا إعلانات ولا استشارات',
+  cmHubS:'مقالات قانونية، ونقاشات فقهية وتشريعية، وأسئلة QCM، ومستجدات الجريدة الرسمية: فضاء أكاديمي بين الطلبة والباحثين والمهتمين.',
+  cmOpenB:'الصفحة العامة', cmWrite:'اكتب منشوراً', cmEmpty:'لا منشورات بعد. كن أول من يكتب.', cmLoad:'جارٍ التحميل…',
+  cmReadOnly:'تقرأ باسمك المستعار؛ وللمشاركة سجّل الدخول عبر Google.', cmBadgeL:'طلبات وتحديات تنتظرك',
+  cmTab_feed:'الصفحة العامة', cmTab_follow:'أتابِعهم', cmTab_groups:'المجموعات', cmTab_friends:'الأصدقاء', cmTab_me:'ملفي',
+  cmCat_all:'الكل', cmCat_article:'مقالات قانونية', cmCat_discussion:'نقاشات', cmCat_qcm:'QCM', cmCat_update:'مستجدات الجريدة الرسمية',
+  cmK_article:'مقال قانوني', cmK_discussion:'نقاش فقهي/تشريعي', cmK_qcm:'سؤال QCM', cmK_update:'مستجد تشريعي', cmK_quote:'اقتباس وتحليل',
+  cmSortNew:'الأحدث', cmSortTop:'الأكثر تفاعلاً', cmSearch:'ابحث في المنشورات أو الأسماء…', cmNoHits:'لا نتائج لهذا البحث.',
+  cmFollowS:'منشورات من تتابعهم، الأحدث أولاً.', cmFollowNone:'لا منشورات ممن تتابعهم بعد. تابع من يعجبك من صفحاتهم.',
+  cmNotice:'هذا الفضاء للنقاش الأكاديمي والتدريب على QCM فقط؛ يُمنع نشر الإعلانات أو طرح قضايا شخصية لطلب استشارة قانونية أو الترافع.',
+  cmDisc:'المحتوى تعليمي يكتبه المستخدمون، ولا يُعدّ استشارة قانونية.',
+  cmTtlNote:'الصفة تصريح شخصي من المستخدم وليست توثيقاً رسمياً',
+  cmTtl_student:'طالب قانون', cmTtl_candidate:'مترشح للمباريات', cmTtl_researcher:'باحث', cmTtl_interested:'مهتم', cmTtl_lawyer:'محامٍ', cmTtl_none:'بلا صفة',
+  cmLike:'أعجبني', cmDislike:'لم يعجبني', cmComments:'التعليقات', cmGift:'إهداء توكن', cmQuote:'اقتباس وتحليل', cmShare:'مشاركة',
+  cmSave:'حفظ', cmSaved:'محفوظ', cmSavedT:'حُفظ في محفوظاتك.', cmUnsavedT:'أُزيل من محفوظاتك.', cmMore:'المزيد', cmReadMore:'اقرأ المزيد',
+  cmQuoteGone:'هذا المنشور الأصلي لم يعد متاحاً', cmSolve:'حلّ السؤال', cmQMissing:'هذا السؤال ليس في نسختك من التطبيق: حدّثه.',
+  cmFollow:'متابعة', cmUnfollow:'إلغاء المتابعة', cmFollowed:'تتابعه الآن.', cmUnfollowed:'ألغيت المتابعة.',
+  cmFr_none:'إضافة صديق', cmFr_out:'إلغاء طلب الصداقة', cmFr_in:'قبول طلب الصداقة', cmFr_friends:'إزالة من الأصدقاء',
+  cmFrDone_out:'أُرسل طلب الصداقة.', cmFrDone_friends:'أصبحتما صديقين.', cmFrDone_none:'تم.', cmFrRemove:'إزالة', cmFrRemoveQ:'إزالة {n} من أصدقائك؟',
+  cmReport:'إبلاغ', cmReportUser:'الإبلاغ عن هذا المستخدم', cmReportGroup:'الإبلاغ عن المجموعة', cmBlock:'حظر', cmUnblock:'رفع الحظر',
+  cmProfileB:'الملف', cmDelPost:'حذف المنشور', cmDelPostQ:'حذف هذا المنشور وتعليقاته نهائياً؟', cmDelCmtQ:'حذف هذا التعليق؟',
+  cmDelete:'حذف', cmDeleted:'حُذف.', cmYes:'نعم', cmNo:'لا', cmOk:'حسناً', cmDone:'تم.', cmNone:'لا شيء هنا بعد.', cmRetry:'إعادة المحاولة',
+  cmMoreB:'عرض المزيد', cmGone:'هذا المحتوى لم يعد متاحاً.', cmSaveB:'حفظ',
+  cmSt_checking:'قيد الفحص', cmSt_pending_review:'قيد المراجعة', cmSt_hidden:'مخفي', cmSt_published:'منشور', cmSt_active:'نشطة',
+  cmWhy_insult:'لفظ مسيء', cmWhy_sexual:'لفظ جنسي', cmWhy_hate:'كراهية أو تمييز', cmWhy_ad:'عبارة إعلان أو تواصل خارج التطبيق',
+  cmWhy_consult:'طلب استشارة في قضية شخصية', cmWhy_referral:'رمز إحالة أو دعوة', cmWhy_spam:'إغراق أو تكرار',
+  cmWhy_threat:'تهديد أو تحريض', cmWhy_defamation:'تشهير بشخص', cmWhy_impersonation:'انتحال صفة', cmWhy_user_ad:'إعلان أو ترويج',
+  cmWhy_legal_consultation:'طلب استشارة أو عرض ترافع', cmWhy_referral_link:'رابط إحالة أو تسويق', cmWhy_personal_data:'معطيات شخصية',
+  cmWhy_other:'مخالفة لقواعد المجتمع', cmWhy_unavailable:'تعذّر الفحص الآلي، فينتظر مراجعة بشرية', cmWhy_reports:'أُخفي بعد بلاغات عدة، وينتظر المراجعة',
+  cmGateT:'حساب Google مطلوب', cmGateS:'حسابك بالاسم المستعار مخصص للقراءة فقط. لتفعيل النشر والتفاعل والمجموعات وتحديات QCM، يرجى تسجيل الدخول عبر حساب Google.',
+  cmGateGo:'تسجيل الدخول عبر Google', cmGateX:'إغلاق',
+  cmNameT:'اسمك في المجتمع', cmNamePh:'الاسم الظاهر',
+  cmNameS:'اختر اسماً ظاهراً لا يدل على جهة رسمية أو محكمة أو نيابة أو نقابة أو هيئة أو مهنة، ولا يحمل رابطاً ولا وسيلة تواصل.',
+  cmTtlT:'الصفة (اختيارية)',
+  cmEulaT:'قواعد مجتمع القانونيين', cmEulaS:'قبل أول منشور أو تعليق: هذه قواعد الفضاء، وتسري على المنشورات والتعليقات والاقتباسات والمجموعات والأسماء.',
+  cmRules:'للنقاش الأكاديمي والتدريب على QCM وحده: مقالات، ونقاشات فقهية وتشريعية، وأسئلة، ومستجدات تشريعية، واقتباس وتحليل.\nلا إعلانات ولا ترويج لخدمة أو مكتب أو دورة أو حساب، ولا أرقام هواتف ولا عناوين ولا وسائل تواصل.\nلا طلب استشارة في قضية شخصية، ولا عرض ترافع أو توكيل.\nلا روابط خارجية ولا روابط إحالة أو تسويق؛ والرابط الوحيد المسموح رابط المنشور الرسمي في التطبيق.\nلا سب ولا تهديد ولا تشهير بشخص ولا انتحال صفة ولا محتوى جنسي ولا كراهية ولا نشر معطيات شخصية لأحد.\nمصطلحات القانون الجنائي ووقائع القضايا مشروعة في سياقها الأكاديمي.\nيفحص كلَّ منشور مرشّحٌ للألفاظ ثم TAHIRO AI قبل نشره، ويراجع فريق التطبيق ما يُحجز وما يُبلَّغ عنه؛ وما يبلّغ عنه ثلاثة مستخدمين يُخفى حتى يُراجع.\nكل مخالفة يثبتها الفحص تُحسب عليك، والثالثة توقف حسابك في المجتمع (القراءة تبقى).\nلا رسائل خاصة في المجتمع؛ وتستطيع حظر أي مستخدم والإبلاغ عن أي محتوى في كل وقت.',
+  cmEulaAge:'أقرّ بأن عمري 18 سنة أو أكثر، وأوافق على قواعد المجتمع وعلى البند 15 من البنود والشروط.',
+  cmEulaOk:'أوافق', cmEulaNo:'ليس الآن', cmTermsLink:'البند 15 «مجتمع القانونيين» في البنود والشروط',
+  cmComposeT:'منشور جديد', cmQuoteT:'اقتباس وتحليل', cmCatPick:'التصنيف', cmTitlePh:'العنوان (اختياري)',
+  cmBodyPh:'اكتب مقالك أو نقاشك أو سؤالك… (نص أكاديمي، بلا روابط ولا وسائل تواصل)', cmQuotePh:'تحليلك أو تعليقك على المنشور المقتبس…',
+  cmInGroup:'في مجموعة «{g}»', cmAttachQ:'أرفق سؤالاً من بنك التطبيق', cmAttachedQ:'السؤال المرفق', cmDetach:'إزالة', cmPickQ:'اختر سؤالاً',
+  cmPostB:'انشر', cmPosting:'جارٍ النشر والفحص…', cmPostOk:'نُشر منشورك.',
+  cmPostReviewT:'منشورك قيد المراجعة', cmPostReview:'لم يُنشر بعد: {w}. سيراجعه فريق التطبيق، وتجده في «ملفي» تحت «قيد المراجعة».',
+  cmPostWaitT:'منشورك قيد الفحص', cmPostWait:'يُنشر بعد الفحص الآلي، وتجده في «ملفي» تحت «قيد المراجعة» حتى ذلك الحين.',
+  cmCommentPh:'أضف تعليقاً أكاديمياً…', cmSend:'إرسال', cmNoComments:'لا تعليقات بعد.', cmCommentGate:'سجّل الدخول عبر Google لتعلّق',
+  cmCmtOk:'نُشر تعليقك.', cmCmtReview:'تعليقك قيد المراجعة.', cmCmtWait:'تعليقك قيد الفحص، ويظهر بعده.',
+  cmReportT:'الإبلاغ عن محتوى', cmReportS:'اختر السبب. يصل البلاغ إلى فريق التطبيق دون أن يعرف صاحب المحتوى من أبلغ.',
+  cmRp_insult:'سب أو إهانة', cmRp_threat:'تهديد أو تحريض', cmRp_defamation:'تشهير بشخص', cmRp_impersonation:'انتحال صفة',
+  cmRp_sexual:'محتوى جنسي', cmRp_hate:'كراهية أو تمييز', cmRp_user_ad:'إعلان أو ترويج من مستخدم', cmRp_consultation:'استشارة قانونية أو قضية شخصية',
+  cmRp_referral:'رابط إحالة أو تسويق خارجي', cmRp_spam:'إغراق أو محتوى مكرر', cmRp_other:'سبب آخر',
+  cmRpNote:'تفصيل (اختياري)', cmRpSend:'أرسل البلاغ', cmRpDone:'وصل بلاغك، وسيراجعه فريق التطبيق. شكراً لك.', cmRpBlockQ:'أتحظر {n} أيضاً؟',
+  cmBlockQ:'حظر {n}؟ لن ترى منشوراته وتعليقاته ولن يرى منشوراتك، وتُلغى المتابعة والصداقة بينكما، ولا يهدي أحدكما الآخر ولا يطلب صداقته ولا يقتبس منه.',
+  cmBlocked:'حُظر {n}.', cmUnblocked:'رُفع الحظر.', cmBlockedS:'حظرت هذا المستخدم: لا ترى محتواه ولا يرى محتواك.',
+  cmGiftTo:'لمن تُهدي التوكن؟', cmGiftQuoter:'لكاتب الاقتباس: {n}', cmGiftOrig:'لكاتب المنشور الأصلي: {n}', cmGiftB:'أهدِ',
+  cmGiftQ:'أهدِ 1 توكن TAHIRO AI إلى {n}؟ رصيدك: {b}.', cmGiftNote:'هدية واحدة لكل منشور، وعشرون في اليوم.', cmGiftOk:'أهديت 1 توكن إلى {n}.',
+  cmShareMsg:'«{t}»\n— {n}، في «مجتمع القانونيين» على قانون تاهيرو',
+  cmN_posts:'منشورات', cmN_followers:'متابِعون', cmN_following:'يتابع', cmN_friends:'أصدقاء',
+  cmBal:'رصيد TAHIRO AI', cmStrikes:'مخالفات ثبتت عليك: {n} من 3 (الثالثة توقف حسابك في المجتمع).',
+  cmBannedS:'حسابك موقوف في المجتمع: لا نشر ولا تفاعل، ويمكنك القراءة. إن رأيت ذلك خطأ فراسلنا من «اتصل بنا».', cmBannedUser:'حساب موقوف',
+  cmEditT:'تعديل الاسم والصفة', cmSavedL:'المحفوظات', cmNoSaved:'لا محفوظات.', cmFollowingL:'من أتابعهم', cmFollowersL:'متابِعيّ', cmBlocksL:'المحظورون',
+  cmMyPosts:'منشوراتي', cmMine_published:'منشورة', cmMine_review:'قيد المراجعة', cmMine_hidden:'مخفية', cmNoPosts:'لا منشورات.', cmPostsT:'المنشورات',
+  cmDelT:'حذف بياناتي من المجتمع',
+  cmDelQ1:'حذف ملفك في المجتمع وكل منشوراتك وتعليقاتك وتفاعلاتك وحفظك ومتابعاتك وأصدقائك وتحدياتك وعضويتك في المجموعات؟ (رصيد التوكن وتقدمك في التطبيق لا يتأثران.)',
+  cmDelGo:'متابعة الحذف', cmDelQ2:'تأكيد أخير: الحذف نهائي ولا يمكن التراجع عنه.', cmDelSure:'احذف نهائياً', cmDelDone:'حُذفت بياناتك من المجتمع.',
+  cmFriendsT:'الأصدقاء', cmReqIn:'طلبات الصداقة', cmReqOut:'طلبات أرسلتها', cmAccept:'قبول', cmReject:'رفض', cmCancel:'إلغاء',
+  cmNoFriends:'لا أصدقاء بعد. أضف من تريد من صفحاتهم.', cmNoDm:'لا رسائل خاصة في المجتمع: التفاعل في المنشورات والتعليقات وحدها.',
+  cmChallenge:'تحدَّ في QCM', cmChShort:'تحدٍّ', cmChT:'تحديات QCM', cmNoCh:'لا تحديات. تحدَّ صديقاً من قائمتك.',
+  cmChNewT:'تحدٍّ مع {n}', cmChNewS:'الأسئلة نفسها لكليكما من بنك التطبيق، ويصحح الخادم الأجوبة؛ ولا يرى أحدكما نتيجة الآخر قبل أن يجيب.',
+  cmChCat:'الفرع', cmChMixed:'كل الفروع', cmChN:'عدد الأسئلة', cmChSend:'أرسل التحدي والعب دورك', cmChSent:'أُرسل التحدي إلى {n}.', cmChQ:'أسئلة',
+  cmChPlay:'العب دورك', cmChOut:'تحدٍّ إلى {n}', cmChIn:'تحدٍّ من {n}', cmChTitle:'تحدي QCM مع {n}', cmChExam:'تحدي المجتمع',
+  cmCh_pending:'بانتظار القبول', cmCh_accepted:'جارٍ', cmCh_completed:'انتهى', cmCh_declined:'مرفوض', cmCh_cancelled:'أُلغي', cmCh_expired:'انتهت مدته (7 أيام)',
+  cmChScore:'أنت {a} — صديقك {b}', cmChHidden:'أجاب (تظهر نتيجته بعد جوابك)', cmChWin:'فزت!', cmChLose:'فاز {n}', cmChTie:'تعادل',
+  cmChWait:'أرسلت أجوبتك. بانتظار {n}.', cmChSubmit:'جارٍ إرسال أجوبتك وتصحيحها…', cmChDeclined:'رُفض التحدي.', cmChUpdate:'بعض أسئلة هذا التحدي ليست في نسختك: حدّث التطبيق.',
+  cmChBack:'العودة إلى المجتمع', cmChTheyDone:'أنهى {n} دوره، وتظهر نتيجته بعد جوابك',
+  cmGroupsS:'مجموعات للنقاش الأكاديمي: العامة ينضم إليها من يشاء، والخاصة بطلب يقبله المالك أو المشرف ومنشوراتها لأعضائها وحدهم.',
+  cmNewGroup:'مجموعة جديدة', cmMyGroups:'مجموعاتي', cmAllGroups:'دليل المجموعات', cmGSearch:'ابحث عن مجموعة…',
+  cmGNewS:'اسم ووصف أكاديميان، بلا إعلان ولا استشارة ولا روابط. تُفحص المجموعة قبل أن تظهر.',
+  cmGName:'اسم المجموعة', cmGAbout:'وصفها (اختياري)', cmGPublic:'عامة: ينضم إليها من يشاء', cmGPrivate:'خاصة: بطلب يقبله المالك أو المشرف، ومنشوراتها لأعضائها وحدهم',
+  cmGCreate:'أنشئ المجموعة', cmGOk:'أُنشئت المجموعة.', cmGReview:'مجموعتك قيد المراجعة.', cmGWait:'مجموعتك قيد الفحص، وتظهر بعده.',
+  cmGPubL:'عامة', cmGPrivL:'خاصة', cmGMembers:'{n} عضو', cmGMembersT:'الأعضاء', cmGPending:'طلبك ينتظر',
+  cmRole_owner:'المالك', cmRole_mod:'مشرف', cmRole_member:'عضو',
+  cmGJoin:'انضم', cmGAsk:'اطلب الانضمام', cmGJoined:'انضممت إلى المجموعة.', cmGAsked:'أُرسل طلب الانضمام.', cmGLeave:'غادر المجموعة', cmGLeft:'تم.',
+  cmGCancelReq:'إلغاء طلب الانضمام', cmGPostHere:'انشر في المجموعة', cmGDel:'حذف المجموعة', cmGDelQ:'حذف المجموعة ومنشوراتها نهائياً؟',
+  cmGNoChat:'لا دردشة في المجموعات: منشورات وتعليقات فقط، بقواعد المجتمع نفسها.', cmGPrivNote:'مجموعة خاصة: منشوراتها وأعضاؤها لأعضائها وحدهم. اطلب الانضمام.',
+  cmGReqs:'طلبات الانضمام', cmGMakeMod:'اجعله مشرفاً', cmGMakeMember:'أعده عضواً', cmGMakeOwner:'انقل الملكية إليه', cmGRemove:'أخرجه من المجموعة',
+  cmGOwnerQ:'نقل ملكية المجموعة إلى {n}؟ تبقى فيها مشرفاً.',
+  cmAgoNow:'الآن', cmAgoM:'منذ {n} د', cmAgoH:'منذ {n} س', cmAgoD:'منذ {n} ي', cmDiscuss:'ناقشه في المجتمع',
+  cmErr_net:'تعذّر الاتصال. حاول مجدداً.', cmErr_auth:'سجّل الدخول أولاً.', cmErr_google:'يتطلب حساب Google.', cmErr_profile:'اختر اسمك في المجتمع أولاً.',
+  cmErr_banned:'حسابك موقوف في المجتمع: لا نشر ولا تفاعل.', cmErr_eula:'وافق على قواعد المجتمع أولاً.',
+  cmErr_link:'لا يُسمح بالروابط الخارجية في المجتمع؛ الرابط الوحيد المسموح رابط المنشور الرسمي.', cmErr_referral:'روابط الإحالة والتسويق ورموزها ممنوعة.',
+  cmErr_email:'لا يُسمح بنشر عناوين البريد.', cmErr_handle:'لا يُسمح بنشر معرّفات الحسابات ووسائل التواصل.', cmErr_phone:'لا يُسمح بنشر أرقام الهواتف.',
+  cmErr_len:'النص قصير جداً أو طويل جداً.', cmErr_cat:'اختر تصنيفاً من القائمة.', cmErr_limit:'بلغت الحد اليومي لهذا الفعل. حاول غداً.',
+  cmErr_gone:'لم يعد هذا متاحاً.', cmErr_blocked:'لا تفاعل بينك وبين هذا المستخدم (حظر).', cmErr_state:'هذا المنشور غير متاح للاقتباس.',
+  cmErr_private:'منشورات المجموعات الخاصة لا تُقتبس خارجها.', cmErr_qid:'السؤال المرفق غير صالح.', cmErr_group:'لست عضواً في هذه المجموعة.',
+  cmErr_own:'لا يمكنك فعل ذلك على محتواك.', cmErr_self:'لا يمكنك فعل ذلك مع نفسك.', cmErr_already:'أهديت هذا المنشور من قبل.',
+  cmErr_tokens:'رصيدك من توكن TAHIRO AI لا يكفي للإهداء (الرصيد: {b}).', cmErr_cooldown:'رُفض طلبك مؤخراً: انتظر أسبوعاً.',
+  cmErr_full:'بلغت قائمة الأصدقاء حدها (500).', cmErr_friends:'التحدي بين الأصدقاء وحدهم.', cmErr_bank:'لا أسئلة كافية في هذا الفرع.',
+  cmErr_open:'بينكما ثلاثة تحديات مفتوحة: أكملوها أولاً.', cmErr_taken:'هذا الاسم مستعمل.',
+  cmErr_official:'لا يُسمح بأسماء الجهات الرسمية والمحاكم والهيئات والمهن، ولا باسم التطبيق.', cmErr_bad:'الاسم أو النص غير مقبول.',
+  cmErr_chars:'في الاسم حروف غير مسموح بها.', cmErr_name_wait:'يمكنك تغيير الاسم مرة في اليوم.', cmErr_title:'صفة غير معروفة.',
+  cmErr_owned:'لك ثلاث مجموعات بالفعل.', cmErr_role:'لا صلاحية لك لهذا.', cmErr_owner:'انقل الملكية أو احذف المجموعة قبل مغادرتها.',
+  cmErr_done:'أرسلت أجوبتك من قبل.', cmErr_reason:'اختر سبب البلاغ.', cmErr_version:'حدّث التطبيق.', cmErr_input:'طلب غير صالح.', cmErr_bad_input:'طلب غير صالح.',
+  cmErr_name:'اختر اسمك في المجتمع.', cmErr_len_name:'الاسم بين حرفين وثلاثين حرفاً.',
+  tkH_cmOut:'إهداء في المجتمع', tkH_cmIn:'هدية من المجتمع',
+});
+Object.assign(T.fr, {
+  cmT:'Communauté des juristes', cmSubT:'Débat académique et entraînement aux QCM — sans publicité ni consultation',
+  cmHubS:'Articles juridiques, débats doctrinaux et législatifs, QCM et nouveautés du Bulletin officiel : un espace académique entre étudiants, chercheurs et passionnés.',
+  cmOpenB:'Fil public', cmWrite:'Publier', cmEmpty:'Aucune publication pour l’instant. Soyez le premier.', cmLoad:'Chargement…',
+  cmReadOnly:'Vous lisez avec votre pseudonyme ; pour participer, connectez-vous avec Google.', cmBadgeL:'Demandes et défis en attente',
+  cmTab_feed:'Fil public', cmTab_follow:'Abonnements', cmTab_groups:'Groupes', cmTab_friends:'Amis', cmTab_me:'Mon profil',
+  cmCat_all:'Tout', cmCat_article:'Articles juridiques', cmCat_discussion:'Débats', cmCat_qcm:'QCM', cmCat_update:'Nouveautés du B.O.',
+  cmK_article:'Article juridique', cmK_discussion:'Débat doctrinal/législatif', cmK_qcm:'Question QCM', cmK_update:'Nouveauté législative', cmK_quote:'Citation et analyse',
+  cmSortNew:'Plus récents', cmSortTop:'Plus d’interactions', cmSearch:'Chercher des publications ou des noms…', cmNoHits:'Aucun résultat.',
+  cmFollowS:'Les publications des personnes que vous suivez, les plus récentes d’abord.', cmFollowNone:'Rien pour l’instant. Suivez des membres depuis leur profil.',
+  cmNotice:'Cet espace est réservé au débat académique et à l’entraînement aux QCM ; il est interdit d’y publier des annonces ou d’y exposer une affaire personnelle pour demander une consultation juridique ou une plaidoirie.',
+  cmDisc:'Contenu pédagogique rédigé par les utilisateurs ; ce n’est pas un conseil juridique.',
+  cmTtlNote:'La qualité est une déclaration personnelle de l’utilisateur, non une vérification officielle',
+  cmTtl_student:'Étudiant en droit', cmTtl_candidate:'Candidat aux concours', cmTtl_researcher:'Chercheur', cmTtl_interested:'Passionné', cmTtl_lawyer:'Avocat', cmTtl_none:'Sans qualité',
+  cmLike:'J’aime', cmDislike:'Je n’aime pas', cmComments:'Commentaires', cmGift:'Offrir un jeton', cmQuote:'Citer et analyser', cmShare:'Partager',
+  cmSave:'Enregistrer', cmSaved:'Enregistré', cmSavedT:'Ajouté à vos favoris.', cmUnsavedT:'Retiré de vos favoris.', cmMore:'Plus', cmReadMore:'Lire la suite',
+  cmQuoteGone:'Cette publication originale n’est plus disponible', cmSolve:'Résoudre la question', cmQMissing:'Cette question n’est pas dans votre version : mettez l’application à jour.',
+  cmFollow:'Suivre', cmUnfollow:'Ne plus suivre', cmFollowed:'Vous suivez ce membre.', cmUnfollowed:'Abonnement annulé.',
+  cmFr_none:'Ajouter en ami', cmFr_out:'Annuler la demande', cmFr_in:'Accepter la demande', cmFr_friends:'Retirer des amis',
+  cmFrDone_out:'Demande d’ami envoyée.', cmFrDone_friends:'Vous êtes amis.', cmFrDone_none:'C’est fait.', cmFrRemove:'Retirer', cmFrRemoveQ:'Retirer {n} de vos amis ?',
+  cmReport:'Signaler', cmReportUser:'Signaler ce membre', cmReportGroup:'Signaler le groupe', cmBlock:'Bloquer', cmUnblock:'Débloquer',
+  cmProfileB:'Profil', cmDelPost:'Supprimer la publication', cmDelPostQ:'Supprimer définitivement cette publication et ses commentaires ?', cmDelCmtQ:'Supprimer ce commentaire ?',
+  cmDelete:'Supprimer', cmDeleted:'Supprimé.', cmYes:'Oui', cmNo:'Non', cmOk:'D’accord', cmDone:'C’est fait.', cmNone:'Rien ici pour l’instant.', cmRetry:'Réessayer',
+  cmMoreB:'Voir plus', cmGone:'Ce contenu n’est plus disponible.', cmSaveB:'Enregistrer',
+  cmSt_checking:'En cours de vérification', cmSt_pending_review:'En attente de modération', cmSt_hidden:'Masqué', cmSt_published:'Publié', cmSt_active:'Actif',
+  cmWhy_insult:'terme insultant', cmWhy_sexual:'terme sexuel', cmWhy_hate:'haine ou discrimination', cmWhy_ad:'formule publicitaire ou de contact hors de l’application',
+  cmWhy_consult:'demande de consultation pour une affaire personnelle', cmWhy_referral:'code de parrainage ou d’invitation', cmWhy_spam:'spam ou répétition',
+  cmWhy_threat:'menace ou incitation', cmWhy_defamation:'diffamation d’une personne', cmWhy_impersonation:'usurpation de qualité', cmWhy_user_ad:'publicité ou promotion',
+  cmWhy_legal_consultation:'demande de consultation ou offre de plaidoirie', cmWhy_referral_link:'lien de parrainage ou marketing', cmWhy_personal_data:'données personnelles',
+  cmWhy_other:'contraire aux règles de la communauté', cmWhy_unavailable:'vérification automatique impossible, en attente de modération humaine', cmWhy_reports:'masqué après plusieurs signalements, en attente de modération',
+  cmGateT:'Compte Google requis', cmGateS:'Votre compte avec pseudonyme est réservé à la lecture. Pour publier, interagir, rejoindre des groupes et lancer des défis QCM, veuillez vous connecter avec un compte Google.',
+  cmGateGo:'Se connecter avec Google', cmGateX:'Fermer',
+  cmNameT:'Votre nom dans la communauté', cmNamePh:'Nom affiché',
+  cmNameS:'Choisissez un nom qui ne désigne ni une autorité officielle, ni un tribunal, un parquet, un barreau, un organisme ou une profession, sans lien ni moyen de contact.',
+  cmTtlT:'Qualité (facultative)',
+  cmEulaT:'Règles de la Communauté des juristes', cmEulaS:'Avant votre première publication ou votre premier commentaire : voici les règles, valables pour les publications, commentaires, citations, groupes et noms.',
+  cmRules:'Uniquement pour le débat académique et l’entraînement aux QCM : articles, débats doctrinaux et législatifs, questions, nouveautés législatives, citation et analyse.\nNi publicité ni promotion d’un service, d’un cabinet, d’une formation ou d’un compte ; ni numéro de téléphone, ni adresse, ni moyen de contact.\nAucune demande de consultation pour une affaire personnelle, aucune offre de plaidoirie ou de mandat.\nAucun lien externe ni lien de parrainage ou marketing ; seul le lien officiel de la publication dans l’application est autorisé.\nNi insulte, ni menace, ni diffamation, ni usurpation de qualité, ni contenu sexuel, ni haine, ni divulgation des données personnelles d’autrui.\nLes termes du droit pénal et les faits des affaires sont légitimes dans leur contexte académique.\nChaque publication passe par un filtre de termes puis par TAHIRO AI avant d’être publiée ; l’équipe de l’application examine ce qui est retenu ou signalé, et un contenu signalé par trois utilisateurs est masqué jusqu’à son examen.\nChaque infraction confirmée vous est comptée ; la troisième suspend votre compte dans la communauté (la lecture reste possible).\nAucun message privé dans la communauté ; vous pouvez à tout moment bloquer un membre et signaler un contenu.',
+  cmEulaAge:'Je déclare avoir 18 ans ou plus et j’accepte les règles de la communauté et la section 15 des conditions d’utilisation.',
+  cmEulaOk:'J’accepte', cmEulaNo:'Pas maintenant', cmTermsLink:'Section 15 « Communauté des juristes » des conditions d’utilisation',
+  cmComposeT:'Nouvelle publication', cmQuoteT:'Citation et analyse', cmCatPick:'Catégorie', cmTitlePh:'Titre (facultatif)',
+  cmBodyPh:'Rédigez votre article, débat ou question… (texte académique, sans lien ni moyen de contact)', cmQuotePh:'Votre analyse ou commentaire de la publication citée…',
+  cmInGroup:'Dans le groupe « {g} »', cmAttachQ:'Joindre une question de la banque', cmAttachedQ:'Question jointe', cmDetach:'Retirer', cmPickQ:'Choisir une question',
+  cmPostB:'Publier', cmPosting:'Publication et vérification…', cmPostOk:'Votre publication est en ligne.',
+  cmPostReviewT:'Publication en attente de modération', cmPostReview:'Pas encore publiée : {w}. L’équipe de l’application l’examinera ; vous la retrouvez dans « Mon profil », sous « En attente ».',
+  cmPostWaitT:'Publication en cours de vérification', cmPostWait:'Elle sera publiée après la vérification automatique ; d’ici là, elle est dans « Mon profil », sous « En attente ».',
+  cmCommentPh:'Ajouter un commentaire académique…', cmSend:'Envoyer', cmNoComments:'Aucun commentaire.', cmCommentGate:'Connectez-vous avec Google pour commenter',
+  cmCmtOk:'Commentaire publié.', cmCmtReview:'Commentaire en attente de modération.', cmCmtWait:'Commentaire en cours de vérification.',
+  cmReportT:'Signaler un contenu', cmReportS:'Choisissez le motif. Le signalement parvient à l’équipe sans que l’auteur sache qui l’a fait.',
+  cmRp_insult:'Insulte ou injure', cmRp_threat:'Menace ou incitation', cmRp_defamation:'Diffamation d’une personne', cmRp_impersonation:'Usurpation de qualité',
+  cmRp_sexual:'Contenu sexuel', cmRp_hate:'Haine ou discrimination', cmRp_user_ad:'Publicité ou promotion par un utilisateur', cmRp_consultation:'Consultation juridique ou affaire personnelle',
+  cmRp_referral:'Lien de parrainage ou marketing externe', cmRp_spam:'Spam ou contenu répété', cmRp_other:'Autre motif',
+  cmRpNote:'Précision (facultative)', cmRpSend:'Envoyer le signalement', cmRpDone:'Signalement reçu ; l’équipe va l’examiner. Merci.', cmRpBlockQ:'Bloquer aussi {n} ?',
+  cmBlockQ:'Bloquer {n} ? Vous ne verrez plus ses publications et commentaires et il ne verra plus les vôtres ; l’abonnement et l’amitié entre vous sont annulés, et aucun de vous ne pourra offrir de jeton à l’autre, lui demander son amitié ou le citer.',
+  cmBlocked:'{n} est bloqué.', cmUnblocked:'Déblocage effectué.', cmBlockedS:'Vous avez bloqué ce membre : vous ne voyez pas son contenu et il ne voit pas le vôtre.',
+  cmGiftTo:'À qui offrir le jeton ?', cmGiftQuoter:'À l’auteur de la citation : {n}', cmGiftOrig:'À l’auteur de la publication originale : {n}', cmGiftB:'Offrir',
+  cmGiftQ:'Offrir 1 jeton TAHIRO AI à {n} ? Votre solde : {b}.', cmGiftNote:'Un cadeau par publication, vingt par jour.', cmGiftOk:'Vous avez offert 1 jeton à {n}.',
+  cmShareMsg:'« {t} »\n— {n}, dans la « Communauté des juristes » de Qanoun Tahiro',
+  cmN_posts:'Publications', cmN_followers:'Abonnés', cmN_following:'Abonnements', cmN_friends:'Amis',
+  cmBal:'Solde TAHIRO AI', cmStrikes:'Infractions confirmées : {n} sur 3 (la troisième suspend votre compte dans la communauté).',
+  cmBannedS:'Votre compte est suspendu dans la communauté : ni publication ni interaction, mais la lecture reste possible. En cas d’erreur, écrivez-nous via « Contact ».', cmBannedUser:'Compte suspendu',
+  cmEditT:'Modifier le nom et la qualité', cmSavedL:'Favoris', cmNoSaved:'Aucun favori.', cmFollowingL:'Mes abonnements', cmFollowersL:'Mes abonnés', cmBlocksL:'Membres bloqués',
+  cmMyPosts:'Mes publications', cmMine_published:'Publiées', cmMine_review:'En attente', cmMine_hidden:'Masquées', cmNoPosts:'Aucune publication.', cmPostsT:'Publications',
+  cmDelT:'Supprimer mes données de la communauté',
+  cmDelQ1:'Supprimer votre profil dans la communauté et toutes vos publications, commentaires, réactions, favoris, abonnements, amis, défis et adhésions aux groupes ? (Vos jetons et votre progression dans l’application ne sont pas touchés.)',
+  cmDelGo:'Continuer', cmDelQ2:'Dernière confirmation : la suppression est définitive.', cmDelSure:'Supprimer définitivement', cmDelDone:'Vos données de la communauté ont été supprimées.',
+  cmFriendsT:'Amis', cmReqIn:'Demandes d’ami', cmReqOut:'Demandes envoyées', cmAccept:'Accepter', cmReject:'Refuser', cmCancel:'Annuler',
+  cmNoFriends:'Pas encore d’amis. Ajoutez des membres depuis leur profil.', cmNoDm:'Aucun message privé : les échanges se font dans les publications et les commentaires.',
+  cmChallenge:'Défier en QCM', cmChShort:'Défi', cmChT:'Défis QCM', cmNoCh:'Aucun défi. Défiez un ami de votre liste.',
+  cmChNewT:'Défi avec {n}', cmChNewS:'Les mêmes questions de la banque pour vous deux ; le serveur corrige, et personne ne voit le score de l’autre avant d’avoir répondu.',
+  cmChCat:'Matière', cmChMixed:'Toutes les matières', cmChN:'Nombre de questions', cmChSend:'Envoyer le défi et jouer', cmChSent:'Défi envoyé à {n}.', cmChQ:'questions',
+  cmChPlay:'Jouer mon tour', cmChOut:'Défi envoyé à {n}', cmChIn:'Défi de {n}', cmChTitle:'Défi QCM avec {n}', cmChExam:'Défi communauté',
+  cmCh_pending:'En attente d’acceptation', cmCh_accepted:'En cours', cmCh_completed:'Terminé', cmCh_declined:'Refusé', cmCh_cancelled:'Annulé', cmCh_expired:'Expiré (7 jours)',
+  cmChScore:'Vous {a} — votre ami {b}', cmChHidden:'a répondu (score visible après votre réponse)', cmChWin:'Vous avez gagné !', cmChLose:'{n} a gagné', cmChTie:'Égalité',
+  cmChWait:'Réponses envoyées. En attente de {n}.', cmChSubmit:'Envoi et correction de vos réponses…', cmChDeclined:'Défi refusé.', cmChUpdate:'Certaines questions de ce défi manquent dans votre version : mettez l’application à jour.',
+  cmChBack:'Retour à la communauté', cmChTheyDone:'{n} a fini son tour ; son score s’affichera après votre réponse',
+  cmGroupsS:'Des groupes de débat académique : les groupes publics sont ouverts à tous, les privés sur demande acceptée par le propriétaire ou un modérateur, et leurs publications sont réservées aux membres.',
+  cmNewGroup:'Nouveau groupe', cmMyGroups:'Mes groupes', cmAllGroups:'Annuaire des groupes', cmGSearch:'Chercher un groupe…',
+  cmGNewS:'Un nom et une description académiques, sans publicité, consultation ni lien. Le groupe est vérifié avant d’apparaître.',
+  cmGName:'Nom du groupe', cmGAbout:'Description (facultative)', cmGPublic:'Public : ouvert à tous', cmGPrivate:'Privé : sur demande acceptée par le propriétaire ou un modérateur ; publications réservées aux membres',
+  cmGCreate:'Créer le groupe', cmGOk:'Groupe créé.', cmGReview:'Votre groupe est en attente de modération.', cmGWait:'Votre groupe est en cours de vérification.',
+  cmGPubL:'Public', cmGPrivL:'Privé', cmGMembers:'{n} membres', cmGMembersT:'Membres', cmGPending:'Demande en attente',
+  cmRole_owner:'Propriétaire', cmRole_mod:'Modérateur', cmRole_member:'Membre',
+  cmGJoin:'Rejoindre', cmGAsk:'Demander à rejoindre', cmGJoined:'Vous avez rejoint le groupe.', cmGAsked:'Demande envoyée.', cmGLeave:'Quitter le groupe', cmGLeft:'C’est fait.',
+  cmGCancelReq:'Annuler la demande', cmGPostHere:'Publier dans le groupe', cmGDel:'Supprimer le groupe', cmGDelQ:'Supprimer définitivement le groupe et ses publications ?',
+  cmGNoChat:'Pas de discussion instantanée dans les groupes : publications et commentaires seulement, avec les mêmes règles.', cmGPrivNote:'Groupe privé : publications et membres réservés aux membres. Demandez à rejoindre.',
+  cmGReqs:'Demandes d’adhésion', cmGMakeMod:'Nommer modérateur', cmGMakeMember:'Repasser membre', cmGMakeOwner:'Lui transférer la propriété', cmGRemove:'Retirer du groupe',
+  cmGOwnerQ:'Transférer la propriété du groupe à {n} ? Vous en restez modérateur.',
+  cmAgoNow:'à l’instant', cmAgoM:'il y a {n} min', cmAgoH:'il y a {n} h', cmAgoD:'il y a {n} j', cmDiscuss:'En débattre dans la communauté',
+  cmErr_net:'Connexion impossible. Réessayez.', cmErr_auth:'Connectez-vous d’abord.', cmErr_google:'Compte Google requis.', cmErr_profile:'Choisissez d’abord votre nom dans la communauté.',
+  cmErr_banned:'Votre compte est suspendu dans la communauté.', cmErr_eula:'Acceptez d’abord les règles de la communauté.',
+  cmErr_link:'Les liens externes sont interdits ; seul le lien officiel de la publication est autorisé.', cmErr_referral:'Les liens et codes de parrainage ou marketing sont interdits.',
+  cmErr_email:'Les adresses e-mail sont interdites.', cmErr_handle:'Les identifiants de comptes et moyens de contact sont interdits.', cmErr_phone:'Les numéros de téléphone sont interdits.',
+  cmErr_len:'Texte trop court ou trop long.', cmErr_cat:'Choisissez une catégorie.', cmErr_limit:'Limite quotidienne atteinte pour cette action. Réessayez demain.',
+  cmErr_gone:'Ce contenu n’est plus disponible.', cmErr_blocked:'Aucune interaction possible avec ce membre (blocage).', cmErr_state:'Cette publication ne peut pas être citée.',
+  cmErr_private:'Les publications d’un groupe privé ne se citent pas à l’extérieur.', cmErr_qid:'Question jointe invalide.', cmErr_group:'Vous n’êtes pas membre de ce groupe.',
+  cmErr_own:'Impossible sur votre propre contenu.', cmErr_self:'Impossible avec vous-même.', cmErr_already:'Vous avez déjà offert un jeton à cette publication.',
+  cmErr_tokens:'Votre solde de jetons TAHIRO AI ne suffit pas (solde : {b}).', cmErr_cooldown:'Votre demande a été refusée récemment : attendez une semaine.',
+  cmErr_full:'Liste d’amis complète (500).', cmErr_friends:'Les défis sont réservés aux amis.', cmErr_bank:'Pas assez de questions dans cette matière.',
+  cmErr_open:'Vous avez déjà trois défis ouverts ensemble.', cmErr_taken:'Ce nom est déjà utilisé.',
+  cmErr_official:'Les noms d’autorités, de tribunaux, d’organismes, de professions ou de l’application sont interdits.', cmErr_bad:'Nom ou texte refusé.',
+  cmErr_chars:'Caractères non autorisés dans le nom.', cmErr_name_wait:'Le nom ne peut changer qu’une fois par jour.', cmErr_title:'Qualité inconnue.',
+  cmErr_owned:'Vous possédez déjà trois groupes.', cmErr_role:'Vous n’avez pas ce droit.', cmErr_owner:'Transférez la propriété ou supprimez le groupe avant de le quitter.',
+  cmErr_done:'Vous avez déjà envoyé vos réponses.', cmErr_reason:'Choisissez un motif.', cmErr_version:'Mettez l’application à jour.', cmErr_input:'Requête invalide.', cmErr_bad_input:'Requête invalide.',
+  cmErr_name:'Choisissez votre nom dans la communauté.', cmErr_len_name:'Le nom compte de 2 à 30 caractères.',
+  tkH_cmOut:'Cadeau dans la communauté', tkH_cmIn:'Cadeau reçu dans la communauté',
+});
+Object.assign(T.en, {
+  cmT:'Legal Community', cmSubT:'Academic discussion and MCQ practice — no ads, no consultations',
+  cmHubS:'Legal articles, doctrinal and legislative debates, MCQs and Official Gazette updates: an academic space for students, researchers and enthusiasts.',
+  cmOpenB:'Public feed', cmWrite:'Write a post', cmEmpty:'No posts yet. Be the first to write.', cmLoad:'Loading…',
+  cmReadOnly:'You are reading with your pseudonym; sign in with Google to take part.', cmBadgeL:'Requests and challenges waiting',
+  cmTab_feed:'Public feed', cmTab_follow:'Following', cmTab_groups:'Groups', cmTab_friends:'Friends', cmTab_me:'My profile',
+  cmCat_all:'All', cmCat_article:'Legal articles', cmCat_discussion:'Debates', cmCat_qcm:'MCQ', cmCat_update:'Official Gazette updates',
+  cmK_article:'Legal article', cmK_discussion:'Doctrinal/legislative debate', cmK_qcm:'MCQ question', cmK_update:'Legislative update', cmK_quote:'Quote and analysis',
+  cmSortNew:'Newest', cmSortTop:'Most interactive', cmSearch:'Search posts or names…', cmNoHits:'No results.',
+  cmFollowS:'Posts from people you follow, newest first.', cmFollowNone:'Nothing yet. Follow members from their profiles.',
+  cmNotice:'This space is for academic discussion and MCQ practice only; posting ads, or raising personal cases to ask for legal advice or representation, is not allowed.',
+  cmDisc:'Educational content written by users; it is not legal advice.',
+  cmTtlNote:'The title is the user’s own statement, not an official verification',
+  cmTtl_student:'Law student', cmTtl_candidate:'Exam candidate', cmTtl_researcher:'Researcher', cmTtl_interested:'Enthusiast', cmTtl_lawyer:'Lawyer', cmTtl_none:'No title',
+  cmLike:'Like', cmDislike:'Dislike', cmComments:'Comments', cmGift:'Gift a token', cmQuote:'Quote and analyse', cmShare:'Share',
+  cmSave:'Save', cmSaved:'Saved', cmSavedT:'Added to your saved posts.', cmUnsavedT:'Removed from your saved posts.', cmMore:'More', cmReadMore:'Read more',
+  cmQuoteGone:'The original post is no longer available', cmSolve:'Solve the question', cmQMissing:'This question is not in your version of the app: update it.',
+  cmFollow:'Follow', cmUnfollow:'Unfollow', cmFollowed:'You now follow them.', cmUnfollowed:'Unfollowed.',
+  cmFr_none:'Add friend', cmFr_out:'Cancel friend request', cmFr_in:'Accept friend request', cmFr_friends:'Remove friend',
+  cmFrDone_out:'Friend request sent.', cmFrDone_friends:'You are now friends.', cmFrDone_none:'Done.', cmFrRemove:'Remove', cmFrRemoveQ:'Remove {n} from your friends?',
+  cmReport:'Report', cmReportUser:'Report this member', cmReportGroup:'Report the group', cmBlock:'Block', cmUnblock:'Unblock',
+  cmProfileB:'Profile', cmDelPost:'Delete post', cmDelPostQ:'Permanently delete this post and its comments?', cmDelCmtQ:'Delete this comment?',
+  cmDelete:'Delete', cmDeleted:'Deleted.', cmYes:'Yes', cmNo:'No', cmOk:'OK', cmDone:'Done.', cmNone:'Nothing here yet.', cmRetry:'Try again',
+  cmMoreB:'Show more', cmGone:'This content is no longer available.', cmSaveB:'Save',
+  cmSt_checking:'Being checked', cmSt_pending_review:'Awaiting review', cmSt_hidden:'Hidden', cmSt_published:'Published', cmSt_active:'Active',
+  cmWhy_insult:'offensive word', cmWhy_sexual:'sexual word', cmWhy_hate:'hate or discrimination', cmWhy_ad:'advertising or off-app contact phrase',
+  cmWhy_consult:'request for advice on a personal case', cmWhy_referral:'referral or invite code', cmWhy_spam:'spam or repetition',
+  cmWhy_threat:'threat or incitement', cmWhy_defamation:'defamation of a person', cmWhy_impersonation:'impersonation', cmWhy_user_ad:'advertising or promotion',
+  cmWhy_legal_consultation:'request for advice or offer of representation', cmWhy_referral_link:'referral or marketing link', cmWhy_personal_data:'personal data',
+  cmWhy_other:'against the community rules', cmWhy_unavailable:'the automatic check failed, so it awaits human review', cmWhy_reports:'hidden after several reports, awaiting review',
+  cmGateT:'Google account required', cmGateS:'Your pseudonym account is read-only. To post, interact, join groups and start MCQ challenges, please sign in with a Google account.',
+  cmGateGo:'Sign in with Google', cmGateX:'Close',
+  cmNameT:'Your community name', cmNamePh:'Display name',
+  cmNameS:'Choose a display name that does not point to an official body, court, prosecutor’s office, bar, organisation or profession, with no link or contact details.',
+  cmTtlT:'Title (optional)',
+  cmEulaT:'Legal Community rules', cmEulaS:'Before your first post or comment: these are the rules, for posts, comments, quotes, groups and names.',
+  cmRules:'For academic discussion and MCQ practice only: articles, doctrinal and legislative debates, questions, legislative updates, quotes and analysis.\nNo advertising or promotion of a service, firm, course or account; no phone numbers, addresses or contact details.\nNo requests for advice on a personal case, no offers of representation or mandates.\nNo external links and no referral or marketing links; the only link allowed is the official link to a post in the app.\nNo insults, threats, defamation, impersonation, sexual content, hate, or disclosure of anyone’s personal data.\nCriminal-law terms and the facts of cases are legitimate in their academic context.\nEvery post goes through a word filter and then TAHIRO AI before it is published; the app team reviews what is held or reported, and content reported by three users is hidden until reviewed.\nEach confirmed violation counts against you; the third suspends your community account (you can still read).\nThere are no private messages in the community; you can block any member and report any content at any time.',
+  cmEulaAge:'I confirm I am 18 or older, and I accept the community rules and section 15 of the Terms of Use.',
+  cmEulaOk:'I accept', cmEulaNo:'Not now', cmTermsLink:'Section 15 “Legal Community” of the Terms of Use',
+  cmComposeT:'New post', cmQuoteT:'Quote and analysis', cmCatPick:'Category', cmTitlePh:'Title (optional)',
+  cmBodyPh:'Write your article, debate or question… (academic text, no links or contact details)', cmQuotePh:'Your analysis of, or comment on, the quoted post…',
+  cmInGroup:'In the group “{g}”', cmAttachQ:'Attach a question from the bank', cmAttachedQ:'Attached question', cmDetach:'Remove', cmPickQ:'Choose a question',
+  cmPostB:'Post', cmPosting:'Posting and checking…', cmPostOk:'Your post is live.',
+  cmPostReviewT:'Your post is awaiting review', cmPostReview:'Not published yet: {w}. The app team will review it; you will find it in “My profile” under “Awaiting review”.',
+  cmPostWaitT:'Your post is being checked', cmPostWait:'It will be published after the automatic check; meanwhile it is in “My profile” under “Awaiting review”.',
+  cmCommentPh:'Add an academic comment…', cmSend:'Send', cmNoComments:'No comments yet.', cmCommentGate:'Sign in with Google to comment',
+  cmCmtOk:'Comment published.', cmCmtReview:'Your comment is awaiting review.', cmCmtWait:'Your comment is being checked.',
+  cmReportT:'Report content', cmReportS:'Choose a reason. The report reaches the app team without the author knowing who sent it.',
+  cmRp_insult:'Insult or abuse', cmRp_threat:'Threat or incitement', cmRp_defamation:'Defamation of a person', cmRp_impersonation:'Impersonation',
+  cmRp_sexual:'Sexual content', cmRp_hate:'Hate or discrimination', cmRp_user_ad:'Advertising or promotion by a user', cmRp_consultation:'Legal advice request or personal case',
+  cmRp_referral:'Referral link or external marketing', cmRp_spam:'Spam or repeated content', cmRp_other:'Other reason',
+  cmRpNote:'Details (optional)', cmRpSend:'Send report', cmRpDone:'Report received; the app team will review it. Thank you.', cmRpBlockQ:'Block {n} as well?',
+  cmBlockQ:'Block {n}? You will no longer see their posts and comments and they will not see yours; following and friendship between you are removed, and neither of you can gift, friend or quote the other.',
+  cmBlocked:'{n} is blocked.', cmUnblocked:'Unblocked.', cmBlockedS:'You blocked this member: you don’t see their content and they don’t see yours.',
+  cmGiftTo:'Who gets the token?', cmGiftQuoter:'The quote’s writer: {n}', cmGiftOrig:'The original post’s writer: {n}', cmGiftB:'Gift',
+  cmGiftQ:'Gift 1 TAHIRO AI token to {n}? Your balance: {b}.', cmGiftNote:'One gift per post, twenty a day.', cmGiftOk:'You gifted 1 token to {n}.',
+  cmShareMsg:'“{t}”\n— {n}, in the Legal Community on Qanoun Tahiro',
+  cmN_posts:'Posts', cmN_followers:'Followers', cmN_following:'Following', cmN_friends:'Friends',
+  cmBal:'TAHIRO AI balance', cmStrikes:'Confirmed violations: {n} of 3 (the third suspends your community account).',
+  cmBannedS:'Your community account is suspended: no posting or interaction, but you can still read. If you think this is a mistake, write to us via “Contact”.', cmBannedUser:'Suspended account',
+  cmEditT:'Edit name and title', cmSavedL:'Saved posts', cmNoSaved:'Nothing saved.', cmFollowingL:'People I follow', cmFollowersL:'My followers', cmBlocksL:'Blocked members',
+  cmMyPosts:'My posts', cmMine_published:'Published', cmMine_review:'Awaiting review', cmMine_hidden:'Hidden', cmNoPosts:'No posts.', cmPostsT:'Posts',
+  cmDelT:'Delete my community data',
+  cmDelQ1:'Delete your community profile and all your posts, comments, reactions, saved posts, follows, friends, challenges and group memberships? (Your tokens and your progress in the app are not affected.)',
+  cmDelGo:'Continue', cmDelQ2:'Final confirmation: this is permanent and cannot be undone.', cmDelSure:'Delete permanently', cmDelDone:'Your community data has been deleted.',
+  cmFriendsT:'Friends', cmReqIn:'Friend requests', cmReqOut:'Requests you sent', cmAccept:'Accept', cmReject:'Decline', cmCancel:'Cancel',
+  cmNoFriends:'No friends yet. Add members from their profiles.', cmNoDm:'No private messages in the community: interaction happens in posts and comments only.',
+  cmChallenge:'MCQ challenge', cmChShort:'Challenge', cmChT:'MCQ challenges', cmNoCh:'No challenges. Challenge a friend from your list.',
+  cmChNewT:'Challenge with {n}', cmChNewS:'The same questions from the bank for both of you; the server grades the answers, and neither of you sees the other’s score before answering.',
+  cmChCat:'Branch', cmChMixed:'All branches', cmChN:'Number of questions', cmChSend:'Send the challenge and play', cmChSent:'Challenge sent to {n}.', cmChQ:'questions',
+  cmChPlay:'Play my turn', cmChOut:'Challenge to {n}', cmChIn:'Challenge from {n}', cmChTitle:'MCQ challenge with {n}', cmChExam:'Community challenge',
+  cmCh_pending:'Waiting to be accepted', cmCh_accepted:'In progress', cmCh_completed:'Finished', cmCh_declined:'Declined', cmCh_cancelled:'Cancelled', cmCh_expired:'Expired (7 days)',
+  cmChScore:'You {a} — your friend {b}', cmChHidden:'has answered (score shown after you answer)', cmChWin:'You won!', cmChLose:'{n} won', cmChTie:'A tie',
+  cmChWait:'Answers sent. Waiting for {n}.', cmChSubmit:'Sending and grading your answers…', cmChDeclined:'Challenge declined.', cmChUpdate:'Some questions of this challenge are missing from your version: update the app.',
+  cmChBack:'Back to the community', cmChTheyDone:'{n} has played; their score shows after you answer',
+  cmGroupsS:'Groups for academic discussion: public groups are open to all; private ones by a request the owner or a moderator accepts, with posts for members only.',
+  cmNewGroup:'New group', cmMyGroups:'My groups', cmAllGroups:'Group directory', cmGSearch:'Search for a group…',
+  cmGNewS:'An academic name and description, with no ads, consultations or links. The group is checked before it appears.',
+  cmGName:'Group name', cmGAbout:'Description (optional)', cmGPublic:'Public: anyone can join', cmGPrivate:'Private: by request accepted by the owner or a moderator; posts for members only',
+  cmGCreate:'Create group', cmGOk:'Group created.', cmGReview:'Your group is awaiting review.', cmGWait:'Your group is being checked.',
+  cmGPubL:'Public', cmGPrivL:'Private', cmGMembers:'{n} members', cmGMembersT:'Members', cmGPending:'Request pending',
+  cmRole_owner:'Owner', cmRole_mod:'Moderator', cmRole_member:'Member',
+  cmGJoin:'Join', cmGAsk:'Ask to join', cmGJoined:'You joined the group.', cmGAsked:'Request sent.', cmGLeave:'Leave group', cmGLeft:'Done.',
+  cmGCancelReq:'Cancel request', cmGPostHere:'Post in the group', cmGDel:'Delete group', cmGDelQ:'Permanently delete the group and its posts?',
+  cmGNoChat:'No chat in groups: posts and comments only, under the same rules.', cmGPrivNote:'Private group: posts and members are for members only. Ask to join.',
+  cmGReqs:'Join requests', cmGMakeMod:'Make moderator', cmGMakeMember:'Make member again', cmGMakeOwner:'Transfer ownership to them', cmGRemove:'Remove from group',
+  cmGOwnerQ:'Transfer ownership of the group to {n}? You stay on as a moderator.',
+  cmAgoNow:'just now', cmAgoM:'{n} min ago', cmAgoH:'{n} h ago', cmAgoD:'{n} d ago', cmDiscuss:'Discuss it in the community',
+  cmErr_net:'Could not connect. Try again.', cmErr_auth:'Sign in first.', cmErr_google:'A Google account is required.', cmErr_profile:'Choose your community name first.',
+  cmErr_banned:'Your community account is suspended.', cmErr_eula:'Accept the community rules first.',
+  cmErr_link:'External links are not allowed; only the official link to a post is.', cmErr_referral:'Referral and marketing links and codes are not allowed.',
+  cmErr_email:'E-mail addresses are not allowed.', cmErr_handle:'Account handles and contact details are not allowed.', cmErr_phone:'Phone numbers are not allowed.',
+  cmErr_len:'The text is too short or too long.', cmErr_cat:'Choose a category.', cmErr_limit:'Daily limit reached for this action. Try again tomorrow.',
+  cmErr_gone:'This is no longer available.', cmErr_blocked:'No interaction with this member (blocked).', cmErr_state:'This post cannot be quoted.',
+  cmErr_private:'Posts from private groups cannot be quoted outside them.', cmErr_qid:'The attached question is not valid.', cmErr_group:'You are not a member of this group.',
+  cmErr_own:'Not possible on your own content.', cmErr_self:'Not possible with yourself.', cmErr_already:'You already gifted this post.',
+  cmErr_tokens:'Your TAHIRO AI token balance is too low to gift (balance: {b}).', cmErr_cooldown:'Your request was declined recently: wait a week.',
+  cmErr_full:'Friend list is full (500).', cmErr_friends:'Challenges are between friends only.', cmErr_bank:'Not enough questions in this branch.',
+  cmErr_open:'You already have three open challenges together.', cmErr_taken:'This name is taken.',
+  cmErr_official:'Names of official bodies, courts, organisations, professions or of the app are not allowed.', cmErr_bad:'Name or text not accepted.',
+  cmErr_chars:'The name contains characters that are not allowed.', cmErr_name_wait:'You can change your name once a day.', cmErr_title:'Unknown title.',
+  cmErr_owned:'You already own three groups.', cmErr_role:'You don’t have permission for this.', cmErr_owner:'Transfer ownership or delete the group before leaving it.',
+  cmErr_done:'You already sent your answers.', cmErr_reason:'Choose a reason.', cmErr_version:'Update the app.', cmErr_input:'Invalid request.', cmErr_bad_input:'Invalid request.',
+  cmErr_name:'Choose your community name.', cmErr_len_name:'The name must be 2 to 30 characters.',
+  tkH_cmOut:'Gift in the community', tkH_cmIn:'Gift from the community',
 });
 const LEVELS = {
   ar:['مبتدئ','طالب','متمرّن','باحث','مستشار','فقيه'],
@@ -2188,6 +2663,7 @@ function paintLobby(){
   $('#openMore .pip').classList.toggle('hidden', !hasNewUpd());
   if($('#q').value) paintSearch();
   paintLegal($('#lbLegal'));
+  cmHubPaint();
   adwLobby();
 }
 function paintHero(){
@@ -2523,7 +2999,7 @@ function grade(q, sel){
   srsUpdate(q.id, exact);
   bumpChallenges(exact);
   if(exact) delete p.wrong[q.id]; else p.wrong[q.id]=1;
-  s.answers.push({id:q.id, exact, gain});
+  s.answers.push({id:q.id, exact, gain, sel:sel.slice()});
   track('answer', { branch:q.branch, difficulty:q.difficulty, type:q.type||'knowledge', ok:exact?1:0, mode:s.bid });
   if(s.mode==='exam'){ save(); s.i++; if(s.bid==='duel') roomSend('p'); return serve(); }
 
@@ -2562,10 +3038,11 @@ function reveal(q, sel, res){
   $('#verdict').innerHTML=`<div class="verdict ${res?(res.exact?'win':'lose'):'info'}">${head}${body}
       <div class="src"><b>${esc(q.source.law)}</b>، ${esc(q.source.ref)}${prov(q)}</div>
       ${aiRowHTML(q, sel, res)}
-      ${txFor(q)?`<button class="linkbtn" id="txb" dir="auto">${ICO.book.replace('<svg ', '<svg width="15" height="15" style="vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.7" ')} ${t('txRead')}</button> · `:''}<button class="linkbtn" id="rep" dir="auto">${t('report')}</button>
+      ${txFor(q)?`<button class="linkbtn" id="txb" dir="auto">${ICO.book.replace('<svg ', '<svg width="15" height="15" style="vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.7" ')} ${t('txRead')}</button> · `:''}${!q.gen && S.sess && S.sess.bid!=='cmch' && S.sess.bid!=='duel' && cmOn() ? `<button class="linkbtn" id="cmdq" dir="auto">${t('cmDiscuss')}</button> · ` : ''}<button class="linkbtn" id="rep" dir="auto">${t('report')}</button>
     </div>`;
   $('#rep').onclick=()=> q.gen ? openAiFlag('gen|'+q.art.slug+':'+q.art.n, $('#quiz .qbody')) : openReport(q);
   const txb=$('#txb'); if(txb) txb.onclick=()=>{ const r=txFor(q); if(r) openTexts(r.slug, r.n); };
+  const cmdq=$('#cmdq'); if(cmdq) cmdq.onclick=()=>cmCompose({ qid:q.id, from:'quiz' });
   bindAiRow(q, sel, res);
   if(res) $('#verdict').scrollIntoView({behavior:slow?'auto':'smooth',block:'nearest'});
 }
@@ -2601,6 +3078,7 @@ function showResults(timeUp){
         ${sk?`<div><b>${sk}</b><span>${t('unanswered')}</span></div>`:''}</div></div>
       ${brRows}
       ${s.bid==='duel'?'<div class="rivals hidden" id="rivals" aria-live="polite"></div><div id="dboard"></div>':''}
+      ${s.bid==='cmch'?'<div id="cmchres" aria-live="polite"></div>':''}
       <div style="margin-top:12px">${s.answers.map((a,i)=>{ const q=IDX[a.id]; return `
         <button class="res ${a.skip?'skip':(a.exact?'ok':'bad')}" data-i="${i}">
           <span class="rn">${i+1}</span><span class="rt">${esc(q.stem)}</span>
@@ -2609,10 +3087,11 @@ function showResults(timeUp){
           <p><b>${q.correct.length?q.correct.map(k=>LTR[k]).join(' + '):esc(T.ar.none)}</b> — ${md(q.explain)}</p>
           <div class="src"><b>${esc(q.source.law)}</b>، ${esc(q.source.ref)}${prov(q)}</div>
         </div>`;}).join('')}</div>
-      ${s.bid!=='duel' && s.answers.filter(a=>!a.skip).length>=ADP.minAnswers ? adwSlot('multiplex', 'res:'+s.t0) : ''}
+      ${s.bid!=='duel' && s.bid!=='cmch' && s.answers.filter(a=>!a.skip).length>=ADP.minAnswers ? adwSlot('multiplex', 'res:'+s.t0) : ''}
     </div>
     <div class="qfoot">${s.bid==='duel'
       ? `<div class="duo"><button class="btn" id="go">${t('duelResult')}</button><button class="btn2" id="qx3">${t('close')}</button></div>`
+      : s.bid==='cmch' ? `<button class="btn" id="go">${t('cmChBack')}</button>`
       : `<button class="btn" id="go">${t('again')}</button>`}</div>`;
   $('#qx').onclick=()=>{ closeQuiz(); adsBreak(s); };
   $('#quiz').querySelectorAll('.res').forEach(el=>el.onclick=()=>$('#rx'+el.dataset.i).classList.toggle('hidden'));
@@ -2621,12 +3100,15 @@ function showResults(timeUp){
     $('#go').onclick=()=>{ track('share', { content_type:'duel_result' }); shareText(t('duelMsg').replace('{s}',`${ok}/${n}`).replace('{c}',s.code)+duelLinkLine(s.code)); };
     $('#qx3').onclick=()=>{ closeQuiz(); adsBreak(s); };
     duelFinish(s, ok, n, secs);
+  } else if(s.bid==='cmch'){
+    $('#go').onclick=()=>closeQuiz();
+    cmChFinish(s, ok, n, secs);
   } else if(s.bid==='custom'){
     $('#go').onclick=()=>startCustom(S.examCfg);
   } else $('#go').onclick=()=>openQuiz('exam');
 }
 
-function closeQuiz(){ clearInterval(tmr); hush(); roomLeave(); $('#quiz').classList.add('hidden'); $('#quiz').innerHTML=''; S.sess=null; paintLobby(); buildRail(); }
+function closeQuiz(){ const s0=S.sess; clearInterval(tmr); hush(); roomLeave(); $('#quiz').classList.add('hidden'); $('#quiz').innerHTML=''; S.sess=null; cmChQuit(s0); paintLobby(); buildRail(); cmQuizClosed(); }
 
 /* ---------- المراجعة المتباعدة (صناديق لايتنر) ---------- */
 // الخطأ يعيد البطاقة إلى الصندوق 1 (غداً)، والإصابة ترفعها صندوقاً: 1←3←7←16←35 يوماً
@@ -2878,6 +3360,11 @@ async function copyText(txt){
   ta.remove();
 }
 async function shareText(txt){
+  const sh=window.QT_CAP && window.QT_CAP.Share;
+  if(sh && isNative()){
+    try{ await sh.share({ text:txt, dialogTitle:t('share') }); return; }
+    catch(e){ if(/cancel/i.test(String((e && e.message) || e))) return; }
+  }
   try{ if(navigator.share){ await navigator.share({ text:txt }); return; } }
   catch(e){ if(e && e.name==='AbortError') return; }
   copyText(txt);
@@ -2972,7 +3459,8 @@ function paintLegal(el){ if(!el) return; el.innerHTML=legalHTML(); el.classList.
 // v8.8: نسخة 12 دجنبر 2026 (محفظة التوكن وعروضها في البندين 5 و9، والتحايل على المكافآت في البند 7)
 // v8.18: نسخة 22 دجنبر 2026 (إعلانات Google AdSense في الموقع ونسخة الويب، وإعلانات المكافأة فيها: البندان 5 و9)
 // v8.20: نسخة 23 دجنبر 2026 (نافذة Offerwall ورسالة السماح بالإعلانات لمن يستعمل مانعاً، في الموقع ونسخة الويب: البند 9)
-const TERMS_V = '2026-12-23';
+// v8.21: نسخة ثانية في 23 دجنبر 2026 (البند 15 «مجتمع القانونيين»): تُطلب الموافقة من جديد ممن وافق على ما قبلها
+const TERMS_V = '2026-12-23b';
 const termsOk = p => !!(p && p.terms && p.terms.v===TERMS_V);
 // upd: وافق المستخدم على نسخة أقدم، فيُقال له لماذا تُعرض عليه البنود ثانية
 function termsGate(upd){
@@ -3053,7 +3541,7 @@ function openAnalytics(){
   const bmax=Math.max(1,...boxes);
   const weak=Object.entries(p.byLaw).filter(([k,o])=>o.a>=5).map(([k,o])=>({ k, o, v:o.c/o.a })).sort((a,b)=>a.v-b.v||b.o.a-a.o.a).slice(0,5);
   const ex=(p.exams||[]).slice(-8).reverse();
-  const exName=e=>e.k==='duel'?t('duelT')+(e.c?' '+e.c:''):(e.k==='custom'?t('customT'):t('exam'));
+  const exName=e=>e.k==='duel'?t('duelT')+(e.c?' '+e.c:''):(e.k==='custom'?t('customT'):e.k==='cmch'?t('cmChExam'):t('exam'));
   const w=sheet(`<h2>${t('analytics')}</h2>
     <div class="grid2">
       <div class="kpi"><b style="color:var(--brass)">${p.points}</b><span>${t('pts')}</span></div>
@@ -3444,7 +3932,7 @@ async function cloudStart(){
   try{ await sbClient(); }catch(e){ return cs('sb','err',errMsg(e)); }
   annLast(); dailyStats();
   if(S.cfg.noCloud) return cs('sb','ok');
-  try{ await sbAuth(); await claim(); cs('sb','ok'); tokStart(); }
+  try{ await sbAuth(); await claim(); cs('sb','ok'); tokStart(); cmBoot(); }
   catch(e){ cs('sb','err',errMsg(e)); }
 }
 async function cloudRetry(){
@@ -3980,7 +4468,7 @@ async function oauthReturn(params){
   }catch(e){ toast(t('gErr')+' — '+errMsg(e)); }
 }
 async function googleDone(intent){
-  if(S.user){ toast(t('gDone')); if(CS.taken){ CS.started=false; await cloudStart(); } else cs('sb','ok'); return; }
+  if(S.user){ toast(t('gDone')); if(CS.taken){ CS.started=false; await cloudStart(); } else cs('sb','ok'); cmAfterGoogle(); return; }
   // الأسماء المملوكة لحساب Google هذا (محاولتان: لا يُنشأ اسم جديد لمن تعذّرت معرفة أسمائه)
   let list=null;
   for(let i=0;i<2 && list===null;i++){ try{ list=(await rpc('qt_my_aliases')) || []; }catch(e){ await new Promise(r=>setTimeout(r, 1200)); } }
@@ -6417,6 +6905,7 @@ async function tokPendRun(){
 /* ---------- مسار المكافآت ---------- */
 const tokWhy = w => { const m=String(w||'').match(/^ad(\d)$/), a=String(w||'').match(/^ai:(\w+)$/);
   return w==='gift' ? t('tkH_gift') : w==='gift2' ? t('tkH_gift2') : w==='ref_join' ? t('tkH_refJ') : w==='ref_inv' ? t('tkH_refI')
+    : w==='cm_gift_out' ? t('tkH_cmOut') : w==='cm_gift_in' ? t('tkH_cmIn')
     : m ? t('tkH_ad').replace('{n}', m[1]) : a ? t('tkH_ai').replace('{k}', aiKindLabel(a[1])) : t('tkH_admin'); };
 const tokWhen = at => { const d=new Date(at); if(isNaN(d)) return '';
   return today(d)===today() ? z2(d.getHours())+':'+z2(d.getMinutes()) : fmtDate(today(d)); };
@@ -6833,6 +7322,7 @@ function deepLink(){
   if(m && parseCode(m[1])) setTimeout(()=>openDuel({ code:m[1], from:'link' }), 500);
   else if(/^#ref=/i.test(h)){ const c=refInText(h.slice(5)); if(c) openRefLink(c); }
   else if(/^#daily$/i.test(h)) setTimeout(openDaily, 500);
+  else if(/^#post=\d+$/i.test(h)) cmOpenLink(h.slice(6));
   else if(/^#tahiro$/i.test(h) && cloudAI()) setTimeout(()=>openTahiro({ from:'link' }), 600);
 }
 // في الخلفية: تُرفع آخر التغييرات فوراً، وبعد دقيقة تُغلق الاتصالات الحية توفيراً للبطارية والحصص
@@ -6856,6 +7346,1017 @@ function regSW(){
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }catch(e){}
 }
+
+Object.assign(ICO, {
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9.2" r="2.5"/><path d="M15.6 14.2c2.6-.3 4.7 1.4 5.4 4.6"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1zM7 10.5l3.8-6.6a1.8 1.8 0 0 1 3.3 1.2L13.3 9h5.2a2 2 0 0 1 2 2.4l-1.3 6.8a2.2 2.2 0 0 1-2.2 1.8H7"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M7 13.5V4H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1zM7 13.5l3.8 6.6a1.8 1.8 0 0 0 3.3-1.2L13.3 15h5.2a2 2 0 0 0 2-2.4l-1.3-6.8A2.2 2.2 0 0 0 17 4H7"/></svg>',
+  gift:'<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7.5h14v-7.5M12 8.5V20"/><path d="M12 8.5C10.6 5 7.3 4.2 6.8 6.2 6.3 8 9.2 8.5 12 8.5zM12 8.5c1.4-3.5 4.7-4.3 5.2-2.3.5 1.8-2.4 2.3-5.2 2.3z"/></svg>',
+  quote:'<svg viewBox="0 0 24 24"><path d="M5 17.5c0-4 1.4-7 4.6-8.6M5 12.5h3.6a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM13.5 17.5c0-4 1.4-7 4.6-8.6M13.5 12.5h3.6a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1h-2.6a1 1 0 0 1-1-1z"/></svg>',
+  dots:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
+  block:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+});
+/* ---------- «مجتمع القانونيين» (v8.21): شبكة قانونية مصغّرة تحت بطاقات الفروع ----------
+   كل قراءة وكتابة عبر دوال الخادم (qt_cm_*، هجرة v8.21)، والجداول مغلقة أمام العميل. الاسم المستعار يقرأ ويُبلغ ويحظر وحده،
+   وحساب Google ينشر ويعلّق ويتفاعل ويهدي ويتابع ويصادق ويتحدى. المنشور يمر بطبقتين: ألفاظ ممنوعة وروابط وهواتف في الخادم
+   حالاً، ثم فحص TAHIRO AI (kind = cm_check) قبل أن يُنشر. ولا رسائل خاصة ولا دردشة إطلاقاً. */
+const CM = { me:null, at:0, off:false, loading:null, w:null, tab:'feed', cat:'', sort:'new', q:'', posts:new Map(),
+             preview:null, previewAt:0, previewBusy:false, io:null, mineTab:'published', back:null, chBusy:false };
+const CM_V = '2026-12-23';
+const CM_CATS = ['article','discussion','qcm','update'];
+const CM_TTL = ['student','candidate','researcher','interested','lawyer'];
+const CM_RP = ['insult','threat','defamation','impersonation','sexual','hate','user_ad','consultation','referral','spam','other'];
+const CM_TABS = ['feed','follow','groups','friends','me'];
+const cmOn = () => !!(CLOUD && CLOUD.supabase && S.user && !CM.off && !S.cfg.noCloud);
+const cmMissing = e => rpcMissing(e, /PGRST202|42883|qt_cm_|Could not find the function/i);
+const cmG = () => !!(CM.me && CM.me.auth==='google');
+const cmProf = () => (CM.me && CM.me.profile) || null;
+function cmErr(why, o){
+  const k='cmErr_'+(why||'net'), d=T[S.lang];
+  let m=(d && d[k]) ?? T.ar[k] ?? (d && d.cmErr_net) ?? T.ar.cmErr_net;
+  if(o) for(const x in o) m=m.split('{'+x+'}').join(o[x]);
+  return m;
+}
+const cmSeed = (seed, uid) => (+seed>>>0) || hash(String(uid||''));
+const cmAv = (seed, uid, size) => { const sd=cmSeed(seed, uid); return seal(sd, size, hue(sd%360)); };
+// الوقت منذ النشر: الآن، دقائق، ساعات، أيام؛ وبعد أسبوع التاريخ
+function cmAgo(at){
+  const ms=Date.now()-Date.parse(at||''); if(!(ms>=0)) return '';
+  const m=Math.floor(ms/60e3), h=Math.floor(m/60), d=Math.floor(h/24);
+  if(m<1) return t('cmAgoNow');
+  if(m<60) return t('cmAgoM').replace('{n}', m);
+  if(h<24) return t('cmAgoH').replace('{n}', h);
+  if(d<7) return t('cmAgoD').replace('{n}', d);
+  return fmtDate(String(at).slice(0,10));
+}
+// سبب الإشراف لصاحب المحتوى وحده: من القائمة (L1:…)، أو من TAHIRO AI (AI:…)، أو تعذّر الفحص، أو البلاغات
+function cmWhy(r){
+  r=String(r||''); if(!r) return '';
+  const m=r.match(/^(L1|AI):(.+)$/), k='cmWhy_'+(m ? m[2].toLowerCase() : r==='AI_UNAVAILABLE' ? 'unavailable' : r==='reports' ? 'reports' : 'other');
+  return (T[S.lang] && T[S.lang][k]) || T.ar[k] || t('cmWhy_other');
+}
+
+/* ----- الاتصال: بعد أن تستقر جلسة Supabase (لا جلستين مجهولتين متزامنتين) ----- */
+async function cmReady(){
+  if(!cmOn()) throw new Error('off');
+  for(let i=0;i<80 && (!CS.started || CS.sb.st==='wait' || CS.sb.st==='off');i++){ if(!CS.started) cloudStart(); await tokSleep(250); }
+  if(CS.sb.st!=='ok') throw new Error('net');
+  await sbClient(); if(!CS.auth) await sbAuth();
+}
+async function cmCall(fn, args){
+  await cmReady();
+  try{ return await rpc(fn, args||{}); }
+  catch(e){ if(cmMissing(e)){ CM.off=true; cmHubPaint(); if(CM.w) CM.w.remove(); } throw e; }
+}
+// حالة المستخدم في المجتمع: نوع حسابه، وملفه، وما ينتظره، ورصيده. ولا يُنشأ ملف في صمت: عند أول كتابة يختار المستخدم
+// اسمه الظاهر وصفته صراحة (واسمه المستعار مقترح فيه)، فلا يصير لأحد ملف علني لمجرد أنه فتح الردهة أو قرأ
+async function cmMe(force){
+  if(!cmOn()) return null;
+  if(!force && CM.me && Date.now()-CM.at<45e3) return CM.me;
+  if(CM.loading) return CM.loading;
+  CM.loading=(async()=>{
+    try{
+      const r=await cmCall('qt_cm_me', {});
+      if(r && r.ok){
+        CM.me=r; CM.at=Date.now();
+        if(typeof r.bal==='number' && TOK.w && TOK.w.bal!==r.bal){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, r.bal|0); tokPaint(prev); }
+      }
+    }catch(e){}
+    CM.loading=null;
+    return CM.me;
+  })();
+  return CM.loading;
+}
+// الفحص الثاني بعد النشر (TAHIRO AI، مجاناً): يعيد حالة العنصر بعده، أو null إن لم يكتمل (يبقى «قيد الفحص» ويُعاد لاحقاً)
+async function cmCheck(k, id){
+  try{
+    await cmReady();
+    const r=await within(SB.functions.invoke('qt-ai', { body:{ kind:'cm_check', k, id } }), 55000, 'cm timeout');
+    let d=r && r.data;
+    if(r && r.error){ try{ d=await r.error.context.json(); }catch(e){ d=null; } }
+    return d && d.ok ? d : null;
+  }catch(e){ return null; }
+}
+
+/* ----- الأبواب: الاسم المستعار للقراءة، والاسم في المجتمع، وقواعد المجتمع ----- */
+function cmGate(ctx){
+  document.querySelectorAll('.sheet.cmgate').forEach(x=>x.remove());
+  const w=sheet(`<div class="cmgi" aria-hidden="true">${ICO.lock}</div><h2 id="cmgH">${esc(t('cmGateT'))}</h2>
+    <p class="cmgs">${esc(t('cmGateS'))}</p>
+    <button class="btn" data-g style="width:100%;max-width:none">${esc(t('cmGateGo'))}</button>
+    <button class="btn2" data-x style="width:100%;margin-top:9px">${esc(t('cmGateX'))}</button>`);
+  w.classList.add('cmgate'); w.firstElementChild.setAttribute('aria-labelledby', 'cmgH');
+  w.querySelector('[data-g]').onclick=async()=>{
+    track('cm_gate', { act:(ctx && ctx.act) || '' });
+    // يعود المستخدم بعد الدخول إلى السياق نفسه: اللسان والمنشور والمجموعة والملف والفعل
+    await Store.set('cm:resume', Object.assign({ at:Date.now() }, ctx||{}));
+    w.remove(); signInGoogle(false);
+  };
+  w.querySelector('[data-x]').onclick=()=>w.remove();
+  return w;
+}
+function cmAsk(html, cls){
+  return new Promise(res=>{
+    const w=sheet(html); if(cls) w.classList.add(cls);
+    let done=false;
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(null); }); mo.observe($('#sheets'), { childList:true });
+    w.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>fin(b.dataset.v));
+  });
+}
+function cmConfirm(text, yes, danger){
+  return cmAsk(`<p class="cmcf" dir="auto">${esc(text)}</p><div class="duo" style="margin-top:14px">
+    <button class="btn${danger?' cmdanger':''}" data-v="1">${esc(yes||t('cmYes'))}</button><button class="btn2" data-v="0">${esc(t('cmNo'))}</button></div>`).then(v=>v==='1');
+}
+function cmNameSheet(){
+  return new Promise(res=>{
+    const p=cmProf();
+    const w=sheet(`<h2 id="cmnH">${esc(t('cmNameT'))}</h2><p class="meta sub" style="line-height:1.8">${esc(t('cmNameS'))}</p>
+      <div class="field" style="max-width:none"><input id="cmnm" maxlength="30" autocomplete="off" dir="auto" value="${esc(p ? p.name : S.user.alias)}" placeholder="${esc(t('cmNamePh'))}"></div>
+      <h3>${esc(t('cmTtlT'))}</h3>
+      <div class="chips" id="cmttl">${['',...CM_TTL].map(k=>`<button class="chip" data-t="${k}" aria-pressed="${(p ? p.ttl : '')===k}">${esc(t(k ? 'cmTtl_'+k : 'cmTtl_none'))}</button>`).join('')}</div>
+      <p class="meta cmttln">${esc(t('cmTtlNote'))}</p>
+      <p class="cmwarn hidden" id="cmnmE" role="alert"></p>
+      <button class="btn" id="cmnmS" style="width:100%;max-width:none;margin-top:12px">${esc(t('cmSaveB'))}</button>`);
+    w.firstElementChild.setAttribute('aria-labelledby', 'cmnH');
+    let ttl=p ? p.ttl : '', done=false;
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(false); }); mo.observe($('#sheets'), { childList:true });
+    w.querySelectorAll('#cmttl .chip').forEach(b=>b.onclick=()=>{ ttl=b.dataset.t; w.querySelectorAll('#cmttl .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+    const inp=w.querySelector('#cmnm'), er=w.querySelector('#cmnmE'), go=w.querySelector('#cmnmS');
+    go.onclick=async()=>{
+      go.disabled=true; er.classList.add('hidden');
+      try{
+        const r=await cmCall('qt_cm_profile_set', { p_name:inp.value.trim(), p_title:ttl, p_seed:S.user.seed });
+        if(r && r.ok){ CM.me=Object.assign({}, CM.me, { profile:r.profile, need:null }); CM.at=Date.now(); track('cm_profile', {}); fin(true); return; }
+        er.textContent=cmErr(r && r.why);
+      }catch(e){ er.textContent=cmErr('net'); }
+      er.classList.remove('hidden'); go.disabled=false;
+    };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go.click(); } };
+  });
+}
+function cmEula(){
+  return new Promise(res=>{
+    const rules=String(t('cmRules')).split('\n').filter(Boolean);
+    const w=sheet(`<h2 id="cmeH">${esc(t('cmEulaT'))}</h2><p class="meta sub" style="line-height:1.8">${esc(t('cmEulaS'))}</p>
+      <ul class="cmrules">${rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="cmnote">${esc(t('cmDisc'))}</p>
+      ${pageUrl('terms') ? `<p class="meta"><a href="${esc(pageUrl('terms')+'#community')}" target="_blank" rel="noopener" data-cmterms>${esc(t('cmTermsLink'))}</a></p>` : ''}
+      <label class="chk"><input type="checkbox" id="cmeA"><span>${esc(t('cmEulaAge'))}</span></label>
+      <div class="duo" style="margin-top:12px"><button class="btn" id="cmeY" disabled>${esc(t('cmEulaOk'))}</button><button class="btn2" id="cmeN">${esc(t('cmEulaNo'))}</button></div>`);
+    w.classList.add('cmeula'); w.firstElementChild.setAttribute('aria-labelledby', 'cmeH');
+    let done=false;
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(false); }); mo.observe($('#sheets'), { childList:true });
+    const a=w.querySelector('#cmeA'), y=w.querySelector('#cmeY');
+    a.onchange=()=>{ y.disabled=!a.checked; };
+    const tl=w.querySelector('[data-cmterms]'); if(tl) tl.onclick=e=>{ track('legal', { page:'terms_cm' }); const br=window.QT_CAP && window.QT_CAP.Browser;
+      if(isNative() && br){ e.preventDefault(); br.open({ url:tl.href }).catch(()=>{}); } };
+    w.querySelector('#cmeN').onclick=()=>fin(false);
+    y.onclick=async()=>{
+      y.disabled=true;
+      try{
+        const r=await cmCall('qt_cm_eula', { p_v:CM_V });
+        if(r && r.ok){ if(CM.me && CM.me.profile) CM.me.profile.eula=true; S.cfg.age18=true; saveCfg(); track('cm_eula', {}); fin(true); return; }
+        toast(cmErr(r && r.why));
+      }catch(e){ toast(cmErr('net')); }
+      y.disabled=!a.checked;
+    };
+  });
+}
+// قبل كل كتابة: حساب Google، وملف في المجتمع، وغير موقوف، وقواعد المجتمع لما ينشئ محتوى (النشر والتعليق والمجموعات)
+async function cmCan(ctx, eula){
+  let me=await cmMe();
+  if(!me){ toast(cmErr('net')); return false; }
+  if(me.auth!=='google'){ cmGate(ctx); return false; }
+  if(!me.profile && !(await cmNameSheet())) return false;
+  me=CM.me;
+  if(me.profile.banned){ toast(cmErr('banned')); return false; }
+  if(eula && !me.profile.eula && !(await cmEula())) return false;
+  return true;
+}
+// العودة بعد الدخول بـ Google إلى السياق الذي طلبه المستخدم
+async function cmResume(){
+  if(!cmOn()) return;
+  const r=await Store.get('cm:resume'); if(!r) return;
+  await Store.set('cm:resume', null);
+  if(Date.now()-(r.at||0)>30*60e3) return;
+  CM.me=null; const me=await cmMe(true);
+  if(!me || me.auth!=='google') return;
+  whenIdle(()=>cmOpen({ tab:r.tab || 'feed', post:r.post || null, gid:r.gid || null, uid:r.uid || null, from:'resume' }), 500);
+}
+function cmAfterGoogle(){ CM.me=null; CM.at=0; CM.preview=null; CM.previewAt=0; cmHubPaint(); cmResume(); }
+function cmBoot(){ if(!cmOn()) return; cmHubPaint(); cmResume(); }
+
+/* ----- بطاقة الردهة تحت بطاقات الفروع ----- */
+function cmMiniHTML(p){
+  const head=p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 110);
+  return `<button class="cmmini" data-p="${p.id}"><span class="cmmh" dir="auto">${esc(head)}</span>
+    <small><bdi>${esc(p.name)}</bdi> · ${esc(t('cmK_'+p.cat))} · ${ICO.up}${fmtN(p.n.like)} ${ICO.chat}${fmtN(p.n.comment)}</small></button>`;
+}
+function cmHubPaint(){
+  const el=$('#cmHub'); if(!el) return;
+  // تظهر حين تعمل جلسة Supabase وحدها: المجتمع كله في الخادم، فلا بطاقة معطلة دون اتصال
+  const on=cmOn() && !!S.p && CS.sb.st==='ok' && !!CS.auth;
+  el.classList.toggle('hidden', !on);
+  if(!on){ el.innerHTML=''; return; }
+  const me=CM.me, b=me && me.badge, nb=b ? (b.req|0)+(b.ch|0)+(b.grp|0) : 0, pv=CM.preview;
+  el.innerHTML=`<div class="cmhh"><span class="cmhi" aria-hidden="true">${ICO.people}</span>
+      <div class="cmht"><h2 id="cmHubH">${esc(t('cmT'))}</h2><p>${esc(t('cmHubS'))}</p></div>
+      ${nb ? `<i class="cmbd" title="${esc(t('cmBadgeL'))}">${nb}</i>` : ''}</div>
+    <div class="cmpv">${pv===null ? `<p class="meta">${esc(t('cmLoad'))}</p>` : pv.length ? pv.map(cmMiniHTML).join('') : `<p class="meta">${esc(t('cmEmpty'))}</p>`}</div>
+    <div class="duo"><button class="btn2" data-cmo>${esc(t('cmOpenB'))}</button><button class="btn" data-cmw>${ICO.pen}${esc(t('cmWrite'))}</button></div>
+    ${me && !cmG() ? `<p class="meta cmro">${esc(t('cmReadOnly'))}</p>` : ''}`;
+  el.querySelector('[data-cmo]').onclick=()=>cmOpen({ from:'hub' });
+  el.querySelector('[data-cmw]').onclick=()=>cmCompose({ from:'hub' });
+  el.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>cmPost(+x.dataset.p));
+  // المعاينة حين تظهر البطاقة على الشاشة (لا طلب لمن لا ينزل إليها)، ثم كل ثلاث دقائق على الأكثر
+  if(Date.now()-CM.previewAt>180e3 && !CM.previewBusy){
+    if('IntersectionObserver' in window){
+      if(!CM.io){ CM.io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ CM.io.disconnect(); CM.io=null; cmPreview(); } }); CM.io.observe(el); }
+    } else cmPreview();
+  }
+}
+async function cmPreview(){
+  if(CM.previewBusy || !cmOn()) return;
+  CM.previewBusy=true;
+  try{
+    await cmMe();
+    const r=await cmCall('qt_cm_feed', { p_scope:'all', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:null, p_offset:0, p_limit:3 });
+    if(r && r.ok){ CM.preview=(r.items||[]).slice(0,3); CM.previewAt=Date.now(); r.items.forEach(cmKeep); }
+  }catch(e){ if(CM.preview===null) CM.preview=[]; }
+  CM.previewBusy=false;
+  cmHubPaint();
+}
+
+/* ----- النافذة: الصفحة العامة، وأتابِعهم، والمجموعات، والأصدقاء، وملفي ----- */
+async function cmOpen(o={}){
+  if(!cmOn()){ toast(cmErr('net')); return; }
+  document.querySelectorAll('.sheet.cm').forEach(x=>x.remove());
+  const w=sheet(`<header class="cmh"><button class="taib" data-x aria-label="${esc(t('back'))}">${ICO.x}</button>
+      <div class="cmti"><h2 id="cmH">${esc(t('cmT'))}</h2><small>${esc(t('cmSubT'))}</small></div>${tokPillHTML('cm')}</header>
+    <nav class="cmtabs" role="tablist" aria-label="${esc(t('cmT'))}">${CM_TABS.map(k=>`<button role="tab" data-tab="${k}" aria-selected="false">${esc(t('cmTab_'+k))}<i class="cmbd hidden" data-bd="${k}"></i></button>`).join('')}</nav>
+    <div class="cmbody" id="cmBody"></div>
+    <button class="cmfab" id="cmFab">${ICO.pen}<span>${esc(t('cmWrite'))}</span></button>`);
+  w.classList.add('cm'); w.firstElementChild.setAttribute('aria-labelledby', 'cmH');
+  CM.w=w;
+  w.querySelector('[data-x]').onclick=()=>w.remove();
+  w.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>cmTab(b.dataset.tab));
+  w.querySelector('#cmFab').onclick=()=>cmCompose({ from:'fab' });
+  const mo=new MutationObserver(()=>{ if(w.isConnected) return; mo.disconnect(); if(CM.w===w) CM.w=null; cmHubPaint(); });
+  mo.observe($('#sheets'), { childList:true });
+  track('cm_open', { from:o.from||'' });
+  await cmMe();
+  cmBadges();
+  cmTab(o.tab && CM_TABS.includes(o.tab) ? o.tab : 'feed');
+  if(o.post) cmPost(+o.post);
+  else if(o.gid) cmGroup(+o.gid);
+  else if(o.uid) cmUser(o.uid);
+}
+function cmBadges(){
+  const w=CM.w, b=CM.me && CM.me.badge; if(!w) return;
+  const set=(k,n)=>{ const i=w.querySelector(`[data-bd="${k}"]`); if(i){ i.textContent=n||''; i.classList.toggle('hidden', !n); } };
+  set('friends', b ? (b.req|0)+(b.ch|0) : 0); set('groups', b ? b.grp|0 : 0);
+}
+function cmTab(k){
+  const w=CM.w; if(!w) return;
+  CM.tab=k;
+  w.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===k));
+  const body=w.querySelector('#cmBody'); body.innerHTML=''; body.scrollTop=0;
+  w.querySelector('#cmFab').classList.toggle('hidden', k!=='feed' && k!=='follow');
+  if(k==='feed') cmFeedTab(body, 'all');
+  else if(k==='follow') cmFeedTab(body, 'following');
+  else if(k==='groups') cmGroupsTab(body);
+  else if(k==='friends') cmFriendsTab(body);
+  else cmMeTab(body);
+}
+function cmNoticeHTML(){ return `<p class="cmnotice">${esc(t('cmNotice'))}</p>`; }
+function cmFeedTab(body, scope){
+  const all=scope==='all';
+  body.innerHTML=`${all ? cmNoticeHTML() : ''}
+    ${all ? `<div class="cmsrch"><input type="search" id="cmq" autocomplete="off" dir="auto" placeholder="${esc(t('cmSearch'))}" value="${esc(CM.q)}"></div>
+    <div class="chips hs cmcats">${['',...CM_CATS].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${CM.cat===c}">${esc(t('cmCat_'+(c||'all')))}</button>`).join('')}</div>
+    <div class="cmsort" role="group"><button class="chip" data-s="new" aria-pressed="${CM.sort==='new'}">${esc(t('cmSortNew'))}</button><button class="chip" data-s="top" aria-pressed="${CM.sort==='top'}">${esc(t('cmSortTop'))}</button></div>`
+          : `<p class="meta cmhint">${esc(t('cmFollowS'))}</p>`}
+    <div class="cmlist" id="cmList"></div>`;
+  const list=body.querySelector('#cmList');
+  const load=off=>cmCall('qt_cm_feed', { p_scope:scope, p_cat:all ? CM.cat : '', p_q:all ? CM.q : '', p_sort:all ? CM.sort : 'new', p_gid:null, p_uid:null, p_offset:off, p_limit:20 });
+  const run=()=>cmList(list, load, all ? (CM.q ? t('cmNoHits') : t('cmEmpty')) : t('cmFollowNone'));
+  if(all){
+    body.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ CM.cat=b.dataset.c; body.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed', x===b)); run(); });
+    body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ CM.sort=b.dataset.s; body.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed', x===b)); run(); });
+    const q=body.querySelector('#cmq'); let qt=0;
+    q.oninput=()=>{ clearTimeout(qt); qt=setTimeout(()=>{ CM.q=q.value.trim().slice(0,80); run(); }, 450); };
+  }
+  run();
+}
+// قائمة منشورات بصفحات (20 في كل مرة) وزر «عرض المزيد»، وأفعال البطاقات بمستمع واحد
+async function cmList(list, load, empty){
+  const tok=(list.__tok=(list.__tok||0)+1);
+  list.innerHTML=`<p class="meta cmwait">${esc(t('cmLoad'))}</p>`;
+  let off=0;
+  const page=async()=>{
+    let r=null;
+    try{ r=await load(off); }catch(e){ r=null; }
+    if(list.__tok!==tok) return;
+    list.querySelectorAll('.cmwait,.cmmorebtn').forEach(x=>x.remove());
+    if(!r || !r.ok){
+      list.insertAdjacentHTML('beforeend', `<p class="meta cmwait">${esc(r && r.why ? cmErr(r.why) : cmErr('net'))} <button class="linkbtn" data-retry>${esc(t('cmRetry'))}</button></p>`);
+      const rb=list.querySelector('[data-retry]'); if(rb) rb.onclick=()=>{ rb.parentNode.remove(); page(); };
+      return;
+    }
+    const items=r.items||[]; items.forEach(cmKeep); off+=items.length;
+    if(!off && !items.length) list.insertAdjacentHTML('beforeend', `<p class="meta cmempty">${esc(empty)}</p>`);
+    list.insertAdjacentHTML('beforeend', items.map(p=>cmCardHTML(p)).join(''));
+    if(r.more){ list.insertAdjacentHTML('beforeend', `<button class="btn2 cmmorebtn">${esc(t('cmMoreB'))}</button>`);
+      list.querySelector('.cmmorebtn').onclick=e=>{ e.currentTarget.disabled=true; page(); }; }
+  };
+  cmBind(list);
+  await page();
+}
+function cmBind(root){ if(root.__cm) return; root.__cm=true; root.addEventListener('click', cmAct); }
+function cmKeep(p){ if(p && p.id){ CM.posts.delete(p.id); CM.posts.set(p.id, p); if(CM.posts.size>600) CM.posts.delete(CM.posts.keys().next().value); } return p; }
+function cmRepaint(id){
+  const p=CM.posts.get(id); if(!p) return;
+  document.querySelectorAll(`.cmcard[data-id="${id}"]`).forEach(el=>{ const full=el.classList.contains('full'); el.outerHTML=cmCardHTML(p, { full }); });
+}
+function cmDrop(id){ CM.posts.delete(id); document.querySelectorAll(`.cmcard[data-id="${id}"]`).forEach(el=>el.remove()); CM.preview=null; CM.previewAt=0; }
+
+/* ----- بطاقة المنشور ----- */
+function cmQHTML(qid){
+  const q=IDX[qid];
+  if(!q) return `<div class="cmqq miss">${esc(t('cmQMissing'))}</div>`;
+  const b=byId(q.branch);
+  return `<div class="cmqq" style="--ch:${hue(b.hue)}"><small>${esc(bName(b))} · ${esc(q.source.ref)}</small>
+    <p dir="rtl">${esc(q.stem)}</p><button class="btn2" data-a="solve" data-q="${esc(qid)}">${esc(t('cmSolve'))}</button></div>`;
+}
+function cmQuoteHTML(q){
+  if(!q || !q.ok) return `<div class="cmq gone" role="note">${esc(t('cmQuoteGone'))}</div>`;
+  return `<div class="cmq"><button class="cmqh" data-a="qopen" data-q="${q.id}">${cmAv(q.seed, q.uid, 22)}<b><bdi>${esc(q.name)}</bdi></b>${q.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+q.ttl))}</em>` : ''}<span class="tag">${esc(t('cmK_'+(q.cat||'article')))}</span></button>
+    ${q.title ? `<b class="cmqt" dir="auto">${esc(q.title)}</b>` : ''}<p dir="auto">${esc(q.excerpt||'')}</p>
+    <div class="cmqa"><button class="linkbtn" data-a="qreport" data-q="${q.id}">${esc(t('cmReport'))}</button> · <button class="linkbtn" data-a="qblock" data-u="${esc(q.uid)}" data-n="${esc(q.name)}">${esc(t('cmBlock'))}</button></div></div>`;
+}
+function cmCardHTML(p, o={}){
+  const own=p.own, st=own && own.status!=='published' ? own.status : '', my=p.my||{}, n=p.n||{};
+  const body=String(p.body||'');
+  return `<article class="cmcard${o.full?' full':''}${st?' st':''}" data-id="${p.id}">
+    <header><button class="cmau" data-a="user" data-u="${esc(p.uid)}">${cmAv(p.seed, p.uid, 36)}<span class="cmnm"><b><bdi>${esc(p.name)}</bdi></b>${p.ttl ? `<em class="cmttl" title="${esc(t('cmTtlNote'))}">${esc(t('cmTtl_'+p.ttl))}</em>` : ''}<small>${esc(cmAgo(p.at))}${p.gname ? ` · <bdi>${esc(p.gname)}</bdi>` : ''}</small></span></button>
+      <span class="tag cmcat k-${esc(p.cat)}">${esc(t('cmK_'+p.cat))}</span></header>
+    ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${own.reason ? ' — '+esc(cmWhy(own.reason)) : ''}</p>` : ''}
+    ${p.title ? `<h3 dir="auto">${esc(p.title)}</h3>` : ''}
+    <div class="cmtx" dir="auto">${esc(body)}${p.long && !o.full ? `… <button class="linkbtn" data-a="open">${esc(t('cmReadMore'))}</button>` : ''}</div>
+    ${p.qid ? cmQHTML(p.qid) : ''}${p.type==='quote' ? cmQuoteHTML(p.quote) : ''}
+    <footer class="cmact">
+      <button data-a="like" aria-pressed="${my.react==='like'}" aria-label="${esc(t('cmLike'))}" title="${esc(t('cmLike'))}">${ICO.up}<b>${fmtN(n.like)}</b></button>
+      <button data-a="dislike" aria-pressed="${my.react==='dislike'}" aria-label="${esc(t('cmDislike'))}" title="${esc(t('cmDislike'))}">${ICO.down}<b>${fmtN(n.dislike)}</b></button>
+      <button data-a="${o.full ? 'focus' : 'open'}" aria-label="${esc(t('cmComments'))}" title="${esc(t('cmComments'))}">${ICO.chat}<b>${fmtN(n.comment)}</b></button>
+      <button data-a="gift" aria-pressed="${!!(my.gift || my.ogift)}" aria-label="${esc(t('cmGift'))}" title="${esc(t('cmGift'))}">${ICO.gift}<b>${fmtN(n.gift)}</b></button>
+      <button data-a="quote" aria-label="${esc(t('cmQuote'))}" title="${esc(t('cmQuote'))}">${ICO.quote}<b>${fmtN(n.quote)}</b></button>
+      <button data-a="share" aria-label="${esc(t('cmShare'))}" title="${esc(t('cmShare'))}">${ICO.share}</button>
+      <button data-a="save" aria-pressed="${!!my.saved}" aria-label="${esc(t(my.saved ? 'cmSaved' : 'cmSave'))}" title="${esc(t(my.saved ? 'cmSaved' : 'cmSave'))}">${ICO.bm}</button>
+      <button data-a="more" aria-label="${esc(t('cmMore'))}" title="${esc(t('cmMore'))}">${ICO.dots}</button>
+    </footer></article>`;
+}
+async function cmAct(e){
+  const b=e.target.closest('[data-a]'); if(!b || !e.currentTarget.contains(b)) return;
+  const card=b.closest('.cmcard'), id=card ? +card.dataset.id : 0, p=id ? CM.posts.get(id) : null, a=b.dataset.a;
+  const ctx={ tab:CM.tab, post:id||null, act:a };
+  if(a==='user') return cmUser(b.dataset.u);
+  if(a==='open') return cmPost(id);
+  if(a==='focus'){ const i=document.querySelector('.sheet.cmpost #cmci'); if(i) i.focus(); return; }
+  if(a==='qopen') return cmPost(+b.dataset.q);
+  if(a==='solve') return cmSolve(b.dataset.q);
+  if(a==='share') return p && cmShare(p);
+  if(a==='qreport') return cmReport('post', +b.dataset.q, null);
+  if(a==='qblock') return cmBlock(b.dataset.u, b.dataset.n);
+  if(!p) return;
+  if(a==='more') return cmMenu(p);
+  if(a==='like' || a==='dislike'){
+    if(b.dataset.busy) return;
+    if(!(await cmCan(ctx, false))) return;
+    b.dataset.busy='1';
+    try{
+      const r=await cmCall('qt_cm_react', { p_post:id, p_kind:a });
+      if(r && r.ok){ p.my=Object.assign({}, p.my, { react:r.my||null }); p.n=Object.assign({}, p.n, { like:r.like|0, dislike:r.dislike|0 }); cmRepaint(id); }
+      else toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+    delete b.dataset.busy;
+    return;
+  }
+  if(a==='gift') return cmGift(p);
+  if(a==='quote') return cmCompose({ quote:p, from:'quote' });
+  if(a==='save'){
+    if(!(await cmCan(ctx, false))) return;
+    try{
+      const r=await cmCall('qt_cm_save', { p_post:id });
+      if(r && r.ok){ p.my=Object.assign({}, p.my, { saved:!!r.saved }); cmRepaint(id); toast(t(r.saved ? 'cmSavedT' : 'cmUnsavedT')); }
+      else toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+  }
+}
+// المشاركة: رابط المنشور الرسمي وحده (لا روابط أخرى في المجتمع)، للجميع؛ وتُعدّ مرة لكل حساب Google
+const cmLink = id => siteUrl() ? siteUrl('#post='+id) : '';
+function cmShare(p){
+  const head=p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 160);
+  shareText(t('cmShareMsg').replace('{t}', head).replace('{n}', p.name)+(cmLink(p.id) ? '\n'+cmLink(p.id) : ''));
+  track('share', { content_type:'cm_post' });
+  if(cmG()) cmCall('qt_cm_share', { p_post:p.id }).then(r=>{ if(r && r.ok){ p.n=Object.assign({}, p.n, { share:r.n|0 }); } }).catch(()=>{});
+}
+// إهداء 1 توكن TAHIRO AI: في الاقتباس يختار المستخدم كاتبه أو كاتب المنشور الأصلي
+async function cmGift(p){
+  if(!(await cmCan({ tab:CM.tab, post:p.id, act:'gift' }, false))) return;
+  if(p.rel && p.rel.self && p.type!=='quote') return toast(cmErr('self'));
+  let to='author', name=p.name;
+  if(p.type==='quote' && p.quote && p.quote.ok){
+    const pick=await cmAsk(`<h2>${esc(t('cmGiftTo'))}</h2>
+      ${p.rel && p.rel.self ? '' : `<button class="li" data-v="author">${cmAv(p.seed, p.uid, 30)}<span class="nm">${esc(t('cmGiftQuoter').replace('{n}', p.name))}</span></button>`}
+      <button class="li" data-v="original">${cmAv(p.quote.seed, p.quote.uid, 30)}<span class="nm">${esc(t('cmGiftOrig').replace('{n}', p.quote.name))}</span></button>`);
+    if(!pick) return;
+    to=pick; if(pick==='original') name=p.quote.name;
+  }
+  const bal=tokKnown() ? fmtN(TOK.w.bal) : (CM.me && typeof CM.me.bal==='number' ? fmtN(CM.me.bal) : '…');
+  if(!(await cmConfirm(t('cmGiftQ').replace('{n}', name).replace('{b}', bal)+'\n'+t('cmGiftNote'), t('cmGiftB')))) return;
+  try{
+    const r=await cmCall('qt_cm_gift', { p_post:p.id, p_to:to });
+    if(r && r.ok){
+      if(TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, r.bal|0); tokPaint(prev); }
+      if(CM.me) CM.me.bal=r.bal|0;
+      const tgt=CM.posts.get(+r.post);
+      if(+r.post===p.id){ p.my=Object.assign({}, p.my, { gift:true }); p.n=Object.assign({}, p.n, { gift:r.n|0 }); }
+      else { p.my=Object.assign({}, p.my, { ogift:true }); if(tgt){ tgt.my=Object.assign({}, tgt.my, { gift:true }); tgt.n=Object.assign({}, tgt.n, { gift:r.n|0 }); cmRepaint(tgt.id); } }
+      cmRepaint(p.id); toast(t('cmGiftOk').replace('{n}', name)); track('cm_gift', {});
+      return;
+    }
+    // رصيد لا يكفي: رسالة واضحة دون دعوة إلى الشراء
+    toast(cmErr(r && r.why, { b:fmtN(r && r.bal) }));
+  }catch(x){ toast(cmErr('net')); }
+}
+// قائمة «المزيد»: المتابعة والصداقة والملف، والإبلاغ والحظر، والحذف لصاحبه
+async function cmMenu(p){
+  const own=p.rel && p.rel.self, fr=(p.rel && p.rel.friend) || 'none';
+  const v=await cmAsk(`<h2 dir="auto"><bdi>${esc(p.name)}</bdi></h2>
+    <button class="li" data-v="profile">${ICO.user}<span class="nm">${esc(t('cmProfileB'))}</span></button>
+    ${own ? `<button class="li cmred" data-v="delete">${ICO.trash}<span class="nm">${esc(t('cmDelPost'))}</span></button>` : `
+      <button class="li" data-v="follow">${ICO.people}<span class="nm">${esc(t(p.rel && p.rel.follow ? 'cmUnfollow' : 'cmFollow'))}</span></button>
+      <button class="li" data-v="friend">${ICO.invite}<span class="nm">${esc(t('cmFr_'+fr))}</span></button>
+      <button class="li" data-v="report">${ICO.flag}<span class="nm">${esc(t('cmReport'))}</span></button>
+      <button class="li cmred" data-v="block">${ICO.block}<span class="nm">${esc(t('cmBlock'))}</span></button>`}`);
+  if(!v) return;
+  if(v==='profile') return cmUser(p.uid);
+  if(v==='report') return cmReport('post', p.id, p.uid, p.name);
+  if(v==='block') return cmBlock(p.uid, p.name);
+  if(v==='follow') return cmFollow(p.uid, !(p.rel && p.rel.follow), p);
+  if(v==='friend') return cmFriend(p.uid, fr, p);
+  if(v==='delete'){
+    if(!(await cmConfirm(t('cmDelPostQ'), t('cmDelete'), true))) return;
+    try{ const r=await cmCall('qt_cm_post_delete', { p_id:p.id }); if(r && r.ok){ cmDrop(p.id); document.querySelectorAll('.sheet.cmpost').forEach(x=>{ if(+x.dataset.id===p.id) x.remove(); }); toast(t('cmDeleted')); } else toast(cmErr(r && r.why)); }
+    catch(x){ toast(cmErr('net')); }
+  }
+}
+function cmRelAll(uid, patch){ CM.posts.forEach(x=>{ if(x.uid===uid){ x.rel=Object.assign({}, x.rel, patch); cmRepaint(x.id); } }); }
+async function cmFollow(uid, on, p){
+  if(!(await cmCan({ tab:CM.tab, uid, act:'follow' }, false))) return null;
+  try{
+    const r=await cmCall('qt_cm_follow', { p_uid:uid, p_on:on });
+    if(r && r.ok){ cmRelAll(uid, { follow:on }); toast(t(on ? 'cmFollowed' : 'cmUnfollowed')); return r; }
+    toast(cmErr(r && r.why));
+  }catch(x){ toast(cmErr('net')); }
+  return null;
+}
+async function cmFriend(uid, state, p){
+  if(!(await cmCan({ tab:CM.tab, uid, act:'friend' }, false))) return null;
+  let act=state==='friends' ? 'remove' : state==='out' ? 'cancel' : state==='in' ? 'accept' : 'request';
+  if(act==='remove' && !(await cmConfirm(t('cmFrRemoveQ').replace('{n}', (p && p.name) || ''), t('cmFrRemove'), true))) return null;
+  try{
+    const r=await cmCall('qt_cm_friend', { p_uid:uid, p_act:act });
+    if(r && r.ok){ cmRelAll(uid, { friend:r.state }); toast(t('cmFrDone_'+r.state)); CM.at=0; return r; }
+    toast(cmErr(r && r.why));
+  }catch(x){ toast(cmErr('net')); }
+  return null;
+}
+// الإبلاغ (لكل قارئ، والاسم المستعار منهم): سبب من القائمة وتفصيل اختياري، ثم عرض الحظر
+async function cmReport(kind, id, uid, name){
+  const w=sheet(`<h2 id="cmrH">${esc(t('cmReportT'))}</h2><p class="meta sub">${esc(t('cmReportS'))}</p>
+    <div class="cmrp">${CM_RP.map(r=>`<label class="cmrpo"><input type="radio" name="cmrp" value="${r}"><span>${esc(t('cmRp_'+r))}</span></label>`).join('')}</div>
+    <div class="field" style="max-width:none;margin-top:8px"><input id="cmrpn" maxlength="300" autocomplete="off" placeholder="${esc(t('cmRpNote'))}"></div>
+    <button class="btn" id="cmrpS" style="width:100%;max-width:none;margin-top:12px" disabled>${esc(t('cmRpSend'))}</button>`);
+  w.firstElementChild.setAttribute('aria-labelledby', 'cmrH');
+  const go=w.querySelector('#cmrpS');
+  w.querySelectorAll('input[name="cmrp"]').forEach(i=>i.onchange=()=>{ go.disabled=false; });
+  go.onclick=async()=>{
+    const reason=(w.querySelector('input[name="cmrp"]:checked')||{}).value; if(!reason) return;
+    go.disabled=true;
+    try{
+      const r=await cmCall('qt_cm_report', { p_kind:kind, p_id:kind==='user' ? null : id, p_uid:kind==='user' ? uid : null, p_reason:reason, p_note:w.querySelector('#cmrpn').value.trim() });
+      if(r && r.ok){
+        w.remove(); track('cm_report', { kind, reason });
+        if(r.hidden && kind==='post') cmDrop(id);
+        if(uid && !(CM.me && CM.me.profile && CM.me.profile.uid===uid)){
+          if(await cmConfirm(t('cmRpDone')+'\n'+t('cmRpBlockQ').replace('{n}', name||''), t('cmBlock'), true)) cmBlock(uid, name, true);
+        } else toast(t('cmRpDone'));
+        return;
+      }
+      toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+    go.disabled=false;
+  };
+}
+async function cmBlock(uid, name, sure){
+  if(!uid) return;
+  if(!sure && !(await cmConfirm(t('cmBlockQ').replace('{n}', name||''), t('cmBlock'), true))) return;
+  try{
+    const r=await cmCall('qt_cm_block', { p_uid:uid, p_on:true });
+    if(r && r.ok){
+      [...CM.posts.values()].filter(x=>x.uid===uid).forEach(x=>cmDrop(x.id));
+      document.querySelectorAll(`.cmcmt[data-u="${CSS.escape(uid)}"]`).forEach(x=>x.remove());
+      document.querySelectorAll('.sheet.cmuser').forEach(x=>{ if(x.dataset.u===uid) x.remove(); });
+      toast(t('cmBlocked').replace('{n}', name||'')); track('cm_block', {});
+      return;
+    }
+    toast(cmErr(r && r.why));
+  }catch(x){ toast(cmErr('net')); }
+}
+// حلّ السؤال المرفق: تُغلق نافذة المجتمع، ويعود إليها المستخدم عند إغلاق الجلسة
+function cmSolve(qid){
+  const q=IDX[qid]; if(!q) return toast(t('cmQMissing'));
+  cmLeave();
+  startSess({ bid:'search', mode:'practice', queue:[q], title:t('cmT') });
+}
+function cmLeave(){ CM.back={ tab:CM.tab }; [...$('#sheets').children].forEach(x=>x.remove()); }
+function cmQuizClosed(){ const b=CM.back; CM.back=null; if(b && cmOn()) setTimeout(()=>cmOpen({ tab:b.tab, from:'back' }), 50); }
+
+/* ----- المنشور كاملاً مع تعليقاته ----- */
+async function cmPost(id){
+  if(!id) return;
+  document.querySelectorAll('.sheet.cmpost').forEach(x=>{ if(+x.dataset.id===id) x.remove(); });
+  const w=sheet(`<div class="cmpd"><p class="meta">${esc(t('cmLoad'))}</p></div>`);
+  w.classList.add('cmpost'); w.dataset.id=id;
+  const box=w.querySelector('.cmpd');
+  cmBind(box);
+  let r=null;
+  try{ await cmMe(); r=await cmCall('qt_cm_post', { p_id:id }); }catch(e){ r=null; }
+  if(!w.isConnected) return;
+  if(!r || !r.ok){ box.innerHTML=`<p class="cmempty">${esc(r && r.why==='gone' ? t('cmGone') : cmErr('net'))}</p>`; return; }
+  const p=cmKeep(r.post);
+  const paint=cs=>{
+    box.innerHTML=`${cmCardHTML(p, { full:true })}
+      <h3 id="cmcH">${esc(t('cmComments'))}</h3>
+      <div class="cmcmts">${cs.length ? cs.map(cmCmtHTML).join('') : `<p class="meta">${esc(t('cmNoComments'))}</p>`}</div>
+      <div class="cmcin">${cmG() ? `<textarea id="cmci" maxlength="1500" rows="2" dir="auto" placeholder="${esc(t('cmCommentPh'))}"></textarea><button class="taisend" id="cmcs" aria-label="${esc(t('cmSend'))}">${ICO.send}</button>`
+        : `<button class="btn2" id="cmcg" style="width:100%">${esc(t('cmCommentGate'))}</button>`}</div>`;
+    const s=box.querySelector('#cmcs'), i=box.querySelector('#cmci'), g=box.querySelector('#cmcg');
+    if(g) g.onclick=()=>cmGate({ tab:CM.tab, post:id, act:'comment' });
+    if(s) s.onclick=async()=>{
+      const v=i.value.trim(); if(!v) return;
+      if(!(await cmCan({ tab:CM.tab, post:id, act:'comment' }, true))) return;
+      s.disabled=true;
+      try{
+        const c=await cmCall('qt_cm_comment_create', { p_post:id, p_body:v });
+        if(c && c.ok){
+          i.value=''; await Store.set('cm:cdraft', null);
+          let st=c.status;
+          if(st==='checking'){ const d=await cmCheck('comment', c.id); if(d && d.status) st=d.status; }
+          toast(st==='published' ? t('cmCmtOk') : st==='pending_review' ? t('cmCmtReview') : t('cmCmtWait'));
+          if(st==='published'){ p.n=Object.assign({}, p.n, { comment:(p.n.comment|0)+1 }); cmRepaint(id); }
+          const rr=await cmCall('qt_cm_post', { p_id:id }).catch(()=>null);
+          if(rr && rr.ok && w.isConnected){ Object.assign(p, rr.post); paint(rr.comments||[]); }
+        } else toast(cmErr(c && c.why));
+      }catch(x){ toast(cmErr('net')); }
+      s.disabled=false;
+    };
+    box.querySelectorAll('[data-ca]').forEach(x=>x.onclick=()=>cmCmtAct(x, p, paint));
+  };
+  paint(r.comments||[]);
+}
+function cmCmtHTML(c){
+  const st=c.own && c.own.status!=='published' ? c.own.status : '';
+  return `<div class="cmcmt" data-c="${c.id}" data-u="${esc(c.uid)}">${cmAv(c.seed, c.uid, 28)}<div class="cmcb">
+    <div class="cmch"><button class="linkbtn" data-ca="user" data-u="${esc(c.uid)}"><b><bdi>${esc(c.name)}</bdi></b></button>${c.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+c.ttl))}</em>` : ''}<small>${esc(cmAgo(c.at))}</small></div>
+    ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${c.own.reason ? ' — '+esc(cmWhy(c.own.reason)) : ''}</p>` : ''}
+    <p dir="auto">${esc(c.body)}</p>
+    <div class="cmca">${c.del ? `<button class="linkbtn" data-ca="del" data-c="${c.id}">${esc(t('cmDelete'))}</button>` : ''}
+      ${c.self ? '' : `${c.del ? ' · ' : ''}<button class="linkbtn" data-ca="report" data-c="${c.id}" data-u="${esc(c.uid)}" data-n="${esc(c.name)}">${esc(t('cmReport'))}</button> · <button class="linkbtn" data-ca="block" data-u="${esc(c.uid)}" data-n="${esc(c.name)}">${esc(t('cmBlock'))}</button>`}</div></div></div>`;
+}
+async function cmCmtAct(b, p, paint){
+  const a=b.dataset.ca;
+  if(a==='user') return cmUser(b.dataset.u);
+  if(a==='report') return cmReport('comment', +b.dataset.c, b.dataset.u, b.dataset.n);
+  if(a==='block') return cmBlock(b.dataset.u, b.dataset.n);
+  if(a==='del'){
+    if(!(await cmConfirm(t('cmDelCmtQ'), t('cmDelete'), true))) return;
+    try{
+      const r=await cmCall('qt_cm_comment_delete', { p_id:+b.dataset.c });
+      if(r && r.ok){ const rr=await cmCall('qt_cm_post', { p_id:p.id }).catch(()=>null); if(rr && rr.ok){ Object.assign(p, rr.post); cmRepaint(p.id); paint(rr.comments||[]); } toast(t('cmDeleted')); }
+      else toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+  }
+}
+
+/* ----- الكتابة: منشور، أو اقتباس وتحليل، أو منشور في مجموعة ----- */
+async function cmCompose(o={}){
+  const ctx={ tab:CM.tab, post:o.quote ? o.quote.id : null, gid:o.gid || null, act:o.quote ? 'quote' : 'write' };
+  if(!cmOn()) return toast(cmErr('net'));
+  if(!(await cmCan(ctx, true))) return;
+  const q=o.quote || null, draft=(!q && !o.qid && (await Store.get('cm:draft'))) || {};
+  let cat=q ? 'quote' : (o.qid ? 'qcm' : (CM_CATS.includes(draft.cat) ? draft.cat : 'article')), qid=o.qid || (draft.cat==='qcm' && draft.qid) || null;
+  const w=sheet(`<h2 id="cmwH">${esc(t(q ? 'cmQuoteT' : 'cmComposeT'))}</h2>
+    ${o.gname ? `<p class="meta sub">${esc(t('cmInGroup').replace('{g}', o.gname))}</p>` : ''}
+    ${cmNoticeHTML()}
+    ${q ? `<div class="cmqprev">${cmQuoteHTML({ ok:true, id:q.id, uid:q.uid, name:q.name, ttl:q.ttl, seed:q.seed, cat:q.cat, title:q.title, excerpt:String(q.body||'').slice(0,280) })}</div>` : `
+      <div class="chips cmwcat" role="group" aria-label="${esc(t('cmCatPick'))}">${CM_CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${cat===c}">${esc(t('cmK_'+c))}</button>`).join('')}</div>
+      <div class="cmwq ${cat==='qcm' ? '' : 'hidden'}" id="cmwq"></div>
+      <div class="field" style="max-width:none"><input id="cmwt" maxlength="120" autocomplete="off" dir="auto" placeholder="${esc(t('cmTitlePh'))}" value="${esc(draft.title||'')}"></div>`}
+    <textarea id="cmwb" class="cmta" dir="auto" maxlength="${q ? 2000 : 6000}" rows="8" placeholder="${esc(t(q ? 'cmQuotePh' : 'cmBodyPh'))}">${esc(q ? '' : draft.body||'')}</textarea>
+    <div class="cmwf"><small id="cmwn" class="meta"></small><span class="meta">${esc(t('cmDisc'))}</span></div>
+    <button class="btn" id="cmwS" style="width:100%;max-width:none;margin-top:10px">${esc(t('cmPostB'))}</button>`);
+  w.classList.add('cmw'); w.firstElementChild.setAttribute('aria-labelledby', 'cmwH');
+  const tb=w.querySelector('#cmwt'), bb=w.querySelector('#cmwb'), nn=w.querySelector('#cmwn'), go=w.querySelector('#cmwS'), qb=w.querySelector('#cmwq');
+  const cnt=()=>{ nn.textContent=`${bb.value.length}/${bb.maxLength}`; };
+  let dt=0;
+  const keep=()=>{ if(q) return; clearTimeout(dt); dt=setTimeout(()=>Store.set('cm:draft', { cat, qid, title:tb ? tb.value : '', body:bb.value }), 400); };
+  bb.oninput=()=>{ cnt(); keep(); }; if(tb) tb.oninput=keep; cnt();
+  const paintQ=()=>{
+    if(!qb) return;
+    qb.classList.toggle('hidden', cat!=='qcm');
+    qb.innerHTML=qid && IDX[qid] ? `<div class="cmqq"><small>${esc(t('cmAttachedQ'))}</small><p dir="rtl">${esc(IDX[qid].stem)}</p><button class="linkbtn" data-qx>${esc(t('cmDetach'))}</button></div>`
+      : `<button class="btn2" data-qp style="width:100%">${esc(t('cmAttachQ'))}</button>`;
+    const x=qb.querySelector('[data-qx]'), pk=qb.querySelector('[data-qp]');
+    if(x) x.onclick=()=>{ qid=null; paintQ(); keep(); };
+    if(pk) pk.onclick=async()=>{ const id=await cmPickQ(); if(id){ qid=id; paintQ(); keep(); } };
+  };
+  w.querySelectorAll('.cmwcat .chip').forEach(b=>b.onclick=()=>{ cat=b.dataset.c; if(cat!=='qcm') qid=null; w.querySelectorAll('.cmwcat .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); paintQ(); keep(); });
+  paintQ();
+  go.onclick=async()=>{
+    if(CM.posting) return;
+    const body=bb.value.trim(), title=tb ? tb.value.trim() : '';
+    if(body.length<(q ? 2 : 10)) return toast(cmErr('len'));
+    CM.posting=true; go.disabled=true; go.textContent=t('cmPosting');
+    try{
+      const r=await cmCall('qt_cm_post_create', { p_cat:q ? 'quote' : cat, p_title:title, p_body:body, p_gid:o.gid || null, p_qid:cat==='qcm' ? qid : null, p_quote:q ? q.id : null });
+      if(r && r.ok){
+        if(!q) await Store.set('cm:draft', null);
+        let st=r.status, why=r.why ? 'L1:'+r.why : '';
+        if(st==='checking'){ const d=await cmCheck('post', r.id); if(d && d.status){ st=d.status; why=d.reason || why; if(typeof d.strikes==='number' && CM.me && CM.me.profile){ CM.me.profile.strikes=d.strikes; CM.me.profile.banned=!!d.banned; } } }
+        w.remove(); track('cm_post', { cat:q ? 'quote' : cat, st });
+        if(st==='published') toast(t('cmPostOk'));
+        else cmAsk(`<h2>${esc(t(st==='pending_review' ? 'cmPostReviewT' : 'cmPostWaitT'))}</h2><p style="line-height:1.9">${esc(st==='pending_review' ? t('cmPostReview').replace('{w}', cmWhy(why)) : t('cmPostWait'))}</p>
+          <button class="btn" data-v="1" style="width:100%;max-width:none">${esc(t('cmOk'))}</button>`);
+        CM.preview=null; CM.previewAt=0;
+        if(o.gid && document.querySelector('.sheet.cmgrp')) cmGroup(o.gid);
+        else if(CM.w && (CM.tab==='feed' || CM.tab==='me')) cmTab(CM.tab);
+        cmHubPaint();
+        return;
+      }
+      // رفض فوري: رابط أو هاتف أو بريد أو معرّف أو إحالة، أو حدّ، أو غير ذلك؛ ولا يُحفظ شيء
+      toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+    CM.posting=false; go.disabled=false; go.textContent=t('cmPostB');
+  };
+  const mo=new MutationObserver(()=>{ if(w.isConnected) return; mo.disconnect(); CM.posting=false; }); mo.observe($('#sheets'), { childList:true });
+  bb.focus();
+}
+// اختيار سؤال من بنك التطبيق نفسه (البحث المحلي)، يُرفق بمنشور «سؤال QCM»
+function cmPickQ(){
+  return new Promise(res=>{
+    const w=sheet(`<h2>${esc(t('cmPickQ'))}</h2><div class="cmsrch"><input type="search" id="cmpq" autocomplete="off" placeholder="${esc(t('search'))}"></div><div id="cmpqr"></div>`);
+    let done=false;
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(null); }); mo.observe($('#sheets'), { childList:true });
+    const i=w.querySelector('#cmpq'), out=w.querySelector('#cmpqr'); let tt=0;
+    const go=()=>{ const v=i.value.trim(); if(v.length<2){ out.innerHTML=''; return; }
+      const hits=searchBank(v).filter(q=>!q.gen).slice(0, 25);
+      out.innerHTML=hits.length ? hits.map((q,k)=>hitHTML(q,k)).join('') : `<p class="meta">${esc(t('noRes'))}</p>`;
+      out.querySelectorAll('.hit').forEach(el=>el.onclick=()=>fin(hits[+el.dataset.i].id)); };
+    i.oninput=()=>{ clearTimeout(tt); tt=setTimeout(go, 300); };
+    i.focus();
+  });
+}
+
+/* ----- الملفات: ملف مستخدم آخر، وملفي ----- */
+async function cmUser(uid){
+  if(!uid) return;
+  if(CM.me && CM.me.profile && CM.me.profile.uid===uid && CM.w){ document.querySelectorAll('.sheet.cmuser').forEach(x=>x.remove()); return cmTab('me'); }
+  document.querySelectorAll('.sheet.cmuser').forEach(x=>x.remove());
+  const w=sheet(`<div class="cmup"><p class="meta">${esc(t('cmLoad'))}</p></div>`); w.classList.add('cmuser'); w.dataset.u=uid;
+  const box=w.querySelector('.cmup');
+  let r=null; try{ await cmMe(); r=await cmCall('qt_cm_user', { p_uid:uid }); }catch(e){ r=null; }
+  if(!w.isConnected) return;
+  if(!r || !r.ok){ box.innerHTML=`<p class="cmempty">${esc(r && r.why==='gone' ? t('cmGone') : cmErr('net'))}</p>`; return; }
+  const u=r.user;
+  if(r.blocked){
+    box.innerHTML=`<div class="cmuh">${cmAv(u.seed, u.uid, 56)}<h2><bdi>${esc(u.name)}</bdi></h2></div><p class="meta">${esc(t('cmBlockedS'))}</p>
+      <button class="btn2" id="cmub" style="width:100%">${esc(t('cmUnblock'))}</button>`;
+    box.querySelector('#cmub').onclick=async()=>{ try{ const x=await cmCall('qt_cm_block', { p_uid:uid, p_on:false }); if(x && x.ok){ toast(t('cmUnblocked')); w.remove(); cmUser(uid); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } };
+    return;
+  }
+  const rel=r.rel||{}, n=u.n||{}, fr=rel.friend||'none';
+  box.innerHTML=`<div class="cmuh">${cmAv(u.seed, u.uid, 56)}<div><h2><bdi>${esc(u.name)}</bdi></h2>
+      ${u.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+u.ttl))}</em><p class="meta cmttln">${esc(t('cmTtlNote'))}</p>` : ''}${u.banned ? `<p class="cmst k-hidden">${esc(t('cmBannedUser'))}</p>` : ''}</div></div>
+    <div class="cmstats">${['posts','followers','following','friends'].map(k=>`<div><b>${fmtN(n[k])}</b><span>${esc(t('cmN_'+k))}</span></div>`).join('')}</div>
+    ${rel.self ? '' : `<div class="duo cmub"><button class="btn" data-u="follow">${esc(t(rel.follow ? 'cmUnfollow' : 'cmFollow'))}</button><button class="btn2" data-u="friend">${esc(t('cmFr_'+fr))}</button></div>
+      <div class="duo cmub"><button class="btn2" data-u="challenge"${fr==='friends' ? '' : ' disabled'}>${ICO.duel}${esc(t('cmChallenge'))}</button><button class="btn2" data-u="more">${ICO.dots}</button></div>
+      <p class="meta cmnodm">${esc(t('cmNoDm'))}</p>`}
+    ${r.friends && r.friends.length ? `<h3>${esc(t('cmFriendsT'))} (${fmtN(n.friends)})</h3><div class="cmfl">${r.friends.slice(0,24).map(f=>`<button class="cmfp" data-fu="${esc(f.uid)}">${cmAv(f.seed, f.uid, 30)}<bdi>${esc(f.name)}</bdi></button>`).join('')}</div>` : ''}
+    <h3>${esc(t('cmPostsT'))}</h3><div class="cmlist" id="cmul"></div>`;
+  box.querySelectorAll('[data-fu]').forEach(x=>x.onclick=()=>cmUser(x.dataset.fu));
+  const bt=box.querySelector('[data-u="follow"]'), bf=box.querySelector('[data-u="friend"]'), bc=box.querySelector('[data-u="challenge"]'), bm=box.querySelector('[data-u="more"]');
+  if(bt) bt.onclick=async()=>{ const x=await cmFollow(uid, !rel.follow, u); if(x){ rel.follow=!rel.follow; bt.textContent=t(rel.follow ? 'cmUnfollow' : 'cmFollow'); } };
+  if(bf) bf.onclick=async()=>{ const x=await cmFriend(uid, rel.friend||'none', u); if(x){ rel.friend=x.state; bf.textContent=t('cmFr_'+x.state); if(bc) bc.disabled=x.state!=='friends'; } };
+  if(bc) bc.onclick=()=>cmChNew(u);
+  if(bm) bm.onclick=async()=>{ const v=await cmAsk(`<h2><bdi>${esc(u.name)}</bdi></h2><button class="li" data-v="report">${ICO.flag}<span class="nm">${esc(t('cmReportUser'))}</span></button>
+      <button class="li cmred" data-v="block">${ICO.block}<span class="nm">${esc(t('cmBlock'))}</span></button>`);
+    if(v==='report') cmReport('user', null, uid, u.name); else if(v==='block') cmBlock(uid, u.name); };
+  cmList(box.querySelector('#cmul'), off=>cmCall('qt_cm_feed', { p_scope:'user', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:uid, p_offset:off, p_limit:20 }), t('cmNoPosts'));
+}
+async function cmMeTab(body){
+  body.innerHTML=`<p class="meta cmwait">${esc(t('cmLoad'))}</p>`;
+  const me=await cmMe(true);
+  if(CM.tab!=='me' || !body.isConnected) return;
+  if(!me){ body.innerHTML=`<p class="cmempty">${esc(cmErr('net'))}</p>`; return; }
+  if(me.auth!=='google'){
+    body.innerHTML=`<div class="cmro2"><p>${esc(t('cmGateS'))}</p><button class="btn" id="cmmg" style="width:100%;max-width:none">${esc(t('cmGateGo'))}</button></div>`;
+    body.querySelector('#cmmg').onclick=()=>cmGate({ tab:'me', act:'profile' });
+    return;
+  }
+  if(!me.profile){
+    body.innerHTML=`<div class="cmro2"><p>${esc(t('cmNameS'))}</p><button class="btn" id="cmmn" style="width:100%;max-width:none">${esc(t('cmNameT'))}</button></div>`;
+    body.querySelector('#cmmn').onclick=async()=>{ if(await cmNameSheet()) cmTab('me'); };
+    return;
+  }
+  const u=me.profile, n=u.n||{};
+  body.innerHTML=`<div class="cmuh">${cmAv(u.seed, u.uid, 56)}<div><h2><bdi>${esc(u.name)}</bdi></h2>
+      ${u.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+u.ttl))}</em>` : ''}<p class="meta cmttln">${esc(t('cmTtlNote'))}</p></div></div>
+    ${u.banned ? `<p class="cmwarn">${esc(t('cmBannedS'))}</p>` : (u.strikes ? `<p class="cmwarn soft">${esc(t('cmStrikes').replace('{n}', u.strikes))}</p>` : '')}
+    <div class="cmstats">${['posts','followers','following','friends'].map(k=>`<div><b>${fmtN(n[k])}</b><span>${esc(t('cmN_'+k))}</span></div>`).join('')}</div>
+    <div class="cmbal">${ICO.coin}<span>${esc(t('cmBal'))}</span><b data-tokbal>${tokKnown() ? fmtN(TOK.w.bal) : fmtN(me.bal)}</b></div>
+    <div class="cmlinks">
+      <button class="li" data-m="edit">${ICO.pen}<span class="nm">${esc(t('cmEditT'))}</span></button>
+      <button class="li" data-m="saved">${ICO.bm}<span class="nm">${esc(t('cmSavedL'))}</span></button>
+      <button class="li" data-m="following">${ICO.people}<span class="nm">${esc(t('cmFollowingL'))}</span></button>
+      <button class="li" data-m="followers">${ICO.user}<span class="nm">${esc(t('cmFollowersL'))}</span></button>
+      <button class="li" data-m="blocks">${ICO.block}<span class="nm">${esc(t('cmBlocksL'))}</span></button>
+      <button class="li" data-m="rules">${ICO.scale}<span class="nm">${esc(t('cmEulaT'))}</span></button>
+    </div>
+    <h3>${esc(t('cmMyPosts'))}</h3>
+    <div class="chips cmmt">${['published','review','hidden'].map(k=>`<button class="chip" data-mt="${k}" aria-pressed="${CM.mineTab===k}">${esc(t('cmMine_'+k))}</button>`).join('')}</div>
+    <div class="cmlist" id="cmml"></div>
+    <button class="linkbtn cmdel" id="cmdel">${esc(t('cmDelT'))}</button>`;
+  const ml=body.querySelector('#cmml');
+  const loadMine=()=>cmList(ml, async off=>{ const r=await cmCall('qt_cm_mine', { p_tab:CM.mineTab, p_offset:off });
+    // ما زال «قيد الفحص»: يُطلب فحصه مرة أخرى (أُغلق التطبيق قبله مثلاً)
+    if(r && r.ok && CM.mineTab==='review') (r.items||[]).filter(x=>x.own && x.own.status==='checking').slice(0,2).forEach(x=>cmCheck('post', x.id));
+    return r; }, t('cmNoPosts'));
+  body.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ CM.mineTab=b.dataset.mt; body.querySelectorAll('[data-mt]').forEach(x=>x.setAttribute('aria-pressed', x===b)); loadMine(); });
+  loadMine();
+  body.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>cmMeLink(b.dataset.m));
+  body.querySelector('#cmdel').onclick=cmForget;
+}
+async function cmMeLink(k){
+  if(k==='edit'){ if(await cmNameSheet()) cmTab('me'); return; }
+  if(k==='rules'){ await cmEula(); return; }
+  if(k==='saved'){
+    const w=sheet(`<h2>${esc(t('cmSavedL'))}</h2><div class="cmlist" id="cmsl"></div>`); w.classList.add('cmlistsh');
+    cmList(w.querySelector('#cmsl'), off=>cmCall('qt_cm_feed', { p_scope:'saved', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:null, p_offset:off, p_limit:20 }), t('cmNoSaved'));
+    return;
+  }
+  const w=sheet(`<h2>${esc(t(k==='blocks' ? 'cmBlocksL' : k==='followers' ? 'cmFollowersL' : 'cmFollowingL'))}</h2><div id="cmpl"><p class="meta">${esc(t('cmLoad'))}</p></div>`);
+  const out=w.querySelector('#cmpl');
+  try{
+    const r=k==='blocks' ? await cmCall('qt_cm_blocks') : await cmCall('qt_cm_follow_list', { p_dir:k });
+    const items=(r && r.items)||[];
+    out.innerHTML=items.length ? items.map(x=>`<div class="li cmpli">${cmAv(x.seed, x.uid, 30)}<span class="nm"><bdi>${esc(x.name)}</bdi>${x.ttl ? `<small>${esc(t('cmTtl_'+x.ttl))}</small>` : ''}</span>
+        ${k==='blocks' ? `<button class="btn2 cmsm" data-ub="${esc(x.uid)}">${esc(t('cmUnblock'))}</button>` : `<button class="btn2 cmsm" data-vu="${esc(x.uid)}">${esc(t('cmProfileB'))}</button>`}</div>`).join('')
+      : `<p class="meta">${esc(t('cmNone'))}</p>`;
+    out.querySelectorAll('[data-vu]').forEach(b=>b.onclick=()=>cmUser(b.dataset.vu));
+    out.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{ try{ const x=await cmCall('qt_cm_block', { p_uid:b.dataset.ub, p_on:false }); if(x && x.ok){ b.closest('.cmpli').remove(); toast(t('cmUnblocked')); } }catch(e){ toast(cmErr('net')); } });
+  }catch(e){ out.innerHTML=`<p class="meta">${esc(cmErr('net'))}</p>`; }
+}
+// حذف بيانات المجتمع بتأكيد مزدوج (رصيد التوكن والتقدم والحساب لا يُمسّ)
+async function cmForget(){
+  if(!(await cmConfirm(t('cmDelQ1'), t('cmDelGo'), true))) return;
+  if(!(await cmConfirm(t('cmDelQ2'), t('cmDelSure'), true))) return;
+  try{
+    const r=await cmCall('qt_cm_forget');
+    if(r && r.ok){ CM.me=null; CM.at=0; CM.posts.clear(); CM.preview=null; CM.previewAt=0; track('cm_forget', {});
+      if(CM.w) CM.w.remove(); toast(t('cmDelDone')); cmHubPaint(); return; }
+    toast(cmErr(r && r.why));
+  }catch(e){ toast(cmErr('net')); }
+}
+
+/* ----- المجموعات: العامة ينضم إليها من يشاء، والخاصة بطلب يقبله المالك أو المشرف؛ ولا دردشة فيها ----- */
+async function cmGroupsTab(body){
+  body.innerHTML=`<p class="meta cmhint">${esc(t('cmGroupsS'))}</p>
+    <button class="btn" id="cmgn" style="width:100%;max-width:none">${ICO.pen}${esc(t('cmNewGroup'))}</button>
+    <h3>${esc(t('cmMyGroups'))}</h3><div id="cmgm"><p class="meta">${esc(t('cmLoad'))}</p></div>
+    <h3>${esc(t('cmAllGroups'))}</h3><div class="cmsrch"><input type="search" id="cmgq" autocomplete="off" placeholder="${esc(t('cmGSearch'))}"></div><div id="cmga"></div>`;
+  body.querySelector('#cmgn').onclick=cmGroupNew;
+  const gl=items=>items.length ? items.map(g=>`<button class="li cmgi2" data-g="${g.id}"><span class="cmgav" aria-hidden="true">${ICO.people}</span><span class="nm"><bdi>${esc(g.name)}</bdi>
+      <small>${esc(t(g.vis==='private' ? 'cmGPrivL' : 'cmGPubL'))} · ${esc(t('cmGMembers').replace('{n}', fmtN(g.members)))}${g.role ? ' · '+esc(t('cmRole_'+g.role)) : g.req==='pending' ? ' · '+esc(t('cmGPending')) : ''}${g.own && g.own.status!=='active' ? ' · '+esc(t('cmSt_'+g.own.status)) : ''}</small></span></button>`).join('') : `<p class="meta">${esc(t('cmNone'))}</p>`;
+  const bind=el=>el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>cmGroup(+b.dataset.g));
+  try{ const m=await cmCall('qt_cm_groups', { p_scope:'mine', p_q:'', p_offset:0 }); const el=body.querySelector('#cmgm'); if(el){ el.innerHTML=gl((m && m.items)||[]); bind(el); } }
+  catch(e){ const el=body.querySelector('#cmgm'); if(el) el.innerHTML=`<p class="meta">${esc(cmErr('net'))}</p>`; }
+  const all=async q=>{ const el=body.querySelector('#cmga'); if(!el) return; el.innerHTML=`<p class="meta">${esc(t('cmLoad'))}</p>`;
+    try{ const a=await cmCall('qt_cm_groups', { p_scope:'all', p_q:q, p_offset:0 }); el.innerHTML=gl((a && a.items)||[]); bind(el); }catch(e){ el.innerHTML=`<p class="meta">${esc(cmErr('net'))}</p>`; } };
+  const qi=body.querySelector('#cmgq'); let tt=0; qi.oninput=()=>{ clearTimeout(tt); tt=setTimeout(()=>all(qi.value.trim().slice(0,60)), 400); };
+  all('');
+}
+async function cmGroupNew(){
+  if(!(await cmCan({ tab:'groups', act:'group' }, true))) return;
+  const w=sheet(`<h2>${esc(t('cmNewGroup'))}</h2><p class="meta sub" style="line-height:1.8">${esc(t('cmGNewS'))}</p>
+    <div class="field" style="max-width:none"><input id="cmgnn" maxlength="60" autocomplete="off" placeholder="${esc(t('cmGName'))}"></div>
+    <textarea id="cmgna" class="cmta" maxlength="400" rows="3" placeholder="${esc(t('cmGAbout'))}"></textarea>
+    <div class="cmrp"><label class="cmrpo"><input type="radio" name="cmgv" value="public" checked><span>${esc(t('cmGPublic'))}</span></label>
+      <label class="cmrpo"><input type="radio" name="cmgv" value="private"><span>${esc(t('cmGPrivate'))}</span></label></div>
+    <button class="btn" id="cmgnS" style="width:100%;max-width:none;margin-top:12px">${esc(t('cmGCreate'))}</button>`);
+  const go=w.querySelector('#cmgnS');
+  go.onclick=async()=>{
+    go.disabled=true;
+    try{
+      const r=await cmCall('qt_cm_group_create', { p_name:w.querySelector('#cmgnn').value.trim(), p_about:w.querySelector('#cmgna').value.trim(), p_vis:(w.querySelector('input[name="cmgv"]:checked')||{}).value||'public' });
+      if(r && r.ok){
+        let st=r.status;
+        if(st==='checking'){ const d=await cmCheck('group', r.id); if(d && d.status) st=d.status; }
+        w.remove(); track('cm_group', { st });
+        toast(st==='active' ? t('cmGOk') : st==='pending_review' ? t('cmGReview') : t('cmGWait'));
+        if(CM.w && CM.tab==='groups') cmTab('groups');
+        if(st==='active') cmGroup(r.id);
+        return;
+      }
+      toast(cmErr(r && r.why));
+    }catch(e){ toast(cmErr('net')); }
+    go.disabled=false;
+  };
+}
+async function cmGroup(id){
+  document.querySelectorAll('.sheet.cmgrp').forEach(x=>x.remove());
+  const w=sheet(`<div class="cmgp"><p class="meta">${esc(t('cmLoad'))}</p></div>`); w.classList.add('cmgrp');
+  const box=w.querySelector('.cmgp');
+  let r=null; try{ await cmMe(); r=await cmCall('qt_cm_group', { p_id:id }); }catch(e){ r=null; }
+  if(!w.isConnected) return;
+  if(!r || !r.ok){ box.innerHTML=`<p class="cmempty">${esc(r && r.why==='gone' ? t('cmGone') : cmErr('net'))}</p>`; return; }
+  const g=r.group, role=g.role, isMgr=role==='owner' || role==='mod';
+  box.innerHTML=`<div class="cmuh"><span class="cmgav big" aria-hidden="true">${ICO.people}</span><div><h2><bdi>${esc(g.name)}</bdi></h2>
+      <p class="meta">${esc(t(g.vis==='private' ? 'cmGPrivL' : 'cmGPubL'))} · ${esc(t('cmGMembers').replace('{n}', fmtN(g.members)))}${role ? ' · '+esc(t('cmRole_'+role)) : ''}</p></div></div>
+    ${g.about ? `<p dir="auto" class="cmgab">${esc(g.about)}</p>` : ''}
+    ${g.own && g.own.status!=='active' ? `<p class="cmst k-${esc(g.own.status)}">${esc(t('cmSt_'+g.own.status))}${g.own.reason ? ' — '+esc(cmWhy(g.own.reason)) : ''}</p>` : ''}
+    <p class="meta cmhint">${esc(t('cmGNoChat'))}</p>
+    <div class="duo cmub">${role ? `<button class="btn" data-g="post">${ICO.pen}${esc(t('cmGPostHere'))}</button>${role==='owner' ? `<button class="btn2" data-g="del">${esc(t('cmGDel'))}</button>` : `<button class="btn2" data-g="leave">${esc(t('cmGLeave'))}</button>`}`
+      : g.req==='pending' ? `<button class="btn2" data-g="leave">${esc(t('cmGCancelReq'))}</button>` : `<button class="btn" data-g="join">${esc(t(g.vis==='private' ? 'cmGAsk' : 'cmGJoin'))}</button>`}
+      <button class="btn2" data-g="more">${ICO.dots}</button></div>
+    ${isMgr ? `<div id="cmgr"></div>` : ''}
+    ${r.see ? `<h3>${esc(t('cmGMembersT'))}</h3><div class="cmfl">${(r.members||[]).map(m=>`<button class="cmfp" data-mu="${esc(m.uid)}" data-mr="${esc(m.role)}" data-mn="${esc(m.name)}">${cmAv(m.seed, m.uid, 30)}<bdi>${esc(m.name)}</bdi>${m.role!=='member' ? `<small>${esc(t('cmRole_'+m.role))}</small>` : ''}</button>`).join('')}</div>
+      <h3>${esc(t('cmPostsT'))}</h3><div class="cmlist" id="cmgl"></div>` : `<p class="cmnotice">${esc(t('cmGPrivNote'))}</p>`}`;
+  const act=async k=>{
+    if(k==='post') return cmCompose({ gid:id, gname:g.name, from:'group' });
+    if(k==='join'){ if(!(await cmCan({ tab:'groups', gid:id, act:'join' }, false))) return;
+      try{ const x=await cmCall('qt_cm_group_join', { p_id:id }); if(x && x.ok){ toast(t(x.state==='member' ? 'cmGJoined' : 'cmGAsked')); cmGroup(id); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } return; }
+    if(k==='leave'){ try{ const x=await cmCall('qt_cm_group_leave', { p_id:id }); if(x && x.ok){ toast(t('cmGLeft')); cmGroup(id); if(CM.w && CM.tab==='groups') cmTab('groups'); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } return; }
+    if(k==='del'){ if(!(await cmConfirm(t('cmGDelQ'), t('cmDelete'), true))) return;
+      try{ const x=await cmCall('qt_cm_group_delete', { p_id:id }); if(x && x.ok){ w.remove(); toast(t('cmDeleted')); if(CM.w && CM.tab==='groups') cmTab('groups'); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } return; }
+    if(k==='more'){ const v=await cmAsk(`<h2><bdi>${esc(g.name)}</bdi></h2><button class="li" data-v="report">${ICO.flag}<span class="nm">${esc(t('cmReportGroup'))}</span></button>`);
+      if(v==='report') cmReport('group', id, null, g.name); }
+  };
+  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>act(b.dataset.g));
+  box.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>cmMember(g, b.dataset.mu, b.dataset.mr, b.dataset.mn));
+  if(isMgr) cmGroupReqs(g, box.querySelector('#cmgr'));
+  const gl=box.querySelector('#cmgl');
+  if(gl) cmList(gl, off=>cmCall('qt_cm_feed', { p_scope:'group', p_cat:'', p_q:'', p_sort:'new', p_gid:id, p_uid:null, p_offset:off, p_limit:20 }), t('cmNoPosts'));
+}
+async function cmGroupReqs(g, el){
+  if(!el) return;
+  try{
+    const r=await cmCall('qt_cm_group_reqs', { p_id:g.id }), items=(r && r.items)||[];
+    el.innerHTML=items.length ? `<h3>${esc(t('cmGReqs'))}</h3>`+items.map(x=>`<div class="li cmpli">${cmAv(x.seed, x.uid, 30)}<span class="nm"><bdi>${esc(x.name)}</bdi></span>
+      <button class="btn cmsm" data-ok="${esc(x.uid)}">${esc(t('cmAccept'))}</button><button class="btn2 cmsm" data-no="${esc(x.uid)}">${esc(t('cmReject'))}</button></div>`).join('') : '';
+    const dec=async(uid, yes, b)=>{ try{ const x=await cmCall('qt_cm_group_decide', { p_id:g.id, p_uid:uid, p_accept:yes }); if(x && x.ok){ b.closest('.cmpli').remove(); CM.at=0; } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } };
+    el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>dec(b.dataset.ok, true, b));
+    el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>dec(b.dataset.no, false, b));
+  }catch(e){}
+}
+async function cmMember(g, uid, role, name){
+  const me=CM.me && CM.me.profile, mine=g.role;
+  if(!me || uid===me.uid || !(mine==='owner' || mine==='mod') || role==='owner' || (mine==='mod' && role==='mod')) return cmUser(uid);
+  const v=await cmAsk(`<h2><bdi>${esc(name)}</bdi></h2><button class="li" data-v="profile">${ICO.user}<span class="nm">${esc(t('cmProfileB'))}</span></button>
+    ${mine==='owner' ? `<button class="li" data-v="${role==='mod' ? 'member' : 'mod'}">${ICO.star}<span class="nm">${esc(t(role==='mod' ? 'cmGMakeMember' : 'cmGMakeMod'))}</span></button>
+      <button class="li" data-v="owner">${ICO.lock}<span class="nm">${esc(t('cmGMakeOwner'))}</span></button>` : ''}
+    <button class="li cmred" data-v="remove">${ICO.x}<span class="nm">${esc(t('cmGRemove'))}</span></button>`);
+  if(!v) return;
+  if(v==='profile') return cmUser(uid);
+  if(v==='owner' && !(await cmConfirm(t('cmGOwnerQ').replace('{n}', name), t('cmYes')))) return;
+  try{ const x=await cmCall('qt_cm_group_member', { p_id:g.id, p_uid:uid, p_act:v }); if(x && x.ok){ toast(t('cmDone')); cmGroup(g.id); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); }
+}
+
+/* ----- الأصدقاء وطلباتهم وتحديات QCM ----- */
+async function cmFriendsTab(body){
+  body.innerHTML=`<p class="meta cmwait">${esc(t('cmLoad'))}</p>`;
+  const me=await cmMe(true);
+  if(CM.tab!=='friends' || !body.isConnected) return;
+  cmBadges();
+  if(!me || me.auth!=='google' || !me.profile){
+    body.innerHTML=`<div class="cmro2"><p>${esc(t(me && me.auth==='google' ? 'cmNameS' : 'cmGateS'))}</p><button class="btn" id="cmfg" style="width:100%;max-width:none">${esc(t(me && me.auth==='google' ? 'cmNameT' : 'cmGateGo'))}</button></div>`;
+    body.querySelector('#cmfg').onclick=async()=>{ if(me && me.auth==='google'){ if(await cmNameSheet()) cmTab('friends'); } else cmGate({ tab:'friends', act:'friends' }); };
+    return;
+  }
+  let rq=null, us=null, ch=null;
+  try{ [rq, us, ch]=await Promise.all([cmCall('qt_cm_requests'), cmCall('qt_cm_user', { p_uid:me.profile.uid }), cmCall('qt_cm_ch_list')]); }catch(e){}
+  if(CM.tab!=='friends' || !body.isConnected) return;
+  const inn=(rq && rq.in)||[], out=(rq && rq.out)||[], fr=(us && us.friends)||[], chs=(ch && ch.items)||[];
+  const person=(x, btns)=>`<div class="li cmpli" data-pu="${esc(x.uid)}">${cmAv(x.seed, x.uid, 32)}<button class="nm linkbtn cmpn" data-vu="${esc(x.uid)}"><bdi>${esc(x.name)}</bdi>${x.ttl ? `<small>${esc(t('cmTtl_'+x.ttl))}</small>` : ''}</button>${btns}</div>`;
+  body.innerHTML=`<p class="meta cmhint">${esc(t('cmNoDm'))}</p>
+    ${inn.length ? `<h3>${esc(t('cmReqIn'))}</h3>${inn.map(x=>person(x, `<button class="btn cmsm" data-fa="${esc(x.uid)}">${esc(t('cmAccept'))}</button><button class="btn2 cmsm" data-fr="${esc(x.uid)}">${esc(t('cmReject'))}</button>`)).join('')}` : ''}
+    <h3>${esc(t('cmChT'))}</h3><div id="cmchs">${chs.length ? chs.map(cmChHTML).join('') : `<p class="meta">${esc(t('cmNoCh'))}</p>`}</div>
+    <h3>${esc(t('cmFriendsT'))} (${fmtN(fr.length)})</h3>
+    ${fr.length ? fr.map(x=>person(x, `<button class="btn2 cmsm" data-fc="${esc(x.uid)}" data-fn="${esc(x.name)}" data-fs="${esc(x.seed)}">${ICO.duel}${esc(t('cmChShort'))}</button>`)).join('') : `<p class="meta">${esc(t('cmNoFriends'))}</p>`}
+    ${out.length ? `<h3>${esc(t('cmReqOut'))}</h3>${out.map(x=>person(x, `<button class="btn2 cmsm" data-fx="${esc(x.uid)}">${esc(t('cmCancel'))}</button>`)).join('')}` : ''}`;
+  const fr2=async(uid, act)=>{ try{ const r=await cmCall('qt_cm_friend', { p_uid:uid, p_act:act }); if(r && r.ok){ toast(t('cmFrDone_'+r.state)); CM.at=0; cmTab('friends'); } else toast(cmErr(r && r.why)); }catch(e){ toast(cmErr('net')); } };
+  body.querySelectorAll('[data-vu]').forEach(b=>b.onclick=()=>cmUser(b.dataset.vu));
+  body.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>fr2(b.dataset.fa, 'accept'));
+  body.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>fr2(b.dataset.fr, 'reject'));
+  body.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>fr2(b.dataset.fx, 'cancel'));
+  body.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>cmChNew({ uid:b.dataset.fc, name:b.dataset.fn, seed:b.dataset.fs }));
+  body.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>cmChAct(+b.dataset.ch, b.dataset.cha));
+}
+function cmChHTML(c){
+  const f=c.friend||{}, st=c.status, mineDone=c.mine!=null, open=st==='pending' || st==='accepted';
+  const res=st==='completed' ? (c.mine>c.theirs ? t('cmChWin') : c.mine<c.theirs ? t('cmChLose').replace('{n}', f.name) : t('cmChTie')) : '';
+  let btns='';
+  if(open && c.me==='opponent' && st==='pending') btns=`<button class="btn cmsm" data-ch="${c.id}" data-cha="accept">${esc(t('cmAccept'))}</button><button class="btn2 cmsm" data-ch="${c.id}" data-cha="decline">${esc(t('cmReject'))}</button>`;
+  else if(open && !mineDone) btns=`<button class="btn cmsm" data-ch="${c.id}" data-cha="play">${esc(t('cmChPlay'))}</button>`;
+  return `<div class="cmchr k-${esc(st)}">${cmAv(f.seed, f.uid, 30)}<div class="nm"><b>${esc(t(c.me==='challenger' ? 'cmChOut' : 'cmChIn').replace('{n}', f.name||''))}</b>
+    <small>${esc(c.cat==='mixed' ? t('cmChMixed') : (byId(c.cat) ? bName(byId(c.cat)) : c.cat))} · ${c.n} ${esc(t('cmChQ'))} · ${esc(t('cmCh_'+st))}</small>
+    ${!mineDone && c.they_done && open ? `<small class="cmchs">${esc(t('cmChTheyDone').replace('{n}', f.name||''))}</small>` : ''}
+    ${mineDone || st==='completed' ? `<small class="cmchs">${esc(t('cmChScore').replace('{a}', mineDone ? c.mine+'/'+c.n : '—').replace('{b}', c.theirs!=null ? c.theirs+'/'+c.n : (c.they_done ? t('cmChHidden') : '—')))}${res ? ' · <b>'+esc(res)+'</b>' : ''}</small>` : ''}</div>${btns}</div>`;
+}
+async function cmChNew(u){
+  if(!(await cmCan({ tab:'friends', uid:u.uid, act:'challenge' }, false))) return;
+  const brs=BANK.branches.filter(b=>VERIFIED.some(q=>q.branch===b.id));
+  const w=sheet(`<h2>${esc(t('cmChNewT').replace('{n}', u.name))}</h2><p class="meta sub" style="line-height:1.8">${esc(t('cmChNewS'))}</p>
+    <h3>${esc(t('cmChCat'))}</h3><div class="chips" id="cmcc"><button class="chip" data-c="mixed" aria-pressed="true">${esc(t('cmChMixed'))}</button>${brs.map(b=>`<button class="chip" data-c="${esc(b.id)}" aria-pressed="false">${esc(bName(b))}</button>`).join('')}</div>
+    <h3>${esc(t('cmChN'))}</h3><div class="chips" id="cmcn"><button class="chip" data-n="5" aria-pressed="true">5</button><button class="chip" data-n="10" aria-pressed="false">10</button></div>
+    <button class="btn" id="cmcS" style="width:100%;max-width:none;margin-top:14px">${ICO.duel}${esc(t('cmChSend'))}</button>`);
+  let cat='mixed', n=5;
+  w.querySelectorAll('#cmcc .chip').forEach(b=>b.onclick=()=>{ cat=b.dataset.c; w.querySelectorAll('#cmcc .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+  w.querySelectorAll('#cmcn .chip').forEach(b=>b.onclick=()=>{ n=+b.dataset.n; w.querySelectorAll('#cmcn .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+  const go=w.querySelector('#cmcS');
+  go.onclick=async()=>{
+    go.disabled=true;
+    // أسئلة يملكها التطبيق نفسه: يرسل أسئلة الفرع الموثقة، ويختار الخادم منها عشوائياً
+    const pool=VERIFIED.filter(q=>cat==='mixed' || q.branch===cat).map(q=>q.id);
+    const pick=pool.length>3000 ? pool.sort(()=>Math.random()-.5).slice(0,3000) : pool;
+    try{
+      const r=await cmCall('qt_cm_ch_create', { p_uid:u.uid, p_cat:cat, p_n:n, p_pool:pick });
+      if(r && r.ok){ w.remove(); track('cm_challenge', { n }); toast(t('cmChSent').replace('{n}', u.name)); cmChPlay(r.id); return; }
+      toast(cmErr(r && r.why));
+    }catch(e){ toast(cmErr('net')); }
+    go.disabled=false;
+  };
+}
+async function cmChAct(id, act){
+  if(act==='play') return cmChPlay(id);
+  try{
+    const r=await cmCall('qt_cm_ch_respond', { p_id:id, p_accept:act==='accept' });
+    if(r && r.ok){ CM.at=0; if(act==='accept') return cmChPlay(id); toast(t('cmChDeclined')); if(CM.w && CM.tab==='friends') cmTab('friends'); return; }
+    toast(cmErr(r && r.why));
+  }catch(e){ toast(cmErr('net')); }
+}
+// الطرفان يجيبان عن الأسئلة نفسها في وضع الامتحان؛ والخادم يصحح الأجوبة من البنك، ولا يرى أحدهما نتيجة الآخر قبل أن يجيب
+async function cmChPlay(id){
+  try{
+    const r=await cmCall('qt_cm_ch_get', { p_id:id });
+    if(!r || !r.ok) return toast(cmErr(r && r.why));
+    const ids=r.ids||[], queue=ids.map(x=>IDX[x]).filter(Boolean);
+    if(queue.length!==ids.length) return toast(t('cmChUpdate'));
+    if(r.ch && r.ch.mine!=null) return toast(cmErr('done'));
+    cmLeave();
+    startSess({ bid:'cmch', mode:'exam', queue, title:t('cmChTitle').replace('{n}', (r.ch && r.ch.friend && r.ch.friend.name) || ''), chId:id, chFriend:(r.ch && r.ch.friend) || {} });
+  }catch(e){ toast(cmErr('net')); }
+}
+function cmChQuit(s){
+  if(!s || s.bid!=='cmch' || s.over || !s.answers.length || !s.chId) return;
+  const secs=Math.round((Date.now()-s.t0)/1000), ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [] }));
+  cmCall('qt_cm_ch_submit', { p_id:s.chId, p_ans:ans, p_secs:secs }).then(()=>{ CM.at=0; }).catch(()=>{});
+}
+async function cmChFinish(s, ok, n, secs){
+  const box=$('#cmchres'); if(!box) return;
+  box.innerHTML=`<p class="meta">${esc(t('cmChSubmit'))}</p>`;
+  const ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [] }));
+  let r=null;
+  for(let i=0;i<3 && !r;i++){ try{ r=await cmCall('qt_cm_ch_submit', { p_id:s.chId, p_ans:ans, p_secs:secs }); }catch(e){ r=null; await tokSleep(1500); } }
+  if(!box.isConnected) return;
+  if(!r || !r.ok){ box.innerHTML=`<p class="cmwarn">${esc(cmErr((r && r.why) || 'net'))}</p>`; return; }
+  const c=r.ch||{}, f=c.friend||s.chFriend||{};
+  const res=c.status==='completed' ? (c.mine>c.theirs ? t('cmChWin') : c.mine<c.theirs ? t('cmChLose').replace('{n}', f.name||'') : t('cmChTie')) : t('cmChWait').replace('{n}', f.name||'');
+  box.innerHTML=`<div class="cmchbox">${cmAv(f.seed, f.uid, 40)}<div><b>${esc(res)}</b>
+    <p class="meta">${esc(t('cmChScore').replace('{a}', r.score+'/'+r.n).replace('{b}', c.theirs!=null ? c.theirs+'/'+r.n : (c.they_done ? t('cmChHidden') : '—')))}</p></div></div>`;
+  CM.at=0;
+}
+
+/* ----- رابط منشور (#post=<رقم>) ----- */
+// والرابط نفسه وهي مفتوحة في اللسان نفسه (تغيّر الجزء بعد # وحده): يُفتح كذلك
+window.addEventListener('hashchange', ()=>{ if(S.p && /^#(post=\d+|daily|duel=|tahiro$)/i.test(location.hash)) deepLink(); });
+function cmOpenLink(id){ id=+id; if(!(id>0)) return; const go=()=>{ if(!cmOn()) return; cmOpen({ post:id, from:'link' }); }; setTimeout(go, 700); }
 
 /* ---------- الإقلاع ---------- */
 (async()=>{
@@ -6889,7 +8390,7 @@ function regSW(){
   paintLogin();
   if(last&&last.alias){ $('#alias').value=last.alias; $('#enter').disabled=false; paintLogin();
     // رابط مباشر (#daily أو #duel=…) من الموقع أو من رسالة صديق: يدخل بالاسم الأخير ويفتح المطلوب
-    if(/^#(daily|duel=|tahiro$)/i.test(location.hash)) start(); }
+    if(/^#(daily|duel=|tahiro$|post=\d)/i.test(location.hash)) start(); }
   const qp=new URLSearchParams(location.search);
   if(CLOUD && CLOUD.supabase && (qp.get('code') || qp.get('error_description') || qp.get('error_code'))) oauthReturn(qp);
   nativeAuthListen();

@@ -262,8 +262,10 @@ async function enter(page, alias) {
     await W.screenshot({ path: OUT + '/v818-login-web.png' });
     await enter(W, 'سهام');
     const uid = await W.evaluate(() => CS.uid);
-    const lob = await W.evaluate(() => { const e = document.querySelector('#adwLobby'); return { hidden: e.hidden, last: e.nextElementSibling && e.nextElementSibling.id, prev: e.previousElementSibling.className }; });
-    ok(!lob.hidden && lob.prev === 'rail' && lob.last === 'lbLegal', 'الردهة: موضع إعلان واحد أسفلها، بعد شريط الفروع وقبل روابط البنود');
+    // v8.21: «مجتمع القانونيين» بين شريط الفروع وموضع الإعلان
+    const lob = await W.evaluate(() => { const e = document.querySelector('#adwLobby'), h = e.previousElementSibling;
+      return { hidden: e.hidden, last: e.nextElementSibling && e.nextElementSibling.id, prev: h.id, prev2: h.previousElementSibling && h.previousElementSibling.className }; });
+    ok(!lob.hidden && lob.prev === 'cmHub' && lob.prev2 === 'rail' && lob.last === 'lbLegal', 'الردهة: موضع إعلان واحد أسفلها، بعد شريط الفروع و«مجتمع القانونيين» وقبل روابط البنود');
     await W.evaluate(() => { const l = document.querySelector('#lobby'); l.scrollTop = l.scrollHeight; });
     await until(W, () => (window.__ads || {}).pushes && window.__ads.pushes.length >= 1, null, 6000);
     let pw = await pushes(W);

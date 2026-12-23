@@ -7,6 +7,8 @@
 //   {type:"contact"} / {type:"contact_set", id, status: read|done|spam|new|delete}   للمؤلف فقط (v8.19): رسائل «اتصل بنا» وحالتها
 //   {type:"reports"} / {type:"stats"}          للمؤلف فقط (ترويسة x-qt-admin): البلاغات الأخيرة وأرقام عامة وأرقام المساعد (ومعها حجم مكتبة القوانين) والإعلانات المكافئة
 //   {type:"hide", alias, hidden?}               للمؤلف فقط: إخفاء اسم مستعار مخالف من اللوحات العامة
+//   {type:"cm_queue"} / {type:"cm_words"}       للمؤلف فقط (v8.21): «مجتمع القانونيين» — ما ينتظر المراجعة وما أُخفي، والبلاغات، والموقوفون، والأرقام؛ وقائمة الألفاظ
+//   {type:"cm_act", act, kind?, id?, uid?, note?} للمؤلف فقط: approve (اعتماد ونشر) | delete (حذف نهائي) | ban | unban | dismiss (تجاهل البلاغ) | word_add | word_del
 // =========================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -122,14 +124,15 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return count ?? 0;
       };
-      const [profiles, synced, reports, daily, ai, ads, contact] = await Promise.all([
+      const [profiles, synced, reports, daily, ai, ads, contact, cm] = await Promise.all([
         count("qt_profiles"), count("qt_progress"), count("qt_reports"),
         sb.rpc("qt_daily_stats", { p_day: today }).then((r: { data: unknown }) => r.data),
         sb.rpc("qt_ai_stats", { p_day: today }).then((r: { data: unknown }) => r.data).catch(() => null),
         sb.rpc("qt_ad_stats", { p_day: today }).then((r: { data: unknown }) => r.data).catch(() => null),
         count("qt_contact").catch(() => null),                     // قبل هجرة v8.19: لا جدول
+        sb.rpc("qt_cm_stats").then((r: { data: unknown }) => r.data ?? null).catch(() => null),   // قبل هجرة v8.21: لا مجتمع
       ]);
-      return reply({ ok: true, profiles, synced, reports, daily, ai, ads, contact, ably: !!ABLY_KEY });
+      return reply({ ok: true, profiles, synced, reports, daily, ai, ads, contact, cm, ably: !!ABLY_KEY });
     }
 
     // v8.19: رسائل «اتصل بنا» (الموقع ‎/contact): آخر 200، وتغيير حالتها أو حذفها
@@ -161,6 +164,33 @@ Deno.serve(async (req) => {
       const { error } = await sb.from("qt_profiles").update({ hidden: b.hidden !== false }).eq("alias", alias);
       if (error) throw error;
       return reply({ ok: true, alias, hidden: b.hidden !== false });
+    }
+
+    // v8.21: «مجتمع القانونيين» — لوحة الإشراف (والتنظيف الدوري معها: سجل الإشراف وطلبات الصداقة والتحديات القديمة)
+    if (b.type === "cm_queue") {
+      await sb.rpc("qt_cm_gc").then(() => null, () => null);
+      const { data, error } = await sb.rpc("qt_cm_admin_queue");
+      if (error) throw error;
+      return reply({ ok: true, ...(data ?? {}) });
+    }
+    if (b.type === "cm_words") {
+      const { data, error } = await sb.rpc("qt_cm_admin_words");
+      if (error) throw error;
+      return reply({ ok: true, items: data?.items ?? [] });
+    }
+    if (b.type === "cm_act") {
+      const act = String(b.act ?? ""), kind = b.kind == null ? null : String(b.kind);
+      const id = b.id == null ? null : Number(b.id), uid = typeof b.uid === "string" ? b.uid : null;
+      const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!["approve", "delete", "ban", "unban", "dismiss", "word_add", "word_del"].includes(act)) return reply({ error: "act" }, 400);
+      if (id != null && (!Number.isSafeInteger(id) || id <= 0)) return reply({ error: "id" }, 400);
+      if (uid != null && !UUID.test(uid)) return reply({ error: "uid" }, 400);
+      if (kind != null && !["post", "comment", "group", "user", "insult", "sexual", "hate", "ad", "consult", "referral", "spam"].includes(kind)) {
+        return reply({ error: "kind" }, 400);
+      }
+      const { data, error } = await sb.rpc("qt_cm_admin_act", { p_act: act, p_kind: kind, p_id: id, p_uid: uid, p_note: clip(b.note, 200) || null });
+      if (error) throw error;
+      return reply({ ok: data?.ok === true, ...(data ?? {}) });
     }
 
     return reply({ error: "type" }, 400);
