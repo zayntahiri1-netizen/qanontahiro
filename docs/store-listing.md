@@ -120,6 +120,18 @@ Terms of use: https://qanon-47831.web.app/terms
 - Shares user’s current physical location: **No**. Digital purchases: **No**.
 - Does the app contain AI-generated content / a generative AI feature: **Yes** (TAHIRO AI؛ وفي كل جواب زر «أبلغ عن هذا الجواب»).
 
+**v8.21 — الاستبيان الجديد (الفئة: «كل أنواع التطبيق الأخرى» / All other app types)**، ويُعاد لأن «مجتمع القانونيين» يغيّر أجوبة التفاعل:
+- «التطبيق الذي تم تنزيله»: هل فيه محتوى مرتبط بالتصنيفات داخل الحزمة؟ **نعم** — وهذا يصحح «No» أعلاه: Google تقول إن النص يُحسب مثل الصور، ومكتبة
+  القرارات (منذ 8.11) والقانون الجنائي وأسئلته تذكر جرائم عنف وجرائم جنسية ومخدرات بلغة قضائية. وفي الأسئلة التالية أخفّ ما يصدق: إشارات نصية في سياق
+  قانوني تعليمي، بلا صور ولا دم ولا تفصيل مثير، ولا ألفاظ نابية، ولا قمار ولا تعاطٍ ولا ترويج؛ و«لا» عن الشخصيات القاصرة في مواقف جنسية (تعني تصويراً).
+  قد يرتفع التصنيف العمري درجة أو درجتين، ولا يضر: الجمهور المستهدف 18 سنة فأكثر.
+- «مشاركة محتوى المستخدم»: يتفاعل المستخدمون أو يتبادلون المحتوى (النص): **نعم** (منشورات وتعليقات «مجتمع القانونيين») · محتوى المستخدمين هو المصدر
+  الأساسي: **لا** (المكتبة والأسئلة والقرارات وTAHIRO AI) · مشاركة العري علناً: **لا** · العنف المصور الواقعي خارج سياق الأخبار: **لا** (نص فقط، ولا
+  صور ولا فيديو) · حظر المستخدمين أو محتواهم: **نعم** · الإبلاغ عنهم: **نعم** · الإشراف على الدردشة: **نعم** (لا دردشة خاصة؛ والمنشورات والتعليقات
+  تُفحص آلياً قبل نشرها ويراجعها المؤلف) · قصر التفاعلات على الأصدقاء المدعوين فقط: **لا** (المنشور العام يعلّق عليه كل حساب Google).
+- ترويج الأنشطة أو المنتجات المقيدة بالعمر أو بيعها: **لا** لكل الأسئلة (والإعلانات لا تدخل في التصنيف). متنوع: الموقع **لا**، والمشتريات الرقمية **لا**،
+  والذكاء الاصطناعي التوليدي **نعم**.
+
 ### Data safety — الأجوبة
 - Does your app collect or share any of the required user data types? **Yes**. Is all data encrypted in transit? **Yes**.
   Do you provide a way for users to request that their data is deleted? **Yes** (داخل التطبيق: «حذف بياناتي من السحابة»، ودونه: `https://qanon-47831.web.app/delete-data`).
@@ -158,6 +170,19 @@ Terms of use: https://qanon-47831.web.app/terms
 | App info and performance → Other app performance data (Pangle) | Yes | Yes | No | Required | Advertising or marketing, Analytics |
 
 وفي **App content** ← **Ads** يبقى الجواب: Yes, my app contains ads.
+
+**v8.21 — أمان البيانات لـ«مجتمع القانونيين»** (الشاشة تتكرر لكل نوع: الجمع/المشاركة، ثم المعالجة المؤقتة، ثم مطلوب/اختياري، ثم الأغراض).
+لا يتغير شيء في الأنواع الأخرى، ولا في التشفير أثناء النقل ولا في طلب الحذف. المنشورات والتعليقات والصفة والبلاغات داخلة في «محتوى آخر من إنشاء
+المستخدم»، والإعجاب والمتابعة والحفظ والصداقة والحظر في «التفاعلات مع التطبيق». وعرض المنشور والاسم الظاهر على المستخدمين الآخرين فعلٌ يبدؤه المستخدم
+نفسه، فليس «مشاركة» في تعريف Google Play، وكذلك Supabase (مقدّم خدمة). أما نص المنشور فيمرّ للفحص على مزوّدي الذكاء الاصطناعي أنفسهم، فيبقى «مشاركاً».
+
+| النوع في Play | Collected | Shared | Processed ephemerally | Required? | Purposes (الجمع) | Purposes (المشاركة) |
+|---|---|---|---|---|---|---|
+| App activity → Other user-generated content | Yes | Yes | No | Optional | App functionality، **Fraud prevention, security, and compliance** (جديد) | App functionality، **Fraud prevention, security, and compliance** (جديد) |
+| App activity → App interactions | Yes | Yes (AdMob) | No | Required | App functionality، Analytics، Advertising or marketing، Fraud prevention, security, and compliance (لا جديد) | Analytics، Advertising or marketing، Fraud prevention, security, and compliance |
+| Personal info → User IDs | Yes | Yes (منذ 8.7) | No | Required | App functionality، Account management، **Fraud prevention, security, and compliance** (جديد: الإيقاف وحدود النشر وعدّ البلاغات) | كما هي |
+| Personal info → Name | Yes | No | No | Optional | **App functionality** (جديد: الاسم الظاهر، والاسم المستعار «اسم» في تعريف Google)، Account management | — |
+| App activity → In-app search history (**نوع جديد**) | Yes | No | **Yes** (كلمة البحث في المجتمع والمجموعات تُستعمل للبحث ثم تُنسى) | Optional | App functionality | — |
 
 ---
 

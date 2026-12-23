@@ -257,7 +257,9 @@ const ledger = uid => sql(`select coalesce(string_agg(why || ':' || delta || ':'
   await P.click('.tm.a[data-m="1"] [data-tl]');
   await until(P, b => TOK.w.bal < b, bv, 12000);
   await P.evaluate(() => voxStop());
-  const bv2 = await P.evaluate(() => TOK.w.bal);
+  // المشغّل يجلب الجملة التالية أثناء قراءة الأولى، فقد يصل جواب ثانٍ بترويسته بعد الإيقاف: ننتظر أن يستقر الرصيدان (8.21.1)
+  let bv2 = await P.evaluate(() => TOK.w.bal);
+  for (let i = 0; i < 60 && bv2 !== bal(uidP); i++) { await P.waitForTimeout(100); bv2 = await P.evaluate(() => TOK.w.bal); }
   ok(bv2 < bv && bv2 === bal(uidP) && /ai:tts:-\d+:server/.test(ledger(uidP)), `قراءة الجواب بالصوت تُخصم أيضاً، والرصيد من ترويسة الجواب (${bv} ← ${bv2})`);
   ok(await noProvider(P), 'لا اسم نموذج ولا مزوّد في الدردشة');
   await P.click('[data-tclose]');
