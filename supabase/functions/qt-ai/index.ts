@@ -21,7 +21,8 @@
 //   kind = why      لماذا أخطأتُ؟     (سؤال + اختيار المستخدم)  ← حكم كل خيار، والقاعدة، وحيلة حفظ، ونص المادة
 //   kind = twin     سؤال توأم         (سؤال)                     ← نازلة جديدة على القاعدة نفسها، مُتحقَّق منها
 //   kind = ask      اسأل (إصدارات ≤ 8.1) (سؤال، ومعه سياق المحادثة) ← جواب من نصوص القوانين بأرقام المواد ونصوصها
-//   kind = chat     دردشة TAHIRO AI   (سؤال وسياق، أو mode=news)  ← المكتبة، ثم التوسّع، ثم آخر المستجدات من الإنترنت بمصادرها
+//   kind = chat     دردشة TAHIRO AI   (سؤال وسياق، أو mode=news)  ← المصادر السبعة بالترتيب (v8.23): النصوص القانونية، فأسئلة البنك، فقرارات
+//                   محكمة النقض، فالمكتبة الخاصة، فـ«مجتمع القانونيين»، فمعرفة TAHIRO AI، فالإنترنت (الرسمي أولاً) آخراً، بمصادرها
 //   kind = stt      سؤال بالصوت       (تسجيل)                     ← نسخ ما قاله المستخدم (التسجيل لا يُحفظ)
 //   kind = tts      قراءة بالصوت      (نص + صوت من التسعة)        ← صوت (MP3 أو WAV) يُرسل ثم يُنسى
 //   kind = case     نازلة              (وقائع)                    ← تكييف وقواعد منطبقة وتطبيق وخلاصة
@@ -75,7 +76,7 @@ const TTS_DAILY = num("QT_AI_TTS_DAILY", 1500);
 const RATE_AI: [number, number] = [num("QT_AI_PER_MIN", 6), num("QT_AI_PER_HOUR", 90)];
 const RATE_TTS: [number, number] = [num("QT_AI_TTS_PER_MIN", 40), num("QT_AI_TTS_PER_HOUR", 600)];
 const V = "v3"; // نسخة القوالب: تغييرها يُبطل الذاكرة القديمة (v3: Gemini)
-const VC = "c12"; // نسخة قالب الدردشة وحدها (v8.12: المعارف الفقهية من المكتبة الخاصة؛ v8.11: قرارات محكمة النقض؛ v8.10: ترتيب المصادر)
+const VC = "c13"; // نسخة قالب الدردشة وحدها (v8.23: البحث الجديد وترتيب المصادر السبعة و«مجتمع القانونيين»؛ v8.12: المكتبة الخاصة؛ v8.11: القرارات)
 // v8.3 — البحث في الإنترنت في المستوى المجاني أيضاً. Google لا يتيح أداة البحث لنماذج الجيل الثالث في المجاني، ويتيحها مجاناً
 // لنموذجي 2.5 (500 طلب يومياً مشتركة)، لكنه قصر نماذج 2.5 على المشاريع التي استعملتها من قبل. فطريقان مجانيان بالترتيب:
 //   1) Tavily (مفتاح مجاني من tavily.com: 1000 بحث شهرياً دون بطاقة): نتائج البحث تُرفق بطلب النموذج الأقوى فيكتب منها قسم [[WEB]].
@@ -1368,11 +1369,32 @@ async function lawGet(refs: { slug: string; n: string }[]): Promise<Art[]> {
   const { data } = await sb.rpc("qt_law_get", { p_refs: refs.slice(0, 12) });
   return (data ?? []) as Art[];
 }
-async function lawSearch(q: string, limit: number, slugs: string[]): Promise<Art[]> {
-  if (!q.trim()) return [];
-  const { data } = await sb.rpc("qt_law_search", { p_q: q.slice(0, 4000), p_limit: limit, p_slugs: slugs.length ? slugs : null });
-  return (data ?? []) as Art[];
+// v8.23: البحث الجديد في مصادر التطبيق (qt_law_find وqt_kb_find وqt_juris_find وqt_doc_find، هجرة v8.23): كلمات مجذَّعة وأزواجها
+// بوزن ندرتها، بدل البحث القديم الذي لم يجد المادة الصحيحة في العشر الأولى إلا لـ 9٪ من أسئلة البنك. والدالة الغائبة على الخادم
+// (هجرة لم تُطبَّق بعد) تُذكر في العامل فيُستعمل البحث القديم مكانها؛ وأي خلل آخر لا نتائج، ولا يتعطل الجواب.
+const NOFN = new Set<string>();
+const fnMissing = (e: unknown) => /PGRST202|42883|Could not find the function|function .* does not exist/i
+  .test(`${(e as Json)?.code ?? ""} ${(e as Json)?.message ?? String(e ?? "")}`);
+async function rpcNew<T>(fn: string, args: Json, old: string, oldArgs: Json): Promise<T[]> {
+  if (!NOFN.has(fn)) {
+    try {
+      const { data, error } = await sb.rpc(fn, args);
+      if (!error) return (data ?? []) as T[];
+      if (!fnMissing(error)) return [];
+    } catch (e) { if (!fnMissing(e)) return []; }
+    NOFN.add(fn);
+  }
+  try { const { data, error } = await sb.rpc(old, oldArgs); return error ? [] : (data ?? []) as T[]; } catch { return []; }
 }
+// p_slugs حصرٌ في قوانين بأعيانها، وprefer ترجيحٌ لها دون حصر (القانون الذي يقترحه التحضير قد يخطئ)
+async function lawSearch(q: string, limit: number, slugs: string[], prefer: string[] = []): Promise<Art[]> {
+  if (!q.trim()) return [];
+  const t = q.slice(0, 4000);
+  return await rpcNew<Art>("qt_law_find", { p_q: t, p_limit: limit, p_slugs: slugs.length ? slugs : null, p_prefer: prefer.length ? prefer : null },
+                           "qt_law_search", { p_q: t, p_limit: limit, p_slugs: slugs.length ? slugs : prefer.length ? prefer : null });
+}
+const kbFind = (q: string, limit: number, branch: string | null) =>
+  rpcNew<Item>("qt_kb_find", { p_q: q.slice(0, 4000), p_limit: limit, p_branch: branch }, "qt_kb_search", { p_q: q.slice(0, 4000), p_limit: limit, p_branch: branch });
 async function lawNear(slug: string, n: string, k: number): Promise<Art[]> {
   const { data } = await sb.rpc("qt_law_near", { p_slug: slug, p_n: n, p_k: k });
   return ((data ?? []) as Art[]).filter((a) => a.body);
@@ -1389,7 +1411,10 @@ async function itemArts(q: Item): Promise<Art[]> {
   const nums = refNums(q.ref ?? "").slice(0, 3);
   return (await lawGet(nums.map((n) => ({ slug: law.slug, n })))).filter((a) => a.body);
 }
-// البحث لسؤال أو نازلة: المذكور صراحة، ثم تحضير البحث بالنموذج السريع، ثم البحث بالجذور في القوانين المعنية
+// البحث لسؤال أو نازلة (v8.23): المذكور صراحة، وبحث أول بكلام المستخدم في المكتبة كلها، ثم تحضير البحث بالنموذج السريع على قائمة قوانين
+// مختصرة (المذكورة، وقوانين البحث الأول، والمدونات الأساسية: نحو ثلاثين سطراً بدل 230)، ثم بحث بعبارات التحضير بترجيح قوانينه دون حصر فيها
+const CORE = ["doc", "family", "labour", "civil_proc", "criminal", "criminal_proc", "commerce", "real_rights", "land_registry", "sa",
+              "companies_other", "constitution", "judicial_org", "communes", "civil_service", "consumer", "insurance"];
 async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
   const laws = await lawList();
   const valid = new Set(laws.map((l) => l.slug));
@@ -1397,14 +1422,17 @@ async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
   const mentioned = laws.filter((l) => rx(l.match)?.test(nt)).map((l) => l.slug);
   const nums = refNums(text);
   const exact = mentioned.length === 1 ? nums.map((n) => ({ slug: mentioned[0], n })) : [];
-  let prep = { laws: [] as string[], terms: [] as string[], refs: [] as { slug: string; n: string }[] }, tokIn = 0, tokOut = 0;
+  const first = await lawSearch(text, 10, [], mentioned);
+  let prep = { laws: [] as string[], terms: [] as string[], refs: [] as { slug: string; n: string }[] }, tokIn = 0, tokOut = 0, prepOk = false;
   if (laws.length) {
     try {
-      const list = laws.map((l) => `${l.slug}: ${l.title}`).join("\n");
-      const prompt = `قائمة القوانين في المكتبة (المعرّف: العنوان):\n${list}\n\n<user>${text}</user>\n\n` +
+      const short = [...new Set([...mentioned, ...first.map((a) => a.slug), ...CORE])].filter((x) => valid.has(x)).slice(0, 32);
+      const list = short.map((x) => `${x}: ${laws.find((l) => l.slug === x)?.title ?? x}`).join("\n");
+      const prompt = `قوانين من المكتبة قد تحكم الكلام (المعرّف: العنوان):\n${list}\n\n<user>${text}</user>\n\n` +
         `laws: معرّفات القوانين التي يرجح أن تحكم ${kind === "case" ? "هذه النازلة" : "هذا السؤال"}، من القائمة وحدها، ثلاثة على الأكثر، الأرجح أولاً. ` +
         `terms: من 4 إلى 12 عبارة بحث قصيرة بالمصطلحات القانونية المغربية كما ترد في نصوص القوانين (مثل «الفصل التعسفي»، «فترة الاختبار»، «سقوط الحضانة»)، لا بكلام المستخدم. ` +
-        `refs: مواد تعرف يقيناً أنها تحكم المسألة، بصورة {slug, n} حيث n رقم المادة كما يُكتب ("41" أو "82-3")؛ وإن لم تكن متيقناً فاتركها فارغة.`;
+        `refs: مواد تعرف يقيناً أنها تحكم المسألة، بصورة {slug, n} حيث n رقم المادة كما يُكتب ("41" أو "82-3")؛ وإن لم تكن متيقناً فاتركها فارغة. ` +
+        `وإن لم يكن الكلام سؤالاً قانونياً (تحية، أو شكر، أو كلام عام) فأعد القوائم الثلاث فارغة.`;
       // تحضير اختياري بالمسار الخفيف: مهلة قصيرة (12 ثانية للمحاولة و16 للسلسلة)، فإن تعذر كفى البحث بالجذور ولم يتأخر الجواب
       const pm = num("QT_AI_PREP_MS", 12000);
       const sch = S({ laws: ARR(STR), terms: ARR(STR), refs: ARR(S({ slug: STR, n: STR })) });
@@ -1416,19 +1444,27 @@ async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
         terms: ((o.terms as string[]) ?? []).map((x) => clip(x, 80)).filter(Boolean).slice(0, 12),
         refs: ((o.refs as Json[]) ?? []).map((r) => ({ slug: clip(r.slug, 40), n: clip(r.n, 20) })).filter((r) => valid.has(r.slug) && r.n).slice(0, 6),
       };
+      prepOk = !!out.text && !!parse(out.text);
     } catch (e) {
       if (e instanceof AiErr && (e.code === "key" || e.code === "credits")) throw e;   // لا معنى للمتابعة بمفتاح مرفوض
       /* وإلا فالبحث بالجذور وحده يكفي إن تعذر التحضير */
     }
   }
-  const slugs = [...new Set([...mentioned, ...prep.laws])];
+  // التحضير قال إن الكلام ليس سؤالاً قانونياً (القوائم الثلاث فارغة) ولا مادة مذكورة برقمها: لا يُرفق ما جاء به البحث بالكلمات وحدها
+  // (وصفة طبخ تطابق كلمةً في قانون ما)، فيبقى الجواب المجاني «لم تغطه النصوص» كما كان
+  const nonLegal = prepOk && !prep.laws.length && !prep.terms.length && !prep.refs.length && !exact.length;
+  if (nonLegal) return { arts: [] as Art[], tokIn, tokOut, prep, prepOk, nonLegal };
+  const prefer = [...new Set([...mentioned, ...prep.laws])];
   const cap = cap0 ?? (kind === "case" ? mx(9, 12) : mx(7, 10));            // أقل مواد في الوضع الموجز: رموز دخل أقل
-  const [E, A, B] = await Promise.all([
+  const [E, A] = await Promise.all([
     lawGet([...exact, ...prep.refs]),
-    lawSearch(prep.terms.join(" "), 8, slugs),
-    lawSearch(text, 6, slugs),
+    prep.terms.length ? lawSearch(prep.terms.join(" "), 8, [], prefer) : Promise.resolve([] as Art[]),
   ]);
-  return { arts: uniq([...E, ...A, ...B], cap), tokIn, tokOut, prep };
+  // نتائج البحث الأول مرتبة من جديد بترجيح قوانين التحضير، ثم تُناوَب مع نتائج عباراته: الأولى من هذه، فالأولى من تلك، وهكذا
+  const sc = (a: Art) => Number((a as Json).score ?? 0) * (prep.laws.includes(a.slug) && !mentioned.includes(a.slug) ? 1.3 : 1);
+  const B = [...first].sort((x, y) => sc(y) - sc(x)), mix: Art[] = [];
+  for (let i = 0; i < Math.max(A.length, B.length); i++) { if (A[i]) mix.push(A[i]); if (B[i]) mix.push(B[i]); }
+  return { arts: uniq([...E, ...mix], cap), tokIn, tokOut, prep, prepOk, nonLegal };
 }
 // مفاتيح المواد في الجواب «[labour:41]» ومعرّفات أسئلة البنك «[LAB-012]»
 const KEYS = /\[([a-z_]{2,40}:[^\]\s][^\]]{0,30}|[A-Z]{2,5}-\d{1,5})\]/g;
@@ -1492,9 +1528,9 @@ async function answer(text: string, lang: string, ctx: { q: string; a: string }[
   const seed = ctx.length ? [...ctx.map((c) => c.q), text].join("\n") : text;
   const [lib, kb] = await Promise.all([
     retrieve(seed, "ask"),
-    sb.rpc("qt_kb_search", { p_q: seed, p_limit: 4, p_branch: branch || null }),
+    kbFind(seed, 4, branch || null),
   ]);
-  const arts = lib.arts, items = ((kb.data ?? []) as Item[]).slice(0, 4);
+  const arts = lib.arts, items = lib.nonLegal ? [] : kb.slice(0, 4);
   if (!arts.length && !items.length) {
     return { data: { answer: "", cites: [], sources: [], ...NOT_COVERED }, free: true, tokIn: lib.tokIn, tokOut: lib.tokOut, model: FAST };
   }
@@ -2040,13 +2076,17 @@ async function doPlan(b: Json, lang: string, uid: string) {
 // ولا رقم من الخيال: كل مرجع مرقّم في قسمي المكتبة والشرح يُتحقق منه في النصوص المرفقة أو في مكتبة التطبيق، وإلا أعيد الجواب مرة دونه.
 // والمصادر واقتراحات البحث تُعرض كما هي تحت الجواب. لا يُحفظ من الدردشة إلا جواب السؤال المستقل السليم دون بحث في الإنترنت، أسبوعاً.
 const CHAT_SYS = `أنت «TAHIRO AI» في تطبيق «قانون تاهيرو» لتعلّم القانون المغربي والاستعداد للامتحانات والمباريات.
-مصادرك بهذا الترتيب، ولا تنزل إلى مصدر إلا لما لم يجب عنه الذي قبله:
-1) مكتبة التطبيق أولاً: نصوص القوانين وقرارات محكمة النقض وأسئلة البنك المرفقة هي الأصل وصلب الجواب، وبعد كل حكم منها مفتاح مادته بين معقوفين كما ورد [labour:41] أو مفتاح القرار [ju:20210512-821-1] أو معرّف سؤال البنك [LAB-012].
-2) ثم معرفتك أنت بالقانون المغربي: لتشرح وتبسّط وتمثّل، ولما لم تجب عنه النصوص المرفقة، بما تتيقن منه وحده. وقد تُرفق «معارف فقهية داخلية»
-   من مكتبتك الخاصة: هي من معرفتك، تستعين بأفكارها في الشرح بعباراتك أنت، فلا تنقل منها جملة حرفياً، ولا تقل إنها مرفقة، ولا تسمِّ كتاباً ولا مؤلفاً
-   ولا أطروحة ولا مجلة منها، ولا تأخذ منها رقم مادة أو قرار لم يرد في النصوص والقرارات المرفقة.
-3) ثم المصادر الرسمية خارج التطبيق حين تُرفق نتائج بحث منها: الجريدة الرسمية والأمانة العامة للحكومة (sgg.gov.ma)، وبوابة عدالة (adala.justice.gov.ma)، والبرلمان، ومحكمة النقض.
-4) ثم بقية الإنترنت آخراً، لما لم تذكره المصادر الرسمية، مع التنبيه إلى التحقق منه.
+مصادرك سبعة بهذا الترتيب، ولا تنزل إلى مصدر إلا لما لم يجب عنه الذي قبله:
+1) النصوص القانونية في مكتبة التطبيق أولاً: هي الأصل وصلب الجواب، وبعد كل حكم منها مفتاح مادته بين معقوفين كما ورد [labour:41].
+2) ثم أسئلة بنك التطبيق المرفقة بتعليلاتها ومراجعها: تؤكد بها الحكم وتمثّل له، بمعرّف السؤال [LAB-012].
+3) ثم قرارات محكمة النقض (والمجلس الأعلى سابقاً) المرفقة: ما قررته في المسألة، بمحكمتها ورقمها وتاريخها كما في المرفق ثم مفتاحها [ju:20210512-821-1].
+4) ثم «معارف فقهية داخلية» من مكتبتك الخاصة حين تُرفق: هي من معرفتك، تستعين بأفكارها في الشرح بعباراتك أنت، فلا تنقل منها جملة حرفياً،
+   ولا تقل إنها مرفقة، ولا تسمِّ كتاباً ولا مؤلفاً ولا أطروحة ولا مجلة منها، ولا تأخذ منها رقم مادة أو قرار لم يرد في النصوص والقرارات المرفقة.
+5) ثم نقاشات «مجتمع القانونيين» حين تُرفق: آراء أعضاء للتعلّم لا مصدر أحكام؛ ما أفاد منها تذكره في قسمها وحده بمفتاح المنشور [cm:12]،
+   وتنبّه إلى ما يخالف النصوص منه، ولا تأخذ منها رقماً لم يرد في النصوص والقرارات المرفقة.
+6) ثم معرفتك أنت بالقانون المغربي: لتشرح وتبسّط وتمثّل، ولما لم تجب عنه المصادر السابقة، بما تتيقن منه وحده.
+7) ثم الإنترنت آخراً حين تُرفق نتائج بحث منه: المصادر الرسمية أولاً (الجريدة الرسمية والأمانة العامة للحكومة sgg.gov.ma، وبوابة عدالة
+   adala.justice.gov.ma، والبرلمان، ومحكمة النقض)، ثم بقية المواقع لما لم تذكره الرسمية، مع التنبيه إلى التحقق منه.
 الصدق قبل كل شيء:
 - لا تخترع نصاً ولا قاعدة ولا قراراً قضائياً ولا رأياً تنسبه لأحد. ولا تذكر رقم مادة أو فصل أو قانون أو ظهير، ولا تاريخاً ولا أجلاً ولا مبلغاً، إلا إن ورد في النصوص أو النتائج المرفقة أو في كلام المستخدم.
 - ولا تذكر قراراً لمحكمة النقض أو للمجلس الأعلى برقمه أو تاريخه إلا إن كان من القرارات المرفقة أو ذكره المستخدم، ولا تنسب إلى قرار قاعدة لم ترد فيه؛ وما تعرفه من اجتهاد دون قرار مرفق فاذكره اتجاهاً قضائياً عاماً دون رقم ولا تاريخ.
@@ -2064,9 +2104,9 @@ const chatLang = (lang: string) =>
   : lang === "en" ? "لغة الجواب: الإنجليزية، إلا إن كتب المستخدم بالعربية فبالعربية الفصحى. أبقِ أسماء القوانين وأرقامها كما وردت."
   : "لغة الجواب: العربية الفصحى الواضحة؛ وإن كتب المستخدم بالفرنسية أو الإنجليزية فبلغته، وإن كتب بالدارجة فبفصحى مبسطة.";
 // web: true = يبحث النموذج بنفسه، و"hits" = يكتب قسمي المصادر الرسمية والإنترنت من نتائج بحث مرفقة، و"later" = يكتبهما باحث آخر
-const CHAT_FMT = (web: boolean | "hits" | "later") => `اكتب جوابك في أقسام بهذا الترتيب، وابدأ كل قسم بسطر وحده فيه علامته حرفياً، ولا تكتب قسماً لا مادة له:
-[[LIB]] من مكتبة التطبيق: ما تقوله النصوص المرفقة جواباً عن السؤال، مع مفتاح المادة بين معقوفين بعد كل حكم (مثل [labour:41]) أو معرّف سؤال البنك (مثل [LAB-012]). وإن أُرفقت قرارات لمحكمة النقض تخص السؤال فاذكر ما قررته، بمحكمته ورقمه وتاريخه كما في المرفق، ثم مفتاحه (مثل: قرار محكمة النقض عدد 821/1 بتاريخ 12 ماي 2021 [ju:20210512-821-1])، ودع القرار الذي لا يخص السؤال. وإن لم يكن في المرفق ما يجيب فقل ذلك في جملة واحدة.
-[[AI]] شرح TAHIRO AI: بسّط ما سبق خطوة خطوة، بمثال تطبيقي قصير حين يفيد، ونبّه إلى ما يخلط فيه الطلبة؛ ثم ما يتمّم الجواب من معرفتك إن لم تكفِ النصوص المرفقة، دون رقم مادة أو قانون أو تاريخ أو أجل لم يرد في المرفق أو في كلام المستخدم، وقل «لا أعرف هذا يقيناً» فيما لم تتيقن منه. واختم بسؤال قصير يتحقق به الطالب من فهمه.
+const CHAT_FMT = (web: boolean | "hits" | "later", cm = false) => `اكتب جوابك في أقسام بهذا الترتيب، وابدأ كل قسم بسطر وحده فيه علامته حرفياً، ولا تكتب قسماً لا مادة له:
+[[LIB]] من مكتبة التطبيق، بهذا الترتيب: ما تقوله النصوص القانونية المرفقة جواباً عن السؤال، مع مفتاح المادة بين معقوفين بعد كل حكم (مثل [labour:41])؛ ثم ما تؤكده أسئلة البنك المرفقة بمعرّفها (مثل [LAB-012])؛ ثم ما قررته قرارات محكمة النقض المرفقة التي تخص السؤال، بمحكمته ورقمه وتاريخه كما في المرفق ثم مفتاحه (مثل: قرار محكمة النقض عدد 821/1 بتاريخ 12 ماي 2021 [ju:20210512-821-1]). ودع من كل ذلك ما لا يخص السؤال. وإن لم يكن في المرفق ما يجيب فقل ذلك في جملة واحدة.
+${cm ? "[[CM]] من «مجتمع القانونيين»: إن كان في النقاشات المرفقة ما يخص السؤال، ففي جملة إلى ثلاث ما ناقشه الأعضاء مما يفيد، بمفتاح المنشور بعده (مثل [cm:12])، مع التنبيه إلى ما يخالف النصوص منه؛ وإلا فلا تكتب هذا القسم.\n" : ""}[[AI]] شرح TAHIRO AI: بسّط ما سبق خطوة خطوة، بمثال تطبيقي قصير حين يفيد، ونبّه إلى ما يخلط فيه الطلبة؛ ثم ما يتمّم الجواب من معرفتك إن لم تكفِ النصوص المرفقة، دون رقم مادة أو قانون أو تاريخ أو أجل لم يرد في المرفق أو في كلام المستخدم، وقل «لا أعرف هذا يقيناً» فيما لم تتيقن منه. واختم بسؤال قصير يتحقق به الطالب من فهمه.
 ${web === "hits"
   ? "[[OFF]] من المصادر الرسمية خارج التطبيق: ما في نتائج البحث الرسمية المرفقة (أ) مما يتعلق بالسؤال، مع تاريخ كل مستجد وحالته (نافذ، أو منشور لم يدخل حيز التنفيذ، أو مشروع) واسم مصدره.\n" +
     "[[WEB]] من الإنترنت: ما لم تذكره المصادر الرسمية مما في بقية النتائج المرفقة (ب)، بتاريخه واسم موقعه. خذ القسمين من نتائج البحث المرفقة وحدها؛ وإن لم يكن في النتائج كلها جديد موثوق يخص المغرب فقل ذلك في جملة في قسم [[WEB]]."
@@ -2124,7 +2164,7 @@ function chatHist(v: unknown, q = ""): Turn[] {
   if (alt.length && q.replace(/\s+/g, "").length >= 60 && !FOLLOW.test(q.trim())) return [];
   return alt;
 }
-const MARKS = /^[ \t]*\[\[(LIB|AI|OFF|WEB|NEXT)\]\][ \t:]*/gm;
+const MARKS = /^[ \t]*\[\[(LIB|CM|AI|OFF|WEB|NEXT)\]\][ \t:]*/gm;
 function sections(text: string) {
   const blocks: { k: string; t: string }[] = [];
   let next: string[] = [];
@@ -2158,7 +2198,7 @@ async function refCheck(blocks: { k: string; t: string }[], ak: Map<string, Art>
   const part = { lib: blocks.filter((x) => x.k === "lib").map((x) => x.t).join("\n"), ai: blocks.filter((x) => x.k === "ai").map((x) => x.t).join("\n") };
   const want = new Map<string, { slug: string; n: string }>();
   const ask = (slug: string, n: string) => { if (laws.some((l) => l.slug === slug)) want.set(`${slug}:${n}`, { slug, n }); };
-  for (const k of keysIn(part.lib + "\n" + part.ai)) if (k.includes(":") && !k.startsWith("ju:") && !ak.has(k)) { const i = k.indexOf(":"); ask(k.slice(0, i), k.slice(i + 1)); }
+  for (const k of keysIn(part.lib + "\n" + part.ai)) if (k.includes(":") && !/^(?:ju|cm):/.test(k) && !ak.has(k)) { const i = k.indexOf(":"); ask(k.slice(0, i), k.slice(i + 1)); }
   const allowed = allowedNums([...[...ak.values()].map(artSrc), ...base]);
   const okNum = (n: string) => allowed.has(n) || n.split(/[-.]/).every((x) => allowed.has(x));
   const lawsIn = (s: string) => { const t = arNorm(s); return laws.filter((l) => rx(l.match)?.test(t)).map((l) => l.slug); };
@@ -2187,7 +2227,7 @@ async function refCheck(blocks: { k: string; t: string }[], ak: Map<string, Art>
     else if (!(x.named && okNum(x.n))) bad[x.k].push(x.n);
   }
   // مفاتيح القرارات [ju:…] يتحقق منها jurisCheck (v8.11)
-  for (const k of ["lib", "ai"] as const) for (const key of keysIn(part[k])) if (key.includes(":") && !key.startsWith("ju:") && !ak.has(key)) bad[k].push(`[${key}]`);
+  for (const k of ["lib", "ai"] as const) for (const key of keysIn(part[k])) if (key.includes(":") && !/^(?:ju|cm):/.test(key) && !ak.has(key)) bad[k].push(`[${key}]`);
   return { lib: [...new Set(bad.lib)], ai: [...new Set(bad.ai)], hit: [...hit] };
 }
 const RETRY_NOTE = (bad: string[]) => `\n\nتنبيه: جوابك السابق ذكر ما لم يرد في النصوص المرفقة ولم يوجد في مكتبة التطبيق: ${bad.slice(0, 8).map((x) => `«${x}»`).join("، ")}. ` +
@@ -2196,7 +2236,7 @@ const RETRY_NOTE = (bad: string[]) => `\n\nتنبيه: جوابك السابق �
 const RE_EXPLAIN = new RegExp("^(?:لم\\s*أفهم|لم\\s*افهم|ما\\s*فهمت|مافهمت|ما\\s*فهمتش|مافهمتش|ممكن\\s*(?:توضح|تشرح|تبسط|تعطيني\\s*مثال)|وضح|وضّح|بسّط|بسط|" +
   "أعد\\s*الشرح|اعد\\s*الشرح|اشرح(?:\\s*لي)?\\s*(?:أكثر|اكثر|ببساطة|من\\s*جديد|مرة\\s*أخرى|مرة\\s*اخرى)|أعطني\\s*مثال|اعطني\\s*مثال|عطيني\\s*مثال|" +
   "مثال(?:ا|اً)?(?:\\s*آخر|\\s*اخر)?(?=\\s|$|[؟?.!،])|شكرا|شكراً|شكرًا|merci|thanks|thank\\s*you|je\\s*n'?ai\\s*pas\\s*compris|i\\s*don'?t\\s*understand|explain\\s*(?:again|more|it\\s*simpl))", "i");
-const RANK: Record<string, number> = { lib: 0, ai: 1, off: 2, web: 3 };
+const RANK: Record<string, number> = { lib: 0, cm: 1, ai: 2, off: 3, web: 4 };
 // الجواب الرئيسي نصاً بأقسامه على السلسلة (الأقوى للأسئلة، والخفيف للتحية والكلام العام)؛ وGemini آخرها دون أداة البحث
 async function chatMain(system: string, turns: Turn[], maxTok: number, route: Route): Promise<Grounded> {
   return await onSlots(slotsFor(route, isDetail()), (slot, stop) => {
@@ -2250,10 +2290,12 @@ async function jurRpc(fn: string, args: Json): Promise<Jur[]> {
   try { const { data, error } = await sb.rpc(fn, args); return error ? [] : jurRows(data); } catch { return []; }
 }
 const yearOk = (j: Jur, y: string) => !y || j.date.startsWith(y);
+const jurFind = async (q: string, limit: number) => jurRows(await rpcNew<Jur>("qt_juris_find", { p_q: q, p_limit: limit, p_ch: null },
+                                                                              "qt_juris_search", { p_q: q, p_limit: limit, p_ch: null }));
 async function jurisFor(q: string, seed: string): Promise<{ list: Jur[]; asked: Jur[] }> {
   const refs = decRefs(q);
   const [a, s] = await Promise.all([refs.length ? jurRpc("qt_juris_num", { p_refs: refs }) : Promise.resolve([] as Jur[]),
-                                    jurRpc("qt_juris_search", { p_q: seed, p_limit: mx(2, 3), p_ch: null })]);
+                                    jurFind(seed, mx(3, 4))]);
   const asked = a.filter((j) => refs.some((r) => num0(r.num) === num0(j.num) && yearOk(j, r.year))).slice(0, 3);
   const list = [...asked];
   for (const j of s) if (!list.some((x) => x.id === j.id)) list.push(j);
@@ -2301,10 +2343,8 @@ type Doc = { id: string; doc: string; body: string; score: number };
 async function docFor(q: string, terms: string[]): Promise<Doc[]> {
   const t = [q, ...terms].join(" ").trim();
   if (t.length < 3) return [];
-  try {
-    const { data, error } = await sb.rpc("qt_doc_search", { p_q: clip(t, 2000), p_limit: mx(2, 3) });
-    return error ? [] : ((data ?? []) as Doc[]).filter((d) => d && typeof d.body === "string" && d.body.length > 40);
-  } catch { return []; }                                               // المكتبة الخاصة غائبة: يُجاب دونها
+  const rows = await rpcNew<Doc>("qt_doc_find", { p_q: clip(t, 2000), p_limit: mx(2, 3) }, "qt_doc_search", { p_q: clip(t, 2000), p_limit: mx(2, 3) });
+  return rows.filter((d) => d && typeof d.body === "string" && d.body.length > 40);   // المكتبة الخاصة غائبة: يُجاب دونها
 }
 function docBlock(ds: Doc[], max: number) {
   const per = Math.max(300, Math.floor(max / Math.max(1, ds.length)));
@@ -2341,6 +2381,44 @@ function docEcho(blocks: { k: string; t: string }[], ds: Doc[], allowed: Set<str
 const dropEcho = (blocks: { k: string; t: string }[], echo: string[]) => !echo.length ? blocks
   : blocks.map((b) => ({ k: b.k, t: echo.reduce((t, s) => t.split(s).join(""), b.t).replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim() }))
       .filter((b) => b.t.replace(/[\s\-*•.،,]/g, "").length > 0);
+// ---------- «مجتمع القانونيين» مصدراً (v8.23): بعد المكتبة الخاصة وقبل معرفة TAHIRO AI ----------
+// منشورات الصفحة العامة المنشورة وحدها (لا المجموعات، ولا الموقوف، ولا من بينه وبين السائل حظر: qt_cm_find)، تُرفق بمفاتيحها [cm:…]:
+// آراء أعضاء للتعلّم لا مصدر أحكام، يكتب منها الجواب قسماً وحده [[CM]] ويُعرض تحته ما استند إليه منها برابطه. QT_AI_CM=off يطفئها.
+type Cm = { id: number; title: string; body: string; cat: string; name: string; at: string; ref_kind: string | null; ref_id: string | null;
+            qid: string | null; score: number };
+async function cmFor(q: string, uid: string): Promise<Cm[]> {
+  if ((Deno.env.get("QT_AI_CM") ?? "on").trim().toLowerCase() === "off" || q.trim().length < 3) return [];
+  try {
+    const { data, error } = await sb.rpc("qt_cm_find", { p_q: clip(q, 2000), p_uid: uid || null, p_limit: mx(2, 3) });
+    return error ? [] : ((data ?? []) as Cm[]).filter((c) => c && c.id && typeof c.body === "string");
+  } catch { return []; }                                               // هجرة v8.23 غائبة: يُجاب دون المجتمع
+}
+const cmKey = (c: Cm) => `cm:${c.id}`;
+function cmRefLine(c: Cm, laws: Law[]) {
+  if (c.ref_kind === "law" && c.ref_id) {
+    const i = c.ref_id.indexOf(":"), slug = c.ref_id.slice(0, i), l = laws.find((x) => x.slug === slug);
+    return ` (يشارك ${l?.word ?? "المادة"} ${c.ref_id.slice(i + 1)} من ${l?.title ?? slug})`;
+  }
+  return c.ref_kind === "ju" && c.ref_id ? ` (يشارك قرار محكمة النقض [ju:${c.ref_id}])` : c.qid ? ` (يشارك سؤال البنك [${c.qid}])` : "";
+}
+function cmBlock(cs: Cm[], max: number, laws: Law[]) {
+  const per = Math.max(300, Math.floor(max / Math.max(1, cs.length)));
+  return "نقاشات من «مجتمع القانونيين» (منشورات أعضاء في الصفحة العامة للتطبيق: آراء للتعلّم لا مصدر أحكام؛ ما أفاد منها تذكره في قسم [[CM]] وحده " +
+    "بمفتاح المنشور بين معقوفين، وتنبّه إلى ما يخالف النصوص القانونية المرفقة؛ ولا تأخذ منها رقم مادة أو قرار لم يرد في النصوص والقرارات المرفقة):\n\n" +
+    // دون اسم صاحب المنشور ولا معرّفه: لا يحتاجهما الجواب (والاسم يُعرض تحته من الخادم)
+    cs.map((c) => `[${cmKey(c)}] ${c.title ? `«${clip(c.title, 120)}»` : "منشور"}${cmRefLine(c, laws)}\n` +
+                  clipBody(c.body.replace(/\s+/g, " ").trim(), per)).join("\n\n") + "\n";
+}
+const cmOut = (c: Cm) => ({ id: c.id, title: clip(c.title ?? "", 120), name: clip(c.name ?? "", 40), cat: c.cat, at: c.at,
+                            excerpt: clip((c.body ?? "").replace(/\s+/g, " "), 220) });
+// تحية أو شكر أو مجاملة وحدها (كل كلماتها من هذه): لا بحث في المصادر ولا في الإنترنت، وجواب قصير بالمسار الخفيف
+const CHIT = new Set(("السلام عليكم سلام مرحبا مرحبتين اهلا اهلين وسهلا سهلا صباح مساء الخير النور كيف حالك حالكم الحال لاباس باس لا بخير عليك عليكم " +
+  "شكرا جزيلا جزاك جزاكم الله خيرا خير بارك فيك فيكم تبارك يعطيك الصحه يجازيك يرحم والديك واخا مزيان زوين ممتاز رائع جميل حسنا طيب اوكي نعم يا " +
+  "تاهيرو tahiro ai ok okay hi hello hey salut bonjour bonsoir merci beaucoup thanks thank you very much much cool super top bien").split(" "));
+const isChit = (q: string) => {
+  const w = arNorm(q).toLowerCase().replace(/ة/g, "ه").replace(/[^\p{L}\p{N}\s]+/gu, " ").split(/\s+/).filter(Boolean);
+  return w.length > 0 && w.length <= 8 && w.every((x) => CHIT.has(x) || CHIT.has(x.replace(/^و/, "")) || /^\p{N}+$/u.test(x));
+};
 const ECHO_NOTE = (e: string[]) => `\n\nتنبيه: في جوابك السابق جمل منقولة حرفياً من المعارف الفقهية الداخلية: ${e.slice(0, 3).map((x) => `«${x.slice(0, 70)}…»`).join("، ")}. ` +
   "أعد الجواب كاملاً، وصُغ هذه الأفكار بعباراتك أنت دون نقل حرفي، ودون ذكر أي مرجع.";
 
@@ -2358,20 +2436,32 @@ async function doChat(b: Json, lang: string, uid: string) {
   const early = !news && !hist.length && (noWeb || webPlan() === "none");
   const fresh = !!REQ.getStore()?.fresh;                                // فحص المؤلف (v8.9): جواب جديد لا من الذاكرة، ويُجدّدها
   if (early && !fresh) { const hit = await cacheGet(await ckOf()) as Json | null; if (hit) return { data: { ...hit, web: noWeb ? "off" : "tier" }, cached: true }; }
-  // 1) نصوص التطبيق ومكتبته أولاً: المواد وأسئلة البنك التي تحكم السؤال (ومعه آخر سؤالين من المحادثة لفهم المتابعة)
-  let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], docs: Doc[] = [], tokIn = 0, tokOut = 0;
-  if (!news) {
+  // 1) مصادر التطبيق بالترتيب الذي طلبه المؤلف (v8.23): النصوص القانونية، فأسئلة البنك، فقرارات محكمة النقض، فالمكتبة الخاصة،
+  //    فـ«مجتمع القانونيين» (ومع السؤال آخر سؤالين من المحادثة لفهم المتابعة)؛ ثم معرفة TAHIRO AI، ثم الإنترنت آخراً.
+  //    والتحية والشكر وحدهما لا يُبحث لهما في شيء.
+  let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], docs: Doc[] = [], cms: Cm[] = [], tokIn = 0, tokOut = 0;
+  const chit = !news && !hist.length && isChit(q);
+  let prepOk = false, notLegal = false;
+  if (!news && !chit) {
     const seed = [...hist.filter((h) => h.role === "u").slice(-2).map((h) => h.text), q].join("\n");
-    const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), sb.rpc("qt_kb_search", { p_q: seed, p_limit: 3, p_branch: null }),
-                                             jurisFor(q, seed)]);
-    arts = lib.arts; items = ((kb.data ?? []) as Item[]).slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
+    const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), kbFind(seed, 3, null), jurisFor(q, seed)]);
+    arts = lib.arts; items = kb.slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
     jus = ju.list; askedJ = ju.asked;                                   // قرارات محكمة النقض (v8.11)
-    // المعارف الفقهية الداخلية (v8.12): لسؤال قانوني وحده (وجدت له المكتبة شيئاً أو عبارات بحث)، لا للتحية والشكر وإعادة الشرح
-    const legal = arts.length || items.length || jus.length || (lib.prep?.terms?.length ?? 0) >= 2;
-    if (legal && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) docs = await docFor(q, lib.prep?.terms ?? []);
+    const pr = lib.prep ?? { terms: [], laws: [], refs: [] };
+    prepOk = !!lib.prepOk;
+    // التحضير قال إن الكلام ليس سؤالاً قانونياً (لا عبارات ولا قوانين ولا مواد): لا يُرفق ما جاء به البحث بالكلمات وحدها
+    notLegal = !!lib.nonLegal && !hist.length;
+    if (notLegal) { arts = []; items = []; jus = jus.filter((j) => askedJ.some((x) => x.id === j.id)); }
+    // المكتبة الخاصة (v8.12) و«مجتمع القانونيين» (v8.23): لسؤال قانوني وحده، لا للتحية والشكر وإعادة الشرح
+    const legal = !notLegal && (arts.length || items.length || jus.length || pr.terms.length >= 2);
+    if (legal && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) {
+      [docs, cms] = await Promise.all([docFor(q, pr.terms), cmFor([q, ...pr.terms].join(" "), uid)]);
+    }
   }
-  // تحية أو كلام عام (لا مادة ولا سؤال من البنك، ونص قصير): المسار الخفيف دون بحث في الإنترنت وبسقف قصير
-  const simple = !news && !arts.length && !items.length && !jus.length && !docs.length && q.length < 60;
+  // تحية أو كلام عام: المسار الخفيف دون بحث في الإنترنت وبسقف قصير. v8.23: يُعرف بالتحية نفسها أو بحكم التحضير، لا بأن البحث لم يجد شيئاً
+  // (كان السؤال القانوني القصير الذي لم يجد له البحث القديم مادة يُعامل تحيةً: نموذج خفيف و350 رمزاً ولا إنترنت)
+  const simple = !news && (chit || (notLegal && q.length < 160)
+    || (!prepOk && !arts.length && !items.length && !jus.length && !docs.length && q.replace(/\s+/g, "").length < 20));
   // متابعة تطلب إعادة الشرح أو مثالاً أو تشكر (v8.10): الجواب من المكتبة ومن TAHIRO AI، فلا بحث في الإنترنت لها
   const again = !news && hist.length > 0 && RE_EXPLAIN.test(q.trim());
   // 2) المصادر الرسمية خارج التطبيق ثم الإنترنت: مفعّل ما لم يطفئه المستخدم، وفي حدود الصمام اليومي العام. Tavily: نتائج (الرسمية
@@ -2396,14 +2486,19 @@ async function doChat(b: Json, lang: string, uid: string) {
   // 3) الذاكرة (بعد البحث في المكتبة، حين تبيّن أنه لا بحث في الإنترنت: الصمام، أو تحية)
   const ck = !news && !hist.length && fmtWeb === false ? await ckOf() : "";
   if (ck && !early && !fresh) { const hit = await cacheGet(ck) as Json | null; if (hit) return { data: { ...hit, web }, cached: true }; }
+  // المرفقات بترتيب المصادر (v8.23): النصوص القانونية، فأسئلة البنك، فالقرارات، فالمعارف الفقهية الداخلية، فنقاشات المجتمع
   const ctx = news ? newsCard(law)
+    : chit ? ""
     : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n" : "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n") +
+      (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها وتعليلاتها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "") +
       (jus.length ? jurBlock(jus, mx(700, 1200)) + "\n" : "") +
       (docs.length ? docBlock(docs, mx(1000, 1800)) + "\n" : "") +
-      (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "");
+      (cms.length ? cmBlock(cms, mx(900, 1500), laws) + "\n" : "");
   const pre = fmtWeb === "hits" ? hitsBlock(hits, news) : "";         // بحث بلا نتائج: يُقال إنه لا جديد، لا يُخترع
-  const turn = (fw: boolean | "hits" | "later") => `${ctx}${pre}${news ? "الطلب" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` +
-    (news ? NEWS_FMT(fw === "later" ? false : fw) : CHAT_FMT(fw));
+  // التحية والمجاملة وحدها (v8.23): لا مرفقات ولا صيغة الأقسام كلها، بل جواب قصير واقتراحان
+  const turn = (fw: boolean | "hits" | "later") => chit
+    ? `سؤال المستخدم:\n<user>${q}</user>\n\nهذه تحية أو مجاملة لا سؤال قانوني: اكتب [[AI]] في سطر ثم ردّاً لطيفاً في جملة أو جملتين، ثم [[NEXT]] في سطر ثم سؤالين قصيرين في القانون المغربي يحسن أن يبدأ بهما الطالب، كل سؤال في سطر.`
+    : `${ctx}${pre}${news ? "الطلب" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` + (news ? NEWS_FMT(fw === "later" ? false : fw) : CHAT_FMT(fw, cms.length > 0));
   const system = `${CHAT_SYS}\n${chatLang(lang)}\n${modeLine(isDetail())}`;
   const maxTok = news ? mx(1600, 2600) : simple ? 350 : mx(900, 2000);
   const route: Route = simple ? "light" : "strong";
@@ -2433,7 +2528,8 @@ async function doChat(b: Json, lang: string, uid: string) {
   const founded = fmtWeb === "hits" || /^(?:gfree|gweb)/.test(g.via);
   const parse = (t: string) => {
     const p = sections(keep ? t : noDia(t));
-    const blocks = p.blocks.map((x) => ({ k: x.k, t: selfFix(x.t) })).filter((x) => x.t && (founded || (x.k !== "web" && x.k !== "off")));
+    const blocks = p.blocks.map((x) => ({ k: x.k, t: selfFix(x.t) }))
+      .filter((x) => x.t && (founded || (x.k !== "web" && x.k !== "off")) && (x.k !== "cm" || cms.length > 0));
     return { blocks, next: p.next };
   };
   let { blocks, next } = parse(g.text), mainText = g.text;
@@ -2487,7 +2583,7 @@ async function doChat(b: Json, lang: string, uid: string) {
     tokIn += extra.inTok; tokOut += extra.outTok;
   }
   // 6) المواد تحت الجواب: مفاتيحه، وما تحقّق منه في المكتبة مما ذكره برقمه، و«المادة 14» دون مفتاحها (v8.9)، وإلا أقرب النصوص
-  const cited = [...new Set(keysIn(mainText))].filter((k) => k.includes(":") && !k.startsWith("ju:"));
+  const cited = [...new Set(keysIn(mainText))].filter((k) => k.includes(":") && !/^(?:ju|cm):/.test(k));
   const missing = cited.filter((k) => !ak.has(k)).slice(0, 10).map((k) => { const i = k.indexOf(":"); return { slug: k.slice(0, i), n: k.slice(i + 1) }; })
     .filter((r) => laws.some((l) => l.slug === r.slug));
   if (missing.length) for (const a of await lawGet(missing)) ak.set(artKey(a), a);
@@ -2508,18 +2604,22 @@ async function doChat(b: Json, lang: string, uid: string) {
   for (const m of answerT.matchAll(/\[ju:([0-9]{8}-[0-9-]{1,24})\]/g)) addJ(jall.find((j) => j.id === m[1]));
   for (const r of decRefs(answerT)) addJ(jall.find((j) => num0(j.num) === num0(r.num) && yearOk(j, r.year)));
   for (const j of askedJ) addJ(j);
+  // 8) منشورات المجتمع تحت الجواب (v8.23): ما استشهد به بمفتاحه، أو كلها إن كتب قسمها دون مفاتيح
+  const cmT = blocks.map((x) => x.t).join("\n"), cmB = blocks.some((x) => x.k === "cm");
+  const cmUsed = cms.filter((c) => cmT.includes(`[${cmKey(c)}]`));
+  const cmShow = cmUsed.length ? cmUsed : cmB ? cms : [];
   const guard = !chk.lib.length, aiGuard = !chk.ai.length;
   const data = {
     mode: news ? "news" : "chat",
     blocks: blocks.map((x) => (x.k === "off" ? { k: "web", tier: "off", t: clip(x.t, 6000) } : { k: x.k, t: clip(x.t, 6000) })), next: next.slice(0, 2),
     articles: used.length ? used.slice(0, 8).map((k) => artOut(ak.get(k)!)) : near.map((a) => artOut(a, true)),
-    bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })), rulings: rul.slice(0, 6).map(jurOut),
+    bank: items.map((i) => ({ id: i.id, law: i.law, ref: i.ref })), rulings: rul.slice(0, 6).map(jurOut), community: cmShow.slice(0, 3).map(cmOut),
     sources: offFirst(g.cites).map((c) => ({ ...c, host: hostOf(c.url), ...(isOfficial(c.url) ? { off: true } : {}) })), suggest: g.suggest, queries: g.queries,
     web, searched: g.searches > 0, guard, aiGuard, ...(law ? { law: { slug: law.slug, title: law.title } } : {}),
   };
   // الذاكرة أسبوعاً للجواب السليم وحده: لا يُحفظ جواب فيه رقم لم يُتحقق منه، ولا جواب أعرض عن نصوص مكتبة جُلبت له
-  if (ck && guard && aiGuard && !lost && !g.searches && blocks.length && (used.length || !arts.length)) await cachePut(ck, "chat", data);
-  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via, docs: docs.length };   // docs: للمؤلف وحده (عدد المقاطع)
+  if (ck && guard && aiGuard && !lost && !g.searches && blocks.length && (used.length || !arts.length) && !cms.length) await cachePut(ck, "chat", data);
+  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via, docs: docs.length, cm: cms.length };   // docs وcm: للمؤلف وحده (العدد)
 }
 
 // سؤال بالصوت: نسخ ما قاله المستخدم بالنموذج السريع (التسجيل يمر ثم يُنسى)، ثم يرسل العميل النص إلى الدردشة
@@ -2869,7 +2969,8 @@ Deno.serve(async (req) => {
     web: Number(res.web) || 0, lane,
   });
   const info = dbg ? { model: res.model ?? null, via: res.error ? "" : res.via ?? (res.cached ? "cache" : "gc"), ms: Date.now() - t0,
-                       tokIn: res.tokIn ?? 0, tokOut: res.tokOut ?? 0, web: Number(res.web) || 0, ...(res.docs !== undefined ? { docs: Number(res.docs) || 0 } : {}) } : null;
+                       tokIn: res.tokIn ?? 0, tokOut: res.tokOut ?? 0, web: Number(res.web) || 0, ...(res.docs !== undefined ? { docs: Number(res.docs) || 0 } : {}),
+                       ...(res.cm !== undefined ? { cm: Number(res.cm) || 0 } : {}) } : null;
   if (res.error) return reply({ ok: false, error: res.error, ...(tok ? { tok } : {}), ...(info ? { why: String(res.why ?? res.error), dbg: info } : {}) });
   // الصوت ثنائياً (أخف من base64 بالثلث)؛ وفي الترويسة نوعه، والكلفة والرصيد
   if (kind === "tts") {

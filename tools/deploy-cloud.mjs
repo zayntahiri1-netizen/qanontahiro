@@ -12,6 +12,8 @@
 //   5ج) مكتبة قرارات محكمة النقض (v8.11): data/juris/ تُحمَّل إلى qt_juris، ولا يُعاد التحميل إن لم تتغير
 //   5د) المكتبة الخاصة لـ TAHIRO AI (v8.12): private/doctrine/ على هذا الجهاز وحده (لا في المستودع ولا في التطبيق) تُحمَّل إلى qt_doc؛
 //       وإن لم تكن على الجهاز بقيت على الخادم كما هي
+//   5هـ) البحث الجديد (v8.23): كلمات كل مصدر (القوانين، والبنك، والقرارات، ومنشورات المجتمع) تُقطَّع على الخادم على دفعات
+//       (qt_tok_fill) حتى لا يبقى شيء. مرة واحدة: بعدها يقطّع كل تحميل ما يحمّله وحده (والمكتبة الخاصة على فهرسها القديم)
 //   6) فحوص حية: اللوحة، والدوال، وAbly، وحضور PubNub، وجلسة مجهولة تحاور TAHIRO AI سؤالاً من المكتبة وتسمع جملة بالصوت
 //      (والفحص الشامل لكل الوظائف بعد النشر: node tools/ai-selftest.mjs)
 //
@@ -500,6 +502,54 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
       const pr = await sqlq(token, `select public.qt_doc_prune('${dstamp}') as r;`);
       const pv = (pr.ok && Array.isArray(pr.data) && pr.data[0] && pr.data[0].r) || {};
       say(`\r  ✓ ${pv.chunks ?? n} مقطعاً من ${pv.docs ?? (dix.docs || []).length} مرجعاً في المكتبة الخاصة (النسخة ${dstamp})`);
+    }
+  }
+
+  // ---------- 5هـ) البحث الجديد في مصادر TAHIRO AI (v8.23) ----------
+  // كلمات كل نص مجذَّعة وأزواجها: يجد البحث بها المادة الصحيحة لـ 83٪ من أسئلة البنك في العشر الأولى (كان 9٪). يُقطَّع ما لم
+  // يُقطَّع بعد على دفعات صغيرة (كل طلب ثوانٍ معدودة)، ويُعاد الطلب المتعثر بمهلة متزايدة؛ وإعادة الأمر تكمل من حيث توقف.
+  // وحتى يكتمل مصدرٌ يبقى TAHIRO AI على بحثه القديم فيه، فلا ينقطع شيء. وبعد كل بضع دفعات VACUUM للجدول (تُستعمل المساحة التي
+  // تركتها الدفعات السابقة بدل أن يكبر الملف)، والخادم يرفض الملء إن بلغت القاعدة 460 م.ب، فلا تقترب من حد الخطة المجانية (500).
+  step('5هـ', 'البحث الجديد في مصادر TAHIRO AI: تقطيع النصوص');
+  {
+    const tryq = q => sqlq(token, q).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
+    const fillq = async q => {
+      let r = await tryq(q);
+      for (let k = 1; !r.ok && (r.status === 429 || r.status >= 500 || !r.status) && k <= 5; k++) { await wait(4000 * k); r = await tryq(q); }
+      return r;
+    };
+    const st0 = await fillq("select public.qt_tok_fill('status', 0) as r;");
+    if (!st0.ok) say(`  ⚠ تعذّر قراءة حالة البحث الجديد (${st0.status}): ${short(st0.data)} — يبقى البحث القديم، وأعد الأمر لاحقاً`);
+    else {
+      const left0 = (Array.isArray(st0.data) && st0.data[0] && st0.data[0].r) || {};
+      const names = { law: 'مواد القوانين', kb: 'أسئلة البنك', juris: 'قرارات محكمة النقض', cm: 'منشورات المجتمع' };
+      const per = { law: 600, kb: 800, juris: 150, cm: 2000 };
+      const tbl = { law: 'qt_law_articles', kb: 'qt_kb', juris: 'qt_juris', cm: 'qt_cm_posts' };
+      const vac = w => tryq(`vacuum public.${tbl[w]};`);          // أفضل جهد: إن رُفض فالتنظيف التلقائي يفعله بعد قليل
+      let full = null, mb = Number(left0.mb || 0);
+      for (const w of ['law', 'kb', 'juris', 'cm']) {
+        const total = Number(left0[w] || 0);
+        if (!total && (w === 'cm' || (left0.ready && left0.ready[w]))) { say(`  · ${names[w]}: مقطّعة من قبل`); continue; }
+        if (full) { say(`  · ${names[w]}: لم تُقطَّع (القاعدة ${full} م.ب): يبقى البحث القديم فيها`); continue; }
+        let done = 0, last = null, t0 = Date.now();
+        for (let k = 0; k < 2000; k++) {
+          const r = await fillq(`select public.qt_tok_fill('${w}', ${per[w]}) as r;`);
+          if (!r.ok) fail(`تعذّر تقطيع ${names[w]} (${r.status}): ${short(r.data)} — أعد أمر النشر، فيكمل من حيث توقف`);
+          last = (Array.isArray(r.data) && r.data[0] && r.data[0].r) || {};
+          done += Number(last.done || 0);
+          if (last.mb) mb = Number(last.mb);
+          if (last.full) { full = mb; break; }
+          if (total) process.stdout.write(`\r  … ${names[w]}: ${done}/${total}`);
+          if (!Number(last.left)) break;
+          if (k % 4 === 3) await vac(w);
+        }
+        if (done) await vac(w);
+        if (full) say(`\r  ⚠ ${names[w]}: توقف التقطيع لأن قاعدة البيانات بلغت ${full} م.ب (حد الخطة المجانية 500): يبقى البحث القديم فيها — انظر «حجم قاعدة البيانات» في docs/v8-guide.md`);
+        else say(`\r  ✓ ${names[w]}: ${done ? done + ' قُطّعت' : 'لا جديد'}${w !== 'cm' ? (last && last.ready ? '، والبحث الجديد مفعّل' : '، والمصدر فارغ: يبقى البحث القديم') : ''} (${Math.round((Date.now() - t0) / 1000)} ث)`);
+      }
+      const st1 = await fillq("select public.qt_tok_fill('status', 0) as r;");
+      const mb1 = st1.ok && Array.isArray(st1.data) && st1.data[0] && st1.data[0].r ? Number(st1.data[0].r.mb || 0) : mb;
+      if (mb1) say(`  ${mb1 >= 450 ? '⚠' : '·'} حجم قاعدة البيانات الآن ${mb1} م.ب (حد الخطة المجانية في Supabase 500 م.ب)`);
     }
   }
 

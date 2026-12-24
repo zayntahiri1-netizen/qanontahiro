@@ -12,4 +12,7 @@ for i in range(0, len(rows), 600):
     r = subprocess.run(cmd, input=f"select public.qt_kb_load($qtkb${body}$qtkb$::jsonb, 'test');", capture_output=True, text=True)
     if r.returncode: sys.exit(r.stderr[:300])
     n += int(r.stdout.strip().split('\n')[-1])
+# v8.23: كما تفعل أداة النشر بعد التحميل: حذف ما لم يعد في البنك (لا شيء هنا) وحساب تواتر الكلمات للبحث الجديد (qt_kb_find)
+r = subprocess.run(cmd, input="select public.qt_kb_prune('test');", capture_output=True, text=True)
+if r.returncode: sys.exit(r.stderr[:300])
 print(f'qt_kb: {n}')

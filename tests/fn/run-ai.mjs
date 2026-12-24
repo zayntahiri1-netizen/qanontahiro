@@ -511,9 +511,8 @@ sql(`insert into qt_ai_day(day, lane, n) values (current_date, 'web', 150) on co
 n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', q: 'ما هو الفصل التعسفي في مدونة الشغل؟' });
 ok(r.b.ok && r.b.data.web === 'budget' && !CALLS.slice(n0).some(isSide) && r.b.data.blocks.length >= 2, 'صمام البحث اليومي ممتلئ (150): جواب من المكتبة والمعرفة دون بحث، لا رفض');
 sql(`update qt_ai_day set n = 0 where day = current_date and lane = 'web'`);
-// تحية: لا مادة ولا سؤال من البنك ونص قصير ← المسار الخفيف، دون باحث، وبسقف قصير
+// تحية: لا مادة ولا سؤال من البنك ونص قصير ← المسار الخفيف، دون باحث، وبسقف قصير (v8.23: والتحية وحدها لا تحضير لها ولا بحث)
 w0 = dayN('web');
-SCRIPT.push({ laws: [], terms: [], refs: [] });
 IXS.push({ $raw: { id: 'x', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: '[[AI]]\nأهلاً بك، كيف أساعدك في دراستك؟' }] }], usage: { total_input_tokens: 10, total_output_tokens: 5 } } });
 n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', q: 'أهلاً ومرحباً' });
 const cg1 = CALLS.slice(n0).find(c => String(c.url).endsWith('/interactions'));

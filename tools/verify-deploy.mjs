@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.22.0';                      // آخر حزمة سُلّمت (v8.22، 23 دجنبر 2026)
+const LATEST = '8.23.0';                      // آخر حزمة سُلّمت (v8.23، 24 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -327,6 +327,21 @@ function docLocal() {
         if (!cm) fault('تعذّر التحقق من «مجتمع القانونيين» في القاعدة');
         else if (yes(cm.feed) && yes(cm.mod) && yes(cm.adm) && cm.words > 100 && !yes(cm.open)) good(`«مجتمع القانونيين» في القاعدة: الدوال، و${cm.words} لفظاً في قائمة الإشراف، والجداول مغلقة أمام التطبيق`);
         else fault('«مجتمع القانونيين» ناقص في القاعدة (أو جداوله مفتوحة للتطبيق): أعد خطوة الخادم');
+        // v8.23: البحث الجديد في مصادر TAHIRO AI — كلمات كل مصدر مقطّعة وتواترها محسوب، وسؤال معروف يجد مادته؛ والمشاركة بمرفق
+        const tk = row(await sql("select public.qt_tok_fill('status', 0) as r, to_regprocedure('public.qt_cm_post_create(text,text,text,bigint,text,bigint,text)') is not null as share, (select string_agg(f.slug || ':' || f.n, ',') from public.qt_law_find('فترة الاختبار بالنسبة للأطر في مدونة الشغل', 3) f) as top;"));
+        if (!tk || !tk.r) fault('تعذّر التحقق من البحث الجديد (هجرة v8.23): أعد خطوة الخادم');
+        else {
+          const st = tk.r, rd = st.ready || {}, left = ['law', 'kb', 'juris', 'cm'].filter(k => Number(st[k] || 0) > 0);
+          if (left.length) fault(`البحث الجديد لم يكتمل: بقي تقطيع ${left.map(k => `${k} (${st[k]})`).join('، ')} — أعد أمر النشر، فيكمل الخطوة 5هـ من حيث توقفت`);
+          else if (!rd.law || !rd.kb || !rd.juris) fault('البحث الجديد غير مفعّل لكل المصادر: أعد أمر النشر');
+          else if (!/labour:1[34]\b/.test(String(tk.top || ''))) fault(`البحث الجديد لم يجد مادة فترة الاختبار في مدونة الشغل (وجد: ${tk.top || 'لا شيء'})`);
+          else good(`البحث الجديد في مصادر TAHIRO AI مفعّل: ${rd.law} مادة، و${rd.kb} سؤالاً، و${rd.juris} قراراً؛ وسؤال الاختبار يجد مادته (${tk.top})`);
+          const mb = Number(st.mb || 0);
+          if (mb >= 460) fault(`قاعدة البيانات ${mb} م.ب: قريبة من حد الخطة المجانية (500 م.ب) — انظر «حجم قاعدة البيانات» في docs/v8-guide.md`);
+          else if (mb) good(`حجم قاعدة البيانات ${mb} م.ب من 500`);
+          if (yes(tk.share)) good('المشاركة في «مجتمع القانونيين»: مادة من النصوص أو قرار مرفق بمنشور');
+          else fault('دالة النشر بمرفق (v8.23) غير موجودة في القاعدة: أعد خطوة الخادم');
+        }
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);

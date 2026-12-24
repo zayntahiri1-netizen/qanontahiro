@@ -156,9 +156,10 @@ ok(r.b.ok && chats(n0d).length === 1 && /يمكن خلالها لأحد الطر
    'اقتباس نص المادة المرفقة من مكتبة التطبيق ليس نقلاً من المعارف الداخلية ولو ورد فيها: لا إعادة ولا حذف');
 
 // ---------- 3) لا معارف لما لا يخصها، ولا عطل إن غابت ----------
-Q.groq.push({ $obj: { laws: [], terms: ['تحية'], refs: [] } }, { $text: '[[AI]]\nأهلاً بك.' });
+// v8.23: التحية وحدها لا تحضير لها ولا بحث في شيء (طلب واحد للجواب)
+Q.groq.push({ $text: '[[AI]]\nأهلاً بك.' });
 n0d = CALLS.length; r = await call(A, { kind: 'chat', q: 'مرحبا', web: false });
-ok(r.b.ok && !/معارف فقهية داخلية/.test(userOf(chats(n0d)[0] || { body: {} })), 'تحية: لا معارف داخلية');
+ok(r.b.ok && since(n0d).length === 1 && !/معارف فقهية داخلية/.test(userOf(since(n0d)[0] || { body: {} })), 'تحية: لا معارف داخلية');
 Q.groq.push(PREPD, OKANS);
 n0d = CALLS.length; r = await call(A, { kind: 'chat', q: 'لم أفهم، وضح أكثر', web: false,
   hist: [{ r: 'u', t: 'هل يجوز تجديد فترة الاختبار؟' }, { r: 'a', t: 'يجوز مرة واحدة.' }] });
@@ -168,7 +169,7 @@ Q.groq.push(PREPD, OKANS);
 r = await call(A, { kind: 'chat', q: 'هل تجدد فترة الاختبار للعمال أكثر من مرة؟', web: false }).catch(e => ({ b: { ok: false, e: String(e) } }));
 sqlRaw(`alter table public.qt_doc_off rename to qt_doc`);
 ok(r.b.ok && r.b.data.blocks.length > 0, 'المكتبة الخاصة غائبة على الخادم (لم تُرفع بعد): يُجاب دونها، لا عطل');
-ok(/const VC = "c12"/.test(SRC), 'أجوبة الدردشة المحفوظة قبل v8.12 لا تُعاد (c12)');
+ok(/const VC = "c1[2-9]"/.test(SRC), 'أجوبة الدردشة المحفوظة قبل v8.12 لا تُعاد (c12 فما بعدها)');
 
 console.log(fails.length ? `✗ ${fails.length} فشل` : '✓ TAHIRO AI v8.12 (المكتبة الخاصة): كل الفحوص نجحت');
 process.exit(fails.length ? 1 : 0);

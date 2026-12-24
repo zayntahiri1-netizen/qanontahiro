@@ -28,6 +28,8 @@
 #   5ب2) tests/fn/run-ai811.mjs  : v8.11 — قرارات محكمة النقض (المجلس الأعلى سابقاً) في سياق الجواب وتحته، ولا رقم قرار من الخيال
 #   5ب3) tests/fn/run-ai812.mjs  : v8.12 — المكتبة الخاصة: معارف فقهية داخلية دون عنوان ولا مؤلف، لا يصل منها شيء إلى التطبيق، ولا نقل حرفي
 #   5ب4) tests/fn/run-ai821.mjs  : v8.21 — فحص «مجتمع القانونيين»: النص من القاعدة، والحكم وتطبيقه، والإعادة ثم المراجعة، وما تأخر من غيره، بلا محفظة
+#   5ب5) tests/fn/bench-search.py: v8.23 — قياس دائم لبحث مكتبة القوانين بأسئلة البنك (المادة الصحيحة في العشر الأولى والأولى، وزمن البحث)
+#   5ب6) tests/fn/run-ai823.mjs  : v8.23 — المصادر السبعة بترتيب المؤلف، و«مجتمع القانونيين» مصدراً، والبحث الجديد، والتحية والسؤال القصير
 #   5ب) tests/fn/run-ads.mjs      : التحقق من مكافآت AdMob بتوقيعات ECDSA حقيقية (qt-ads)، ومكافآت المحفظة
 #   6) tests/browser/e2e_v5.js    : الدخول بـ Google، والترتيب العالمي، وأدوات TAHIRO AI في متصفح حقيقي
 #   6ب) tests/browser/e2e_v82.js  : فقاعة TAHIRO AI والدردشة والأصوات التسعة والأدوات السبع الجديدة بثلاث لغات
@@ -53,7 +55,9 @@
 #    وbehave_v816.sql: «ادعُ صديقاً» — الرمز، و500 لكلٍّ منهما، ومرة لكل حساب، ولا رمزه هو، ولا تبادل، وللحسابات الجديدة، والحد، والنقل والحذف،
 #    وbehave_v819.sql: نموذج «اتصل بنا» — التحقق، وفخ الروبوتات، وحدود الإغراق، وبصمة العنوان دون العنوان، والحفظ سنة، والجدول مغلق,
 #    وbehave_v821.sql: «مجتمع القانونيين» — الطبقة الأولى للإشراف، والأسماء، والاسم المستعار للقراءة، والقواعد، والفحص والمخالفات
-#    والإيقاف، والتفاعل والهدايا والمتابعة والأصدقاء والحظر والبلاغات والاقتباس والمجموعات وتحدي QCM، ولوحة المؤلف، والحذف، والصلاحيات)
+#    والإيقاف، والتفاعل والهدايا والمتابعة والأصدقاء والحظر والبلاغات والاقتباس والمجموعات وتحدي QCM، ولوحة المؤلف، والحذف، والصلاحيات،
+#    وbehave_v823.sql: البحث الجديد — المقطِّع والمشغّلات والملء والتواتر والرجوع إلى القديم، والبحث في المصادر الخمسة، والمجتمع مصدراً
+#    (الصفحة العامة وحدها)، والمشاركة بمادة أو قرار مرفق والتحقق منه، والصلاحيات)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
 # في GitHub Actions (bank.yml): Postgres خدمةً على localhost:5432 بـ PGPASSWORD، وQT_SKIP_BROWSER=1 يترك فحوص المتصفح.
 # =========================================================================
@@ -84,6 +88,7 @@ $P -d qt -t -f tests/sql/behave_v815.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || {
 $P -d qt -t -f tests/sql/behave_v816.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.16"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v819.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.19"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v821.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.21"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v823.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.23"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -94,6 +99,7 @@ fresh
 ( cd "$T" && node run.mjs 2>&1 | grep -E "^(✗|✓ دالة)" )
 echo "== TAHIRO AI =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
+python3 tests/fn/bench-search.py || exit 1
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== TAHIRO AI v8.8: توليفة المزوّدين ومحفظة التوكن =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
@@ -113,6 +119,9 @@ fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tes
 echo "== TAHIRO AI v8.21: فحص «مجتمع القانونيين» (الطبقة الثانية للإشراف) =="
 fresh
 ( cd "$T" && node run-ai821.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.23: المصادر السبعة بالترتيب، و«مجتمع القانونيين» مصدراً، والبحث الجديد =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py; python3 tests/fn/load-doctrine.py
+( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai823.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== مكافآت الإعلانات (qt-ads) =="
 fresh
 ( cd "$T" && node run-ads.mjs 2>&1 | grep -E "^(✗|✓ مكافآت)" )
