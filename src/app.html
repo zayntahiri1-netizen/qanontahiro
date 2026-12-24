@@ -57,6 +57,29 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500}
 #login{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;padding:28px 20px calc(6px + env(safe-area-inset-bottom));overflow-y:auto}
 #login .seal{filter:drop-shadow(0 8px 30px rgba(211,163,78,.28))}
+/* v8.24: شارة التطبيق في الدخول، والصور الشخصية الخمس */
+#login .seal .lbadge{display:block;width:148px;height:auto;margin:0 auto;filter:drop-shadow(0 10px 28px rgba(0,0,0,.45))}
+@media (max-height:640px){#login .seal .lbadge{width:112px}}
+img.uav{border-radius:50%;object-fit:cover;flex:none;display:inline-block;vertical-align:middle;background:var(--ink3);
+  box-shadow:0 0 0 1.5px var(--line)}
+.avpick{width:100%;max-width:340px;text-align:center;margin:-2px 0 4px}
+.avpick .avlbl{display:block;font-size:13.5px;color:var(--muted);margin-bottom:7px;font-family:var(--display)}
+.avrow{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.avopt{border-radius:50%;padding:3px;line-height:0;border:2px solid transparent;transition:transform .15s,border-color .15s,box-shadow .15s}
+.avopt img.uav{width:46px!important;height:46px!important}
+.avopt[aria-checked="true"]{border-color:var(--brass);box-shadow:0 0 0 4px var(--brass-wash);transform:scale(1.06)}
+.avopt.none{width:56px;height:56px;display:inline-grid;place-items:center;border:2px dashed var(--line)}
+.avopt.none[aria-checked="true"]{border-style:solid}
+.avpick.big .avopt img.uav{width:62px!important;height:62px!important}.avpick.big .avopt.none{width:72px;height:72px}
+.avpick.big .avrow{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:12px 18px}
+.avpick:not(.big) .avrow{flex-wrap:nowrap;gap:clamp(4px,1.8vw,9px)}
+.avpick:not(.big) .avopt img.uav{width:clamp(32px,12vw,46px)!important;height:clamp(32px,12vw,46px)!important}
+.avpick.big .avlbl{display:none}
+.avme{position:relative;line-height:0;border-radius:50%}
+.avme i{position:absolute;inset-inline-end:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--brass);color:var(--on-brass);
+  display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.avme i svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.avlink{font-size:13px;margin-top:2px;padding:0}
 #login h1{font-size:34px;font-weight:600;margin:0;letter-spacing:.3px}
 #login p{margin:4px 0 0;color:var(--muted);font-size:17px;text-align:center;max-width:30ch}
 .field{width:100%;max-width:340px}
@@ -1060,121 +1083,222 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
 /* v8.20: شريط Google السفلي («الاستجابة لحظر الإعلانات» ← رسالة الحماية من الخطأ: بالإنجليزية، مثبت أسفل الصفحة، لمن يحجب مانعُه
    رسائل Google، في نسخة الويب وحدها): يُحجز ارتفاعه (--fcb، يضبطه fcbWatch) فلا يغطي أزرار التطبيق ولا شاشاته ولوحاته. ولا شريط ← 0 */
 #login,.sheet,#quiz,.tgate{bottom:var(--fcb,0px)}
-/* ---------- «مجتمع القانونيين» (v8.21): بطاقة تحت الفروع، ونافذة كاملة بخمسة ألسنة ---------- */
-.cmhub{flex:none;margin:6px 16px 14px;padding:14px 14px 12px;border:1px solid var(--brass-dim);border-radius:10px;background:var(--ink2);
-  box-shadow:inset 0 0 0 4px var(--ink2),inset 0 0 0 5px var(--brass-faint)}
-.cmhh{display:flex;align-items:flex-start;gap:11px;margin-bottom:8px}
-.cmhi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--brass-wash);color:var(--brass)}
-.cmhi svg,.cmgav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cmht{flex:1;min-width:0}.cmht h2{margin:0;font-size:18px;color:var(--brass);line-height:1.35}
-.cmht p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+/* ---------- «مجتمع القانونيين» (v8.21؛ تصميم v8.24): زجاج داكن بحدود متدرجة وتوهج خفيف، وألوان المجتمع الثلاثة ---------- */
+:root{--cm-a1:#3FD0C9;--cm-a2:#8B7CFF;--cm-a3:#D9AE5C;--cm-on:#081218;--cm-glass:rgba(255,255,255,.03);--cm-glass2:rgba(255,255,255,.06);
+  --cm-stroke:rgba(255,255,255,.085);--cm-sh:0 14px 36px rgba(0,0,0,.34);--cm-grad:linear-gradient(115deg,var(--cm-a1),var(--cm-a2) 58%,var(--cm-a3))}
+:root[data-theme="light"]{--cm-a1:#0B8781;--cm-a2:#5848D6;--cm-a3:#94660F;--cm-on:#FFFFFF;--cm-glass:rgba(20,34,50,.025);--cm-glass2:rgba(20,34,50,.05);
+  --cm-stroke:rgba(20,34,50,.11);--cm-sh:0 10px 26px rgba(20,34,50,.10)}
+.cmglow,.cmhub,.cmcard,.sheet.cm>div{--cm-ring:color-mix(in srgb,var(--cm-a1) 55%,transparent)}
+/* حدّ متدرج: طبقة فوق البطاقة يُقصّ وسطها */
+.cmhub::before,.cmcard::before,.cmhbtn.prim::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--cm-grad);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cmhub{position:relative;flex:none;margin:8px 16px 16px;padding:16px 15px 14px;border-radius:22px;overflow:hidden;background:var(--ink2);
+  background:radial-gradient(110% 120% at 100% 0%,color-mix(in srgb,var(--cm-a2) 17%,transparent),transparent 58%),
+    radial-gradient(120% 130% at 0% 100%,color-mix(in srgb,var(--cm-a1) 14%,transparent),transparent 60%),var(--ink2);
+  border:1px solid transparent;box-shadow:var(--cm-sh)}
+.cmhub::before{opacity:.6}
+.cmhub::after{content:"";position:absolute;inset-inline:18px;top:0;height:2px;border-radius:2px;background:var(--cm-grad);background-size:200% 100%;
+  animation:cmflow 6s linear infinite;opacity:.9}
+@keyframes cmflow{to{background-position:200% 0}}
+.cmhh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.cmhi{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--cm-on);background:var(--cm-grad);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--cm-a2) 38%,transparent)}
+.cmhi svg,.cmgav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmht{flex:1;min-width:0}.cmht h2{margin:0;font-size:18.5px;line-height:1.3;color:var(--jibs);letter-spacing:.2px}
+.cmht p{margin:2px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cmbd{font-style:normal;background:var(--qirmiz);color:#fff;font-family:var(--display);font-size:12px;min-width:21px;height:21px;border-radius:11px;
-  display:inline-grid;place-items:center;padding:0 6px;flex:none}
-.cmpv{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
-.cmmini{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--ink)}
-.cmmh{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.6}
-.cmmini small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.cmmini small svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;vertical-align:-2px;margin:0 3px 0 6px}
-.cmro{margin:8px 0 0;font-size:13px;text-align:center}
-.cmhub .duo .btn,.cmhub .duo .btn2{padding:11px 12px;font-size:15px}
+  display:inline-grid;place-items:center;padding:0 6px;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--qirmiz) 22%,transparent)}
+.cmhb{display:flex;gap:9px;margin:0 0 12px}
+.cmhbtn{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:11px 10px;
+  font-family:var(--display);font-size:15px;font-weight:500;color:var(--jibs);background:var(--cm-glass2);border:1px solid var(--cm-stroke);
+  transition:transform .15s,box-shadow .15s,background .15s}
+.cmhbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cmhbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmhbtn.prim{color:var(--cm-on);background:var(--cm-grad);border-color:transparent;box-shadow:0 10px 26px color-mix(in srgb,var(--cm-a2) 34%,transparent)}
+.cmhbtn.prim::before{opacity:0}
+.cmhbtn:active{transform:scale(.98)}
+.cmhl{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-family:var(--display);font-size:13px;color:var(--muted);letter-spacing:.3px}
+.cmhl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--cm-stroke),transparent)}
+[dir="rtl"] .cmhl::after{background:linear-gradient(270deg,var(--cm-stroke),transparent)}
+.cmlive{width:7px;height:7px;border-radius:50%;background:var(--cm-a1);box-shadow:0 0 0 0 color-mix(in srgb,var(--cm-a1) 60%,transparent);animation:cmpulse 2.4s infinite}
+@keyframes cmpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--cm-a1) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.cmhub::after,.cmlive{animation:none}}
+.cmpv{display:flex;flex-direction:column;gap:8px}
+.cmmini{display:block;width:100%;text-align:start;border:1px solid var(--cm-stroke);border-radius:15px;padding:10px 12px 9px;background:var(--cm-glass);
+  transition:background .15s,border-color .15s}
+.cmmini:hover,.cmmini:focus-visible{background:var(--cm-glass2);border-color:color-mix(in srgb,var(--cm-a1) 35%,transparent)}
+.cmmu{display:flex;align-items:center;gap:7px;margin-bottom:4px;min-width:0}
+.cmmu b{font-family:var(--display);font-weight:500;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmmu small{color:var(--muted);font-size:12px;flex:none}
+.cmmh{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.6;color:var(--jibs)}
+.cmmn{display:flex;align-items:center;gap:10px;margin-top:5px;color:var(--muted);font-size:12.5px}
+.cmmn span{display:inline-flex;align-items:center;gap:3px}
+.cmmn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cmk{padding:0 8px;border-radius:999px;border:1px solid var(--cm-stroke);background:var(--cm-glass2);font-size:11.5px;line-height:1.7}
+.cmk.k-article{color:var(--cm-a3)}.cmk.k-discussion{color:var(--cm-a1)}.cmk.k-qcm{color:var(--zel)}.cmk.k-update{color:var(--qirmiz)}
+.cmgchip{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;line-height:1.7;padding:0 8px;border-radius:999px;min-width:0;max-width:60%;
+  border:1px solid color-mix(in srgb,var(--cm-a1) 40%,transparent);color:var(--cm-a1);background:color-mix(in srgb,var(--cm-a1) 9%,transparent)}
+.cmgchip bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmgchip.priv{border-color:color-mix(in srgb,var(--cm-a2) 45%,transparent);color:var(--cm-a2);background:color-mix(in srgb,var(--cm-a2) 10%,transparent)}
+.cmgchip svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.9;flex:none}
+.cmgchip[role="button"]{cursor:pointer}
+.cmro{margin:10px 0 0;font-size:13px;text-align:center}
 
 .sheet.cm>div{height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:0;
-  padding-bottom:var(--fcb,0px)}
-@media (min-width:700px){.sheet.cm>div{height:92%;max-height:92%;max-width:680px;border-radius:20px;border:1px solid var(--line)}}
+  padding-bottom:var(--fcb,0px);background:var(--ink);
+  background:radial-gradient(90% 50% at 100% 0%,color-mix(in srgb,var(--cm-a2) 10%,transparent),transparent 70%),
+    radial-gradient(80% 40% at 0% 8%,color-mix(in srgb,var(--cm-a1) 8%,transparent),transparent 70%),var(--ink)}
+@media (min-width:700px){.sheet.cm>div{height:92%;max-height:92%;max-width:680px;border-radius:24px;border:1px solid var(--cm-stroke)}}
 .sheet.cm .grab{display:none}
-.cmh{display:flex;align-items:center;gap:9px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;flex:none;background:var(--ink)}
-.cmti{flex:1;min-width:0}.cmti h2{margin:0;font-size:18.5px;line-height:1.25;color:var(--brass)}
+.cmh{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;flex:none}
+.cmti{flex:1;min-width:0}.cmti h2{margin:0;font-size:19px;line-height:1.25;background:var(--cm-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cmti small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 8px;border-bottom:1px solid var(--line);flex:none;background:var(--ink)}
+.cmtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 10px 10px;flex:none;border-bottom:1px solid var(--cm-stroke)}
 .cmtabs::-webkit-scrollbar{display:none}
-.cmtabs button{flex:none;padding:9px 12px 8px;font-family:var(--display);font-size:15px;color:var(--muted);border-bottom:2px solid transparent;
-  display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.cmtabs button[aria-selected="true"]{color:var(--brass);border-bottom-color:var(--brass)}
-.cmtabs .cmbd{min-width:18px;height:18px;font-size:11px}
-.cmbody{flex:1;overflow-y:auto;padding:12px 12px 96px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.cmfab{position:absolute;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom) + var(--fcb,0px));display:flex;align-items:center;gap:7px;
-  background:var(--brass);color:var(--on-brass);font-family:var(--display);font-weight:600;border-radius:999px;padding:12px 18px;
-  box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:2}
-.cmfab svg,.cmsm svg,.cmub svg,.cmhub .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmtabs button{flex:none;padding:7px 14px;font-family:var(--display);font-size:14.5px;color:var(--muted);border-radius:999px;border:1px solid var(--cm-stroke);
+  background:var(--cm-glass);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,color .15s}
+.cmtabs button[aria-selected="true"]{color:var(--cm-on);background:var(--cm-grad);border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--cm-a2) 30%,transparent)}
+.cmtabs .cmbd{min-width:18px;height:18px;font-size:11px;box-shadow:none}
+.cmbody{flex:1;overflow-y:auto;padding:12px 12px 100px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cmfab{position:absolute;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom) + var(--fcb,0px));display:flex;align-items:center;gap:8px;
+  background:var(--cm-grad);color:var(--cm-on);font-family:var(--display);font-weight:600;border-radius:999px;padding:13px 19px;
+  box-shadow:0 12px 30px color-mix(in srgb,var(--cm-a2) 40%,transparent),0 2px 8px rgba(0,0,0,.3);z-index:2}
+.cmfab svg,.cmsm svg,.cmub svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sheet.cm>div{position:relative}
-.cmnotice{font-size:13.5px;line-height:1.75;color:var(--txt2);background:var(--fes-wash);border-inline-start:3px solid var(--fes);border-radius:6px;padding:8px 11px;margin:0 0 10px}
+.cmnotice{font-size:13.5px;line-height:1.75;color:var(--txt2);background:var(--cm-glass2);border:1px solid var(--cm-stroke);border-inline-start:3px solid var(--cm-a1);
+  border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.cmnotice.priv{border-inline-start-color:var(--cm-a2);display:flex;gap:7px;align-items:flex-start}
+.cmnotice.priv svg{width:16px;height:16px;stroke:var(--cm-a2);fill:none;stroke-width:1.8;flex:none;margin-top:4px}
 .cmnote{font-size:13.5px;color:var(--muted);line-height:1.7}
 .cmhint{margin:0 0 10px;line-height:1.7}
-.cmsrch input{width:100%;background:var(--ink2);border:1px solid var(--line);color:var(--jibs);border-radius:var(--r);padding:10px 14px;font:inherit;font-size:15.5px;margin:0 0 9px}
-.cmsrch input:focus{border-color:var(--fes);outline:none}
-.cmcats{margin-bottom:8px}.cmsort{display:flex;gap:7px;margin:0 0 10px}
-.cmlist{display:flex;flex-direction:column;gap:10px}
-.cmwait,.cmempty{text-align:center;padding:18px 6px;line-height:1.8}
-.cmmorebtn{width:100%;margin-top:4px}
+.cmsrch input{width:100%;background:var(--cm-glass2);border:1px solid var(--cm-stroke);color:var(--jibs);border-radius:14px;padding:11px 15px;font:inherit;font-size:15.5px;margin:0 0 10px}
+.cmsrch input:focus{border-color:var(--cm-a1);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--cm-a1) 18%,transparent)}
+.cmcats{margin-bottom:8px}.cmsort{display:flex;gap:7px;margin:0 0 12px}
+.sheet.cm .chip[aria-pressed="true"],.cmlistsh .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--cm-a1) 16%,transparent);border-color:var(--cm-a1);color:var(--jibs)}
+.cmlist{display:flex;flex-direction:column;gap:12px}
+.cmwait,.cmempty{text-align:center;padding:20px 6px;line-height:1.8}
+.cmmorebtn{width:100%;margin-top:4px;border-radius:14px}
 
-.cmcard{border:1px solid var(--line);border-radius:10px;background:var(--ink2);padding:11px 12px 6px}
+.cmcard{position:relative;border-radius:20px;background:var(--ink2);background:linear-gradient(165deg,var(--cm-glass2),var(--cm-glass) 60%),var(--ink2);
+  border:1px solid var(--cm-stroke);padding:13px 14px 6px;box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.cmcard::before{opacity:0;transition:opacity .2s}
+.cmcard:hover::before,.cmcard:focus-within::before{opacity:.45}
 .cmcard.st{border-style:dashed}
-.cmcard header{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
-.cmau{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:start}
-.cmau svg{flex:none}
+.cmcard header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cmau{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:start}
+.cmau svg,.cmau img.uav{flex:none}
+.cmau img.uav,.cmcmt>img.uav,.cmuh img.uav{box-shadow:0 0 0 2px var(--ink2),0 0 0 3.5px var(--cm-ring)}
 .cmnm{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .cmnm b{font-family:var(--display);font-weight:500;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmnm small{color:var(--muted);font-size:12.5px}
-.cmttl{font-style:normal;font-size:12px;color:var(--brass);border:1px solid var(--brass-dim);border-radius:999px;padding:0 8px;align-self:flex-start;line-height:1.6;margin:2px 0}
-.cmcat{flex:none;font-size:12.5px}
-.cmcat.k-article{color:var(--brass);border-color:var(--brass-dim)}.cmcat.k-qcm{color:var(--zel);border-color:var(--zel)}
-.cmcat.k-update{color:var(--qirmiz);border-color:var(--qirmiz)}
-.cmcard h3{font-size:17px;margin:2px 0 4px;line-height:1.55;color:var(--jibs)}
-.cmtx{font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
-.cmst{font-size:13.5px;margin:0 0 6px;padding:5px 9px;border-radius:6px;background:var(--brass-wash);color:var(--brass);line-height:1.6}
+.cmttl{font-style:normal;font-size:11.5px;color:var(--cm-a3);border:1px solid color-mix(in srgb,var(--cm-a3) 45%,transparent);border-radius:999px;padding:0 8px;
+  align-self:flex-start;line-height:1.6;margin:2px 0}
+.cmcat{flex:none;font-size:12px;border-radius:999px;border-color:var(--cm-stroke);background:var(--cm-glass2)}
+.cmcat.k-article{color:var(--cm-a3)}.cmcat.k-discussion{color:var(--cm-a1)}.cmcat.k-qcm{color:var(--zel)}.cmcat.k-update{color:var(--qirmiz)}
+.cmgrow{margin:-2px 0 6px}
+.cmcard h3{font-size:17px;margin:2px 0 5px;line-height:1.55;color:var(--jibs)}
+.cmtx{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt2)}
+.cmst{font-size:13.5px;margin:0 0 6px;padding:5px 10px;border-radius:10px;background:var(--brass-wash);color:var(--brass);line-height:1.6}
 .cmst.k-hidden,.cmst.k-pending_review{background:var(--qirmiz-wash);color:var(--qirmiz)}
-.cmqq{margin:8px 0 4px;border:1px solid var(--line);border-inline-start:3px solid var(--ch,var(--fes));border-radius:8px;padding:8px 11px;background:var(--ink)}
+.cmqq{margin:9px 0 4px;border:1px solid var(--cm-stroke);border-inline-start:3px solid var(--ch,var(--cm-a1));border-radius:14px;padding:9px 12px;background:var(--cm-glass2)}
 .cmqq small{display:block;color:var(--muted);font-size:12.5px}.cmqq p{margin:4px 0 8px;font-size:15px;line-height:1.75}
-.cmqq .btn2{padding:7px 14px;font-size:14px}.cmqq.miss{color:var(--muted);font-size:14px}
-/* v8.23: مادة أو قرار مرفق بمنشور، وقسم المجتمع وبطاقته في جواب TAHIRO AI */
-.cmref{--ch:var(--brass)}.cmref.ju{--ch:var(--qirmiz)}
+.cmqq .btn2{padding:7px 14px;font-size:14px;border-radius:12px}.cmqq.miss{color:var(--muted);font-size:14px}
+/* مادة أو قرار مرفق (v8.23)، وقسم المجتمع وبطاقته في جواب TAHIRO AI */
+.cmref{--ch:var(--cm-a3)}.cmref.ju{--ch:var(--qirmiz)}
 .cmref small svg{width:14px;height:14px;vertical-align:-2px;margin-inline-end:4px;stroke:currentColor;fill:none;stroke-width:1.7}
 .cmref p{max-height:9.5em;overflow:hidden}.cmwr{margin:0 0 8px}
 .tcm .lbl svg{width:15px;height:15px;vertical-align:-3px;margin-inline-end:5px;stroke:currentColor;fill:none;stroke-width:1.7}
 .tcm .hit:last-child{border-bottom:0}.ak.cmk{color:var(--qirmiz)}
-.cmq{margin:8px 0 4px;border:1px solid var(--brass-dim);border-radius:8px;padding:8px 11px;background:var(--ink)}
+.cmq{margin:9px 0 4px;border:1px solid var(--cm-stroke);border-radius:14px;padding:9px 12px;background:var(--cm-glass)}
+.cmq.cmqc{border-inline-start:3px solid var(--cm-a2)}
 .cmq.gone{color:var(--muted);font-size:14.5px;border-style:dashed;text-align:center}
 .cmqh{display:flex;align-items:center;gap:7px;width:100%;text-align:start;font-size:14.5px}
-.cmqh .tag{margin-inline-start:auto;font-size:12px}
+.cmqh .tag{margin-inline-start:auto;font-size:11.5px;border-radius:999px}
 .cmqt{display:block;margin-top:4px;font-size:15px}
 .cmq p{margin:4px 0 4px;font-size:14.5px;line-height:1.75;color:var(--txt2);white-space:pre-wrap;overflow-wrap:anywhere}
 .cmqa{font-size:13px}.cmqa .linkbtn{font-size:13px}
-.cmact{display:flex;align-items:center;justify-content:space-between;gap:0;border-top:1px solid var(--line);margin-top:8px;padding-top:3px}
-.cmact button{flex:1 1 auto;display:inline-flex;align-items:center;gap:3px;padding:7px 2px;border-radius:8px;color:var(--muted);font-size:13.5px;min-width:0;justify-content:center}
+.cmlkn{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 2px;padding:7px 11px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--cm-a2) 45%,transparent);
+  background:color-mix(in srgb,var(--cm-a2) 7%,transparent);font-size:13px;color:var(--txt2);line-height:1.6}
+.cmlkn svg{width:15px;height:15px;stroke:var(--cm-a2);fill:none;stroke-width:1.9;flex:none}
+.cmlkn .linkbtn{margin-inline-start:auto;font-size:13px;color:var(--cm-a2)}
+.cmact{display:flex;align-items:center;justify-content:space-between;gap:2px;border-top:1px solid var(--cm-stroke);margin-top:10px;padding-top:4px}
+.cmact button{flex:1 1 auto;display:inline-flex;align-items:center;gap:4px;padding:7px 2px;border-radius:12px;color:var(--muted);font-size:13.5px;min-width:0;justify-content:center;
+  transition:background .15s,color .15s}
 @media (max-width:360px){.cmact button{font-size:12px;gap:2px}.cmact button svg{width:16px;height:16px}.cmcard{padding-inline:10px}}
 .cmact button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .cmact button b{font-weight:500;font-variant-numeric:tabular-nums}
-.cmact button[aria-pressed="true"]{color:var(--brass)}
+.cmact button[aria-pressed="true"]{color:var(--cm-a1)}
+.cmact button[data-a="gift"][aria-pressed="true"]{color:var(--cm-a3)}
 .cmact button[data-a="dislike"][aria-pressed="true"]{color:var(--qirmiz)}
-.cmact button:active{background:var(--brass-wash)}
+.cmact button:active,.cmact button:hover{background:var(--cm-glass2)}
+.cmcard.lk .cmact button:not([data-a="open"]):not([data-a="more"]){opacity:.42}
 
-.cmpd .cmcard{border:0;padding:0;background:none}
-.cmcmts{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
-.cmcmt{display:flex;gap:8px;align-items:flex-start}.cmcmt>svg{flex:none;margin-top:3px}
-.cmcb{flex:1;min-width:0;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.cmpd .cmcard{border:0;padding:0;background:none;box-shadow:none}
+.cmpd .cmcard::before{display:none}
+.cmcsec{margin-top:6px}
+.cmcsec h3{display:flex;align-items:center;gap:7px;font-size:16px;margin:14px 0 10px}
+.cmcsec h3 svg{width:18px;height:18px;stroke:var(--cm-a1);fill:none;stroke-width:1.8}
+.cmcsec h3 small{font-family:var(--body);font-size:12.5px;color:var(--muted);padding:0 8px;border-radius:999px;background:var(--cm-glass2)}
+.cmcmts{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.cmcmt{display:flex;gap:9px;align-items:flex-start;scroll-margin:90px}.cmcmt>svg,.cmcmt>img.uav{flex:none;margin-top:3px}
+.cmcw{flex:1;min-width:0}
+.cmcb{background:var(--cm-glass2);border:1px solid var(--cm-stroke);border-radius:4px 16px 16px 16px;padding:7px 12px 8px}
+[dir="rtl"] .cmcb{border-radius:16px 4px 16px 16px}
+.cmcmt.hl>.cmcw>.cmcb{border-color:var(--cm-a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--cm-a1) 18%,transparent)}
 .cmch{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cmch small{color:var(--muted);font-size:12px}
-.cmch .linkbtn{font-size:14.5px;color:var(--jibs)}
-.cmcb p{margin:2px 0;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
-.cmca .linkbtn{font-size:12.5px;color:var(--muted)}
-.cmcin{display:flex;align-items:flex-end;gap:8px;position:sticky;bottom:0;background:var(--ink);padding:8px 0 4px}
-.cmcin textarea{flex:1;min-width:0;min-height:46px;max-height:140px;resize:vertical;background:var(--ink2);border:1px solid var(--line);border-radius:23px;
+.cmch .linkbtn{font-size:14.5px;color:var(--jibs);text-decoration:none}
+.cmrt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--cm-a2);margin-top:1px}
+.cmrt svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cmcb>p{margin:3px 0 2px;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmcb .cmqq{margin:6px 0 2px}
+.cmca{display:flex;align-items:center;gap:0;flex-wrap:nowrap;margin:3px 0 0;min-width:0}
+.cmca button{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:4px 6px;border-radius:999px;color:var(--muted);font-size:12.5px;transition:background .15s,color .15s}
+.cmca button[data-ca="more"]{margin-inline-start:auto}
+@media (max-width:420px){.cmca button{padding:4px 4.5px;gap:2px}}
+@media (max-width:360px){.cmca button{padding:3px 3px;font-size:12px}.cmca button svg{width:14px;height:14px}.cmcmt.rp .cmca button[data-ca="reply"] span{display:none}}
+.cmca button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.cmca button b{font-weight:500;font-variant-numeric:tabular-nums}
+.cmca button:hover,.cmca button:active{background:var(--cm-glass2)}
+.cmca button[aria-pressed="true"]{color:var(--cm-a1)}
+.cmca button[data-ca="gift"][aria-pressed="true"]{color:var(--cm-a3)}
+.cmca button[data-ca="dislike"][aria-pressed="true"]{color:var(--qirmiz)}
+.cmca button[data-ca="reply"]{color:var(--txt2)}
+.cmrps{display:flex;flex-direction:column;gap:10px;margin:9px 0 0;padding-inline-start:12px;border-inline-start:2px solid color-mix(in srgb,var(--cm-a2) 40%,transparent)}
+.cmnoc{text-align:center;padding:8px 0}
+.cmlockbox{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 12px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--cm-a2) 45%,transparent);
+  background:color-mix(in srgb,var(--cm-a2) 7%,transparent);margin-bottom:12px}
+.cmlockbox>svg{width:26px;height:26px;stroke:var(--cm-a2);fill:none;stroke-width:1.7}
+.cmlockbox p{margin:0;line-height:1.8;font-size:15px;color:var(--txt2)}
+.cmcin{position:sticky;bottom:0;margin:0 -14px;padding:9px 14px calc(6px + env(safe-area-inset-bottom));background:var(--ink2);
+  background:color-mix(in srgb,var(--ink2) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--cm-stroke)}
+.cmrto{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cm-a2);margin:0 4px 6px}
+.cmrto svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.cmrto .linkbtn{margin-inline-start:auto;font-size:13px}
+.cmcatt{margin:0 0 7px}.cmattp{position:relative}.cmattp .cmqq{margin:0}.cmattp>.linkbtn{font-size:13px;margin-top:3px}
+.cmcrow{display:flex;align-items:flex-end;gap:8px}
+.cmcab{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--cm-a1);background:var(--cm-glass2);border:1px solid var(--cm-stroke)}
+.cmcab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmcin textarea{flex:1;min-width:0;min-height:46px;max-height:150px;resize:vertical;background:var(--cm-glass2);border:1px solid var(--cm-stroke);border-radius:23px;
   padding:11px 15px;color:var(--jibs);font:inherit;font-size:15.5px;line-height:1.45;outline:none}
-.cmcin textarea:focus{border-color:var(--fes)}
+.cmcin textarea:focus{border-color:var(--cm-a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--cm-a1) 16%,transparent)}
+.cmcin .taisend{background:var(--cm-grad);color:var(--cm-on)}
 .cmcin .taisend svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.cmplr{display:flex;flex-direction:column;max-height:46vh;overflow-y:auto}.cmpan{margin-top:6px}
 
-.cmta{width:100%;background:var(--ink2);border:1px solid var(--line);color:var(--jibs);border-radius:var(--r);padding:12px 14px;font:inherit;font-size:16px;
+.cmta{width:100%;background:var(--cm-glass2);border:1px solid var(--cm-stroke);color:var(--jibs);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;
   line-height:1.75;resize:vertical;margin-top:9px;outline:none}
-.cmta:focus{border-color:var(--fes)}
+.cmta:focus{border-color:var(--cm-a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--cm-a1) 16%,transparent)}
 .cmw .field input{margin-top:9px}
 .cmwcat{margin:2px 0 4px}.cmwq{margin:8px 0 2px}
 .cmwf{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:12.5px;line-height:1.5}
 .cmqprev{margin-bottom:4px}
-.cmwarn{color:var(--qirmiz);background:var(--qirmiz-wash);border-radius:8px;padding:8px 11px;font-size:14.5px;line-height:1.7;margin:6px 0}
+.cmwarn{color:var(--qirmiz);background:var(--qirmiz-wash);border-radius:12px;padding:8px 11px;font-size:14.5px;line-height:1.7;margin:6px 0}
 .cmwarn.soft{color:var(--brass);background:var(--brass-wash)}
 .cmttln{font-size:12.5px;margin:6px 0 0;line-height:1.6}
 .cmgate{text-align:center}.cmgate>div{text-align:center}
-.cmgi{width:58px;height:58px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;background:var(--brass-wash);color:var(--brass)}
-.cmgi svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7}
+.cmgi{width:60px;height:60px;border-radius:18px;margin:4px auto 12px;display:grid;place-items:center;color:var(--cm-on);background:var(--cm-grad);
+  box-shadow:0 10px 26px color-mix(in srgb,var(--cm-a2) 36%,transparent)}
+.cmgi svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8}
 .cmgs{line-height:1.95;font-size:16.5px;margin:0 0 14px}
 .cmrules{margin:0 0 10px;padding-inline-start:20px;line-height:1.85;font-size:15px}
 .cmrules li{margin-bottom:4px}
@@ -1184,40 +1308,41 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
 .li svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .cmrp{display:flex;flex-direction:column;gap:2px}
 .cmrpo{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15.5px;cursor:pointer}
-.cmrpo input{width:18px;height:18px;accent-color:var(--brass);flex:none}
+.cmrpo input{width:18px;height:18px;accent-color:var(--cm-a1);flex:none}
 
-.cmuh{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.cmuh svg{flex:none}
+.cmuh{display:flex;align-items:center;gap:13px;margin:4px 0 12px}.cmuh svg,.cmuh img.uav{flex:none}
 .cmuh h2{margin:0;font-size:20px}
-.cmstats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 12px}
-.cmstats div{padding:8px 2px;text-align:center}.cmstats b{display:block;font-family:var(--display);font-size:19px}
-.cmstats span{font-size:12.5px;color:var(--muted)}
-.cmub{margin:8px 0}.cmub .btn,.cmub .btn2{padding:11px 10px;font-size:15px}
+.cmstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+.cmstats div{padding:9px 2px;text-align:center;border-radius:14px;background:var(--cm-glass2);border:1px solid var(--cm-stroke)}
+.cmstats b{display:block;font-family:var(--display);font-size:19px;background:var(--cm-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cmstats span{font-size:12px;color:var(--muted)}
+.cmub{margin:8px 0}.cmub .btn,.cmub .btn2{padding:11px 10px;font-size:15px;border-radius:14px}
 .cmnodm{font-size:12.5px;text-align:center;margin:2px 0 8px}
 .cmfl{display:flex;flex-wrap:wrap;gap:7px}
-.cmfp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 4px;font-size:14px}
-.cmfp small{color:var(--brass);font-size:11.5px}
-.cmbal{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px}
-.cmbal svg{width:20px;height:20px;stroke:var(--brass);fill:none;stroke-width:1.7}
-.cmbal span{flex:1;color:var(--muted)}.cmbal b{font-family:var(--display);font-size:18px;color:var(--brass)}
-.cmlinks{border-top:1px solid var(--line)}
+.cmfp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cm-stroke);background:var(--cm-glass);border-radius:999px;padding:3px 12px 3px 4px;font-size:14px}
+.cmfp small{color:var(--cm-a3);font-size:11.5px}
+.cmbal{display:flex;align-items:center;gap:8px;border:1px solid var(--cm-stroke);background:var(--cm-glass2);border-radius:14px;padding:10px 13px;margin:0 0 12px}
+.cmbal svg{width:20px;height:20px;stroke:var(--cm-a3);fill:none;stroke-width:1.7}
+.cmbal span{flex:1;color:var(--muted)}.cmbal b{font-family:var(--display);font-size:18px;color:var(--cm-a3)}
+.cmlinks{border-top:1px solid var(--cm-stroke)}
 .cmmt{margin:4px 0 10px}
 .cmdel{display:block;margin:22px auto 6px;color:var(--qirmiz);font-size:14.5px}
 .cmro2{text-align:center;padding:18px 6px}.cmro2 p{line-height:1.9;margin:0 0 14px}
 .cmpli{gap:9px}.cmpli .nm{min-width:0}
 .cmpn{text-align:start;color:var(--jibs);font-size:15.5px}
 .btn.cmsm,.btn2.cmsm{width:auto;max-width:none;padding:7px 12px;font-size:14px;flex:none}
-.cmgav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--fes-wash);color:var(--fes)}
-.cmgav.big{width:52px;height:52px}.cmgav.big svg{width:28px;height:28px}
+.cmgav{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--cm-on);background:var(--cm-grad)}
+.cmgav.big{width:54px;height:54px;border-radius:16px}.cmgav.big svg{width:28px;height:28px}
 .cmgab{line-height:1.8;margin:0 0 8px;white-space:pre-wrap}
-.cmchr{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cmchr{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--cm-stroke)}
 .cmchr .nm{flex:1;min-width:0;line-height:1.5}.cmchr .nm b{font-family:var(--display);font-weight:500;font-size:15px;display:block}
 .cmchr .nm small{display:block;color:var(--muted);font-size:12.5px}
 .cmchr .cmchs{color:var(--txt2)}
-.cmchr.k-completed .cmchs b{color:var(--brass)}
-.cmchbox{display:flex;align-items:center;gap:12px;border:1px solid var(--brass-dim);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--brass-wash)}
+.cmchr.k-completed .cmchs b{color:var(--cm-a3)}
+.cmchbox{display:flex;align-items:center;gap:12px;border:1px solid var(--cm-stroke);border-radius:16px;padding:11px 13px;margin:10px 0;background:var(--cm-glass2)}
 .cmchbox b{font-family:var(--display);font-size:17px}.cmchbox p{margin:2px 0 0}
 .cmeula .chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:15.5px;line-height:1.7;cursor:pointer}
-.cmeula .chk input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--brass)}
+.cmeula .chk input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--cm-a1)}
 .cmcard .linkbtn,.cmcmt .linkbtn,.cmq .linkbtn,.cmqq .linkbtn{margin-top:0;padding:2px 0}
 .cmch .linkbtn{text-decoration:none}
 </style>
@@ -1243,6 +1368,7 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
     <p id="lSub">بنك أسئلة القانون المغربي</p>
   </div>
   <div class="field"><input id="alias" maxlength="18" autocomplete="off" placeholder="اسمك المستعار"></div>
+  <div class="avpick" id="lAv" role="radiogroup"></div>
   <button class="btn" id="enter" disabled>ادخل</button>
   <div class="or hidden" id="gOr"><span>أو</span></div>
   <button class="btn2 gbtn hidden" id="gsign"></button>
@@ -2018,7 +2144,7 @@ Object.assign(T.ar, {
   cmFr_none:'إضافة صديق', cmFr_out:'إلغاء طلب الصداقة', cmFr_in:'قبول طلب الصداقة', cmFr_friends:'إزالة من الأصدقاء',
   cmFrDone_out:'أُرسل طلب الصداقة.', cmFrDone_friends:'أصبحتما صديقين.', cmFrDone_none:'تم.', cmFrRemove:'إزالة', cmFrRemoveQ:'إزالة {n} من أصدقائك؟',
   cmReport:'إبلاغ', cmReportUser:'الإبلاغ عن هذا المستخدم', cmReportGroup:'الإبلاغ عن المجموعة', cmBlock:'حظر', cmUnblock:'رفع الحظر',
-  cmProfileB:'الملف', cmDelPost:'حذف المنشور', cmDelPostQ:'حذف هذا المنشور وتعليقاته نهائياً؟', cmDelCmtQ:'حذف هذا التعليق؟',
+  cmProfileB:'الملف', cmDelPost:'حذف المنشور', cmDelPostQ:'حذف هذا المنشور وتعليقاته نهائياً؟', cmDelCmtQ:'حذف هذا التعليق وردوده؟',
   cmDelete:'حذف', cmDeleted:'حُذف.', cmYes:'نعم', cmNo:'لا', cmOk:'حسناً', cmDone:'تم.', cmNone:'لا شيء هنا بعد.', cmRetry:'إعادة المحاولة',
   cmMoreB:'عرض المزيد', cmGone:'هذا المحتوى لم يعد متاحاً.', cmSaveB:'حفظ',
   cmSt_checking:'قيد الفحص', cmSt_pending_review:'قيد المراجعة', cmSt_hidden:'مخفي', cmSt_published:'منشور', cmSt_active:'نشطة',
@@ -2033,7 +2159,7 @@ Object.assign(T.ar, {
   cmNameS:'اختر اسماً ظاهراً لا يدل على جهة رسمية أو محكمة أو نيابة أو نقابة أو هيئة أو مهنة، ولا يحمل رابطاً ولا وسيلة تواصل.',
   cmTtlT:'الصفة (اختيارية)',
   cmEulaT:'قواعد مجتمع القانونيين', cmEulaS:'قبل أول منشور أو تعليق: هذه قواعد الفضاء، وتسري على المنشورات والتعليقات والاقتباسات والمجموعات والأسماء.',
-  cmRules:'للنقاش الأكاديمي والتدريب على QCM وحده: مقالات، ونقاشات فقهية وتشريعية، وأسئلة، ومستجدات تشريعية، واقتباس وتحليل.\nلا إعلانات ولا ترويج لخدمة أو مكتب أو دورة أو حساب، ولا أرقام هواتف ولا عناوين ولا وسائل تواصل.\nلا طلب استشارة في قضية شخصية، ولا عرض ترافع أو توكيل.\nلا روابط خارجية ولا روابط إحالة أو تسويق؛ والرابط الوحيد المسموح رابط المنشور الرسمي في التطبيق.\nلا سب ولا تهديد ولا تشهير بشخص ولا انتحال صفة ولا محتوى جنسي ولا كراهية ولا نشر معطيات شخصية لأحد.\nمصطلحات القانون الجنائي ووقائع القضايا مشروعة في سياقها الأكاديمي.\nيفحص كلَّ منشور مرشّحٌ للألفاظ ثم TAHIRO AI قبل نشره، ويراجع فريق التطبيق ما يُحجز وما يُبلَّغ عنه؛ وما يبلّغ عنه ثلاثة مستخدمين يُخفى حتى يُراجع.\nكل مخالفة يثبتها الفحص تُحسب عليك، والثالثة توقف حسابك في المجتمع (القراءة تبقى).\nلا رسائل خاصة في المجتمع؛ وتستطيع حظر أي مستخدم والإبلاغ عن أي محتوى في كل وقت.\nمنشورك في الصفحة العامة قد يستعين به TAHIRO AI مصدراً للتعلّم حين يجيب غيرك، فيُذكر تحت الجواب بعنوانه واسمك الظاهر ورابطه؛ وتحذفه متى شئت.',
+  cmRules:'للنقاش الأكاديمي والتدريب على QCM وحده: مقالات، ونقاشات فقهية وتشريعية، وأسئلة، ومستجدات تشريعية، واقتباس وتحليل.\nلا إعلانات ولا ترويج لخدمة أو مكتب أو دورة أو حساب، ولا أرقام هواتف ولا عناوين ولا وسائل تواصل.\nلا طلب استشارة في قضية شخصية، ولا عرض ترافع أو توكيل.\nلا روابط خارجية ولا روابط إحالة أو تسويق؛ والرابط الوحيد المسموح رابط المنشور الرسمي في التطبيق.\nلا سب ولا تهديد ولا تشهير بشخص ولا انتحال صفة ولا محتوى جنسي ولا كراهية ولا نشر معطيات شخصية لأحد.\nمصطلحات القانون الجنائي ووقائع القضايا مشروعة في سياقها الأكاديمي.\nيفحص كلَّ منشور مرشّحٌ للألفاظ ثم TAHIRO AI قبل نشره، ويراجع فريق التطبيق ما يُحجز وما يُبلَّغ عنه؛ وما يبلّغ عنه ثلاثة مستخدمين يُخفى حتى يُراجع.\nكل مخالفة يثبتها الفحص تُحسب عليك، والثالثة توقف حسابك في المجتمع (القراءة تبقى).\nلا رسائل خاصة في المجتمع؛ وتستطيع حظر أي مستخدم والإبلاغ عن أي محتوى في كل وقت.\nمنشورك خارج المجموعات قد يستعين به TAHIRO AI مصدراً للتعلّم حين يجيب غيرك، فيُذكر تحت الجواب بعنوانه واسمك الظاهر ورابطه؛ وتحذفه متى شئت.\nمنشورات المجموعات، العامة والخاصة، تظهر في الصفحة العامة ويقرؤها الجميع؛ والتعليق عليها والتفاعل معها في المجموعة الخاصة لأعضائها وحدهم.',
   cmEulaAge:'أقرّ بأن عمري 18 سنة أو أكثر، وأوافق على قواعد المجتمع وعلى البند 15 من البنود والشروط.',
   cmEulaOk:'أوافق', cmEulaNo:'ليس الآن', cmTermsLink:'البند 15 «مجتمع القانونيين» في البنود والشروط',
   cmComposeT:'منشور جديد', cmQuoteT:'اقتباس وتحليل', cmCatPick:'التصنيف', cmTitlePh:'العنوان (اختياري)',
@@ -2052,7 +2178,7 @@ Object.assign(T.ar, {
   cmBlockQ:'حظر {n}؟ لن ترى منشوراته وتعليقاته ولن يرى منشوراتك، وتُلغى المتابعة والصداقة بينكما، ولا يهدي أحدكما الآخر ولا يطلب صداقته ولا يقتبس منه.',
   cmBlocked:'حُظر {n}.', cmUnblocked:'رُفع الحظر.', cmBlockedS:'حظرت هذا المستخدم: لا ترى محتواه ولا يرى محتواك.',
   cmGiftTo:'لمن تُهدي التوكن؟', cmGiftQuoter:'لكاتب الاقتباس: {n}', cmGiftOrig:'لكاتب المنشور الأصلي: {n}', cmGiftB:'أهدِ',
-  cmGiftQ:'أهدِ 1 توكن TAHIRO AI إلى {n}؟ رصيدك: {b}.', cmGiftNote:'هدية واحدة لكل منشور، وعشرون في اليوم.', cmGiftOk:'أهديت 1 توكن إلى {n}.',
+  cmGiftQ:'أهدِ 1 توكن TAHIRO AI إلى {n}؟ رصيدك: {b}.', cmGiftNote:'هدية واحدة لكل منشور أو تعليق، وعشرون في اليوم.', cmGiftOk:'أهديت 1 توكن إلى {n}.',
   cmShareMsg:'«{t}»\n— {n}، في «مجتمع القانونيين» على قانون تاهيرو',
   cmN_posts:'منشورات', cmN_followers:'متابِعون', cmN_following:'يتابع', cmN_friends:'أصدقاء',
   cmBal:'رصيد TAHIRO AI', cmStrikes:'مخالفات ثبتت عليك: {n} من 3 (الثالثة توقف حسابك في المجتمع).',
@@ -2072,18 +2198,25 @@ Object.assign(T.ar, {
   cmChScore:'أنت {a} — صديقك {b}', cmChHidden:'أجاب (تظهر نتيجته بعد جوابك)', cmChWin:'فزت!', cmChLose:'فاز {n}', cmChTie:'تعادل',
   cmChWait:'أرسلت أجوبتك. بانتظار {n}.', cmChSubmit:'جارٍ إرسال أجوبتك وتصحيحها…', cmChDeclined:'رُفض التحدي.', cmChUpdate:'بعض أسئلة هذا التحدي ليست في نسختك: حدّث التطبيق.',
   cmChBack:'العودة إلى المجتمع', cmChTheyDone:'أنهى {n} دوره، وتظهر نتيجته بعد جوابك',
-  cmGroupsS:'مجموعات للنقاش الأكاديمي: العامة ينضم إليها من يشاء، والخاصة بطلب يقبله المالك أو المشرف ومنشوراتها لأعضائها وحدهم.',
+  cmGroupsS:'مجموعات للنقاش الأكاديمي: العامة ينضم إليها من يشاء، والخاصة بطلب يقبله المالك أو المشرف. ومنشورات المجموعات كلها تظهر في الصفحة العامة، والتعليق والتفاعل في الخاصة لأعضائها.',
   cmNewGroup:'مجموعة جديدة', cmMyGroups:'مجموعاتي', cmAllGroups:'دليل المجموعات', cmGSearch:'ابحث عن مجموعة…',
   cmGNewS:'اسم ووصف أكاديميان، بلا إعلان ولا استشارة ولا روابط. تُفحص المجموعة قبل أن تظهر.',
-  cmGName:'اسم المجموعة', cmGAbout:'وصفها (اختياري)', cmGPublic:'عامة: ينضم إليها من يشاء', cmGPrivate:'خاصة: بطلب يقبله المالك أو المشرف، ومنشوراتها لأعضائها وحدهم',
+  cmGName:'اسم المجموعة', cmGAbout:'وصفها (اختياري)', cmGPublic:'عامة: ينضم إليها من يشاء', cmGPrivate:'خاصة: بطلب يقبله المالك أو المشرف؛ منشوراتها تظهر في الصفحة العامة للقراءة، والتعليق والتفاعل لأعضائها',
   cmGCreate:'أنشئ المجموعة', cmGOk:'أُنشئت المجموعة.', cmGReview:'مجموعتك قيد المراجعة.', cmGWait:'مجموعتك قيد الفحص، وتظهر بعده.',
   cmGPubL:'عامة', cmGPrivL:'خاصة', cmGMembers:'{n} عضو', cmGMembersT:'الأعضاء', cmGPending:'طلبك ينتظر',
   cmRole_owner:'المالك', cmRole_mod:'مشرف', cmRole_member:'عضو',
   cmGJoin:'انضم', cmGAsk:'اطلب الانضمام', cmGJoined:'انضممت إلى المجموعة.', cmGAsked:'أُرسل طلب الانضمام.', cmGLeave:'غادر المجموعة', cmGLeft:'تم.',
   cmGCancelReq:'إلغاء طلب الانضمام', cmGPostHere:'انشر في المجموعة', cmGDel:'حذف المجموعة', cmGDelQ:'حذف المجموعة ومنشوراتها نهائياً؟',
-  cmGNoChat:'لا دردشة في المجموعات: منشورات وتعليقات فقط، بقواعد المجتمع نفسها.', cmGPrivNote:'مجموعة خاصة: منشوراتها وأعضاؤها لأعضائها وحدهم. اطلب الانضمام.',
+  cmGNoChat:'لا دردشة في المجموعات: منشورات وتعليقات فقط، بقواعد المجتمع نفسها.', cmGPrivNote:'مجموعة خاصة: منشوراتها تُقرأ هنا وفي الصفحة العامة، وقائمة أعضائها والتعليق والتفاعل لأعضائها وحدهم. اطلب الانضمام.',
   cmGReqs:'طلبات الانضمام', cmGMakeMod:'اجعله مشرفاً', cmGMakeMember:'أعده عضواً', cmGMakeOwner:'انقل الملكية إليه', cmGRemove:'أخرجه من المجموعة',
   cmGOwnerQ:'نقل ملكية المجموعة إلى {n}؟ تبقى فيها مشرفاً.',
+  avPick:'اختر صورتك', avPickS:'تظهر في الترتيب والتحديات و«مجتمع القانونيين»، وتغيّرها متى شئت.', avChange:'تغيير الصورة', avNone:'الختم', avN:'الصورة {n}', avSaved:'تغيّرت صورتك.',
+  cmReply:'رد', cmRepliesN:'{n} رد', cmReplyTo:'رداً على {n}', cmReplyPh:'ردّك على {n}…', cmReplyX:'إلغاء الرد', cmAttach:'أرفق', cmAttachArt:'مادة من النصوص القانونية', cmAttachJu:'قرار لمحكمة النقض', cmAttachQ2:'سؤال من بنك الأسئلة',
+  cmPickLaw:'اختر القانون', cmPickArtN:'رقم المادة', cmPickArtGo:'أرفق المادة', cmPickArtNone:'لا مادة بهذا الرقم في هذا القانون.', cmPickJu:'ابحث عن قرار برقمه أو موضوعه…',
+  cmCmtLocked:'التعليقات والتفاعل لأعضاء هذه المجموعة الخاصة.', cmJoinToAct:'اطلب الانضمام لتتفاعل', cmPrivBadge:'مجموعة خاصة', cmGPrivMember:'منشورات هذه المجموعة الخاصة تظهر في الصفحة العامة ويقرؤها الجميع، والتعليق والتفاعل لأعضائها وحدهم.',
+  cmGPrivPost:'سيظهر منشورك في الصفحة العامة ويقرؤه الجميع؛ والتعليق عليه والتفاعل معه لأعضاء المجموعة.', cmQuoteCmt:'تعليق على «{t}»', cmSavedPosts:'المنشورات', cmSavedCmts:'التعليقات', cmNoSavedC:'لا تعليقات محفوظة.',
+  cmCmtShareMsg:'«{t}»\n— {n}، تعليق في «مجتمع القانونيين» على قانون تاهيرو', cmGiftQc:'أهدِ 1 توكن TAHIRO AI إلى {n} على تعليقه؟ رصيدك: {b}.', cmOpenPost:'افتح المنشور', cmHubLatest:'آخر المنشورات', cmK_comment:'تعليق', cmLive:'مباشر',
+  cmErr_locked:'التفاعل مع منشورات هذه المجموعة الخاصة لأعضائها وحدهم.',
   cmAgoNow:'الآن', cmAgoM:'منذ {n} د', cmAgoH:'منذ {n} س', cmAgoD:'منذ {n} ي', cmDiscuss:'ناقشه في المجتمع', cmShareCm:'شارك في المجتمع', cmRefPh:'علّق على ما تشاركه: سؤالك عنه، أو فهمك له، أو ما يستحق النقاش فيه…', cmAttachedArt:'المادة المرفقة', cmAttachedJu:'القرار المرفق', cmOpenArt:'افتح النص', cmOpenJu:'افتح القرار', cmRefGone:'النص المرفق لم يعد في مكتبة التطبيق.', cmErr_ref:'النص المرفق غير متاح في مكتبة التطبيق.',
   cmErr_net:'تعذّر الاتصال. حاول مجدداً.', cmErr_auth:'سجّل الدخول أولاً.', cmErr_google:'يتطلب حساب Google.', cmErr_profile:'اختر اسمك في المجتمع أولاً.',
   cmErr_banned:'حسابك موقوف في المجتمع: لا نشر ولا تفاعل.', cmErr_eula:'وافق على قواعد المجتمع أولاً.',
@@ -2124,7 +2257,7 @@ Object.assign(T.fr, {
   cmFr_none:'Ajouter en ami', cmFr_out:'Annuler la demande', cmFr_in:'Accepter la demande', cmFr_friends:'Retirer des amis',
   cmFrDone_out:'Demande d’ami envoyée.', cmFrDone_friends:'Vous êtes amis.', cmFrDone_none:'C’est fait.', cmFrRemove:'Retirer', cmFrRemoveQ:'Retirer {n} de vos amis ?',
   cmReport:'Signaler', cmReportUser:'Signaler ce membre', cmReportGroup:'Signaler le groupe', cmBlock:'Bloquer', cmUnblock:'Débloquer',
-  cmProfileB:'Profil', cmDelPost:'Supprimer la publication', cmDelPostQ:'Supprimer définitivement cette publication et ses commentaires ?', cmDelCmtQ:'Supprimer ce commentaire ?',
+  cmProfileB:'Profil', cmDelPost:'Supprimer la publication', cmDelPostQ:'Supprimer définitivement cette publication et ses commentaires ?', cmDelCmtQ:'Supprimer ce commentaire et ses réponses ?',
   cmDelete:'Supprimer', cmDeleted:'Supprimé.', cmYes:'Oui', cmNo:'Non', cmOk:'D’accord', cmDone:'C’est fait.', cmNone:'Rien ici pour l’instant.', cmRetry:'Réessayer',
   cmMoreB:'Voir plus', cmGone:'Ce contenu n’est plus disponible.', cmSaveB:'Enregistrer',
   cmSt_checking:'En cours de vérification', cmSt_pending_review:'En attente de modération', cmSt_hidden:'Masqué', cmSt_published:'Publié', cmSt_active:'Actif',
@@ -2139,7 +2272,7 @@ Object.assign(T.fr, {
   cmNameS:'Choisissez un nom qui ne désigne ni une autorité officielle, ni un tribunal, un parquet, un barreau, un organisme ou une profession, sans lien ni moyen de contact.',
   cmTtlT:'Qualité (facultative)',
   cmEulaT:'Règles de la Communauté des juristes', cmEulaS:'Avant votre première publication ou votre premier commentaire : voici les règles, valables pour les publications, commentaires, citations, groupes et noms.',
-  cmRules:'Uniquement pour le débat académique et l’entraînement aux QCM : articles, débats doctrinaux et législatifs, questions, nouveautés législatives, citation et analyse.\nNi publicité ni promotion d’un service, d’un cabinet, d’une formation ou d’un compte ; ni numéro de téléphone, ni adresse, ni moyen de contact.\nAucune demande de consultation pour une affaire personnelle, aucune offre de plaidoirie ou de mandat.\nAucun lien externe ni lien de parrainage ou marketing ; seul le lien officiel de la publication dans l’application est autorisé.\nNi insulte, ni menace, ni diffamation, ni usurpation de qualité, ni contenu sexuel, ni haine, ni divulgation des données personnelles d’autrui.\nLes termes du droit pénal et les faits des affaires sont légitimes dans leur contexte académique.\nChaque publication passe par un filtre de termes puis par TAHIRO AI avant d’être publiée ; l’équipe de l’application examine ce qui est retenu ou signalé, et un contenu signalé par trois utilisateurs est masqué jusqu’à son examen.\nChaque infraction confirmée vous est comptée ; la troisième suspend votre compte dans la communauté (la lecture reste possible).\nAucun message privé dans la communauté ; vous pouvez à tout moment bloquer un membre et signaler un contenu.\nVotre publication du fil public peut servir à TAHIRO AI de source d’apprentissage lorsqu’il répond à d’autres utilisateurs : elle est alors citée sous la réponse avec son titre, votre nom affiché et son lien ; vous pouvez la supprimer à tout moment.',
+  cmRules:'Uniquement pour le débat académique et l’entraînement aux QCM : articles, débats doctrinaux et législatifs, questions, nouveautés législatives, citation et analyse.\nNi publicité ni promotion d’un service, d’un cabinet, d’une formation ou d’un compte ; ni numéro de téléphone, ni adresse, ni moyen de contact.\nAucune demande de consultation pour une affaire personnelle, aucune offre de plaidoirie ou de mandat.\nAucun lien externe ni lien de parrainage ou marketing ; seul le lien officiel de la publication dans l’application est autorisé.\nNi insulte, ni menace, ni diffamation, ni usurpation de qualité, ni contenu sexuel, ni haine, ni divulgation des données personnelles d’autrui.\nLes termes du droit pénal et les faits des affaires sont légitimes dans leur contexte académique.\nChaque publication passe par un filtre de termes puis par TAHIRO AI avant d’être publiée ; l’équipe de l’application examine ce qui est retenu ou signalé, et un contenu signalé par trois utilisateurs est masqué jusqu’à son examen.\nChaque infraction confirmée vous est comptée ; la troisième suspend votre compte dans la communauté (la lecture reste possible).\nAucun message privé dans la communauté ; vous pouvez à tout moment bloquer un membre et signaler un contenu.\nVotre publication hors des groupes peut servir à TAHIRO AI de source d’apprentissage lorsqu’il répond à d’autres utilisateurs : elle est alors citée sous la réponse avec son titre, votre nom affiché et son lien ; vous pouvez la supprimer à tout moment.\nLes publications des groupes, publics et privés, apparaissent dans le fil public et sont lisibles par tous ; dans un groupe privé, les commentaires et les interactions sont réservés aux membres.',
   cmEulaAge:'Je déclare avoir 18 ans ou plus et j’accepte les règles de la communauté et la section 15 des conditions d’utilisation.',
   cmEulaOk:'J’accepte', cmEulaNo:'Pas maintenant', cmTermsLink:'Section 15 « Communauté des juristes » des conditions d’utilisation',
   cmComposeT:'Nouvelle publication', cmQuoteT:'Citation et analyse', cmCatPick:'Catégorie', cmTitlePh:'Titre (facultatif)',
@@ -2158,7 +2291,7 @@ Object.assign(T.fr, {
   cmBlockQ:'Bloquer {n} ? Vous ne verrez plus ses publications et commentaires et il ne verra plus les vôtres ; l’abonnement et l’amitié entre vous sont annulés, et aucun de vous ne pourra offrir de jeton à l’autre, lui demander son amitié ou le citer.',
   cmBlocked:'{n} est bloqué.', cmUnblocked:'Déblocage effectué.', cmBlockedS:'Vous avez bloqué ce membre : vous ne voyez pas son contenu et il ne voit pas le vôtre.',
   cmGiftTo:'À qui offrir le jeton ?', cmGiftQuoter:'À l’auteur de la citation : {n}', cmGiftOrig:'À l’auteur de la publication originale : {n}', cmGiftB:'Offrir',
-  cmGiftQ:'Offrir 1 jeton TAHIRO AI à {n} ? Votre solde : {b}.', cmGiftNote:'Un cadeau par publication, vingt par jour.', cmGiftOk:'Vous avez offert 1 jeton à {n}.',
+  cmGiftQ:'Offrir 1 jeton TAHIRO AI à {n} ? Votre solde : {b}.', cmGiftNote:'Un cadeau par publication ou commentaire, vingt par jour.', cmGiftOk:'Vous avez offert 1 jeton à {n}.',
   cmShareMsg:'« {t} »\n— {n}, dans la « Communauté des juristes » de Qanoun Tahiro',
   cmN_posts:'Publications', cmN_followers:'Abonnés', cmN_following:'Abonnements', cmN_friends:'Amis',
   cmBal:'Solde TAHIRO AI', cmStrikes:'Infractions confirmées : {n} sur 3 (la troisième suspend votre compte dans la communauté).',
@@ -2178,18 +2311,25 @@ Object.assign(T.fr, {
   cmChScore:'Vous {a} — votre ami {b}', cmChHidden:'a répondu (score visible après votre réponse)', cmChWin:'Vous avez gagné !', cmChLose:'{n} a gagné', cmChTie:'Égalité',
   cmChWait:'Réponses envoyées. En attente de {n}.', cmChSubmit:'Envoi et correction de vos réponses…', cmChDeclined:'Défi refusé.', cmChUpdate:'Certaines questions de ce défi manquent dans votre version : mettez l’application à jour.',
   cmChBack:'Retour à la communauté', cmChTheyDone:'{n} a fini son tour ; son score s’affichera après votre réponse',
-  cmGroupsS:'Des groupes de débat académique : les groupes publics sont ouverts à tous, les privés sur demande acceptée par le propriétaire ou un modérateur, et leurs publications sont réservées aux membres.',
+  cmGroupsS:'Des groupes de débat académique : les groupes publics sont ouverts à tous, les privés sur demande acceptée par le propriétaire ou un modérateur. Les publications de tous les groupes apparaissent dans le fil public ; dans un groupe privé, commenter et interagir est réservé aux membres.',
   cmNewGroup:'Nouveau groupe', cmMyGroups:'Mes groupes', cmAllGroups:'Annuaire des groupes', cmGSearch:'Chercher un groupe…',
   cmGNewS:'Un nom et une description académiques, sans publicité, consultation ni lien. Le groupe est vérifié avant d’apparaître.',
-  cmGName:'Nom du groupe', cmGAbout:'Description (facultative)', cmGPublic:'Public : ouvert à tous', cmGPrivate:'Privé : sur demande acceptée par le propriétaire ou un modérateur ; publications réservées aux membres',
+  cmGName:'Nom du groupe', cmGAbout:'Description (facultative)', cmGPublic:'Public : ouvert à tous', cmGPrivate:'Privé : sur demande acceptée par le propriétaire ou un modérateur ; ses publications apparaissent dans le fil public en lecture, commentaires et interactions réservés aux membres',
   cmGCreate:'Créer le groupe', cmGOk:'Groupe créé.', cmGReview:'Votre groupe est en attente de modération.', cmGWait:'Votre groupe est en cours de vérification.',
   cmGPubL:'Public', cmGPrivL:'Privé', cmGMembers:'{n} membres', cmGMembersT:'Membres', cmGPending:'Demande en attente',
   cmRole_owner:'Propriétaire', cmRole_mod:'Modérateur', cmRole_member:'Membre',
   cmGJoin:'Rejoindre', cmGAsk:'Demander à rejoindre', cmGJoined:'Vous avez rejoint le groupe.', cmGAsked:'Demande envoyée.', cmGLeave:'Quitter le groupe', cmGLeft:'C’est fait.',
   cmGCancelReq:'Annuler la demande', cmGPostHere:'Publier dans le groupe', cmGDel:'Supprimer le groupe', cmGDelQ:'Supprimer définitivement le groupe et ses publications ?',
-  cmGNoChat:'Pas de discussion instantanée dans les groupes : publications et commentaires seulement, avec les mêmes règles.', cmGPrivNote:'Groupe privé : publications et membres réservés aux membres. Demandez à rejoindre.',
+  cmGNoChat:'Pas de discussion instantanée dans les groupes : publications et commentaires seulement, avec les mêmes règles.', cmGPrivNote:'Groupe privé : ses publications se lisent ici et dans le fil public ; la liste des membres, les commentaires et les interactions sont réservés aux membres. Demandez à rejoindre.',
   cmGReqs:'Demandes d’adhésion', cmGMakeMod:'Nommer modérateur', cmGMakeMember:'Repasser membre', cmGMakeOwner:'Lui transférer la propriété', cmGRemove:'Retirer du groupe',
   cmGOwnerQ:'Transférer la propriété du groupe à {n} ? Vous en restez modérateur.',
+  avPick:'Choisissez votre avatar', avPickS:'Il apparaît dans le classement, les défis et la Communauté des juristes ; vous le changez quand vous voulez.', avChange:'Changer d’avatar', avNone:'Sceau', avN:'Avatar {n}', avSaved:'Avatar mis à jour.',
+  cmReply:'Répondre', cmRepliesN:'{n} réponses', cmReplyTo:'En réponse à {n}', cmReplyPh:'Votre réponse à {n}…', cmReplyX:'Annuler la réponse', cmAttach:'Joindre', cmAttachArt:'Un article des textes juridiques', cmAttachJu:'Un arrêt de la Cour de cassation', cmAttachQ2:'Une question de la banque',
+  cmPickLaw:'Choisissez le texte', cmPickArtN:'Numéro de l’article', cmPickArtGo:'Joindre l’article', cmPickArtNone:'Aucun article de ce numéro dans ce texte.', cmPickJu:'Cherchez un arrêt par numéro ou par sujet…',
+  cmCmtLocked:'Les commentaires et les interactions sont réservés aux membres de ce groupe privé.', cmJoinToAct:'Demander à rejoindre pour interagir', cmPrivBadge:'Groupe privé', cmGPrivMember:'Les publications de ce groupe privé apparaissent dans le fil public et sont lisibles par tous ; commentaires et interactions réservés aux membres.',
+  cmGPrivPost:'Votre publication apparaîtra dans le fil public, lisible par tous ; les commentaires et interactions sont réservés aux membres du groupe.', cmQuoteCmt:'Commentaire sur « {t} »', cmSavedPosts:'Publications', cmSavedCmts:'Commentaires', cmNoSavedC:'Aucun commentaire enregistré.',
+  cmCmtShareMsg:'« {t} »\n— {n}, commentaire dans la Communauté des juristes sur Qanoun Tahiro', cmGiftQc:'Offrir 1 jeton TAHIRO AI à {n} pour son commentaire ? Votre solde : {b}.', cmOpenPost:'Ouvrir la publication', cmHubLatest:'Dernières publications', cmK_comment:'Commentaire', cmLive:'En direct',
+  cmErr_locked:'Interagir avec les publications de ce groupe privé est réservé à ses membres.',
   cmAgoNow:'à l’instant', cmAgoM:'il y a {n} min', cmAgoH:'il y a {n} h', cmAgoD:'il y a {n} j', cmDiscuss:'En débattre dans la communauté', cmShareCm:'Partager dans la communauté', cmRefPh:'Commentez ce que vous partagez : votre question, votre lecture, ce qui mérite d’être discuté…', cmAttachedArt:'Article joint', cmAttachedJu:'Arrêt joint', cmOpenArt:'Ouvrir le texte', cmOpenJu:'Ouvrir l’arrêt', cmRefGone:'Le texte joint n’est plus dans la bibliothèque de l’application.', cmErr_ref:'Le texte joint n’est pas disponible dans la bibliothèque de l’application.',
   cmErr_net:'Connexion impossible. Réessayez.', cmErr_auth:'Connectez-vous d’abord.', cmErr_google:'Compte Google requis.', cmErr_profile:'Choisissez d’abord votre nom dans la communauté.',
   cmErr_banned:'Votre compte est suspendu dans la communauté.', cmErr_eula:'Acceptez d’abord les règles de la communauté.',
@@ -2230,7 +2370,7 @@ Object.assign(T.en, {
   cmFr_none:'Add friend', cmFr_out:'Cancel friend request', cmFr_in:'Accept friend request', cmFr_friends:'Remove friend',
   cmFrDone_out:'Friend request sent.', cmFrDone_friends:'You are now friends.', cmFrDone_none:'Done.', cmFrRemove:'Remove', cmFrRemoveQ:'Remove {n} from your friends?',
   cmReport:'Report', cmReportUser:'Report this member', cmReportGroup:'Report the group', cmBlock:'Block', cmUnblock:'Unblock',
-  cmProfileB:'Profile', cmDelPost:'Delete post', cmDelPostQ:'Permanently delete this post and its comments?', cmDelCmtQ:'Delete this comment?',
+  cmProfileB:'Profile', cmDelPost:'Delete post', cmDelPostQ:'Permanently delete this post and its comments?', cmDelCmtQ:'Delete this comment and its replies?',
   cmDelete:'Delete', cmDeleted:'Deleted.', cmYes:'Yes', cmNo:'No', cmOk:'OK', cmDone:'Done.', cmNone:'Nothing here yet.', cmRetry:'Try again',
   cmMoreB:'Show more', cmGone:'This content is no longer available.', cmSaveB:'Save',
   cmSt_checking:'Being checked', cmSt_pending_review:'Awaiting review', cmSt_hidden:'Hidden', cmSt_published:'Published', cmSt_active:'Active',
@@ -2245,7 +2385,7 @@ Object.assign(T.en, {
   cmNameS:'Choose a display name that does not point to an official body, court, prosecutor’s office, bar, organisation or profession, with no link or contact details.',
   cmTtlT:'Title (optional)',
   cmEulaT:'Legal Community rules', cmEulaS:'Before your first post or comment: these are the rules, for posts, comments, quotes, groups and names.',
-  cmRules:'For academic discussion and MCQ practice only: articles, doctrinal and legislative debates, questions, legislative updates, quotes and analysis.\nNo advertising or promotion of a service, firm, course or account; no phone numbers, addresses or contact details.\nNo requests for advice on a personal case, no offers of representation or mandates.\nNo external links and no referral or marketing links; the only link allowed is the official link to a post in the app.\nNo insults, threats, defamation, impersonation, sexual content, hate, or disclosure of anyone’s personal data.\nCriminal-law terms and the facts of cases are legitimate in their academic context.\nEvery post goes through a word filter and then TAHIRO AI before it is published; the app team reviews what is held or reported, and content reported by three users is hidden until reviewed.\nEach confirmed violation counts against you; the third suspends your community account (you can still read).\nThere are no private messages in the community; you can block any member and report any content at any time.\nYour post in the public feed may be used by TAHIRO AI as a learning source when it answers other users, cited under the answer with its title, your display name and its link; you can delete it at any time.',
+  cmRules:'For academic discussion and MCQ practice only: articles, doctrinal and legislative debates, questions, legislative updates, quotes and analysis.\nNo advertising or promotion of a service, firm, course or account; no phone numbers, addresses or contact details.\nNo requests for advice on a personal case, no offers of representation or mandates.\nNo external links and no referral or marketing links; the only link allowed is the official link to a post in the app.\nNo insults, threats, defamation, impersonation, sexual content, hate, or disclosure of anyone’s personal data.\nCriminal-law terms and the facts of cases are legitimate in their academic context.\nEvery post goes through a word filter and then TAHIRO AI before it is published; the app team reviews what is held or reported, and content reported by three users is hidden until reviewed.\nEach confirmed violation counts against you; the third suspends your community account (you can still read).\nThere are no private messages in the community; you can block any member and report any content at any time.\nYour post outside groups may be used by TAHIRO AI as a learning source when it answers other users, cited under the answer with its title, your display name and its link; you can delete it at any time.\nPosts from groups, public and private, appear in the public feed and anyone can read them; in a private group, comments and interactions are for members only.',
   cmEulaAge:'I confirm I am 18 or older, and I accept the community rules and section 15 of the Terms of Use.',
   cmEulaOk:'I accept', cmEulaNo:'Not now', cmTermsLink:'Section 15 “Legal Community” of the Terms of Use',
   cmComposeT:'New post', cmQuoteT:'Quote and analysis', cmCatPick:'Category', cmTitlePh:'Title (optional)',
@@ -2264,7 +2404,7 @@ Object.assign(T.en, {
   cmBlockQ:'Block {n}? You will no longer see their posts and comments and they will not see yours; following and friendship between you are removed, and neither of you can gift, friend or quote the other.',
   cmBlocked:'{n} is blocked.', cmUnblocked:'Unblocked.', cmBlockedS:'You blocked this member: you don’t see their content and they don’t see yours.',
   cmGiftTo:'Who gets the token?', cmGiftQuoter:'The quote’s writer: {n}', cmGiftOrig:'The original post’s writer: {n}', cmGiftB:'Gift',
-  cmGiftQ:'Gift 1 TAHIRO AI token to {n}? Your balance: {b}.', cmGiftNote:'One gift per post, twenty a day.', cmGiftOk:'You gifted 1 token to {n}.',
+  cmGiftQ:'Gift 1 TAHIRO AI token to {n}? Your balance: {b}.', cmGiftNote:'One gift per post or comment, twenty a day.', cmGiftOk:'You gifted 1 token to {n}.',
   cmShareMsg:'“{t}”\n— {n}, in the Legal Community on Qanoun Tahiro',
   cmN_posts:'Posts', cmN_followers:'Followers', cmN_following:'Following', cmN_friends:'Friends',
   cmBal:'TAHIRO AI balance', cmStrikes:'Confirmed violations: {n} of 3 (the third suspends your community account).',
@@ -2284,18 +2424,25 @@ Object.assign(T.en, {
   cmChScore:'You {a} — your friend {b}', cmChHidden:'has answered (score shown after you answer)', cmChWin:'You won!', cmChLose:'{n} won', cmChTie:'A tie',
   cmChWait:'Answers sent. Waiting for {n}.', cmChSubmit:'Sending and grading your answers…', cmChDeclined:'Challenge declined.', cmChUpdate:'Some questions of this challenge are missing from your version: update the app.',
   cmChBack:'Back to the community', cmChTheyDone:'{n} has played; their score shows after you answer',
-  cmGroupsS:'Groups for academic discussion: public groups are open to all; private ones by a request the owner or a moderator accepts, with posts for members only.',
+  cmGroupsS:'Groups for academic discussion: public groups are open to all; private ones by a request the owner or a moderator accepts. Posts from every group appear in the public feed; in a private group, commenting and interacting is for members.',
   cmNewGroup:'New group', cmMyGroups:'My groups', cmAllGroups:'Group directory', cmGSearch:'Search for a group…',
   cmGNewS:'An academic name and description, with no ads, consultations or links. The group is checked before it appears.',
-  cmGName:'Group name', cmGAbout:'Description (optional)', cmGPublic:'Public: anyone can join', cmGPrivate:'Private: by request accepted by the owner or a moderator; posts for members only',
+  cmGName:'Group name', cmGAbout:'Description (optional)', cmGPublic:'Public: anyone can join', cmGPrivate:'Private: by request accepted by the owner or a moderator; its posts appear in the public feed to read, comments and interactions for members',
   cmGCreate:'Create group', cmGOk:'Group created.', cmGReview:'Your group is awaiting review.', cmGWait:'Your group is being checked.',
   cmGPubL:'Public', cmGPrivL:'Private', cmGMembers:'{n} members', cmGMembersT:'Members', cmGPending:'Request pending',
   cmRole_owner:'Owner', cmRole_mod:'Moderator', cmRole_member:'Member',
   cmGJoin:'Join', cmGAsk:'Ask to join', cmGJoined:'You joined the group.', cmGAsked:'Request sent.', cmGLeave:'Leave group', cmGLeft:'Done.',
   cmGCancelReq:'Cancel request', cmGPostHere:'Post in the group', cmGDel:'Delete group', cmGDelQ:'Permanently delete the group and its posts?',
-  cmGNoChat:'No chat in groups: posts and comments only, under the same rules.', cmGPrivNote:'Private group: posts and members are for members only. Ask to join.',
+  cmGNoChat:'No chat in groups: posts and comments only, under the same rules.', cmGPrivNote:'Private group: its posts can be read here and in the public feed; the member list, comments and interactions are for members only. Ask to join.',
   cmGReqs:'Join requests', cmGMakeMod:'Make moderator', cmGMakeMember:'Make member again', cmGMakeOwner:'Transfer ownership to them', cmGRemove:'Remove from group',
   cmGOwnerQ:'Transfer ownership of the group to {n}? You stay on as a moderator.',
+  avPick:'Choose your avatar', avPickS:'It appears in the leaderboard, challenges and the Legal Community; change it whenever you like.', avChange:'Change avatar', avNone:'Seal', avN:'Avatar {n}', avSaved:'Avatar updated.',
+  cmReply:'Reply', cmRepliesN:'{n} replies', cmReplyTo:'Replying to {n}', cmReplyPh:'Your reply to {n}…', cmReplyX:'Cancel reply', cmAttach:'Attach', cmAttachArt:'An article from the legal texts', cmAttachJu:'A Court of Cassation decision', cmAttachQ2:'A question from the bank',
+  cmPickLaw:'Choose the law', cmPickArtN:'Article number', cmPickArtGo:'Attach the article', cmPickArtNone:'No article with this number in this law.', cmPickJu:'Search a decision by number or topic…',
+  cmCmtLocked:'Comments and interactions are for members of this private group.', cmJoinToAct:'Ask to join to interact', cmPrivBadge:'Private group', cmGPrivMember:'Posts in this private group appear in the public feed and anyone can read them; comments and interactions are for members only.',
+  cmGPrivPost:'Your post will appear in the public feed for anyone to read; comments and interactions are for group members.', cmQuoteCmt:'Comment on “{t}”', cmSavedPosts:'Posts', cmSavedCmts:'Comments', cmNoSavedC:'No saved comments.',
+  cmCmtShareMsg:'“{t}”\n— {n}, a comment in the Legal Community on Qanoun Tahiro', cmGiftQc:'Give 1 TAHIRO AI token to {n} for this comment? Your balance: {b}.', cmOpenPost:'Open the post', cmHubLatest:'Latest posts', cmK_comment:'Comment', cmLive:'Live',
+  cmErr_locked:'Interacting with this private group’s posts is for its members only.',
   cmAgoNow:'just now', cmAgoM:'{n} min ago', cmAgoH:'{n} h ago', cmAgoD:'{n} d ago', cmDiscuss:'Discuss it in the community', cmShareCm:'Share in the community', cmRefPh:'Comment on what you are sharing: your question, your reading, what is worth discussing…', cmAttachedArt:'Attached article', cmAttachedJu:'Attached ruling', cmOpenArt:'Open the text', cmOpenJu:'Open the ruling', cmRefGone:'The attached text is no longer in the app’s library.', cmErr_ref:'The attached text is not available in the app’s library.',
   cmErr_net:'Could not connect. Try again.', cmErr_auth:'Sign in first.', cmErr_google:'A Google account is required.', cmErr_profile:'Choose your community name first.',
   cmErr_banned:'Your community account is suspended.', cmErr_eula:'Accept the community rules first.',
@@ -2450,6 +2597,14 @@ function seal(seed, size, col){
     <circle cx="${c}" cy="${c}" r="${R*.3}" fill="none" stroke="${col}" stroke-width="${size*.022}" opacity=".85"/>
     <circle cx="${c}" cy="${c}" r="${R*.11}" fill="${col}" opacity=".9"/>
   </svg>`;
+}
+// الصورة الشخصية (v8.24): البذرة من 1 إلى 5 إحدى الصور الخمس التي يختارها المستخدم، وما سواها الختم المرسوم كما كان
+const AV_N = 5;
+const avPic = sd => { sd=(+sd>>>0); return sd>=1 && sd<=AV_N && IMG['av:'+sd] ? IMG['av:'+sd] : ''; };
+function uav(seed, size, col){
+  const src=avPic(seed), sd=(+seed>>>0);
+  if(src) return `<img class="uav" src="${esc(src)}" width="${size}" height="${size}" alt="" decoding="async" draggable="false" style="width:${size}px;height:${size}px">`;
+  return seal(sd, size, col || hue(sd%360));
 }
 const hue = h => document.documentElement.dataset.theme==='light' ? `hsl(${h} 48% 40%)` : `hsl(${h} 52% 58%)`;
 const hueA = (h,a) => document.documentElement.dataset.theme==='light' ? `hsl(${h} 48% 40% / ${a})` : `hsl(${h} 52% 58% / ${a})`;
@@ -2608,16 +2763,32 @@ function paintLogin(){
   $('#lLang').innerHTML=['ar','fr','en'].map(l=>
     `<button class="langchip" data-l="${l}" aria-pressed="${l===S.lang}">${{ar:'العربية',fr:'Français',en:'English'}[l]}</button>`).join('');
   $('#lLang').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;paintLogin();});
-  const v=$('#alias').value.trim();
-  $('#lseal').innerHTML=seal(v?hash(v):7, 108, v?hue(hash(v)%360):'var(--brass)');
+  // شارة التطبيق مكان الختم (v8.24)، والصور الخمس يختار منها المستخدم صورته
+  $('#lseal').innerHTML=IMG.brand ? `<img class="lbadge" src="${esc(IMG.brand)}" alt="${esc(d.title)}" decoding="async" draggable="false">` : seal(7, 108, 'var(--brass)');
+  paintAvPick($('#lAv'), LAV, k=>{ LAV=k; });
   paintLegal($('#lLegal'));
   paintLoginRef();
   paintLoginWeb();
 }
 $('#alias').addEventListener('input',e=>{
   $('#enter').disabled = e.target.value.trim().length<2;
-  $('#lseal').innerHTML=seal(hash(e.target.value.trim()||'x'),108,hue(hash(e.target.value.trim()||'x')%360));
 });
+// اختيار الصورة (v8.24): في شاشة الدخول، وفي الملف الشخصي، وفي ملف المجتمع؛ و0 = الختم المرسوم
+let LAV=0;
+function paintAvPick(el, cur, on, withNone){
+  if(!el) return;
+  const ok=[1,2,3,4,5].filter(k=>avPic(k));
+  if(!ok.length){ el.innerHTML=''; el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.setAttribute('aria-label', t('avPick'));
+  el.innerHTML=`<span class="avlbl">${esc(t('avPick'))}</span><div class="avrow">${ok.map(k=>`<button type="button" class="avopt" role="radio" data-av="${k}" aria-checked="${cur===k}" aria-label="${esc(t('avN').replace('{n}', k))}">${uav(k, 52)}</button>`).join('')}
+    ${withNone ? `<button type="button" class="avopt none" role="radio" data-av="0" aria-checked="${!cur}" aria-label="${esc(t('avNone'))}">${seal(hash(S.user ? S.user.alias : 'x'), 40, 'var(--brass)')}</button>` : ''}</div>`;
+  el.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.av, v=(!withNone && cur===k) ? 0 : k;
+    cur=v; el.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-checked', String(+x.dataset.av===v && !!(v || withNone))));
+    on(v);
+  });
+}
 $('#enter').onclick=start;
 $('#alias').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!$('#enter').disabled) start(); });
 
@@ -2638,7 +2809,8 @@ async function start(){
       track('terms_ok', { v:TERMS_V });
     }
   } finally { starting=false; }
-  S.user={ alias, seed:hash(alias) };
+  if(LAV){ p.av=LAV; await Store.set('p:'+alias, p); }
+  S.user={ alias, seed:avSeed(p, alias) };
   S.p = p;
   TOK.login=true;                 // تسجيل الدخول: أول قراءة للمحفظة تمنح هدية اليوم إن لم تُمنح (v8.15)
   rollChallenges(); rollWeek();
@@ -2651,13 +2823,33 @@ async function start(){
   deepLink();
 }
 
+// البذرة: الصورة المختارة (من 1 إلى 5، محفوظة مع التقدم فتنتقل بالمزامنة)، وإلا الختم المرسوم من الاسم كما كان
+const avSeed = (p, alias) => { const k=p && +p.av; return k>=1 && k<=AV_N ? k : hash(alias); };
+// تغيير الصورة: في التقدم (ويُزامن)، وعلى الخادم لاسمه المستعار وملفه في المجتمع (qt_avatar_set)، وفي كل ما يُرسم بها
+async function avSet(k){
+  if(!S.p || !S.user) return;
+  k=(k>=1 && k<=AV_N) ? k : 0;
+  if(k) S.p.av=k; else delete S.p.av;
+  S.user.seed=avSeed(S.p, S.user.alias);
+  await Store.set('p:'+S.user.alias, S.p); pushBoard(); cloudPushSoon();
+  paintLobby(); toast(t('avSaved')); track('avatar', { k });
+  const prof=CM.me && CM.me.profile;
+  if(prof){ prof.seed=S.user.seed; CM.posts.forEach(x=>{ if(x.uid===prof.uid){ x.seed=S.user.seed; cmRepaint(x.id); } }); CM.preview=null; CM.previewAt=0; cmHubPaint(); }
+  if(CLOUD && CLOUD.supabase && SB && CS.mine && !S.cfg.noCloud) rpc('qt_avatar_set', { p_alias:S.user.alias, p_seed:S.user.seed }).catch(()=>{});
+}
+function avSheet(){
+  const w=sheet(`<h2 id="avH">${esc(t('avChange'))}</h2><p class="meta sub" style="line-height:1.8">${esc(t('avPickS'))}</p><div class="avpick big" id="avP"></div>`);
+  w.firstElementChild.setAttribute('aria-labelledby', 'avH');
+  paintAvPick(w.querySelector('#avP'), (+S.p.av)||0, k=>{ avSet(k); setTimeout(()=>w.remove(), 250); }, true);
+}
+
 /* ---------- الردهة ---------- */
 function levelOf(pts){ let i=0; LVL_PTS.forEach((v,k)=>{ if(pts>=v) i=k; }); return i; }
 
 function paintLobby(){
   const d=T[S.lang], p=S.p;
   document.documentElement.lang=S.lang; document.body.dir=d.dir;
-  $('#openProfile').innerHTML=seal(S.user.seed,40,hue(S.user.seed%360));
+  $('#openProfile').innerHTML=uav(S.user.seed,40);
   $('#hName').textContent=S.user.alias;
   const ds=dayStreak();
   $('#hRank').innerHTML=esc(LEVELS[S.lang][levelOf(p.points)])
@@ -3686,9 +3878,10 @@ $('#openProfile').onclick=()=>{
   }).join('');
   const w=sheet(`<h2>${d.profile}</h2>
     <div style="display:flex;gap:13px;align-items:center;margin-bottom:17px">
-      ${seal(S.user.seed,54,hue(S.user.seed%360))}
+      <button class="avme" id="pfAv" aria-label="${esc(t('avChange'))}" title="${esc(t('avChange'))}">${uav(S.user.seed,54)}<i aria-hidden="true">${ICO.pen}</i></button>
       <div><b style="font-family:var(--display);font-size:18px">${esc(S.user.alias)}</b>
-        <div style="color:var(--muted);font-size:12px">${d.level} · ${LEVELS[S.lang][levelOf(p.points)]}</div></div>
+        <div style="color:var(--muted);font-size:12px">${d.level} · ${LEVELS[S.lang][levelOf(p.points)]}</div>
+        <button class="linkbtn avlink" id="pfAvL">${esc(t('avChange'))}</button></div>
     </div>
     <div class="grid2">
       <div class="kpi"><b style="color:var(--brass)">${p.points}</b><span>${d.pts}</span></div>
@@ -3701,6 +3894,7 @@ $('#openProfile').onclick=()=>{
     <h3>${d.chal}</h3>${chals}
     <h3>${d.ach}</h3><div class="badges">${badges}</div>`);
   w.querySelector('#pan').onclick=()=>{ w.remove(); openAnalytics(); };
+  w.querySelector('#pfAv').onclick=w.querySelector('#pfAvL').onclick=()=>{ w.remove(); avSheet(); };
 };
 
 $('#openBoard').onclick=()=>openBoard();
@@ -3712,12 +3906,12 @@ async function openBoard(v0){
     <div class="chips hs hidden" id="bbr" style="margin-top:8px"></div><div id="bme"></div><div id="bb"><div class="empty">…</div></div>`);
   const cache={}; let tok=0, br=(S.cfg.lbBr && byId(S.cfg.lbBr)) ? S.cfg.lbBr : BANK.branches[0].id;
   const medal=(rk,i)=>{ const r=rk||i+1; return r<=3 ? `<span class="medal m${r}">${r}</span>` : r; };
-  const who=r=>`<div style="display:flex;align-items:center;gap:9px">${seal(r.s||hash(r.a),24,hue((r.s||hash(r.a))%360))}<bdi>${esc(r.a)}</bdi></div>`;
+  const who=r=>`<div style="display:flex;align-items:center;gap:9px">${uav(r.s||hash(r.a),24)}<bdi>${esc(r.a)}</bdi></div>`;
   const period=v=> v==='wk' ? weekKey() : v==='mo' ? monthKey() : '';
   if(SB) rpc('qt_hall', { p_week:weekKey(new Date(Date.now()-7*864e5)), p_month:monthKey(new Date(new Date().getFullYear(), new Date().getMonth()-1, 15)) })
     .then(h=>{ const el=w.querySelector('#hall'); if(!el || !h) return;
       const part=(lbl,list)=> list && list.length ? `<span class="hl">${esc(lbl)}</span>`+list.map((x,i)=>{ const sd=(+x.seed>>>0)||hash(String(x.alias));
-        return `<span class="hm"><span class="medal m${i+1}">${i+1}</span>${seal(sd,18,hue(sd%360))}<bdi>${esc(String(x.alias).slice(0,24))}</bdi></span>`; }).join('') : '';
+        return `<span class="hm"><span class="medal m${i+1}">${i+1}</span>${uav(sd,18)}<bdi>${esc(String(x.alias).slice(0,24))}</bdi></span>`; }).join('') : '';
       const html=part(t('hallW'),h.w)+part(t('hallM'),h.m); el.innerHTML=html; el.classList.toggle('hidden', !html); }).catch(()=>{});
   const get=async v=>{
     const key=v==='br' ? 'br:'+br : v;
@@ -3968,6 +4162,7 @@ async function cloudPull(){
   if(r && r.data && typeof r.data==='object' && (r.answered|0) > S.p.answered){
     const keepT=S.p.terms;
     S.p = upgrade(r.data); if(keepT && !termsOk(S.p)) S.p.terms=keepT;
+    S.user.seed=avSeed(S.p, S.user.alias);
     rollChallenges(); rollWeek();
     await Store.set('p:'+S.user.alias, S.p); pushBoard();
     if(!S.sess){ paintLobby(); buildRail(); }
@@ -4226,7 +4421,7 @@ function paintRivals(){
   const list=roomOthers().filter(r=>stOf(r)!=='wait').slice(0,12);
   el.classList.toggle('hidden', !list.length);
   el.innerHTML = list.length ? `<span class="rl">${esc(t('cDuelLive'))}</span>` + list.map(r=>
-    `<span class="rv${r.done?' done':''}">${seal(r.s,20,hue(r.s%360))}<bdi>${esc(r.a)}</bdi><em>${r.done?`${r.ok}/${r.n}`:`${r.i}/${r.n}`}</em></span>`).join('') : '';
+    `<span class="rv${r.done?' done':''}">${uav(r.s,20)}<bdi>${esc(r.a)}</bdi><em>${r.done?`${r.ok}/${r.n}`:`${r.i}/${r.n}`}</em></span>`).join('') : '';
 }
 // لوحة الغرفة في نافذة «تحدَّ صديقاً»: من فيها وحال كلٍّ منهم، وما يفعله «ابدأ التحدي»
 function roomLabel(r){
@@ -4242,7 +4437,7 @@ function roomList(R, only){
   const me={ a:S.user.alias, s:S.user.seed, h:R.host, me:true, st:R.st };
   const all=[me, ...roomOthers().filter(r=>!only || only.includes(r.st))], list=all.slice(0,12), more=all.length-list.length;
   return list.map(r=>{ const s=r.me ? 'me' : only ? 'cd' : stOf(r);
-    return `<span class="rv ${s}">${seal(r.s,20,hue(r.s%360))}<bdi>${esc(r.a)}</bdi><em>${esc(r.me || !only ? roomLabel(r) : t('dRoomCd'))}</em></span>`; }).join('')
+    return `<span class="rv ${s}">${uav(r.s,20)}<bdi>${esc(r.a)}</bdi><em>${esc(r.me || !only ? roomLabel(r) : t('dRoomCd'))}</em></span>`; }).join('')
     + (more>0 ? `<span class="rv more"><em>+${more}</em></span>` : '');
 }
 function roomHTML(code){
@@ -4271,7 +4466,7 @@ async function duelBoardRefresh(){
   const others=rows.filter(r=>r.a!==S.user.alias).length;
   el.innerHTML=`<h3 style="font-family:var(--display);font-weight:500;font-size:14.5px;color:var(--muted);margin:14px 0 6px">${esc(t('cDuelBoard'))}</h3>`
     + (rows.length ? `<table><tbody>${rows.map((r,i)=>`<tr class="${r.a===S.user.alias && CS.mine?'me':''}"><td class="rk ${i<3?'top':''}">${i+1}</td>
-        <td><div style="display:flex;align-items:center;gap:9px">${seal(r.s,22,hue(r.s%360))}<bdi>${esc(r.a)}</bdi></div></td>
+        <td><div style="display:flex;align-items:center;gap:9px">${uav(r.s,22)}<bdi>${esc(r.a)}</bdi></div></td>
         <td style="color:var(--muted);font-size:14px">${fmtSecs(r.secs)}</td><td class="p">${r.ok}/${r.n}</td></tr>`).join('')}</tbody></table>` : '')
     + (others ? '' : `<p class="meta" style="margin:8px 0 0">${esc(t('cDuelWait'))}</p>`);
 }
@@ -4381,7 +4576,7 @@ function openCloud(){
     const row=(k,name)=>{ const s=CS[k] || {st:'off'};
       return `<div class="svc"><i class="sd ${s.st}"></i><span class="nm"><b dir="ltr">${name}</b><small>${esc(t('cRole_'+k))}</small>${s.st==='err'&&s.msg?`<small class="er" dir="ltr">${esc(s.msg)}</small>`:''}</span><span class="ct">${esc(t('cSt_'+s.st))}</span></div>`; };
     w.querySelector('#clv').innerHTML=`<h2>${t('cloudT')}</h2><p class="meta sub" style="line-height:1.85">${t('cloudSub')}</p>
-      <div class="acct">${seal(S.user.seed,46,hue(S.user.seed%360))}<div><b><bdi>${esc(a)}</bdi></b><small>${esc(line+when)}</small></div></div>
+      <div class="acct">${uav(S.user.seed,46)}<div><b><bdi>${esc(a)}</bdi></b><small>${esc(line+when)}</small></div></div>
       ${CLOUD && CLOUD.supabase && CS.auth ? (CS.google
         ? `<div class="glink">${ICO.user}<span class="nm"><b>${t('gLinked')}</b><span dir="ltr">${esc(CS.email||'')}</span></span><button class="btn2" id="clgo" style="width:auto;padding:7px 14px">${t('gOut')}</button></div>`
         : `<div class="glink">${ICO.user}<span class="nm"><b>${t('gLink')}</b>${t('gLinkSub')}</span><button class="btn" id="clg" style="width:auto;padding:8px 16px">${esc(t('gLink').split(' ')[0])}</button></div>`) : ''}
@@ -4505,7 +4700,7 @@ async function googleNewName(){
 function enterAs(alias){ $('#alias').value=alias; $('#enter').disabled=false; start(); }
 function pickAlias(list){
   const w=sheet(`<h2>${t('gPick')}</h2>${list.map(x=>{ const sd=(+x.seed>>>0)||hash(String(x.alias));
-    return `<button class="li" data-a="${esc(x.alias)}">${seal(sd,30,hue(sd%360))}<span class="nm"><bdi>${esc(x.alias)}</bdi><small>${x.answered} ${esc(t('ans'))} · ${x.points} ${esc(t('pts'))}</small></span></button>`; }).join('')}`);
+    return `<button class="li" data-a="${esc(x.alias)}">${uav(sd,30)}<span class="nm"><bdi>${esc(x.alias)}</bdi><small>${x.answered} ${esc(t('ans'))} · ${x.points} ${esc(t('pts'))}</small></span></button>`; }).join('')}`);
   w.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ w.remove(); enterAs(b.dataset.a); });
 }
 async function googleSignOut(){
@@ -4549,9 +4744,11 @@ const AI_FREE = ['q', 'answer', 'text', 'topic', 'a', 'b'];
 // حدّ النص في الطلب الواحد كما في الخادم (LIMITS في qt-ai)
 const AI_MAX = { chat:1500, case:1500, essay:6000, drill:4000, oral:1500 };
 const AI_MEMO = /^(why|twin|explain|compare|cards|map|weak|essay|case)$/, AIC = new Map(), AIF = new Map();
+// ما يعرضه هذا التطبيق من جواب TAHIRO AI (v8.24): 824 = قسم «من مجتمع القانونيين» ومفاتيح [cm:…] (فلا يُرسلها الخادم إلى نسخة أقدم)
+const AI_CV = 824;
 async function aiCall(kind, payload){
   if(!CLOUD || !CLOUD.supabase) throw Object.assign(new Error('off'), { code:'off' });
-  const body=Object.assign({ kind, lang:S.lang }, payload||{});
+  const body=Object.assign({ kind, lang:S.lang, cv:AI_CV }, payload||{});
   if(!/^(quota|tts|stt)$/.test(kind)){
     const keep=AI_FREE.some(k=>typeof body[k]==='string' && aiWantsDia(body[k]));
     for(const k of AI_FREE) if(typeof body[k]==='string') body[k]=aiTidy(body[k], keep);
@@ -5406,10 +5603,20 @@ const taiSave = () => Store.set(TAI.key, TAI.msgs.slice(-40));
 const taiPlain = d => ((d && d.blocks) || []).map(b=>b.t).join('\n\n');
 // سياق المحادثة للخادم (v8.8): آخر أربع رسائل وحدها (سؤالان وجواباهما)، نصوصاً مختصرة منظَّفة؛
 // والخادم يقرر بعدها هل يحتاجها السؤال الجديد (المتابعة) أم هو سؤال مستقل لا يُرسل معه شيء
+// المحادثة لـ TAHIRO AI (v8.24): آخر ثلاث مبادلات كاملة (السؤال حتى 1500 حرف والجواب حتى 2000)، فتُفهم المتابعة و«اعطني الخلاصة»
 function taiHist(){
   const out=[];
-  for(const m of TAI.msgs.slice(-4)){ if(m.r==='u') out.push({ r:'u', t:aiTidy(m.t).slice(0,800) }); else if(m.d && (m.d.blocks||[]).length) out.push({ r:'a', t:aiTidy(taiPlain(m.d)).slice(0,900) }); }
-  return out.slice(-4);
+  for(const m of TAI.msgs.slice(-6)){ if(m.r==='u') out.push({ r:'u', t:aiTidy(m.t).slice(0,1500) }); else if(m.d && (m.d.blocks||[]).length) out.push({ r:'a', t:aiTidy(taiPlain(m.d)).slice(0,2000) }); }
+  return out.slice(-6);
+}
+// مصادر آخر جواب (v8.24): مفاتيح المواد ومعرّفات القرارات التي عُرضت تحته، فتبقى المتابعة والخلاصة عليها لا على بحث جديد
+function taiCtx(){
+  for(let i=TAI.msgs.length-1;i>=0;i--){
+    const m=TAI.msgs[i]; if(m.r!=='a' || !m.d) continue;
+    const a=(m.d.articles||[]).map(x=>x && x.key).filter(Boolean).slice(0,6), j=(m.d.rulings||[]).map(x=>x && x.id).filter(Boolean).slice(0,4);
+    return a.length || j.length ? { a, j } : null;
+  }
+  return null;
 }
 // Markdown خفيف للأجوبة: فقرات وقوائم وإبراز، ومفاتيح المواد أزرار تفتح نصها، ومعرّفات البنك أسئلة تُفتح، والروابط تُفتح في المتصفح
 function mdx(s, byK={}){
@@ -5523,12 +5730,12 @@ async function taiSend(q, o={}){
   if(TAI.busy || (!news && !q)) return;
   if(!news && aiLen(q)>AI_MAX.chat){ toast(t('aiLong').replace('{n}', fmtN(AI_MAX.chat))); return; }
   TAI.busy=true; taiBusy(true);
-  const hist=taiHist();
+  const hist=taiHist(), ctx=news ? null : taiCtx();
   const um=news ? { r:'u', t:o.label||t('tNewsAll'), n:o.news||'' } : { r:'u', t:q.slice(0,1500), ...(o.voice ? { v:1 } : {}) };
   TAI.msgs.push(um); taiAppend(um, TAI.msgs.length-1);
   const think=taiThinking();
   try{
-    const body=news ? { mode:'news', slug:o.news||undefined, web:S.cfg.tweb!==false } : { q:um.t, hist, web:S.cfg.tweb!==false };
+    const body=news ? { mode:'news', slug:o.news||undefined, web:S.cfg.tweb!==false } : { q:um.t, hist, web:S.cfg.tweb!==false, ...(hist.length && ctx ? { ctx } : {}) };
     const res=await aiCall('chat', body), d=res.data, cost=(res.tok && res.tok.cost)|0;
     think.remove();
     // الخدمة دون بحث حيّ في الإنترنت (المستوى المجاني): يُخفى زر «الإنترنت»، ويعود إن صار البحث متاحاً
@@ -7400,7 +7607,7 @@ function deepLink(){
   if(m && parseCode(m[1])) setTimeout(()=>openDuel({ code:m[1], from:'link' }), 500);
   else if(/^#ref=/i.test(h)){ const c=refInText(h.slice(5)); if(c) openRefLink(c); }
   else if(/^#daily$/i.test(h)) setTimeout(openDaily, 500);
-  else if(/^#post=\d+$/i.test(h)) cmOpenLink(h.slice(6));
+  else if(/^#post=\d+(?:&c=\d+)?$/i.test(h)) cmOpenLink(h.slice(6));
   else if(/^#tahiro$/i.test(h) && cloudAI()) setTimeout(()=>openTahiro({ from:'link' }), 600);
 }
 // في الخلفية: تُرفع آخر التغييرات فوراً، وبعد دقيقة تُغلق الاتصالات الحية توفيراً للبطارية والحصص
@@ -7434,6 +7641,8 @@ Object.assign(ICO, {
   dots:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
   block:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+  clip:'<svg viewBox="0 0 24 24"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg>',
+  reply:'<svg viewBox="0 0 24 24"><path d="M9.5 7L4.5 12l5 5"/><path d="M5 12h9a5.5 5.5 0 0 1 5.5 5.5V19"/></svg>',
 });
 /* ---------- «مجتمع القانونيين» (v8.21): شبكة قانونية مصغّرة تحت بطاقات الفروع ----------
    كل قراءة وكتابة عبر دوال الخادم (qt_cm_*، هجرة v8.21)، والجداول مغلقة أمام العميل. الاسم المستعار يقرأ ويُبلغ ويحظر وحده،
@@ -7457,7 +7666,7 @@ function cmErr(why, o){
   return m;
 }
 const cmSeed = (seed, uid) => (+seed>>>0) || hash(String(uid||''));
-const cmAv = (seed, uid, size) => { const sd=cmSeed(seed, uid); return seal(sd, size, hue(sd%360)); };
+const cmAv = (seed, uid, size) => uav(cmSeed(seed, uid), size);
 // الوقت منذ النشر: الآن، دقائق، ساعات، أيام؛ وبعد أسبوع التاريخ
 function cmAgo(at){
   const ms=Date.now()-Date.parse(at||''); if(!(ms>=0)) return '';
@@ -7555,10 +7764,13 @@ function cmNameSheet(){
       <h3>${esc(t('cmTtlT'))}</h3>
       <div class="chips" id="cmttl">${['',...CM_TTL].map(k=>`<button class="chip" data-t="${k}" aria-pressed="${(p ? p.ttl : '')===k}">${esc(t(k ? 'cmTtl_'+k : 'cmTtl_none'))}</button>`).join('')}</div>
       <p class="meta cmttln">${esc(t('cmTtlNote'))}</p>
+      <h3>${esc(t('avPick'))}</h3><div class="avpick big" id="cmav"></div>
       <p class="cmwarn hidden" id="cmnmE" role="alert"></p>
       <button class="btn" id="cmnmS" style="width:100%;max-width:none;margin-top:12px">${esc(t('cmSaveB'))}</button>`);
     w.firstElementChild.setAttribute('aria-labelledby', 'cmnH');
-    let ttl=p ? p.ttl : '', done=false;
+    let ttl=p ? p.ttl : '', done=false, av=avPic(S.user.seed) ? +S.user.seed : 0;
+    // الصورة في المجتمع هي صورة التطبيق نفسها (v8.24): تُختار هنا أيضاً
+    paintAvPick(w.querySelector('#cmav'), av, k=>{ av=k; }, true);
     const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
     const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(false); }); mo.observe($('#sheets'), { childList:true });
     w.querySelectorAll('#cmttl .chip').forEach(b=>b.onclick=()=>{ ttl=b.dataset.t; w.querySelectorAll('#cmttl .chip').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
@@ -7566,6 +7778,7 @@ function cmNameSheet(){
     go.onclick=async()=>{
       go.disabled=true; er.classList.add('hidden');
       try{
+        if(av!==(avPic(S.user.seed) ? +S.user.seed : 0)) await avSet(av);
         const r=await cmCall('qt_cm_profile_set', { p_name:inp.value.trim(), p_title:ttl, p_seed:S.user.seed });
         if(r && r.ok){ CM.me=Object.assign({}, CM.me, { profile:r.profile, need:null }); CM.at=Date.now(); track('cm_profile', {}); fin(true); return; }
         er.textContent=cmErr(r && r.why);
@@ -7629,10 +7842,13 @@ function cmAfterGoogle(){ CM.me=null; CM.at=0; CM.preview=null; CM.previewAt=0; 
 function cmBoot(){ if(!cmOn()) return; cmHubPaint(); cmResume(); }
 
 /* ----- بطاقة الردهة تحت بطاقات الفروع ----- */
+// مجموعة المنشور (v8.24): شارتها، وقفل للخاصة (تُقرأ في الصفحة العامة، والتفاعل لأعضائها)
+const cmGChip = p => p.gname ? `<em class="cmgchip${p.gvis==='private' ? ' priv' : ''}" title="${esc(t(p.gvis==='private' ? 'cmPrivBadge' : 'cmGPubL'))}">${p.gvis==='private' ? ICO.lock : ICO.people}<bdi>${esc(p.gname)}</bdi></em>` : '';
 function cmMiniHTML(p){
   const head=p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 110);
-  return `<button class="cmmini" data-p="${p.id}"><span class="cmmh" dir="auto">${esc(head)}</span>
-    <small><bdi>${esc(p.name)}</bdi> · ${esc(t('cmK_'+p.cat))} · ${ICO.up}${fmtN(p.n.like)} ${ICO.chat}${fmtN(p.n.comment)}</small></button>`;
+  return `<button class="cmmini" data-p="${p.id}"><span class="cmmu">${cmAv(p.seed, p.uid, 24)}<b><bdi>${esc(p.name)}</bdi></b><small>${esc(cmAgo(p.at))}</small>${cmGChip(p)}</span>
+    <span class="cmmh" dir="auto">${esc(head)}</span>
+    <small class="cmmn"><span class="cmk k-${esc(p.cat)}">${esc(t('cmK_'+p.cat))}</span><span>${ICO.up}${fmtN(p.n.like)}</span><span>${ICO.chat}${fmtN(p.n.comment)}</span></small></button>`;
 }
 function cmHubPaint(){
   const el=$('#cmHub'); if(!el) return;
@@ -7641,11 +7857,13 @@ function cmHubPaint(){
   el.classList.toggle('hidden', !on);
   if(!on){ el.innerHTML=''; return; }
   const me=CM.me, b=me && me.badge, nb=b ? (b.req|0)+(b.ch|0)+(b.grp|0) : 0, pv=CM.preview;
+  // v8.24: الزران فوق المنشورات، والبطاقة بتصميم جديد
   el.innerHTML=`<div class="cmhh"><span class="cmhi" aria-hidden="true">${ICO.people}</span>
       <div class="cmht"><h2 id="cmHubH">${esc(t('cmT'))}</h2><p>${esc(t('cmHubS'))}</p></div>
       ${nb ? `<i class="cmbd" title="${esc(t('cmBadgeL'))}">${nb}</i>` : ''}</div>
+    <div class="cmhb"><button class="cmhbtn" data-cmo>${ICO.globe}<span>${esc(t('cmOpenB'))}</span></button><button class="cmhbtn prim" data-cmw>${ICO.pen}<span>${esc(t('cmWrite'))}</span></button></div>
+    <div class="cmhl"><span>${esc(t('cmHubLatest'))}</span><i class="cmlive" aria-hidden="true"></i></div>
     <div class="cmpv">${pv===null ? `<p class="meta">${esc(t('cmLoad'))}</p>` : pv.length ? pv.map(cmMiniHTML).join('') : `<p class="meta">${esc(t('cmEmpty'))}</p>`}</div>
-    <div class="duo"><button class="btn2" data-cmo>${esc(t('cmOpenB'))}</button><button class="btn" data-cmw>${ICO.pen}${esc(t('cmWrite'))}</button></div>
     ${me && !cmG() ? `<p class="meta cmro">${esc(t('cmReadOnly'))}</p>` : ''}`;
   el.querySelector('[data-cmo]').onclick=()=>cmOpen({ from:'hub' });
   el.querySelector('[data-cmw]').onclick=()=>cmCompose({ from:'hub' });
@@ -7689,7 +7907,7 @@ async function cmOpen(o={}){
   await cmMe();
   cmBadges();
   cmTab(o.tab && CM_TABS.includes(o.tab) ? o.tab : 'feed');
-  if(o.post) cmPost(+o.post);
+  if(o.post) cmPost(+o.post, +o.cid || 0);
   else if(o.gid) cmGroup(+o.gid);
   else if(o.uid) cmUser(o.uid);
 }
@@ -7791,20 +8009,25 @@ async function cmRefLocal(ref){
 }
 function cmQuoteHTML(q){
   if(!q || !q.ok) return `<div class="cmq gone" role="note">${esc(t('cmQuoteGone'))}</div>`;
+  if(q.kind==='comment') return `<div class="cmq cmqc"><button class="cmqh" data-a="qopen" data-q="${q.id}" data-c="${q.cid}">${cmAv(q.seed, q.uid, 22)}<b><bdi>${esc(q.name)}</bdi></b>${q.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+q.ttl))}</em>` : ''}<span class="tag">${esc(t('cmK_comment'))}</span></button>
+    ${q.title ? `<b class="cmqt" dir="auto">${esc(t('cmQuoteCmt').replace('{t}', q.title))}</b>` : ''}<p dir="auto">${esc(q.excerpt||'')}</p>
+    <div class="cmqa"><button class="linkbtn" data-a="qblock" data-u="${esc(q.uid)}" data-n="${esc(q.name)}">${esc(t('cmBlock'))}</button></div></div>`;
   return `<div class="cmq"><button class="cmqh" data-a="qopen" data-q="${q.id}">${cmAv(q.seed, q.uid, 22)}<b><bdi>${esc(q.name)}</bdi></b>${q.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+q.ttl))}</em>` : ''}<span class="tag">${esc(t('cmK_'+(q.cat||'article')))}</span></button>
     ${q.title ? `<b class="cmqt" dir="auto">${esc(q.title)}</b>` : ''}<p dir="auto">${esc(q.excerpt||'')}</p>
     <div class="cmqa"><button class="linkbtn" data-a="qreport" data-q="${q.id}">${esc(t('cmReport'))}</button> · <button class="linkbtn" data-a="qblock" data-u="${esc(q.uid)}" data-n="${esc(q.name)}">${esc(t('cmBlock'))}</button></div></div>`;
 }
 function cmCardHTML(p, o={}){
-  const own=p.own, st=own && own.status!=='published' ? own.status : '', my=p.my||{}, n=p.n||{};
+  const own=p.own, st=own && own.status!=='published' ? own.status : '', my=p.my||{}, n=p.n||{}, lk=!!p.lock;
   const body=String(p.body||'');
-  return `<article class="cmcard${o.full?' full':''}${st?' st':''}" data-id="${p.id}">
-    <header><button class="cmau" data-a="user" data-u="${esc(p.uid)}">${cmAv(p.seed, p.uid, 36)}<span class="cmnm"><b><bdi>${esc(p.name)}</bdi></b>${p.ttl ? `<em class="cmttl" title="${esc(t('cmTtlNote'))}">${esc(t('cmTtl_'+p.ttl))}</em>` : ''}<small>${esc(cmAgo(p.at))}${p.gname ? ` · <bdi>${esc(p.gname)}</bdi>` : ''}</small></span></button>
+  return `<article class="cmcard${o.full?' full':''}${st?' st':''}${lk?' lk':''}" data-id="${p.id}">
+    <header><button class="cmau" data-a="user" data-u="${esc(p.uid)}">${cmAv(p.seed, p.uid, 38)}<span class="cmnm"><b><bdi>${esc(p.name)}</bdi></b>${p.ttl ? `<em class="cmttl" title="${esc(t('cmTtlNote'))}">${esc(t('cmTtl_'+p.ttl))}</em>` : ''}<small>${esc(cmAgo(p.at))}</small></span></button>
       <span class="tag cmcat k-${esc(p.cat)}">${esc(t('cmK_'+p.cat))}</span></header>
+    ${p.gname ? `<div class="cmgrow">${cmGChip(p).replace('<em ', `<em data-a="group" data-g="${p.gid}" role="button" tabindex="0" `)}</div>` : ''}
     ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${own.reason ? ' — '+esc(cmWhy(own.reason)) : ''}</p>` : ''}
     ${p.title ? `<h3 dir="auto">${esc(p.title)}</h3>` : ''}
     <div class="cmtx" dir="auto">${esc(body)}${p.long && !o.full ? `… <button class="linkbtn" data-a="open">${esc(t('cmReadMore'))}</button>` : ''}</div>
     ${p.qid ? cmQHTML(p.qid) : ''}${p.ref ? cmRefHTML(p.ref) : ''}${p.type==='quote' ? cmQuoteHTML(p.quote) : ''}
+    ${lk ? `<p class="cmlkn">${ICO.lock}<span>${esc(t('cmCmtLocked'))}</span><button class="linkbtn" data-a="group" data-g="${p.gid}">${esc(t('cmJoinToAct'))}</button></p>` : ''}
     <footer class="cmact">
       <button data-a="like" aria-pressed="${my.react==='like'}" aria-label="${esc(t('cmLike'))}" title="${esc(t('cmLike'))}">${ICO.up}<b>${fmtN(n.like)}</b></button>
       <button data-a="dislike" aria-pressed="${my.react==='dislike'}" aria-label="${esc(t('cmDislike'))}" title="${esc(t('cmDislike'))}">${ICO.down}<b>${fmtN(n.dislike)}</b></button>
@@ -7822,8 +8045,11 @@ async function cmAct(e){
   const ctx={ tab:CM.tab, post:id||null, act:a };
   if(a==='user') return cmUser(b.dataset.u);
   if(a==='open') return cmPost(id);
+  if(a==='group') return b.dataset.g && cmGroup(+b.dataset.g);
+  // منشور مجموعة خاصة لغير عضو (v8.24): يُقرأ، والتفاعل بعد الانضمام
+  if(p && p.lock && ['like','dislike','gift','quote','save','share','focus'].includes(a)) return cmLockedAsk(p);
   if(a==='focus'){ const i=document.querySelector('.sheet.cmpost #cmci'); if(i) i.focus(); return; }
-  if(a==='qopen') return cmPost(+b.dataset.q);
+  if(a==='qopen') return cmPost(+b.dataset.q, +b.dataset.c || 0);
   if(a==='solve') return cmSolve(b.dataset.q);
   if(a==='share') return p && cmShare(p);
   if(a==='qreport') return cmReport('post', +b.dataset.q, null);
@@ -7854,8 +8080,14 @@ async function cmAct(e){
     }catch(x){ toast(cmErr('net')); }
   }
 }
+// منشور مجموعة خاصة لست عضواً فيها: التفاعل لأعضائها، فيُعرض الانضمام إليها
+async function cmLockedAsk(p){
+  const v=await cmAsk(`<div class="cmgi" aria-hidden="true">${ICO.lock}</div><p class="cmcf" style="text-align:center">${esc(t('cmErr_locked'))}</p>
+    <div class="duo" style="margin-top:12px"><button class="btn" data-v="g">${esc(t('cmJoinToAct'))}</button><button class="btn2" data-v="0">${esc(t('cmGateX'))}</button></div>`);
+  if(v==='g' && p.gid) cmGroup(p.gid);
+}
 // المشاركة: رابط المنشور الرسمي وحده (لا روابط أخرى في المجتمع)، للجميع؛ وتُعدّ مرة لكل حساب Google
-const cmLink = id => siteUrl() ? siteUrl('#post='+id) : '';
+const cmLink = (id, cid) => siteUrl() ? siteUrl('#post='+id+(cid ? '&c='+cid : '')) : '';
 function cmShare(p){
   const head=p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 160);
   shareText(t('cmShareMsg').replace('{t}', head).replace('{n}', p.name)+(cmLink(p.id) ? '\n'+cmLink(p.id) : ''));
@@ -7985,8 +8217,8 @@ function cmSolve(qid){
 function cmLeave(){ CM.back={ tab:CM.tab }; [...$('#sheets').children].forEach(x=>x.remove()); }
 function cmQuizClosed(){ const b=CM.back; CM.back=null; if(b && cmOn()) setTimeout(()=>cmOpen({ tab:b.tab, from:'back' }), 50); }
 
-/* ----- المنشور كاملاً مع تعليقاته ----- */
-async function cmPost(id){
+/* ----- المنشور كاملاً مع تعليقاته وردودها (v8.24: التعليق بميزات المنشور، والرد عليه) ----- */
+async function cmPost(id, cid){
   if(!id) return;
   document.querySelectorAll('.sheet.cmpost').forEach(x=>{ if(+x.dataset.id===id) x.remove(); });
   const w=sheet(`<div class="cmpd"><p class="meta">${esc(t('cmLoad'))}</p></div>`);
@@ -7997,84 +8229,248 @@ async function cmPost(id){
   try{ await cmMe(); r=await cmCall('qt_cm_post', { p_id:id }); }catch(e){ r=null; }
   if(!w.isConnected) return;
   if(!r || !r.ok){ box.innerHTML=`<p class="cmempty">${esc(r && r.why==='gone' ? t('cmGone') : cmErr('net'))}</p>`; return; }
-  const p=cmKeep(r.post);
-  const paint=cs=>{
+  const p=cmKeep(r.post), st={ cs:r.comments||[], locked:!!r.locked, reply:null, att:null, draft:'' };
+  const reload=async()=>{ const rr=await cmCall('qt_cm_post', { p_id:id }).catch(()=>null);
+    if(rr && rr.ok && w.isConnected){ Object.assign(p, rr.post); cmRepaint(id); st.cs=rr.comments||[]; st.locked=!!rr.locked; paint(); } };
+  const paint=()=>{
+    const cs=st.cs, top=cs.filter(c=>!c.parent), kids=x=>cs.filter(c=>c.parent===x);
+    const keep=box.querySelector('#cmci'); if(keep) st.draft=keep.value;
     box.innerHTML=`${cmCardHTML(p, { full:true })}
-      <h3 id="cmcH">${esc(t('cmComments'))}</h3>
-      <div class="cmcmts">${cs.length ? cs.map(cmCmtHTML).join('') : `<p class="meta">${esc(t('cmNoComments'))}</p>`}</div>
-      <div class="cmcin">${cmG() ? `<textarea id="cmci" maxlength="1500" rows="2" dir="auto" placeholder="${esc(t('cmCommentPh'))}"></textarea><button class="taisend" id="cmcs" aria-label="${esc(t('cmSend'))}">${ICO.send}</button>`
-        : `<button class="btn2" id="cmcg" style="width:100%">${esc(t('cmCommentGate'))}</button>`}</div>`;
-    const s=box.querySelector('#cmcs'), i=box.querySelector('#cmci'), g=box.querySelector('#cmcg');
+      <section class="cmcsec" aria-labelledby="cmcH"><h3 id="cmcH">${ICO.chat}<span>${esc(t('cmComments'))}</span><small>${fmtN(p.n.comment)}</small></h3>
+      ${st.locked ? `<div class="cmlockbox">${ICO.lock}<p>${esc(t('cmCmtLocked'))}</p>${p.gid ? `<button class="btn2 cmsm" data-cj>${esc(t('cmJoinToAct'))}</button>` : ''}</div>`
+        : `<div class="cmcmts">${top.length ? top.map(c=>cmCmtHTML(c, kids(c.id))).join('') : `<p class="meta cmnoc">${esc(t('cmNoComments'))}</p>`}</div>`}</section>
+      ${st.locked ? '' : `<div class="cmcin">${cmG() ? `
+        <div class="cmrto${st.reply ? '' : ' hidden'}">${ICO.reply}<span>${st.reply ? esc(t('cmReplyTo').replace('{n}', st.reply.name)) : ''}</span><button class="linkbtn" data-rx>${esc(t('cmReplyX'))}</button></div>
+        <div class="cmcatt${st.att ? '' : ' hidden'}" id="cmcatt"></div>
+        <div class="cmcrow"><button class="cmcab" id="cmca" aria-label="${esc(t('cmAttach'))}" title="${esc(t('cmAttach'))}">${ICO.clip}</button>
+          <textarea id="cmci" maxlength="3000" rows="2" dir="auto" placeholder="${esc(st.reply ? t('cmReplyPh').replace('{n}', st.reply.name) : t('cmCommentPh'))}"></textarea>
+          <button class="taisend" id="cmcs" aria-label="${esc(t('cmSend'))}">${ICO.send}</button></div>`
+        : `<button class="btn2" id="cmcg" style="width:100%">${esc(t('cmCommentGate'))}</button>`}</div>`}`;
+    const s0=box.querySelector('#cmcs'), i=box.querySelector('#cmci'), g=box.querySelector('#cmcg'), ab=box.querySelector('#cmca'), cj=box.querySelector('[data-cj]');
+    if(i){ i.value=st.draft; }
+    if(cj) cj.onclick=()=>cmGroup(p.gid);
     if(g) g.onclick=()=>cmGate({ tab:CM.tab, post:id, act:'comment' });
-    if(s) s.onclick=async()=>{
+    const rx=box.querySelector('[data-rx]'); if(rx) rx.onclick=()=>{ st.reply=null; paint(); };
+    const attEl=box.querySelector('#cmcatt');
+    if(attEl && st.att){
+      attEl.innerHTML=`<div class="cmattp">${st.att.html}<button class="linkbtn" data-ax>${esc(t('cmDetach'))}</button></div>`;
+      attEl.querySelector('[data-ax]').onclick=()=>{ st.att=null; paint(); };
+    }
+    if(ab) ab.onclick=async()=>{ const x=await cmAttachPick(); if(x){ st.att=x; paint(); const ii=box.querySelector('#cmci'); if(ii) ii.focus(); } };
+    if(s0) s0.onclick=async()=>{
       const v=i.value.trim(); if(!v) return;
       if(!(await cmCan({ tab:CM.tab, post:id, act:'comment' }, true))) return;
-      s.disabled=true;
+      s0.disabled=true;
       try{
-        const c=await cmCall('qt_cm_comment_create', { p_post:id, p_body:v });
+        const c=await cmCall('qt_cm_comment_create', { p_post:id, p_body:v, ...(st.reply ? { p_parent:st.reply.id } : {}),
+                                                         ...(st.att && st.att.qid ? { p_qid:st.att.qid } : {}), ...(st.att && st.att.ref ? { p_ref:st.att.ref } : {}) });
         if(c && c.ok){
-          i.value=''; await Store.set('cm:cdraft', null);
-          let st=c.status;
-          if(st==='checking'){ const d=await cmCheck('comment', c.id); if(d && d.status) st=d.status; }
-          toast(st==='published' ? t('cmCmtOk') : st==='pending_review' ? t('cmCmtReview') : t('cmCmtWait'));
-          if(st==='published'){ p.n=Object.assign({}, p.n, { comment:(p.n.comment|0)+1 }); cmRepaint(id); }
-          const rr=await cmCall('qt_cm_post', { p_id:id }).catch(()=>null);
-          if(rr && rr.ok && w.isConnected){ Object.assign(p, rr.post); paint(rr.comments||[]); }
+          st.draft=''; i.value=''; await Store.set('cm:cdraft', null);
+          let stt=c.status;
+          if(stt==='checking'){ const d=await cmCheck('comment', c.id); if(d && d.status) stt=d.status; }
+          toast(stt==='published' ? t('cmCmtOk') : stt==='pending_review' ? t('cmCmtReview') : t('cmCmtWait'));
+          track('cm_comment', { reply:st.reply ? 1 : 0, att:st.att ? (st.att.qid ? 'q' : st.att.ref.split(':')[0]) : '' });
+          st.reply=null; st.att=null;
+          await reload();
+          const el=document.getElementById('cmc-'+c.id); if(el) el.scrollIntoView({ block:'center', behavior:'smooth' });
         } else toast(cmErr(c && c.why));
       }catch(x){ toast(cmErr('net')); }
-      s.disabled=false;
+      s0.disabled=false;
     };
-    box.querySelectorAll('[data-ca]').forEach(x=>x.onclick=()=>cmCmtAct(x, p, paint));
+    box.querySelectorAll('[data-ca]').forEach(x=>x.onclick=()=>cmCmtAct(x, p, st, paint, reload));
   };
-  paint(r.comments||[]);
+  paint();
+  if(cid){ const el=document.getElementById('cmc-'+cid); if(el){ el.classList.add('hl'); setTimeout(()=>el.scrollIntoView({ block:'center' }), 60); } }
 }
-function cmCmtHTML(c){
-  const st=c.own && c.own.status!=='published' ? c.own.status : '';
-  return `<div class="cmcmt" data-c="${c.id}" data-u="${esc(c.uid)}">${cmAv(c.seed, c.uid, 28)}<div class="cmcb">
-    <div class="cmch"><button class="linkbtn" data-ca="user" data-u="${esc(c.uid)}"><b><bdi>${esc(c.name)}</bdi></b></button>${c.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+c.ttl))}</em>` : ''}<small>${esc(cmAgo(c.at))}</small></div>
-    ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${c.own.reason ? ' — '+esc(cmWhy(c.own.reason)) : ''}</p>` : ''}
-    <p dir="auto">${esc(c.body)}</p>
-    <div class="cmca">${c.del ? `<button class="linkbtn" data-ca="del" data-c="${c.id}">${esc(t('cmDelete'))}</button>` : ''}
-      ${c.self ? '' : `${c.del ? ' · ' : ''}<button class="linkbtn" data-ca="report" data-c="${c.id}" data-u="${esc(c.uid)}" data-n="${esc(c.name)}">${esc(t('cmReport'))}</button> · <button class="linkbtn" data-ca="block" data-u="${esc(c.uid)}" data-n="${esc(c.name)}">${esc(t('cmBlock'))}</button>`}</div></div></div>`;
+// بطاقة التعليق (v8.24): الكاتب، ومن رُدّ عليه، والنص، والمرفق، وأفعال المنشور كلها (أعجبني ولم يعجبني، والرد، والإهداء،
+// والاقتباس، والمشاركة، والحفظ، و«المزيد»: الملف والإبلاغ والحظر والحذف)، ثم الردود تحته
+function cmCmtHTML(c, kids){
+  const st=c.own && c.own.status!=='published' ? c.own.status : '', my=c.my||{}, n=c.n||{}, pub=!st;
+  const nb=v=>v ? `<b>${fmtN(v)}</b>` : '';
+  return `<div class="cmcmt${c.parent ? ' rp' : ''}" data-c="${c.id}" data-u="${esc(c.uid)}" id="cmc-${c.id}">${cmAv(c.seed, c.uid, c.parent ? 26 : 32)}<div class="cmcw">
+    <div class="cmcb">
+      <div class="cmch"><button class="linkbtn" data-ca="user" data-u="${esc(c.uid)}"><b><bdi>${esc(c.name)}</bdi></b></button>${c.ttl ? `<em class="cmttl">${esc(t('cmTtl_'+c.ttl))}</em>` : ''}<small>${esc(cmAgo(c.at))}</small></div>
+      ${c.to ? `<span class="cmrt">${ICO.reply}<bdi>${esc(t('cmReplyTo').replace('{n}', c.to.name))}</bdi></span>` : ''}
+      ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${c.own.reason ? ' — '+esc(cmWhy(c.own.reason)) : ''}</p>` : ''}
+      <p dir="auto">${esc(c.body)}</p>
+      ${c.qid ? cmQHTML(c.qid) : ''}${c.ref ? cmRefHTML(c.ref) : ''}
+    </div>
+    ${pub ? `<div class="cmca" role="group">
+      <button data-ca="like" data-c="${c.id}" aria-pressed="${my.react==='like'}" aria-label="${esc(t('cmLike'))}" title="${esc(t('cmLike'))}">${ICO.up}${nb(n.like)}</button>
+      <button data-ca="dislike" data-c="${c.id}" aria-pressed="${my.react==='dislike'}" aria-label="${esc(t('cmDislike'))}" title="${esc(t('cmDislike'))}">${ICO.down}${nb(n.dislike)}</button>
+      <button data-ca="reply" data-c="${c.id}" aria-label="${esc(t('cmReply'))}" title="${esc(t('cmReply'))}">${ICO.reply}<span>${esc(t('cmReply'))}</span></button>
+      <button data-ca="gift" data-c="${c.id}" aria-pressed="${!!my.gift}" aria-label="${esc(t('cmGift'))}" title="${esc(t('cmGift'))}">${ICO.gift}${nb(n.gift)}</button>
+      <button data-ca="quote" data-c="${c.id}" aria-label="${esc(t('cmQuote'))}" title="${esc(t('cmQuote'))}">${ICO.quote}${nb(n.quote)}</button>
+      <button data-ca="share" data-c="${c.id}" aria-label="${esc(t('cmShare'))}" title="${esc(t('cmShare'))}">${ICO.share}</button>
+      <button data-ca="save" data-c="${c.id}" aria-pressed="${!!my.saved}" aria-label="${esc(t(my.saved ? 'cmSaved' : 'cmSave'))}" title="${esc(t(my.saved ? 'cmSaved' : 'cmSave'))}">${ICO.bm}</button>
+      <button data-ca="more" data-c="${c.id}" aria-label="${esc(t('cmMore'))}" title="${esc(t('cmMore'))}">${ICO.dots}</button></div>`
+      : (c.del ? `<div class="cmca"><button data-ca="del" data-c="${c.id}">${ICO.trash}<span>${esc(t('cmDelete'))}</span></button></div>` : '')}
+    ${kids && kids.length ? `<div class="cmrps">${kids.map(k=>cmCmtHTML(k, null)).join('')}</div>` : ''}</div></div>`;
 }
-async function cmCmtAct(b, p, paint){
-  const a=b.dataset.ca;
+async function cmCmtAct(b, p, st, paint, reload){
+  const a=b.dataset.ca, cid=+b.dataset.c, c=st.cs.find(x=>x.id===cid);
+  const ctx={ tab:CM.tab, post:p.id, act:'comment' };
+  const upd=patch=>{ if(c){ Object.assign(c, patch); paint(); } };
   if(a==='user') return cmUser(b.dataset.u);
   if(a==='report') return cmReport('comment', +b.dataset.c, b.dataset.u, b.dataset.n);
   if(a==='block') return cmBlock(b.dataset.u, b.dataset.n);
-  if(a==='del'){
+  if(!c) return;
+  if(a==='reply'){
+    if(!(await cmCan(ctx, true))) return;
+    st.reply={ id:c.id, name:c.name }; paint();
+    const i=document.querySelector(`.sheet.cmpost[data-id="${p.id}"] #cmci`); if(i){ i.focus(); i.scrollIntoView({ block:'nearest' }); }
+    return;
+  }
+  if(a==='like' || a==='dislike'){
+    if(b.dataset.busy) return;
+    if(!(await cmCan(ctx, false))) return;
+    b.dataset.busy='1';
+    try{
+      const r=await cmCall('qt_cm_comment_react', { p_id:cid, p_kind:a });
+      if(r && r.ok) upd({ my:Object.assign({}, c.my, { react:r.my||null }), n:Object.assign({}, c.n, { like:r.like|0, dislike:r.dislike|0 }) });
+      else toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+    delete b.dataset.busy;
+    return;
+  }
+  if(a==='gift'){
+    if(!(await cmCan(ctx, false))) return;
+    if(c.self) return toast(cmErr('self'));
+    const bal=tokKnown() ? fmtN(TOK.w.bal) : (CM.me && typeof CM.me.bal==='number' ? fmtN(CM.me.bal) : '…');
+    if(!(await cmConfirm(t('cmGiftQc').replace('{n}', c.name).replace('{b}', bal)+'\n'+t('cmGiftNote'), t('cmGiftB')))) return;
+    try{
+      const r=await cmCall('qt_cm_comment_gift', { p_id:cid });
+      if(r && r.ok){
+        if(TOK.w){ const prev=TOK.w.bal; TOK.w.bal=Math.max(0, r.bal|0); tokPaint(prev); }
+        if(CM.me) CM.me.bal=r.bal|0;
+        upd({ my:Object.assign({}, c.my, { gift:true }), n:Object.assign({}, c.n, { gift:r.n|0 }) });
+        toast(t('cmGiftOk').replace('{n}', c.name)); track('cm_gift', { k:'comment' });
+      } else toast(cmErr(r && r.why, { b:fmtN(r && r.bal) }));
+    }catch(x){ toast(cmErr('net')); }
+    return;
+  }
+  if(a==='quote') return cmCompose({ qcomment:Object.assign({}, c, { ptitle:p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 90) }), from:'cquote' });
+  if(a==='share'){
+    shareText(t('cmCmtShareMsg').replace('{t}', String(c.body||'').replace(/\s+/g,' ').slice(0, 160)).replace('{n}', c.name)+(cmLink(p.id, c.id) ? '\n'+cmLink(p.id, c.id) : ''));
+    track('share', { content_type:'cm_comment' });
+    if(cmG()) cmCall('qt_cm_comment_share', { p_id:cid }).then(r=>{ if(r && r.ok && c.n){ c.n.share=r.n|0; } }).catch(()=>{});
+    return;
+  }
+  if(a==='save'){
+    if(!(await cmCan(ctx, false))) return;
+    try{
+      const r=await cmCall('qt_cm_comment_save', { p_id:cid });
+      if(r && r.ok){ upd({ my:Object.assign({}, c.my, { saved:!!r.saved }) }); toast(t(r.saved ? 'cmSavedT' : 'cmUnsavedT')); }
+      else toast(cmErr(r && r.why));
+    }catch(x){ toast(cmErr('net')); }
+    return;
+  }
+  if(a==='more'){
+    const fr=(c.rel && c.rel.friend) || 'none';
+    const v=await cmAsk(`<h2 dir="auto"><bdi>${esc(c.name)}</bdi></h2>
+      <button class="li" data-v="profile">${ICO.user}<span class="nm">${esc(t('cmProfileB'))}</span></button>
+      ${c.self ? '' : `<button class="li" data-v="follow">${ICO.people}<span class="nm">${esc(t(c.rel && c.rel.follow ? 'cmUnfollow' : 'cmFollow'))}</span></button>
+        <button class="li" data-v="friend">${ICO.invite}<span class="nm">${esc(t('cmFr_'+fr))}</span></button>
+        <button class="li" data-v="report">${ICO.flag}<span class="nm">${esc(t('cmReport'))}</span></button>
+        <button class="li cmred" data-v="block">${ICO.block}<span class="nm">${esc(t('cmBlock'))}</span></button>`}
+      ${c.del ? `<button class="li cmred" data-v="del">${ICO.trash}<span class="nm">${esc(t('cmDelete'))}</span></button>` : ''}`);
+    if(!v) return;
+    if(v==='profile') return cmUser(c.uid);
+    if(v==='follow') return cmFollow(c.uid, !(c.rel && c.rel.follow), c);
+    if(v==='friend') return cmFriend(c.uid, fr, c);
+    if(v==='report') return cmReport('comment', c.id, c.uid, c.name);
+    if(v==='block') return cmBlock(c.uid, c.name);
+    if(v!=='del') return;
+  }
+  if(a==='del' || a==='more'){
     if(!(await cmConfirm(t('cmDelCmtQ'), t('cmDelete'), true))) return;
     try{
-      const r=await cmCall('qt_cm_comment_delete', { p_id:+b.dataset.c });
-      if(r && r.ok){ const rr=await cmCall('qt_cm_post', { p_id:p.id }).catch(()=>null); if(rr && rr.ok){ Object.assign(p, rr.post); cmRepaint(p.id); paint(rr.comments||[]); } toast(t('cmDeleted')); }
+      const r=await cmCall('qt_cm_comment_delete', { p_id:cid });
+      if(r && r.ok){ await reload(); toast(t('cmDeleted')); }
       else toast(cmErr(r && r.why));
     }catch(x){ toast(cmErr('net')); }
   }
 }
+// إرفاق في التعليق (v8.24): سؤال من البنك، أو مادة من النصوص القانونية (القانون ثم رقم المادة)، أو قرار لمحكمة النقض
+async function cmAttachPick(){
+  const k=await cmAsk(`<h2>${esc(t('cmAttach'))}</h2>
+    <button class="li" data-v="q">${ICO.cards}<span class="nm">${esc(t('cmAttachQ2'))}</span></button>
+    <button class="li" data-v="law">${ICO.book}<span class="nm">${esc(t('cmAttachArt'))}</span></button>
+    <button class="li" data-v="ju">${ICO.gavel}<span class="nm">${esc(t('cmAttachJu'))}</span></button>`);
+  if(k==='q'){ const id=await cmPickQ(); return id && IDX[id] ? { qid:id, html:`<div class="cmqq"><small>${esc(t('cmAttachedQ'))}</small><p dir="rtl">${esc(IDX[id].stem)}</p></div>` } : null; }
+  if(k==='law'){ const ref=await cmPickArt(); if(!ref) return null; try{ return { ref, html:await cmRefLocal(ref) }; }catch(e){ toast(cmErr('ref')); return null; } }
+  if(k==='ju'){ const ref=await cmPickJu(); if(!ref) return null; try{ return { ref, html:await cmRefLocal(ref) }; }catch(e){ toast(cmErr('ref')); return null; } }
+  return null;
+}
+function cmPickArt(){
+  return new Promise(async res=>{
+    const ix=await txIndex().catch(()=>null), laws=((ix && ix.laws)||[]).slice().sort((a,b)=>String(a.title).localeCompare(String(b.title), 'ar'));
+    const w=sheet(`<h2>${esc(t('cmAttachArt'))}</h2><div class="cmsrch"><input type="search" id="cmpl" autocomplete="off" placeholder="${esc(t('cmPickLaw'))}"></div>
+      <div id="cmplr" class="cmplr"></div>
+      <div class="cmpan hidden" id="cmpan"><p class="meta" id="cmpat"></p><div class="field" style="max-width:none"><input id="cmpn" inputmode="numeric" autocomplete="off" placeholder="${esc(t('cmPickArtN'))}"></div>
+        <p class="cmwarn hidden" id="cmpae"></p><button class="btn" id="cmpago" style="width:100%;max-width:none;margin-top:8px">${esc(t('cmPickArtGo'))}</button></div>`);
+    let done=false, slug='';
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(null); }); mo.observe($('#sheets'), { childList:true });
+    const q=w.querySelector('#cmpl'), out=w.querySelector('#cmplr'), pan=w.querySelector('#cmpan'), nn=w.querySelector('#cmpn'), er=w.querySelector('#cmpae');
+    const list=()=>{ const v=arN(q.value.trim());
+      const hits=laws.filter(l=>!v || arN(String(l.title)).includes(v)).slice(0, 40);
+      out.innerHTML=hits.map(l=>`<button class="li" data-s="${esc(l.slug)}"><span class="nm" dir="auto">${esc(l.title)}</span></button>`).join('') || `<p class="meta">${esc(t('noRes'))}</p>`;
+      out.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ slug=b.dataset.s; w.querySelector('#cmpat').textContent=(laws.find(l=>l.slug===slug)||{}).title||slug; pan.classList.remove('hidden'); out.innerHTML=''; nn.focus(); }); };
+    q.oninput=list; list();
+    w.querySelector('#cmpago').onclick=async()=>{
+      const n=String(nn.value||'').trim().replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if(!slug || !n) return;
+      const law=await txLaw(slug).catch(()=>null), a=law && law.byN[n];
+      if(!a || !a.t){ er.textContent=t('cmPickArtNone'); er.classList.remove('hidden'); return; }
+      fin('law:'+slug+':'+n);
+    };
+    nn.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); w.querySelector('#cmpago').click(); } };
+    q.focus();
+  });
+}
+function cmPickJu(){
+  return new Promise(async res=>{
+    const w=sheet(`<h2>${esc(t('cmAttachJu'))}</h2><div class="cmsrch"><input type="search" id="cmpj" autocomplete="off" placeholder="${esc(t('cmPickJu'))}"></div><div id="cmpjr"></div>`);
+    let done=false;
+    const fin=v=>{ if(done) return; done=true; mo.disconnect(); if(w.isConnected) w.remove(); res(v); };
+    const mo=new MutationObserver(()=>{ if(!w.isConnected) fin(null); }); mo.observe($('#sheets'), { childList:true });
+    const i=w.querySelector('#cmpj'), out=w.querySelector('#cmpjr'); let tt=0;
+    const go=async()=>{ const v=i.value.trim(); if(v.length<2){ out.innerHTML=''; return; }
+      let hits=[]; try{ hits=juFind(await juIndex(), v).slice(0, 25).map(h=>h.r); }catch(e){ hits=[]; }
+      if(!w.isConnected) return;
+      out.innerHTML=hits.length ? hits.map(r=>`<button class="li" data-j="${esc(r.id)}"><span class="nm"><b>${esc(t('juNum').replace('{n}', r.num))}</b> <small>${esc(fmtDate(r.date))}</small><br><span dir="rtl">${esc(String(r.ti||r.principle||'').slice(0, 140))}</span></span></button>`).join('') : `<p class="meta">${esc(t('noRes'))}</p>`;
+      out.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>fin('ju:'+b.dataset.j)); };
+    i.oninput=()=>{ clearTimeout(tt); tt=setTimeout(go, 300); };
+    i.focus();
+  });
+}
 
 /* ----- الكتابة: منشور، أو اقتباس وتحليل، أو منشور في مجموعة ----- */
 async function cmCompose(o={}){
-  const ctx={ tab:CM.tab, post:o.quote ? o.quote.id : null, gid:o.gid || null, act:o.quote ? 'quote' : 'write' };
+  const qc=o.qcomment || null;                 // v8.24: اقتباس تعليق في منشور
+  const ctx={ tab:CM.tab, post:o.quote ? o.quote.id : qc ? qc.pid : null, gid:o.gid || null, act:o.quote || qc ? 'quote' : 'write' };
   if(!cmOn()) return toast(cmErr('net'));
   if(!(await cmCan(ctx, true))) return;
-  const q=o.quote || null, ref=(!q && /^(?:law:[a-z_]{2,40}:[^:]{1,30}|ju:[0-9]{8}-[0-9-]{1,24})$/.test(String(o.ref||''))) ? String(o.ref) : null;
-  const draft=(!q && !o.qid && !ref && (await Store.get('cm:draft'))) || {};
-  let cat=q ? 'quote' : (o.qid ? 'qcm' : ref ? 'discussion' : (CM_CATS.includes(draft.cat) ? draft.cat : 'article')), qid=o.qid || (draft.cat==='qcm' && draft.qid) || null;
-  const w=sheet(`<h2 id="cmwH">${esc(t(q ? 'cmQuoteT' : 'cmComposeT'))}</h2>
+  const q=o.quote || null, qq=q || qc, ref=(!qq && /^(?:law:[a-z_]{2,40}:[^:]{1,30}|ju:[0-9]{8}-[0-9-]{1,24})$/.test(String(o.ref||''))) ? String(o.ref) : null;
+  const draft=(!qq && !o.qid && !ref && (await Store.get('cm:draft'))) || {};
+  let cat=qq ? 'quote' : (o.qid ? 'qcm' : ref ? 'discussion' : (CM_CATS.includes(draft.cat) ? draft.cat : 'article')), qid=o.qid || (draft.cat==='qcm' && draft.qid) || null;
+  const w=sheet(`<h2 id="cmwH">${esc(t(qq ? 'cmQuoteT' : 'cmComposeT'))}</h2>
     ${o.gname ? `<p class="meta sub">${esc(t('cmInGroup').replace('{g}', o.gname))}</p>` : ''}
+    ${o.gvis==='private' ? `<p class="cmnotice priv">${ICO.lock}${esc(t('cmGPrivPost'))}</p>` : ''}
     ${cmNoticeHTML()}
-    ${q ? `<div class="cmqprev">${cmQuoteHTML({ ok:true, id:q.id, uid:q.uid, name:q.name, ttl:q.ttl, seed:q.seed, cat:q.cat, title:q.title, excerpt:String(q.body||'').slice(0,280) })}</div>` : `
+    ${qc ? `<div class="cmqprev">${cmQuoteHTML({ ok:true, kind:'comment', cid:qc.id, id:qc.pid, uid:qc.uid, name:qc.name, ttl:qc.ttl, seed:qc.seed, title:qc.ptitle||'', excerpt:String(qc.body||'').slice(0,280) })}</div>`
+      : q ? `<div class="cmqprev">${cmQuoteHTML({ ok:true, id:q.id, uid:q.uid, name:q.name, ttl:q.ttl, seed:q.seed, cat:q.cat, title:q.title, excerpt:String(q.body||'').slice(0,280) })}</div>` : `
       <div class="chips cmwcat" role="group" aria-label="${esc(t('cmCatPick'))}">${CM_CATS.filter(c=>!ref || c!=='qcm').map(c=>`<button class="chip" data-c="${c}" aria-pressed="${cat===c}">${esc(t('cmK_'+c))}</button>`).join('')}</div>
       <div class="cmwq ${cat==='qcm' ? '' : 'hidden'}" id="cmwq"></div>${ref ? `<div class="cmwr" id="cmwr"><p class="meta">${esc(t('cmLoad'))}</p></div>` : ''}
       <div class="field" style="max-width:none"><input id="cmwt" maxlength="120" autocomplete="off" dir="auto" placeholder="${esc(t('cmTitlePh'))}" value="${esc(draft.title||'')}"></div>`}
-    <textarea id="cmwb" class="cmta" dir="auto" maxlength="${q ? 2000 : 6000}" rows="8" placeholder="${esc(t(q ? 'cmQuotePh' : ref ? 'cmRefPh' : 'cmBodyPh'))}">${esc(q || ref ? '' : draft.body||'')}</textarea>
+    <textarea id="cmwb" class="cmta" dir="auto" maxlength="${qq ? 2000 : 6000}" rows="8" placeholder="${esc(t(qq ? 'cmQuotePh' : ref ? 'cmRefPh' : 'cmBodyPh'))}">${esc(qq || ref ? '' : draft.body||'')}</textarea>
     <div class="cmwf"><small id="cmwn" class="meta"></small><span class="meta">${esc(t('cmDisc'))}</span></div>
     <button class="btn" id="cmwS" style="width:100%;max-width:none;margin-top:10px">${esc(t('cmPostB'))}</button>`);
   w.classList.add('cmw'); w.firstElementChild.setAttribute('aria-labelledby', 'cmwH');
   const tb=w.querySelector('#cmwt'), bb=w.querySelector('#cmwb'), nn=w.querySelector('#cmwn'), go=w.querySelector('#cmwS'), qb=w.querySelector('#cmwq');
   const cnt=()=>{ nn.textContent=`${bb.value.length}/${bb.maxLength}`; };
   let dt=0;
-  const keep=()=>{ if(q || ref) return; clearTimeout(dt); dt=setTimeout(()=>Store.set('cm:draft', { cat, qid, title:tb ? tb.value : '', body:bb.value }), 400); };
+  const keep=()=>{ if(qq || ref) return; clearTimeout(dt); dt=setTimeout(()=>Store.set('cm:draft', { cat, qid, title:tb ? tb.value : '', body:bb.value }), 400); };
   bb.oninput=()=>{ cnt(); keep(); }; if(tb) tb.oninput=keep; cnt();
   const paintQ=()=>{
     if(!qb) return;
@@ -8092,16 +8488,16 @@ async function cmCompose(o={}){
   go.onclick=async()=>{
     if(CM.posting) return;
     const body=bb.value.trim(), title=tb ? tb.value.trim() : '';
-    if(body.length<(q || ref ? 2 : 10)) return toast(cmErr('len'));
+    if(body.length<(qq || ref ? 2 : 10)) return toast(cmErr('len'));
     CM.posting=true; go.disabled=true; go.textContent=t('cmPosting');
     try{
-      const r=await cmCall('qt_cm_post_create', { p_cat:q ? 'quote' : cat, p_title:title, p_body:body, p_gid:o.gid || null, p_qid:cat==='qcm' && !ref ? qid : null,
-                                                  p_quote:q ? q.id : null, ...(ref ? { p_ref:ref } : {}) });
+      const r=await cmCall('qt_cm_post_create', { p_cat:qq ? 'quote' : cat, p_title:title, p_body:body, p_gid:o.gid || null, p_qid:cat==='qcm' && !ref ? qid : null,
+                                                  p_quote:q ? q.id : null, ...(ref ? { p_ref:ref } : {}), ...(qc ? { p_qcomment:qc.id } : {}) });
       if(r && r.ok){
-        if(!q) await Store.set('cm:draft', null);
+        if(!qq) await Store.set('cm:draft', null);
         let st=r.status, why=r.why ? 'L1:'+r.why : '';
         if(st==='checking'){ const d=await cmCheck('post', r.id); if(d && d.status){ st=d.status; why=d.reason || why; if(typeof d.strikes==='number' && CM.me && CM.me.profile){ CM.me.profile.strikes=d.strikes; CM.me.profile.banned=!!d.banned; } } }
-        w.remove(); track('cm_post', { cat:q ? 'quote' : cat, st, ...(ref ? { ref:ref.split(':')[0] } : {}) });
+        w.remove(); track('cm_post', { cat:qq ? 'quote' : cat, st, ...(ref ? { ref:ref.split(':')[0] } : {}), ...(qc ? { qc:1 } : {}) });
         if(st==='published') toast(t('cmPostOk'));
         else cmAsk(`<h2>${esc(t(st==='pending_review' ? 'cmPostReviewT' : 'cmPostWaitT'))}</h2><p style="line-height:1.9">${esc(st==='pending_review' ? t('cmPostReview').replace('{w}', cmWhy(why)) : t('cmPostWait'))}</p>
           <button class="btn" data-v="1" style="width:100%;max-width:none">${esc(t('cmOk'))}</button>`);
@@ -8219,8 +8615,22 @@ async function cmMeLink(k){
   if(k==='edit'){ if(await cmNameSheet()) cmTab('me'); return; }
   if(k==='rules'){ await cmEula(); return; }
   if(k==='saved'){
-    const w=sheet(`<h2>${esc(t('cmSavedL'))}</h2><div class="cmlist" id="cmsl"></div>`); w.classList.add('cmlistsh');
-    cmList(w.querySelector('#cmsl'), off=>cmCall('qt_cm_feed', { p_scope:'saved', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:null, p_offset:off, p_limit:20 }), t('cmNoSaved'));
+    // v8.24: المنشورات المحفوظة والتعليقات المحفوظة
+    const w=sheet(`<h2>${esc(t('cmSavedL'))}</h2><div class="chips cmmt" role="tablist"><button class="chip" data-sv="p" aria-pressed="true">${esc(t('cmSavedPosts'))}</button><button class="chip" data-sv="c" aria-pressed="false">${esc(t('cmSavedCmts'))}</button></div>
+      <div class="cmlist" id="cmsl"></div>`); w.classList.add('cmlistsh');
+    const el=w.querySelector('#cmsl');
+    const posts=()=>cmList(el, off=>cmCall('qt_cm_feed', { p_scope:'saved', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:null, p_offset:off, p_limit:20 }), t('cmNoSaved'));
+    const cmts=async()=>{ el.__tok=(el.__tok||0)+1; el.innerHTML=`<p class="meta cmwait">${esc(t('cmLoad'))}</p>`;
+      let r=null; try{ r=await cmCall('qt_cm_csaved', { p_offset:0 }); }catch(e){ r=null; }
+      if(!w.isConnected) return;
+      const items=(r && r.items)||[];
+      el.innerHTML=!r || !r.ok ? `<p class="meta cmwait">${esc(cmErr('net'))}</p>` : items.length ? items.map(c=>`<button class="cmmini cmsc" data-sp="${c.pid}" data-sc="${c.id}">
+          <span class="cmmu">${cmAv(c.seed, c.uid, 24)}<b><bdi>${esc(c.name)}</bdi></b><small>${esc(cmAgo(c.at))}</small></span>
+          <span class="cmmh" dir="auto">${esc(String(c.body||'').replace(/\s+/g,' ').slice(0, 200))}</span>
+          <small class="cmmn"><span class="cmk">${esc(t('cmQuoteCmt').replace('{t}', c.ptitle||''))}</span></small></button>`).join('') : `<p class="meta cmempty">${esc(t('cmNoSavedC'))}</p>`;
+      el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>cmPost(+b.dataset.sp, +b.dataset.sc)); };
+    w.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ w.querySelectorAll('[data-sv]').forEach(x=>x.setAttribute('aria-pressed', x===b)); if(b.dataset.sv==='c') cmts(); else posts(); });
+    posts();
     return;
   }
   const w=sheet(`<h2>${esc(t(k==='blocks' ? 'cmBlocksL' : k==='followers' ? 'cmFollowersL' : 'cmFollowingL'))}</h2><div id="cmpl"><p class="meta">${esc(t('cmLoad'))}</p></div>`);
@@ -8308,10 +8718,11 @@ async function cmGroup(id){
       : g.req==='pending' ? `<button class="btn2" data-g="leave">${esc(t('cmGCancelReq'))}</button>` : `<button class="btn" data-g="join">${esc(t(g.vis==='private' ? 'cmGAsk' : 'cmGJoin'))}</button>`}
       <button class="btn2" data-g="more">${ICO.dots}</button></div>
     ${isMgr ? `<div id="cmgr"></div>` : ''}
-    ${r.see ? `<h3>${esc(t('cmGMembersT'))}</h3><div class="cmfl">${(r.members||[]).map(m=>`<button class="cmfp" data-mu="${esc(m.uid)}" data-mr="${esc(m.role)}" data-mn="${esc(m.name)}">${cmAv(m.seed, m.uid, 30)}<bdi>${esc(m.name)}</bdi>${m.role!=='member' ? `<small>${esc(t('cmRole_'+m.role))}</small>` : ''}</button>`).join('')}</div>
-      <h3>${esc(t('cmPostsT'))}</h3><div class="cmlist" id="cmgl"></div>` : `<p class="cmnotice">${esc(t('cmGPrivNote'))}</p>`}`;
+    ${g.vis==='private' && role ? `<p class="cmnotice priv">${ICO.lock}${esc(t('cmGPrivMember'))}</p>` : ''}
+    ${r.see ? `<h3>${esc(t('cmGMembersT'))}</h3><div class="cmfl">${(r.members||[]).map(m=>`<button class="cmfp" data-mu="${esc(m.uid)}" data-mr="${esc(m.role)}" data-mn="${esc(m.name)}">${cmAv(m.seed, m.uid, 30)}<bdi>${esc(m.name)}</bdi>${m.role!=='member' ? `<small>${esc(t('cmRole_'+m.role))}</small>` : ''}</button>`).join('')}</div>` : `<p class="cmnotice">${esc(t('cmGPrivNote'))}</p>`}
+    ${r.see || r.read ? `<h3>${esc(t('cmPostsT'))}</h3><div class="cmlist" id="cmgl"></div>` : ''}`;
   const act=async k=>{
-    if(k==='post') return cmCompose({ gid:id, gname:g.name, from:'group' });
+    if(k==='post') return cmCompose({ gid:id, gname:g.name, gvis:g.vis, from:'group' });
     if(k==='join'){ if(!(await cmCan({ tab:'groups', gid:id, act:'join' }, false))) return;
       try{ const x=await cmCall('qt_cm_group_join', { p_id:id }); if(x && x.ok){ toast(t(x.state==='member' ? 'cmGJoined' : 'cmGAsked')); cmGroup(id); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } return; }
     if(k==='leave'){ try{ const x=await cmCall('qt_cm_group_leave', { p_id:id }); if(x && x.ok){ toast(t('cmGLeft')); cmGroup(id); if(CM.w && CM.tab==='groups') cmTab('groups'); } else toast(cmErr(x && x.why)); }catch(e){ toast(cmErr('net')); } return; }
@@ -8458,7 +8869,9 @@ async function cmChFinish(s, ok, n, secs){
 /* ----- رابط منشور (#post=<رقم>) ----- */
 // والرابط نفسه وهي مفتوحة في اللسان نفسه (تغيّر الجزء بعد # وحده): يُفتح كذلك
 window.addEventListener('hashchange', ()=>{ if(S.p && /^#(post=\d+|daily|duel=|tahiro$)/i.test(location.hash)) deepLink(); });
-function cmOpenLink(id){ id=+id; if(!(id>0)) return; const go=()=>{ if(!cmOn()) return; cmOpen({ post:id, from:'link' }); }; setTimeout(go, 700); }
+// v8.24: ورابط التعليق (#post=<رقم>&c=<رقم التعليق>) يفتح المنشور على التعليق
+function cmOpenLink(v){ const m=String(v).match(/^(\d+)(?:&c=(\d+))?$/); const id=m ? +m[1] : 0, cid=m && m[2] ? +m[2] : 0; if(!(id>0)) return;
+  const go=()=>{ if(!cmOn()) return; cmOpen({ post:id, cid, from:'link' }); }; setTimeout(go, 700); }
 
 /* ---------- الإقلاع ---------- */
 (async()=>{

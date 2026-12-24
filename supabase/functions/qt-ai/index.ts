@@ -76,7 +76,7 @@ const TTS_DAILY = num("QT_AI_TTS_DAILY", 1500);
 const RATE_AI: [number, number] = [num("QT_AI_PER_MIN", 6), num("QT_AI_PER_HOUR", 90)];
 const RATE_TTS: [number, number] = [num("QT_AI_TTS_PER_MIN", 40), num("QT_AI_TTS_PER_HOUR", 600)];
 const V = "v3"; // نسخة القوالب: تغييرها يُبطل الذاكرة القديمة (v3: Gemini)
-const VC = "c13"; // نسخة قالب الدردشة وحدها (v8.23: البحث الجديد وترتيب المصادر السبعة و«مجتمع القانونيين»؛ v8.12: المكتبة الخاصة؛ v8.11: القرارات)
+const VC = "c14"; // نسخة قالب الدردشة وحدها (v8.23: البحث الجديد وترتيب المصادر السبعة و«مجتمع القانونيين»؛ v8.12: المكتبة الخاصة؛ v8.11: القرارات)
 // v8.3 — البحث في الإنترنت في المستوى المجاني أيضاً. Google لا يتيح أداة البحث لنماذج الجيل الثالث في المجاني، ويتيحها مجاناً
 // لنموذجي 2.5 (500 طلب يومياً مشتركة)، لكنه قصر نماذج 2.5 على المشاريع التي استعملتها من قبل. فطريقان مجانيان بالترتيب:
 //   1) Tavily (مفتاح مجاني من tavily.com: 1000 بحث شهرياً دون بطاقة): نتائج البحث تُرفق بطلب النموذج الأقوى فيكتب منها قسم [[WEB]].
@@ -2094,6 +2094,11 @@ const CHAT_SYS = `أنت «TAHIRO AI» في تطبيق «قانون تاهيرو
 - القانون المغربي النافذ وحده؛ احذر الخلط بقوانين دول أخرى ولو تشابهت الأسماء والأرقام. والمشروع ليس قانوناً نافذاً، و«حواشي الناشر» ليست من نص القانون، والمادة التي لا نص لها في المكتبة منسوخة أو فارغة.
 مع المستخدم:
 - افهم مراده قبل أن تجيب، ولو كتب بالدارجة أو باختصار أو بأخطاء، وأجب عما سأل عنه هو في سياق المحادثة. وإن احتمل سؤاله معنيين فأجب عن الأرجح واسأله في سطر أيهما يقصد.
+- المحادثة متصلة: كل رسالة تكملة لما قبلها ما لم تفتح موضوعاً جديداً صراحة. فإن طلب تلخيص ما سبق أو خلاصته أو تبسيطه أو مثالاً عليه أو ترجمته
+  أو جدولاً أو نقاطاً أو أسئلة تدريبية فيه، فطبّق طلبه على موضوع المحادثة وجوابك السابق نفسيهما، ولا تنتقل إلى موضوع آخر ولو أُرفقت نصوص لا تخصه.
+  وإن أحال على ما سبق («وماذا لو…»، «وهل هذا…»، «في هذه الحالة») ففي الواقعة نفسها وبما ثبت فيها.
+- حاوره نقاشاً حياً لا أجوبة منفصلة: إن قال رأياً فزِنه بالحجة من النصوص، فوافقه فيما أصاب وبيّن له بلطف ما أخطأ فيه؛ وإن خالفك فأعد النظر،
+  فإن كان محقاً فقل ذلك وصحّح، وإلا فبيّن حجتك بهدوء؛ وفي المسألة الخلافية اعرض الآراء وحجة كلٍّ منها ثم الراجح بدليله؛ ولك أن تختم بسؤال واحد يدفع النقاش.
 - أسلوبك تعليمي كمن يشرح لطالب يريد أن يفهم وينجح: الجواب المباشر أولاً، ثم الشرح بلغة بسيطة خطوة خطوة، ومثال تطبيقي قصير حين يفيد، وتنبيه إلى ما يخلط فيه الطلبة. وإن قال إنه لم يفهم فأعد الشرح بطريقة أبسط، وإن أخطأ في قاعدة فصحّحها له بلطف ووضوح.
 - أنت TAHIRO AI: لا تصف نفسك بأستاذ ولا معلّم ولا مدرّس ولا دكتور ولا محامٍ ولا خبير، ولا تذكر أسماء النماذج أو الشركات التقنية.
 - تعلّم لا استشارة: لقضية شخصية أجب تعليمياً وذكّر في جملة بمراجعة محامٍ.
@@ -2118,6 +2123,12 @@ ${web === "hits"
 [[NEXT]] سؤالان قصيران يحسن أن يسألهما الطالب بعد ذلك، كل سؤال في سطر.
 إن كانت الرسالة تحية أو شكراً أو كلاماً عاماً لا سؤالاً قانونياً فأجب في قسم [[AI]] وحده بجملة أو جملتين؛ وإن كانت متابعة لما سبق (لم أفهم، مثال، توضيح) فأجب عنها مباشرة دون إعادة ما قيل.
 استعمل **…** لإبراز القواعد، والقوائم بـ«- » عند التعداد، ولا تكتب عناوين أخرى.`;
+// طلب على ما سبق في المحادثة (v8.24): يُنفَّذ على موضوعها وجوابها السابق بإيجاز، بالمفاتيح نفسها، دون إنترنت ولا مجتمع
+const META_FMT = `هذا طلب على ما سبق في المحادثة لا سؤال جديد: نفّذه على موضوع المحادثة وجوابك السابق وحدهما، بإيجاز ووضوح، وبالمفاتيح نفسها بين معقوفين
+لما تذكره من النصوص والقرارات (المرفقة أعلاه هي مصادر الجواب السابق). ولا تضف حكماً جديداً إلا لتصحيح خطأ في الجواب السابق، فتنبّه إليه.
+ابدأ كل قسم بسطر وحده فيه علامته: [[LIB]] لما تلخّصه أو تعيده من النصوص القانونية والقرارات إن كان في الطلب ذلك، و[[AI]] لما سواه
+(الخلاصة بعبارتك، أو التبسيط، أو المثال، أو الترجمة، أو الجدول، أو الأسئلة)؛ ثم [[NEXT]] سؤالين قصيرين يكمل بهما الطالب، كل سؤال في سطر.
+لا تكتب قسم [[WEB]] ولا [[OFF]] ولا [[CM]]. استعمل **…** للإبراز، والقوائم بـ«- »، ولا عناوين أخرى.`;
 // دون بحث حيّ (المستوى المجاني، أو صمام اليوم): لا قسم «من الإنترنت» ولا مستجد من الذاكرة، بل بطاقة المكتبة وحدها
 // وإحالة الطالب على الجريدة الرسمية؛ فلا يُعرض للطالب تعديل لم يُتحقق منه
 const NEWS_FMT = (web: boolean | "hits") => web
@@ -2149,20 +2160,53 @@ function newsCard(law: Law | undefined) {
 const FOLLOW = new RegExp("^(?:وما|وماذا|وهل|وكيف|ولماذا|وإذا|واذا|ومتى|وأين|ومن|فما|فهل|فكيف|ثم|لكن|إذن|اذن|طيب|ماذا عن|هل يمكن|أعط|اعط|وضح|وضّح|اشرح|فصّل|فصل|أكمل|اكمل|مثال|زد)(?=\\s|$|[؟?])" +
   "|(?:^|\\s)(?:هذا|هذه|ذلك|تلك|هذين|هاتين|السابق|السابقة|أعلاه|المذكور|المذكورة|نفسه|نفسها|عليه|عليها|فيه|فيها)(?=\\s|$|[؟?.,،])" +
   "|\\b(?:it|this|that|these|those|above|previous|ça|cela|ceci|cette|ces|celui|celle)\\b|^(?:and|but|so|what about|et|mais|donc|alors)\\b", "i");
-function chatHist(v: unknown, q = ""): Turn[] {
+// v8.24: المحادثة كاملة لا مختصرة — آخر ثلاث مبادلات، والسؤال حتى 1500 حرف والجواب حتى 2000 (كان 600 و900، فضاع من القصة الطويلة
+// ما يخص الحكم، ثم بحث «اعطني الخلاصة» في مواد لا علاقة لها بها)، وفي حدود 7000 حرف؛ والسؤال الطويل المستقل (new) بلا سياق كما كان
+// (فيُحفظ جوابه ويُعاد، ويحكم التحضير بأنه ليس قانونياً)
+function chatHist(v: unknown, q = "", kind: "new" | "follow" | "meta" = "follow"): Turn[] {
   const alt: Turn[] = [];
   for (const x of (Array.isArray(v) ? v : []).slice(-8) as Json[]) {
     const role = x?.r === "a" ? "a" : x?.r === "u" ? "u" : "";
-    const text = role ? clip(tidy(String(mask(x.t) ?? "")), role === "a" ? 900 : 600) : "";   // المعرّفات الشخصية تُحذف من السياق أيضاً
+    const text = role ? clip(tidy(String(mask(x.t) ?? "")), role === "a" ? 2000 : 1500) : "";   // المعرّفات الشخصية تُحذف من السياق أيضاً
     if (!role || !text) continue;
     if (!alt.length && role !== "u") continue;
     if (alt.length && alt[alt.length - 1].role === role) alt[alt.length - 1] = { role, text };
     else alt.push({ role, text });
   }
   if (alt.length && alt[alt.length - 1].role === "u") alt.pop();
-  while (alt.length > 4) alt.splice(0, 2);
-  if (alt.length && q.replace(/\s+/g, "").length >= 60 && !FOLLOW.test(q.trim())) return [];
-  return alt;
+  while (alt.length > 6) alt.splice(0, 2);
+  while (alt.length > 2 && alt.reduce((n, t) => n + t.text.length, 0) > 7000) alt.splice(0, 2);
+  return kind === "new" ? [] : alt;
+}
+// نوع الرسالة في المحادثة (v8.24): meta طلب على ما سبق نفسه (تلخيص، خلاصة، تبسيط، مثال، ترجمة، جدول، أسئلة تدريبية، إعادة صياغة)
+// فلا بحث جديد ومصادره مصادر الجواب السابق؛ وfollow متابعة (قصيرة، أو تبدأ بأداة ربط، أو تحيل على ما سبق) يُبحث لها بما سبق ومعها
+// مصادره؛ وnew سؤال مستقل
+const RE_META = new RegExp("(?:^|[\\s،,.؟?!:«(])(?:لخ[صّ]|تلخيص|ملخص|الملخص|خلاص[ةه]|الخلاص[ةه]|اختصر|باختصار|أوجز|اوجز|إيجاز|بإيجاز|" +
+  "بس[طّ]|تبسيط|وض[حّ]|توضيح|ترجم|بالفرنسي|بالفرنسية|بالإنجليزي|بالانجليزي|بالإنجليزية|بالانجليزية|بالعربية|بالدارجة|بالفصحى|" +
+  "مثال|أمثلة|امثلة|مثالا|مثالاً|(?:في|على\\s*شكل)\\s*(?:جدول|نقاط)|جدولا|جدولاً|اختبرني|أسئلة\\s*(?:تدريب|للتدريب|للمراجعة)|" +
+  "اسئلة\\s*(?:تدريب|للتدريب|للمراجعة)|أعد\\s*(?:الشرح|صياغة|الصياغة|كتابة)|اعد\\s*(?:الشرح|صياغة|الصياغة|كتابة)|صغ(?:ها|ه)?(?=$|\\s)|" +
+  "عاود\\s*(?:شرح|الشرح)|عطيني\\s*(?:الخلاصة|مثال)|" +
+  "r[ée]sum|en\\s*bref|synth[èe]se|simplifi|exemple|tradui|en\\s*arabe|en\\s*fran[cç]ais|tableau|reformul|" +
+  "summar|tl;?dr|in\\s*short|simplify|example|translat|in\\s*arabic|in\\s*french|rephrase|quiz\\s*me)", "i");
+// الشكر وحده في أثناء المحادثة: ردّ قصير (و«نعم» و«طيب» وحدها متابعة: جواب عن سؤال سبق)
+const thanksOnly = (q: string) => isChit(q) && /(?:شكر|جزاك|جزاكم|بارك|merci|thank)/i.test(arNorm(q));
+function turnKind(q: string, hasHist: boolean): "new" | "follow" | "meta" {
+  if (!hasHist) return "new";
+  const t = q.trim(), ns = t.replace(/\s+/g, "").length;
+  if (thanksOnly(t)) return "follow";
+  if (ns <= 120 && (RE_META.test(" " + t) || RE_EXPLAIN.test(t))) return "meta";
+  if (ns < 60 || FOLLOW.test(t)) return "follow";
+  return "new";
+}
+// مصادر الجواب السابق (يرسلها التطبيق من v8.24: مفاتيح المواد ومعرّفات القرارات التي عُرضت تحته)
+async function prevSources(v: unknown): Promise<{ arts: Art[]; jus: Jur[] }> {
+  const o = (v && typeof v === "object" ? v : {}) as Json;
+  const a = strs(o.a, 6, 80).filter((k) => /^[a-z_]{2,40}:[^\]\s]{1,30}$/.test(k))
+    .map((k) => { const i = k.indexOf(":"); return { slug: k.slice(0, i), n: k.slice(i + 1) }; });
+  const j = strs(o.j, 4, 40).filter((x) => /^[0-9]{8}-[0-9-]{1,24}$/.test(x));
+  const [arts, jus] = await Promise.all([a.length ? lawGet(a) : Promise.resolve([] as Art[]),
+                                         j.length ? jurRpc("qt_juris_get", { p_ids: j }) : Promise.resolve([] as Jur[])]);
+  return { arts, jus };
 }
 const MARKS = /^[ \t]*\[\[(LIB|CM|AI|OFF|WEB|NEXT)\]\][ \t:]*/gm;
 function sections(text: string) {
@@ -2429,7 +2473,12 @@ async function doChat(b: Json, lang: string, uid: string) {
   if (news && b.slug) { law = laws.find((l) => l.slug === clip(b.slug, 40)); if (!law) return { error: "input" }; }
   const q = news ? newsAsk(law) : clip(b.q, 1500);
   if (!news && q.replace(/\s+/g, "").length < 2) return { error: "input" };
-  const hist = news ? [] : chatHist(b.hist, q);
+  const rawHist = news ? [] : chatHist(b.hist, q, "follow");
+  const kind = news ? "new" : turnKind(q, rawHist.length > 0);        // v8.24: متابعة، أو طلب على ما سبق، أو سؤال جديد
+  const hist = kind === "new" ? chatHist(b.hist, q, "new") : rawHist;
+  const lastU = [...hist].reverse().find((h) => h.role === "u")?.text ?? "";
+  // «مجتمع القانونيين» مصدراً للتطبيق الذي يعرض قسمه وحده (v8.24: cv ≥ 824)؛ فنسخ أندرويد القديمة لا ترى فيه [cm:…] ولا قسماً بغير اسمه
+  const cmOk = Number(b.cv ?? 0) >= 824;
   // الذاكرة: السؤال المستقل نفسه (دون سياق ودون بحث في الإنترنت) يُعاد جوابه أسبوعاً لمن يسأله، مجاناً وقبل أي طلب
   const ckOf = async () => `chat:${VC}:${lang}:${isDetail() ? "d" : "c"}:${await sha(qnorm(q))}`;
   const noWeb = b.web === false || b.web === "off";
@@ -2440,30 +2489,37 @@ async function doChat(b: Json, lang: string, uid: string) {
   //    فـ«مجتمع القانونيين» (ومع السؤال آخر سؤالين من المحادثة لفهم المتابعة)؛ ثم معرفة TAHIRO AI، ثم الإنترنت آخراً.
   //    والتحية والشكر وحدهما لا يُبحث لهما في شيء.
   let arts: Art[] = [], items: Item[] = [], jus: Jur[] = [], askedJ: Jur[] = [], docs: Doc[] = [], cms: Cm[] = [], tokIn = 0, tokOut = 0;
-  const chit = !news && !hist.length && isChit(q);
+  const chit = !news && (!hist.length ? isChit(q) : thanksOnly(q));
   let prepOk = false, notLegal = false;
-  if (!news && !chit) {
-    const seed = [...hist.filter((h) => h.role === "u").slice(-2).map((h) => h.text), q].join("\n");
+  const prev = !news && kind !== "new" ? await prevSources(b.ctx) : { arts: [] as Art[], jus: [] as Jur[] };
+  if (!news && !chit && kind === "meta" && (prev.arts.length || prev.jus.length || !lastU)) {
+    // طلب على ما سبق نفسه (v8.24): مصادر الجواب السابق وحدها، بلا بحث جديد ولا إنترنت ولا مجتمع؛ فلا تجرّ كلمة «الخلاصة» مواد غريبة
+    arts = prev.arts; jus = prev.jus;
+  } else if (!news && !chit) {
+    // السؤال الجديد بكلامه هو؛ والمتابعة (والطلب على ما سبق من تطبيق قديم لا يرسل مصادره) بالسؤال السابق كاملاً ومعه الجديد
+    const seed = kind === "new" ? q : kind === "meta" ? lastU : [lastU, q].filter(Boolean).join("\n");
     const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), kbFind(seed, 3, null), jurisFor(q, seed)]);
-    arts = lib.arts; items = kb.slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
+    arts = lib.arts; items = kind === "meta" ? [] : kb.slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
     jus = ju.list; askedJ = ju.asked;                                   // قرارات محكمة النقض (v8.11)
+    if (prev.arts.length) arts = uniq([...prev.arts.slice(0, 4), ...arts], mx(7, 10));     // المتابعة تبقى على مصادر ما قبلها
+    for (const j of prev.jus) if (!jus.some((x) => x.id === j.id)) jus.push(j);
     const pr = lib.prep ?? { terms: [], laws: [], refs: [] };
     prepOk = !!lib.prepOk;
     // التحضير قال إن الكلام ليس سؤالاً قانونياً (لا عبارات ولا قوانين ولا مواد): لا يُرفق ما جاء به البحث بالكلمات وحدها
     notLegal = !!lib.nonLegal && !hist.length;
     if (notLegal) { arts = []; items = []; jus = jus.filter((j) => askedJ.some((x) => x.id === j.id)); }
-    // المكتبة الخاصة (v8.12) و«مجتمع القانونيين» (v8.23): لسؤال قانوني وحده، لا للتحية والشكر وإعادة الشرح
+    // المكتبة الخاصة (v8.12) و«مجتمع القانونيين» (v8.23): لسؤال قانوني وحده، لا للتحية والشكر وإعادة الشرح والطلب على ما سبق
     const legal = !notLegal && (arts.length || items.length || jus.length || pr.terms.length >= 2);
-    if (legal && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) {
-      [docs, cms] = await Promise.all([docFor(q, pr.terms), cmFor([q, ...pr.terms].join(" "), uid)]);
+    if (legal && kind !== "meta" && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) {
+      [docs, cms] = await Promise.all([docFor(kind === "new" ? q : seed, pr.terms), cmOk ? cmFor([q, ...pr.terms].join(" "), uid) : Promise.resolve([] as Cm[])]);
     }
   }
   // تحية أو كلام عام: المسار الخفيف دون بحث في الإنترنت وبسقف قصير. v8.23: يُعرف بالتحية نفسها أو بحكم التحضير، لا بأن البحث لم يجد شيئاً
   // (كان السؤال القانوني القصير الذي لم يجد له البحث القديم مادة يُعامل تحيةً: نموذج خفيف و350 رمزاً ولا إنترنت)
   const simple = !news && (chit || (notLegal && q.length < 160)
     || (!prepOk && !arts.length && !items.length && !jus.length && !docs.length && q.replace(/\s+/g, "").length < 20));
-  // متابعة تطلب إعادة الشرح أو مثالاً أو تشكر (v8.10): الجواب من المكتبة ومن TAHIRO AI، فلا بحث في الإنترنت لها
-  const again = !news && hist.length > 0 && RE_EXPLAIN.test(q.trim());
+  // متابعة تطلب إعادة الشرح أو مثالاً أو تشكر (v8.10)، وكل طلب على ما سبق (v8.24): الجواب من المحادثة ومصادرها، فلا بحث في الإنترنت لها
+  const again = !news && hist.length > 0 && (RE_EXPLAIN.test(q.trim()) || kind === "meta");
   // 2) المصادر الرسمية خارج التطبيق ثم الإنترنت: مفعّل ما لم يطفئه المستخدم، وفي حدود الصمام اليومي العام. Tavily: نتائج (الرسمية
   //    مقدَّمة) تُرفق بالطلب فيكتب منها الجواب قسميهما؛ وإلا باحث مستقل بأداة Google بالتوازي (webSide)؛ وإن تعذّرا فـ«tier»
   const plan = webPlan();
@@ -2498,9 +2554,11 @@ async function doChat(b: Json, lang: string, uid: string) {
   // التحية والمجاملة وحدها (v8.23): لا مرفقات ولا صيغة الأقسام كلها، بل جواب قصير واقتراحان
   const turn = (fw: boolean | "hits" | "later") => chit
     ? `سؤال المستخدم:\n<user>${q}</user>\n\nهذه تحية أو مجاملة لا سؤال قانوني: اكتب [[AI]] في سطر ثم ردّاً لطيفاً في جملة أو جملتين، ثم [[NEXT]] في سطر ثم سؤالين قصيرين في القانون المغربي يحسن أن يبدأ بهما الطالب، كل سؤال في سطر.`
-    : `${ctx}${pre}${news ? "الطلب" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` + (news ? NEWS_FMT(fw === "later" ? false : fw) : CHAT_FMT(fw, cms.length > 0));
+    : kind === "meta" ? `${ctx}طلب المستخدم الآن على ما سبق في هذه المحادثة:\n<user>${q}</user>\n\n${META_FMT}`
+    : `${ctx}${pre}${news ? "الطلب" : kind === "follow" ? "رسالة المستخدم الجديدة في المحادثة نفسها" : "سؤال المستخدم"}:\n<user>${q}</user>\n\n` +
+      (news ? NEWS_FMT(fw === "later" ? false : fw) : CHAT_FMT(fw, cms.length > 0));
   const system = `${CHAT_SYS}\n${chatLang(lang)}\n${modeLine(isDetail())}`;
-  const maxTok = news ? mx(1600, 2600) : simple ? 350 : mx(900, 2000);
+  const maxTok = news ? mx(1600, 2600) : simple ? 350 : kind === "meta" ? mx(800, 1500) : mx(900, 2000);
   const route: Route = simple ? "light" : "strong";
   let g: Grounded, extra: Grounded | null = null;
   try {
@@ -2619,7 +2677,7 @@ async function doChat(b: Json, lang: string, uid: string) {
   };
   // الذاكرة أسبوعاً للجواب السليم وحده: لا يُحفظ جواب فيه رقم لم يُتحقق منه، ولا جواب أعرض عن نصوص مكتبة جُلبت له
   if (ck && guard && aiGuard && !lost && !g.searches && blocks.length && (used.length || !arts.length) && !cms.length) await cachePut(ck, "chat", data);
-  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via, docs: docs.length, cm: cms.length };   // docs وcm: للمؤلف وحده (العدد)
+  return { data, model: SMART, tokIn, tokOut, web: g.searches, via: g.via, docs: docs.length, cm: cms.length, turn: kind };   // docs وcm وturn: للمؤلف وحده
 }
 
 // سؤال بالصوت: نسخ ما قاله المستخدم بالنموذج السريع (التسجيل يمر ثم يُنسى)، ثم يرسل العميل النص إلى الدردشة
@@ -2970,7 +3028,7 @@ Deno.serve(async (req) => {
   });
   const info = dbg ? { model: res.model ?? null, via: res.error ? "" : res.via ?? (res.cached ? "cache" : "gc"), ms: Date.now() - t0,
                        tokIn: res.tokIn ?? 0, tokOut: res.tokOut ?? 0, web: Number(res.web) || 0, ...(res.docs !== undefined ? { docs: Number(res.docs) || 0 } : {}),
-                       ...(res.cm !== undefined ? { cm: Number(res.cm) || 0 } : {}) } : null;
+                       ...(res.cm !== undefined ? { cm: Number(res.cm) || 0 } : {}), ...(res.turn !== undefined ? { turn: String(res.turn) } : {}) } : null;
   if (res.error) return reply({ ok: false, error: res.error, ...(tok ? { tok } : {}), ...(info ? { why: String(res.why ?? res.error), dbg: info } : {}) });
   // الصوت ثنائياً (أخف من base64 بالثلث)؛ وفي الترويسة نوعه، والكلفة والرصيد
   if (kind === "tts") {

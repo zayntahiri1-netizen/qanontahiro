@@ -543,6 +543,11 @@ TOK_IMGS = (("path", "path.webp"), ("s1", "s1.webp"), ("s2", "s2.webp"), ("s3", 
 BOOKDIR = ROOT / "resources" / "books"
 # أيقونات الواجهة الصغيرة (v8.9): رسوم المؤلف المصغّرة للأدوات والقوائم (tools/make-icons.py)؛ والمفتاح في IMG «ic:<الاسم>»
 ICONDIR = ROOT / "resources" / "icons"
+# v8.24: شارة التطبيق في شاشة الدخول (من resources/brand/qt-badge.png، 300 نقطة)، والصور الشخصية الخمس (192 نقطة، مستديرة):
+# من يختار صورة يصير «بذرته» رقمها (1 إلى 5) فتنتقل إلى اللوحة والغرف والمجتمع بالقناة نفسها؛ والمفتاح في IMG «brand» و«av:<الرقم>»
+BRANDIMG = ROOT / "resources" / "brand" / "badge.webp"
+AVDIR = ROOT / "resources" / "avatars"
+AV_N = 5
 
 
 def img_files():
@@ -550,6 +555,8 @@ def img_files():
     out = [(k, TOKDIR / name, f"tok-{name}") for k, name in TOK_IMGS]
     out += [(f"bk:{f.stem}", f, f"book-{f.name}") for f in sorted(BOOKDIR.glob("*.webp"))]
     out += [(f"ic:{f.stem}", f, f"ic-{f.name}") for f in sorted(ICONDIR.glob("*.webp"))]
+    out += [("brand", BRANDIMG, "brand.webp")]
+    out += [(f"av:{i}", AVDIR / f"av-{i}.webp", f"av-{i}.webp") for i in range(1, AV_N + 1)]
     return out
 
 
@@ -611,6 +618,8 @@ def write_pwa(version):
            (["./img/tok-badge.webp"] if (APP / "img" / "tok-badge.webp").exists() else []) + \
            sorted(f"./img/{f.name}" for f in (APP / "img").glob("book-*.webp")) + \
            sorted(f"./img/{f.name}" for f in (APP / "img").glob("ic-*.webp")) + \
+           sorted(f"./img/{f.name}" for f in (APP / "img").glob("av-*.webp")) + \
+           (["./img/brand.webp"] if (APP / "img" / "brand.webp").exists() else []) + \
            [f"./{i['src']}" for i in icons if i["src"] == "icon-192.png"]     # الأيقونات الكبيرة يجلبها المتصفح عند التثبيت وحده
     # صور مسار المكافآت تُخزَّن عند أول فتح له (لا في التثبيت: لا يحتاجها إلا من يفتحه)
     (APP / "sw.js").write_text(f"""// قانون تاهيرو — عامل الخدمة: يُخزّن القشرة والبنك فيعمل التطبيق دون اتصال.

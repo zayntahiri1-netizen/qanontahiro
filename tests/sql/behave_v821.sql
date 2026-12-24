@@ -560,8 +560,8 @@ select qt_cm_mod_apply('post', t_id('gp1'), 'SAFE');
 reset role;
 set role authenticated;
 select t_as('00000000-0000-0000-0000-000000821a03');
-select t_ok(t_has(qt_cm_feed('group', '', '', 'new', t_id('g1')), t_id('gp1')) and not t_has(qt_cm_feed(), t_id('gp1')),
-            'a public group''s posts: in the group, not in the public feed');
+select t_ok(t_has(qt_cm_feed('group', '', '', 'new', t_id('g1')), t_id('gp1')) and t_has(qt_cm_feed(), t_id('gp1')),
+            'a public group''s posts: in the group, and (v8.24) in the public feed');
 select t_ok(qt_cm_post_create('discussion', '', 'محاولة نشر في مجموعة لست عضواً فيها', t_id('g1'))->>'why' = 'group', 'only members post in it');
 select t_as('00000000-0000-0000-0000-000000821a01');
 select t_keep('g2', qt_cm_group_create('حلقة بحث الماستر', 'مجموعة خاصة لطلبة الماستر', 'private'));
@@ -572,7 +572,7 @@ reset role;
 set role authenticated;
 select t_as('00000000-0000-0000-0000-000000821a03');
 select t_ok(qt_cm_group_join(t_id('g2'))->>'state' = 'pending' and not (qt_cm_group(t_id('g2'))->>'see')::boolean,
-            'a private group: a join request; nothing inside is visible');
+            'a private group: a join request; its members list stays hidden (v8.24: its posts are readable)');
 select t_ok(exists (select 1 from jsonb_array_elements(qt_cm_groups()->'items') e where (e->>'id')::bigint = t_id('g2')), 'its name is in the directory, to ask to join');
 select t_as('00000000-0000-0000-0000-000000821a01');
 select t_ok((qt_cm_me()->'badge'->>'grp')::int = 1
@@ -587,9 +587,13 @@ select qt_cm_mod_apply('post', t_id('gp2'), 'SAFE');
 reset role;
 set role authenticated;
 select t_as('00000000-0000-0000-0000-000000821a02');
-select t_ok(qt_cm_feed('group', '', '', 'new', t_id('g2'))->>'why' = 'group' and qt_cm_post(t_id('gp2'))->>'why' = 'gone'
-            and qt_cm_post_create('quote', '', 'اقتباس من مجموعة خاصة', null, null, t_id('gp2'))->>'why' = 'state',
-            'non-members: no access to a private group''s posts, nor to quoting them');
+select t_ok(t_has(qt_cm_feed('group', '', '', 'new', t_id('g2')), t_id('gp2')) and t_has(qt_cm_feed(), t_id('gp2'))
+            and (qt_cm_post(t_id('gp2'))->>'locked')::boolean and jsonb_array_length(qt_cm_post(t_id('gp2'))->'comments') = 0
+            and (qt_cm_post(t_id('gp2'))->'post'->>'lock')::boolean
+            and qt_cm_post_create('quote', '', 'اقتباس من مجموعة خاصة', null, null, t_id('gp2'))->>'why' = 'private'
+            and qt_cm_comment_create(t_id('gp2'), 'تعليق من غير عضو')->>'why' = 'locked' and qt_cm_react(t_id('gp2'), 'like')->>'why' = 'locked'
+            and qt_cm_gift(t_id('gp2'))->>'why' = 'locked' and qt_cm_save(t_id('gp2'))->>'why' = 'locked',
+            'non-members (v8.24): read a private group''s posts in the public feed and the group, without its comments, interaction or quoting');
 select t_as('00000000-0000-0000-0000-000000821a03');
 select t_ok(t_has(qt_cm_feed('group', '', '', 'new', t_id('g2')), t_id('gp2')), 'members read them');
 select t_ok(qt_cm_post_create('quote', '', 'اقتباس من مجموعة خاصة', null, null, t_id('gp2'))->>'why' = 'private', 'members cannot carry them outside');

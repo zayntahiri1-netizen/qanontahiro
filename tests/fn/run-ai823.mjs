@@ -128,7 +128,7 @@ const CMA = id => ANS(`[[LIB]]\nتحدد فترة الاختبار للأطر ب
 // ---------- 1) المرفقات بالترتيب، والتعليمات بالمصادر السبعة ----------
 await reset();
 Q.groq.push(PREPL(['labour'], ['فترة الاختبار', 'تجديد فترة الاختبار', 'الأطر وأشباههم']), CMA(P1));
-n0 = CALLS.length; r = await call(A, { kind: 'chat', q: 'هل يجوز تجديد فترة الاختبار للأطر أكثر من مرة؟', web: false });
+n0 = CALLS.length; r = await call(A, { kind: 'chat', q: 'هل يجوز تجديد فترة الاختبار للأطر أكثر من مرة؟', web: false, cv: 824 });   // v8.24: المجتمع لتطبيق يعرضه
 let cs = chats(n0);
 const U1 = userOf(cs[0] || { body: {} }), S1 = sysOf(cs[0] || { body: {} });
 const pLaw = pos(U1, /النصوص القانونية \(من مكتبة/), pBank = pos(U1, /أسئلة من بنك/), pJu = pos(U1, /قرارات محكمة النقض من مكتبة التطبيق/),
@@ -149,12 +149,12 @@ ok((r.b.data.community || []).length === 1 && CM1.id === P1 && CM1.name === 'س�
    && !('uid' in CM1) && !JSON.stringify(r.b.data.community).includes(cmu), 'المنشور تحت الجواب بعنوانه واسم صاحبه ومطلعه، دون معرّفه الداخلي');
 ok(r.b.data.articles.some(a => a.key === 'labour:14'), 'والمادة تحت الجواب كما كان');
 Q.groq.push(PREPL(['labour'], ['فترة الاختبار', 'تجديد فترة الاختبار', 'الأطر وأشباههم']), CMA(P1));
-r = await call(A, { kind: 'chat', q: 'هل يجوز تجديد فترة الاختبار للأطر أكثر من مرة؟', web: false });
+r = await call(A, { kind: 'chat', q: 'هل يجوز تجديد فترة الاختبار للأطر أكثر من مرة؟', web: false, cv: 824 });
 ok(r.b.ok && !r.b.cached, 'جواب بُني على منشورات المجتمع لا يُحفظ (قد تُحذف أو تُخفى)');
 
 // ---------- 2) لا قسم للمجتمع دون منشور، ولا منشور لا يخص السؤال ----------
 Q.groq.push(PREPL(['family'], ['سقوط الحضانة', 'زواج الحاضنة']), ANS('[[LIB]]\nزواج الحاضنة الأم لا يسقط حضانتها في أحوال [family:175].\n[[CM]]\nقال الأعضاء كلاماً.\n[[AI]]\nشرح.\n[[NEXT]]\nسؤال؟\nآخر؟'));
-n0 = CALLS.length; r = await call(A, { kind: 'chat', q: 'متى تسقط حضانة الأم إذا تزوجت؟', web: false });
+n0 = CALLS.length; r = await call(A, { kind: 'chat', q: 'متى تسقط حضانة الأم إذا تزوجت؟', web: false, cv: 824 });
 cs = chats(n0);
 const U2 = userOf(cs[0] || { body: {} });
 ok(r.b.ok && !/نقاشات من «مجتمع القانونيين»/.test(U2) && !/^\[cm:\d+\]/m.test(U2) && !/^\[\[CM\]\]/m.test(U2) && !kinds(r.b.data).includes('cm') && !(r.b.data.community || []).length,
@@ -203,7 +203,7 @@ Q.groq.push(PREPL(['labour'], ['فترة الاختبار', 'الأطر']), ANS(
 n0 = CALLS.length; r = await call(A, { kind: 'chat', q: 'ما مدة فترة الاختبار بالنسبة للأطر في مدونة الشغل؟', web: false, fresh: true }).catch(e => ({ b: { ok: false, e: String(e) } }));
 sqlRaw(`alter function public.qt_law_find_off(text,int,text[],text[]) rename to qt_law_find; alter function public.qt_kb_find_off(text,int,text) rename to qt_kb_find`);
 ok(r.b.ok && /\[labour:\d+\]/.test(userOf(chats(n0)[0] || { body: {} })), 'هجرة v8.23 غائبة: البحث القديم مكان الجديد، والجواب يأتي بمواده');
-ok(/const VC = "c13"/.test(SRC), 'أجوبة الدردشة المحفوظة قبل v8.23 لا تُعاد (c13)');
+ok(/const VC = "c1[3-9]"/.test(SRC), 'أجوبة الدردشة المحفوظة قبل v8.23 لا تُعاد (c13 فما بعدها)');
 
 console.log(fails.length ? `✗ ${fails.length} فشل` : '✓ TAHIRO AI v8.23 (المصادر السبعة والمجتمع والبحث الجديد): كل الفحوص نجحت');
 process.exit(fails.length ? 1 : 0);

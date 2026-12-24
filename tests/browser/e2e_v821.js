@@ -387,7 +387,8 @@ async function post(page, cat, title, body) {
   await closeSheets(G);
   await H.evaluate(g => cmGroup(g), gid);
   await H.waitForSelector('.sheet.cmgrp [data-g="join"]', { timeout: 8000 });
-  ok(/منشوراتها وأعضاؤها لأعضائها وحدهم/.test(await H.textContent('.sheet.cmgrp')), 'غير العضو لا يرى ما في المجموعة الخاصة');
+  ok(/منشوراتها تُقرأ هنا وفي الصفحة العامة، وقائمة أعضائها والتعليق والتفاعل لأعضائها وحدهم/.test(await H.textContent('.sheet.cmgrp')) && !(await H.$('.sheet.cmgrp [data-mu]')),
+     'غير العضو يقرأ منشورات المجموعة الخاصة ولا يرى أعضاءها ولا يتفاعل (v8.24)');
   await H.click('.sheet.cmgrp [data-g="join"]');
   ok(/أُرسل طلب الانضمام/.test(await toastText(H)), 'طلب الانضمام');
   await closeSheets(H);
@@ -410,7 +411,8 @@ async function post(page, cat, title, body) {
   await closeSheets(H);
   await P.evaluate(() => cmOpen({ from: 'test' }));
   await P.waitForSelector('.sheet.cm .cmlist .cmcard', { timeout: 8000 });
-  ok(!(await P.$(`.cmcard[data-id="${gp}"]`)), 'منشور المجموعة الخاصة لا يظهر في الصفحة العامة');
+  ok(await P.$(`.cmcard[data-id="${gp}"].lk .cmgchip.priv`) && await P.$(`.cmcard[data-id="${gp}"] .cmlkn`) && /أركان جريمة الرشوة/.test(await P.textContent(`.cmcard[data-id="${gp}"]`)),
+     'منشور المجموعة الخاصة في الصفحة العامة: يُقرأ بشارة مجموعته، والتفاعل لأعضائها (v8.24)');
   await closeSheets(P);
 
   // ===== 8) العرض: 320 بكسل دون فيض أفقي، وبالفرنسية =====

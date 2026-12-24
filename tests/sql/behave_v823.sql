@@ -184,8 +184,8 @@ select t_ok(not has_function_privilege('anon', 'public.qt_law_find(text,integer,
             and has_function_privilege('service_role', 'public.qt_law_find(text,integer,text[],text[])', 'execute')
             and has_function_privilege('service_role', 'public.qt_cm_find(text,uuid,integer)', 'execute')
             and has_function_privilege('service_role', 'public.qt_tok_fill(text,integer)', 'execute')
-            and has_function_privilege('authenticated', 'public.qt_cm_post_create(text,text,text,bigint,text,bigint,text)', 'execute')
-            and not has_function_privilege('anon', 'public.qt_cm_post_create(text,text,text,bigint,text,bigint,text)', 'execute')
+            and has_function_privilege('authenticated', 'public.qt_cm_post_create(text,text,text,bigint,text,bigint,text,bigint)', 'execute')
+            and not has_function_privilege('anon', 'public.qt_cm_post_create(text,text,text,bigint,text,bigint,text,bigint)', 'execute')
             and to_regprocedure('public.qt_cm_post_create(text,text,text,bigint,text,bigint)') is null,
             'الصلاحيات');
 select t_ok(not has_table_privilege('authenticated', 'public.qt_tok_stat', 'select') and not has_table_privilege('anon', 'public.qt_tok_stat', 'select'),

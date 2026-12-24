@@ -10,6 +10,7 @@ const TABLE_FNS = new Set(['qt_kb_search', 'qt_law_search', 'qt_law_get', 'qt_la
   'qt_juris_search', 'qt_juris_get', 'qt_juris_num', 'qt_doc_search',
   'qt_law_find', 'qt_kb_find', 'qt_juris_find', 'qt_doc_find', 'qt_cm_find']);           // v8.23: البحث الجديد
 export const USERS = new Map();      // رمز الجلسة ← { id, is_anonymous }
+export const RPC = [];               // v8.24: أسماء الدوال التي استدعتها الدالة بالترتيب (للفحص: لا بحث جديد في الطلب على ما سبق)
 function builder(table) {
   const st = { op: 'select', cols: '*', where: [], one: false, row: null };
   const run = async () => {
@@ -38,6 +39,7 @@ export function createClient() {
     auth: { getUser: async jwt => ({ data: { user: USERS.get(jwt) ?? null }, error: null }) },
     from: builder,
     rpc: async (fn, args) => {
+      RPC.push(fn);
       const named = Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ');
       const tbl = TABLE_FNS.has(fn);
       const out = sql(tbl ? `select coalesce(jsonb_agg(t), '[]') from public.${fn}(${named}) t` : fn === 'qt_ai_refund' || fn === 'qt_ai_ungate' ? `select public.${fn}(${named}); select 'null'` : `select to_jsonb(public.${fn}(${named}))`);

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.23.0';                      // آخر حزمة سُلّمت (v8.23، 24 دجنبر 2026)
+const LATEST = '8.24.0';                      // آخر حزمة سُلّمت (v8.24، 24 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -328,7 +328,7 @@ function docLocal() {
         else if (yes(cm.feed) && yes(cm.mod) && yes(cm.adm) && cm.words > 100 && !yes(cm.open)) good(`«مجتمع القانونيين» في القاعدة: الدوال، و${cm.words} لفظاً في قائمة الإشراف، والجداول مغلقة أمام التطبيق`);
         else fault('«مجتمع القانونيين» ناقص في القاعدة (أو جداوله مفتوحة للتطبيق): أعد خطوة الخادم');
         // v8.23: البحث الجديد في مصادر TAHIRO AI — كلمات كل مصدر مقطّعة وتواترها محسوب، وسؤال معروف يجد مادته؛ والمشاركة بمرفق
-        const tk = row(await sql("select public.qt_tok_fill('status', 0) as r, to_regprocedure('public.qt_cm_post_create(text,text,text,bigint,text,bigint,text)') is not null as share, (select string_agg(f.slug || ':' || f.n, ',') from public.qt_law_find('فترة الاختبار بالنسبة للأطر في مدونة الشغل', 3) f) as top;"));
+        const tk = row(await sql("select public.qt_tok_fill('status', 0) as r, to_regprocedure('public.qt_cm_post_create(text,text,text,bigint,text,bigint,text,bigint)') is not null as share, (select string_agg(f.slug || ':' || f.n, ',') from public.qt_law_find('فترة الاختبار بالنسبة للأطر في مدونة الشغل', 3) f) as top;"));
         if (!tk || !tk.r) fault('تعذّر التحقق من البحث الجديد (هجرة v8.23): أعد خطوة الخادم');
         else {
           const st = tk.r, rd = st.ready || {}, left = ['law', 'kb', 'juris', 'cm'].filter(k => Number(st[k] || 0) > 0);
@@ -340,8 +340,14 @@ function docLocal() {
           if (mb >= 460) fault(`قاعدة البيانات ${mb} م.ب: قريبة من حد الخطة المجانية (500 م.ب) — انظر «حجم قاعدة البيانات» في docs/v8-guide.md`);
           else if (mb) good(`حجم قاعدة البيانات ${mb} م.ب من 500`);
           if (yes(tk.share)) good('المشاركة في «مجتمع القانونيين»: مادة من النصوص أو قرار مرفق بمنشور');
-          else fault('دالة النشر بمرفق (v8.23) غير موجودة في القاعدة: أعد خطوة الخادم');
+          else fault('دالة النشر بمرفق (v8.23، وباقتباس التعليق في v8.24) غير موجودة في القاعدة: أعد خطوة الخادم');
         }
+        // v8.24: الصور الشخصية، والتعليقات بميزات المنشور (الرد، والتفاعل، والإهداء، والحفظ، والمشاركة)، ومنشورات المجموعات في الصفحة العامة
+        const v824 = row(await sql("select to_regprocedure('public.qt_avatar_set(text,bigint)') is not null as av, to_regprocedure('public.qt_cm_comment_create(bigint,text,bigint,text,text)') is not null as cc, to_regprocedure('public.qt_cm_comment_react(bigint,text)') is not null as cr, to_regprocedure('public.qt_cm_comment_gift(bigint)') is not null as cg, to_regprocedure('public.qt_cm_csaved(integer)') is not null as cs, to_regprocedure('public.qt_cm_pint(public.qt_cm_posts,uuid)') is not null as pint, (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'qt_cm_comments' and column_name in ('parent_id', 'reply_uid', 'ref_kind', 'likes_count'))::int as cols, has_table_privilege('authenticated', 'public.qt_cm_creactions', 'select') as open;"));
+        if (!v824) fault('تعذّر التحقق من هجرة v8.24');
+        else if (yes(v824.av) && yes(v824.cc) && yes(v824.cr) && yes(v824.cg) && yes(v824.cs) && yes(v824.pint) && v824.cols === 4 && !yes(v824.open))
+          good('v8.24 في القاعدة: الصور الشخصية، والتعليق بالرد والتفاعل والإهداء والحفظ، ومنشورات المجموعات في الصفحة العامة');
+        else fault('هجرة v8.24 ناقصة في القاعدة (الصور الشخصية أو التعليقات أو المجموعات): أعد خطوة الخادم');
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);

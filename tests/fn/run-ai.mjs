@@ -488,7 +488,7 @@ ok(dayN('web') === w0 + 1 && dayN() === a0 + 1, 'الصمامان: طلب واح
 ok(+sql(`select web from qt_ai_log where kind = 'chat' order by id desc limit 1`).split('\n').pop() === 1 && sql(`select lane from qt_ai_log where kind = 'chat' order by id desc limit 1`).split('\n').pop() === 'ai',
    'عدد عمليات البحث ومسار الطلب في سجل المؤلف');
 ok(!cacheAll().includes('sgg.gov.ma') && !cacheAll().includes('مدة فترة الاختبار بالنسبة للأطر'), 'الأجوبة المؤسَّسة على البحث لا تُخزَّن في الخادم');
-// سياق المحادثة: يبدأ بسؤال ويتناوب، والسؤال المعلَّق يُحذف، ويُقصّ الطويل؛ وآخر رسالتين أو أربع وحدها
+// سياق المحادثة: يبدأ بسؤال ويتناوب، والسؤال المعلَّق يُحذف، ويُقصّ الطويل؛ وآخر ثلاث مبادلات وحدها (v8.24؛ كانت اثنتين)
 const HIST = [{ r: 'a', t: 'جواب يتيم' }, { r: 'u', t: 'ما فترة الاختبار؟' }, { r: 'a', t: 'هي الفترة التي يمكن خلالها إنهاء العقد دون إخطار.' }, { r: 'u', t: 'x'.repeat(2000) }, 'bad', { r: 'zz', t: 'y' }];
 n0 = CALLS.length; r = await call(GOOG, { kind: 'chat', q: 'وما مدتها للأطر؟', hist: HIST });
 const inp = CALLS.slice(n0).find(isMain).body.input;
@@ -498,7 +498,7 @@ ok(txt(CALLS[n0]).includes('ما فترة الاختبار؟') && txt(CALLS[n0])
 const LONGH = [1, 2, 3, 4].flatMap(i => [{ r: 'u', t: 'سؤال سابق رقم ' + i }, { r: 'a', t: 'جواب سابق رقم ' + i }]);
 n0 = CALLS.length; await call(GOOG, { kind: 'chat', q: 'وهل يجوز تجديدها؟', hist: LONGH, web: false });
 const inp2 = CALLS.slice(n0).find(isMain).body.input;
-ok(inp2.length === 5 && ixText({ body: { input: inp2 } }).includes('سؤال سابق رقم 3') && !ixText({ body: { input: inp2 } }).includes('سؤال سابق رقم 2'), 'آخر رسالتين وجوابيهما وحدها (أربع رسائل)');
+ok(inp2.length === 7 && ixText({ body: { input: inp2 } }).includes('سؤال سابق رقم 2') && !ixText({ body: { input: inp2 } }).includes('سؤال سابق رقم 1'), 'آخر ثلاث رسائل وأجوبتها وحدها (ست رسائل، v8.24)');
 n0 = CALLS.length; await call(GOOG, { kind: 'chat', q: 'ما هي الشروط القانونية لصحة عقد الشغل محدد المدة في القانون المغربي وما آثار تخلفها؟', hist: LONGH, web: false });
 ok(CALLS.slice(n0).find(isMain).body.input.length === 1, 'سؤال مستقل طويل لا يحيل على ما قبله: يُرسل دون سياق (رموز أقل)');
 // البحث مطفأ، والصمام اليومي للبحث ممتلئ
