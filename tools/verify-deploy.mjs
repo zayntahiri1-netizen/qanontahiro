@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.21.2';                      // آخر حزمة سُلّمت (v8.21.2، 23 دجنبر 2026)
+const LATEST = '8.22.0';                      // آخر حزمة سُلّمت (v8.22، 23 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -252,6 +252,14 @@ function docLocal() {
         const want = fs.readFileSync(path.join(dir, 'ads.txt'), 'utf8').trim();
         if (at && at.status === 200 && /text\/plain/.test(at.type) && at.body.trim() === want) good('ads.txt منشور في جذر الموقع (Google AdSense: ' + want.split(',')[1].trim() + ')');
         else fault(`ads.txt غير منشور كما في البناء (${at ? at.status + ' ' + at.type : 'الشبكة'}): انشر الموقع:  QT_SKIP=cloud,github bash tools/deploy-all.sh`);
+      }
+      // v8.22: إعلان المكافأة من Google Ad Manager في نسخة الويب المنشورة (الوحدة كما في config/cloud.json ← admanager.rewarded)
+      if ((CFG.admanager || {}).rewarded) {
+        let body = '';
+        try { body = await (await fetch(SITE + '/?' + bust, { headers: { 'Cache-Control': 'no-cache' } })).text(); } catch {}
+        if (body.includes(`"admanager":{"rewarded":"${CFG.admanager.rewarded}"`) && body.includes("const GAM_LIB = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';"))
+          good('إعلان المكافأة من Google Ad Manager في نسخة الويب (' + CFG.admanager.rewarded + ')');
+        else fault('نسخة الويب المنشورة لا تحمل وحدة مكافأة Ad Manager: انشر الموقع:  QT_SKIP=cloud,github bash tools/deploy-all.sh');
       }
       // v8.15: رابط «تحدَّ صديقاً» ‎/c/<الرمز> يُوجَّه إلى صفحة فتح التحدي في التطبيق (firebase.json: rewrites)
       if (fs.existsSync(path.join(dir, 'c', 'index.html'))) {

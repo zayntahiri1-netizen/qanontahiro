@@ -132,6 +132,28 @@ Terms of use: https://qanon-47831.web.app/terms
 - ترويج الأنشطة أو المنتجات المقيدة بالعمر أو بيعها: **لا** لكل الأسئلة (والإعلانات لا تدخل في التصنيف). متنوع: الموقع **لا**، والمشتريات الرقمية **لا**،
   والذكاء الاصطناعي التوليدي **نعم**.
 
+**v8.21.2 — الاستمارة كاملة كما تُستورد** (Data safety ← «Import from CSV»؛ مراجَعة على تصدير المؤلف في 23 دجنبر 2026). الجديد على التصدير:
+أنواع شبكات الوساطة في نسخة Google Play (Unity Ads وPangle عبر AdMob، من إرشاد كل شبكة)، وما ذُكر أعلاه لـ8.7 و8.21 ولم يكن محدداً.
+
+| النوع | Shared | Required | أغراض الجمع | أغراض المشاركة |
+|---|---|---|---|---|
+| Name | No | Optional | App functionality، Account management | — |
+| Email address | No | Optional | Account management | — |
+| User IDs | **Yes** | Required | App functionality، Account management، **Fraud prevention** | **App functionality، Fraud prevention** |
+| Purchase history (**جديد**: Unity Ads؛ لا مشتريات في التطبيق) | Yes | Required | Analytics، Advertising | Analytics، Advertising |
+| Approximate location | Yes | Required | **App functionality**، Analytics، Fraud prevention، Advertising | مثلها |
+| Photos / Voice or sound recordings | Yes | Optional | App functionality | App functionality |
+| Crash logs (**جديد**: AdMob «ومنها سجلات الأعطال»، وPangle) | Yes | Required | Analytics، Fraud prevention، Advertising | مثلها |
+| Diagnostics | Yes | Required | **App functionality**، Analytics، Fraud prevention، Advertising | مثلها |
+| Other app performance data (**جديد**: Pangle) | No | Required | Fraud prevention | — |
+| App interactions | Yes | Required | **App functionality**، Analytics، Fraud prevention، Advertising | Analytics، Fraud prevention، Advertising |
+| In-app search history (مؤقت) | No | Optional | App functionality | — |
+| Other user-generated content | Yes | Optional | App functionality، Fraud prevention | App functionality، Fraud prevention |
+| Other actions (**جديد**: Unity Ads، أوقات الاستعمال) | Yes | Required | Analytics، Fraud prevention، Advertising | مثلها |
+| Device or other IDs | Yes | Required | **App functionality**، Analytics، Fraud prevention، Advertising | مثلها |
+
+كلها Collected = Yes وProcessed ephemerally = No إلا سجل البحث. «App functionality» في الموقع والتشخيص والمعرّفات من إرشاد Unity Ads.
+
 **v8.21 — تفاصيل تسجيل الدخول** (Sign-in details، سابقاً App access): «هل تم تقييد الوصول إلى أي ميزة؟» **نعم** — الكتابة في «مجتمع القانونيين»
 تحتاج Google، وكل ما عداها بلا دخول (والتسجيل بالبريد وبالهاتف مقفل في Supabase منذ 8.21.2، فلا طريق آخر للكتابة). ← «+ إضافة تعليمات جديدة»:
 الاسم `Legal Community (Google Sign-In)`، واسم المستخدم بريد حساب Google المخصص للمراجعة، وكلمة مروره، وفي «أي تعليمات أخرى» (بالإنجليزية،

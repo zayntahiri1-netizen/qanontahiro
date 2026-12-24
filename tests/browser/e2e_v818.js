@@ -262,6 +262,8 @@ async function enter(page, alias) {
     await W.screenshot({ path: OUT + '/v818-login-web.png' });
     await enter(W, 'سهام');
     const uid = await W.evaluate(() => CS.uid);
+    // v8.22: وحدة Ad Manager لها فحصها (e2e_v822)؛ وهنا مسار AdSense كما كان (دون وحدة مكافأة، ثم وحدة AdSense التجريبية)
+    ok(await W.evaluate(() => !!gamUnit() && delete CLOUD.admanager && !gamUnit()), 'v8.22: وحدة Ad Manager في الإعداد، وتُنحّى هنا لفحص مسار AdSense');
     // v8.21: «مجتمع القانونيين» بين شريط الفروع وموضع الإعلان
     const lob = await W.evaluate(() => { const e = document.querySelector('#adwLobby'), h = e.previousElementSibling;
       return { hidden: e.hidden, last: e.nextElementSibling && e.nextElementSibling.id, prev: h.id, prev2: h.previousElementSibling && h.previousElementSibling.className }; });

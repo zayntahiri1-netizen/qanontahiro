@@ -6482,7 +6482,7 @@ async function adsResume(){
 // إعلان المكافأة: يُحمَّل عند الطلب ← true إن شوهد حتى آخره (null: لا إعلان متاح، false: أُغلق قبل آخره).
 // ssv { userId, customData }: للتحقق الموقَّع من AdMob (لا تدعمه Unity Ads، فيكتفي التطبيق بالمطالبة بعد المشاهدة)
 async function adsReward(kind, ssv){
-  const A=adsP(); if(!A) return adwRewardOk() ? adwReward() : null;          // الويب (v8.18): إعلان المكافأة من AdSense
+  const A=adsP(); if(!A) return adwRewardOk() ? adwReward() : null;          // الويب: إعلان المكافأة من Ad Manager (v8.22) أو AdSense (v8.18)
   if(!ADS.ready || ADS.full || ADS.reward.busy) return null;
   ADS.reward.busy=true; ADS.reward.earned=false; adsSync();   // لا شريط أثناء التحميل والعرض
   const tst=toastHold(t('adLoading'));
@@ -6509,7 +6509,7 @@ async function adsRewardFree(){
 // مركز الإعلانات في «المزيد»: القواعد، وساعة دون إعلانات، وخيارات الخصوصية حيث يلزم
 function openAds(){
   const hm=ts=>new Date(ts).toLocaleTimeString(S.lang==='ar'?'ar-MA':S.lang, { hour:'2-digit', minute:'2-digit' });
-  const web=!ADS.on && adwRewardOk();                          // نسخة الويب (v8.18): AdSense وقواعده
+  const web=!ADS.on && adwRewardOk();                          // نسخة الويب (v8.18): AdSense وقواعده، ومكافأة Ad Manager (v8.22)
   if(web && !ADS.st) ADS.st={ first:today(), day:'', n:0, open:0, free:0 };
   const w=sheet(`<h2>${t('adsT')}</h2><p class="meta sub" style="line-height:1.8">${esc(t(web ? 'adsIntroW' : 'adsIntro'))}</p>
     ${ADS.on && ADS.test?`<p class="meta" style="color:var(--brass)">${esc(t(ADS.net==='unity'?'adTestU':'adTest'))}</p>`:''}
@@ -6545,7 +6545,8 @@ const adwTest = () => { try{ return !!LS && LS.getItem('qt:adw-test')==='1'; }ca
 const adwHostOk = () => { try{ return location.protocol==='https:' && location.hostname===new URL(CLOUD.site).hostname; }catch(e){ return false; } };
 const adwWeb = () => !isNative() && !!adwCfg() && (adwHostOk() || adwTest());
 const adwOn = () => adwWeb() && !adsFree();
-const adwRewardOk = () => adwWeb() && /^\d{8,12}$/.test(String(adwCfg().rewarded||''));
+// إعلان المكافأة في الويب: وحدة Google Ad Manager (v8.22) إن وُجدت، وإلا وحدة AdSense (v8.18)
+const adwRewardOk = () => adwWeb() && (!!gamUnit() || /^\d{8,12}$/.test(String(adwCfg().rewarded||'')));
 // تطبيق أندرويد من Google Play: في نسخة الويب وحدها (لا في تطبيق الهاتف نفسه، ولا رابط Google Play في iPhone)
 const playUrl = () => !isNative() && CLOUD && /^https:\/\/play\.google\.com\//.test(CLOUD.play||'') ? CLOUD.play : '';
 function openPlay(from){ const u=playUrl(); if(!u) return; track('play_open', { from:from||'' }); try{ window.open(u, '_blank', 'noopener'); }catch(e){ location.href=u; } }
@@ -6649,12 +6650,76 @@ async function adwReward(){
   ADS.reward.busy=true;
   const tst=toastHold(t('adLoading'));
   try{
+    if(gamUnit()){ const r=await gamReward(tst); ADS.lastReward=Date.now(); return r; }      // v8.22: Ad Manager
     const ad=await adwRewardLoad(); tst();
     if(!ad || typeof ad.show!=='function') return null;
     const r=await within(new Promise(res=>{ try{ ad.show(x=>res(x || {})); }catch(e){ res({ status:'error' }); } }), 300000, 'show').catch(()=>({ status:'error' }));
     ADS.lastReward=Date.now();
     return r.status==='viewed' ? true : r.status==='dismissed' ? false : null;
   } finally { tst(); ADS.reward.busy=false; }
+}
+
+/* ---------- إعلان المكافأة من Google Ad Manager (v8.22): مكتبة GPT الرسمية، في نسخة الويب وحدها ----------
+   لا تُحمَّل المكتبة إلا عند أول طلب مكافأة (لا عند الفتح)، ومن عنوان Google الرسمي وحده. المستخدم يطلب الإعلان بزره (المحطة، أو مضاعفة
+   الهدية، أو ساعة دون إعلانات)، فهو موافق على مشاهدته قبل الطلب، فيُعرض حين يجهز (makeRewardedVisible). ولا تحقق من الخادم في الويب
+   (Ad Manager يقصره على التطبيقات): يطالب التطبيق بعد أن تمنح Google المكافأة، والخادم يطبّق قواعده (الترتيب والفواصل وحدود اليوم).
+   وضع الاختبار (qt:adw-test = 1) يطلب وحدة Google التجريبية من عيّنات GPT الرسمية، فلا تُحتسب مشاهدات المؤلف على وحدته. */
+const GAM_TEST = '/22639388115/rewarded_web_example';
+const GAM_LIB = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';
+const gamUnit = () => { const g=CLOUD && CLOUD.admanager, u=g && g.rewarded;
+  return typeof u==='string' && /^\/\d{6,12}(\/[A-Za-z0-9._-]{1,100}){1,5}$/.test(u) ? u : ''; };
+const gamPath = () => adwTest() ? GAM_TEST : gamUnit();
+const GAM = { lib:false, on:false, cur:null, n:0 };
+function gamLib(){
+  window.googletag=window.googletag||{ cmd:[] };
+  if(GAM.lib) return; GAM.lib=true;
+  const s=document.createElement('script'); s.async=true; s.crossOrigin='anonymous'; s.src=GAM_LIB;
+  s.onerror=()=>{ GAM.lib=false; s.remove(); if(GAM.cur) GAM.cur.end(null); };      // مانع إعلانات أو لا شبكة: «لا إعلان» فوراً، ويُعاد في الطلب التالي
+  document.head.appendChild(s);
+}
+// → true: منحت Google المكافأة (شوهد إلى آخره)؛ false: أُغلق قبلها؛ null: لا إعلان (لا يدعمه المتصفح، أو مانع، أو لا إعلان الآن).
+// shown(): يُستدعى حين يظهر الإعلان (لإخفاء «جارٍ تحميل الإعلان»). الإغلاق قد يسبق المنح، فيُنتظر المنح لحظة بعد الإغلاق
+function gamReward(shown){
+  return new Promise(res=>{
+    let slot=null, phase='load', granted=false, fin=false, ts=0, tc=0;
+    const end=v=>{ if(fin) return; fin=true; clearTimeout(tl); clearTimeout(ts); clearTimeout(tc); if(GAM.cur===me) GAM.cur=null;
+      if(slot) try{ googletag.destroySlots([slot]); }catch(e){}
+      res(v); };
+    const tl=setTimeout(()=>{ if(phase==='load') end(null); }, 20000);
+    const me={ end, slot:()=>slot,
+      ready(ev){ if(phase!=='load') return; phase='show'; clearTimeout(tl);
+        let ok=false; try{ ok=ev.makeRewardedVisible()!==false; }catch(e){}
+        if(!ok) return end(null);
+        try{ if(shown) shown(); }catch(e){}
+        ts=setTimeout(()=>end(granted), 300000); },
+      granted(){ granted=true; if(phase==='closed') end(true); },
+      closed(){ if(phase==='closed' || fin) return; const was=phase; phase='closed';
+        if(granted) return end(true);
+        if(was==='load') return end(null);
+        tc=setTimeout(()=>end(granted), 1500); },
+      empty(){ if(phase==='load') end(null); } };
+    if(GAM.cur) GAM.cur.end(null);
+    GAM.cur=me; GAM.n++;
+    gamLib();
+    googletag.cmd.push(()=>{
+      if(fin) return;
+      try{
+        const p=googletag.pubads();
+        if(!GAM.on){
+          const on=(name, f)=>p.addEventListener(name, e=>{ const c=GAM.cur; if(c && e && e.slot && e.slot===c.slot()) f(c, e); });
+          on('rewardedSlotReady', (c, e)=>c.ready(e));
+          on('rewardedSlotGranted', c=>c.granted());
+          on('rewardedSlotClosed', c=>c.closed());
+          on('slotRenderEnded', (c, e)=>{ if(e.isEmpty) c.empty(); });
+          googletag.enableServices(); GAM.on=true;
+        }
+        slot=googletag.defineOutOfPageSlot(gamPath(), googletag.enums.OutOfPageFormat.REWARDED);
+        if(!slot) return end(null);                                  // الصفحة أو الجهاز لا يدعم إعلان المكافأة
+        slot.addService(p);
+        googletag.display(slot);
+      }catch(e){ end(null); }
+    });
+  });
 }
 
 /* =========================================================================

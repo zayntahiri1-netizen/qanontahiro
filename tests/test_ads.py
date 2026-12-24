@@ -154,6 +154,32 @@ for name, patch in (("حساب بلا ca-pub", {"client": "pub-1725525147318224"
                     ("وحدة بحروف", {"display": "49557x3750"}), ("وحدة المكافأة بحروف", {"rewarded": "abc"}),
                     ("مفتاح تخطيط فارغ", {"infeedKey": ""})):
     ok(ad_rejects(patch), "مدقق AdSense لم يرفض: " + name)
+# ---------- v8.22: Google Ad Manager — إعلان المكافأة في نسخة الويب ----------
+G = cloud.get("admanager") or {}
+ok(G.get("rewarded") == "/23415056599/qanon_web_rewarded" and G.get("adsTxt") == [], "cloud.json ← admanager: وحدة المكافأة كما أنشأها المؤلف، ولا أسطر ads.txt إضافية")
+ok(B.admanager_cfg(cloud) == {"rewarded": "/23415056599/qanon_web_rewarded", "adsTxt": []}, "مدقق Ad Manager في build.py يرفض الإعداد الحالي")
+def gam_rejects(patch, drop=None):
+    c = json.loads(json.dumps(cloud)); c["admanager"].update(patch)
+    if drop: c.pop(drop)
+    try: B.admanager_cfg(c)
+    except SystemExit: return True
+    return False
+for name, patch in (("مسار بلا شرطة أولى", {"rewarded": "23415056599/qanon_web_rewarded"}), ("رمز شبكة بحروف", {"rewarded": "/2341505659x/qanon_web_rewarded"}),
+                    ("وحدة بمسافة", {"rewarded": "/23415056599/qanon web"}), ("وحدة برابط", {"rewarded": "https://evil.example/gpt.js"}),
+                    ("سطر ads.txt مشوّه", {"adsTxt": ["google.com, pub-123, DIRECT, f08c47fec0942fa0"]}),
+                    ("سطر ads.txt يكرر AdSense", {"adsTxt": [A["adsTxt"]]}),
+                    ("adsTxt نص لا قائمة", {"adsTxt": "google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0"}),
+                    ("سطر ads.txt مكرر", {"adsTxt": ["google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0"] * 2})):
+    ok(gam_rejects(patch), "مدقق Ad Manager لم يرفض: " + name)
+ok(gam_rejects({}, drop="adsense"), "مدقق Ad Manager قبل وحدة مكافأة دون إعداد AdSense (نسخة الويب)")
+_c = json.loads(json.dumps(cloud)); _c["admanager"]["adsTxt"] = ["google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0"]
+ok(B.admanager_cfg(_c)["adsTxt"] == ["google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0"], "مدقق Ad Manager يرفض سطر ads.txt صحيحاً لحساب مرتبط")
+for page, n in (("privacy", 20), ("terms", 8)):
+    s = (ROOT / "src" / f"{page}.html").read_text(encoding="utf-8")
+    ok(s.count("Ad Manager") >= n, f"{page}.html لا يذكر Google Ad Manager في مواضعه بلغاته الأربع")
+app_src = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+ok("const GAM_LIB = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';" in app_src and app_src.count("gpt.js") == 1 and "gpubfiles" not in app_src
+   and "makeRewardedVisible()" in app_src and "makeReady" not in app_src, "GPT من العنوان الرسمي وحده، وعرض الإعلان بـ makeRewardedVisible")
 # v8.20: «الاستجابة لحظر الإعلانات» — العلامتان كما أعطاهما AdSense، ومدققهما يرفض المنسوخ ناقصاً أو لحساب آخر أو بروابط خارج Google
 import base64, tempfile
 abr_tag = B.ABR_FILE.read_text(encoding="utf-8")

@@ -772,6 +772,7 @@ def load_cloud():
         if re.search(pat, text):
             sys.exit(f"✗ config/cloud.json يحمل سراً لا يجوز شحنه للعميل ({pat}). الأسرار تُضبط على الخادم فقط.")
     adsense_cfg(cfg)                                     # v8.18: صيغة AdSense قبل أي بناء (يتوقف عند الخطأ)
+    admanager_cfg(cfg)                                   # v8.22: وحدة المكافأة من Ad Manager
     for k in ("play", "appgallery"):
         u = str(cfg.get(k) or "")
         if u and not re.fullmatch(r"https://[\w.-]+/[\w./?=&%-]*", u):
@@ -862,6 +863,34 @@ def adsense_cfg(cloud):
     if a.get("infeed") and not re.fullmatch(r"[-+a-z0-9]{6,40}", key):
         fail(f"infeedKey مفتاح تخطيط الإعلان ضمن الخلاصة (data-ad-layout-key): {key!r}")
     return {"client": client, "adsTxt": txt, "infeedKey": key, **{k: str(a.get(k) or "") for k in ADSENSE_UNITS}}
+
+
+def admanager_cfg(cloud):
+    """Google Ad Manager للمكافأة في نسخة الويب (v8.22): من config/cloud.json ← "admanager".
+    rewarded: مسار وحدة المكافأة كما في Ad Manager (‎/رمز الشبكة/رمز الوحدة، مثل ‎/23415056599/qanon_web_rewarded)؛ يعرضها التطبيق
+    بمكتبة GPT الرسمية (securepubads.g.doubleclick.net) في الموقع المعتمد وحده، لا في تطبيق الهاتف. adsTxt: أسطر ads.txt إضافية
+    إن أظهر Ad Manager حساباً مرتبطاً غير حساب AdSense (Admin ← Ads.txt management)، وإلا فارغة. يتطلب AdSense (نسخة الويب نفسها)."""
+    g = (cloud or {}).get("admanager")
+    if not g:
+        return None
+    fail = lambda m: sys.exit("✗ config/cloud.json ← admanager: " + m)
+    unit = str(g.get("rewarded") or "")
+    if unit and not re.fullmatch(r"/\d{6,12}(?:/[A-Za-z0-9._-]{1,100}){1,5}", unit):
+        fail(f"rewarded مسار وحدة Ad Manager (/رمز الشبكة/رمز الوحدة): {unit!r}")
+    lines = g.get("adsTxt") or []
+    if not isinstance(lines, list):
+        fail("adsTxt قائمة أسطر")
+    a = adsense_cfg(cloud)
+    if unit and not a:
+        fail("وحدة المكافأة تعمل في نسخة الويب، ونسخة الويب تتطلب إعداد adsense")
+    for x in lines:
+        if not re.fullmatch(r"google\.com, pub-\d{16}, (?:DIRECT|RESELLER), f08c47fec0942fa0", str(x)):
+            fail(f"adsTxt سطر ads.txt كما يعطيه Ad Manager (google.com, pub-…, DIRECT, f08c47fec0942fa0): {x!r}")
+        if a and str(x) == a["adsTxt"]:
+            fail(f"adsTxt يكرر سطر AdSense: {x!r}")
+    if len(set(map(str, lines))) != len(lines):
+        fail("adsTxt فيه سطر مكرر")
+    return {"rewarded": unit, "adsTxt": [str(x) for x in lines]}
 
 
 ABR_FILE = ROOT / "config" / "adsense-abr.html"
@@ -964,6 +993,7 @@ def write_site(out, cloud, version):
     adsense = adsense_cfg(cloud)
     if adsense:
         public["adsense"] = {k: v for k, v in adsense.items() if k != "adsTxt"}
+    admanager = admanager_cfg(cloud)                     # v8.22: يصل إلى التطبيق مع config/cloud.json كله، لا إلى صفحة التعريف
     data = {"cloud": public, "n": len(qs), "v": len(verified), "branches": branches, "daily": daily,
             "upd": amends[:6], "amd": len(amends), "built": today.isoformat(), "version": version}
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "قانون تاهيرو",
@@ -1083,8 +1113,8 @@ def write_site(out, cloud, version):
     if appads:
         (SITE / "app-ads.txt").write_text(appads, encoding="utf-8")
     # ads.txt (v8.18) في جذر الموقع: البائع المأذون له في إعلانات الموقع ونسخة الويب (Google AdSense)، كما أعطاه AdSense
-    if adsense:
-        (SITE / "ads.txt").write_text(adsense["adsTxt"] + "\n", encoding="utf-8")
+    if adsense:                                          # v8.22: ومعه أسطر Ad Manager الإضافية إن وُجدت
+        (SITE / "ads.txt").write_text("\n".join([adsense["adsTxt"]] + ((admanager or {}).get("adsTxt") or [])) + "\n", encoding="utf-8")
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{site_url}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in ("/", "/about", "/about-us", "/contact", "/privacy", "/terms", "/delete-data"))
