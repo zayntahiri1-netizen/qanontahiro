@@ -172,7 +172,10 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
 
   // ===== الردهة: الاسم الجديد «TAHIRO» بجانب «مراجعة اليوم»، وتحدي الدقيقة، والفقاعة العائمة =====
   const tiles = await P.$$eval('#tools .tool', x => x.map(b => b.dataset.k + ':' + b.textContent.trim()));
-  ok(tiles[0].startsWith('due:') && tiles[1] === 'ai:TAHIRO' && tiles.some(x => x.startsWith('sprint:تحدي الدقيقة')), 'أداة «TAHIRO» بجانب «مراجعة اليوم»، و«تحدي الدقيقة» في الأدوات');
+  // v8.25.2: «سؤال اليوم» و«موعد امتحاني» أول قرصين، ثم «مراجعة اليوم» و«TAHIRO» بجانبها
+  const iDue = tiles.findIndex(x => x.startsWith('due:'));
+  ok(tiles[0].startsWith('daily:') && tiles[1].startsWith('exam:') && iDue === 2 && tiles[iDue + 1] === 'ai:TAHIRO' && tiles.some(x => x.startsWith('sprint:تحدي الدقيقة')),
+     'أداة «TAHIRO» بجانب «مراجعة اليوم»، و«تحدي الدقيقة» في الأدوات (وقبلها «سؤال اليوم» و«موعد امتحاني»)');
   await P.waitForSelector('#tfab:not(.hidden)', { timeout: 6000 }); await sleep(700);
   const fb = await fabBox(P);
   ok(fb.x < 40 && fb.b >= 12 && fb.b <= 40 && fb.w >= 56, 'الفقاعة أسفل اليسار (والشريط الإعلاني لا يظهر في الويب) ' + JSON.stringify(fb));
@@ -408,14 +411,16 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   await P.click('#spx');
 
   // ===== موعد امتحاني =====
-  ok(/حدّد موعد امتحانك/.test(await P.textContent('#examCard')), 'دعوة لتحديد موعد الامتحان في الردهة');
-  await P.click('#examCard');
+  // v8.25.2: «موعد امتحاني» قرص بين الأدوات (الثاني بعد «سؤال اليوم»)
+  const EX = '#tools .tool[data-k="exam"]';
+  ok(/موعد امتحاني/.test(await P.textContent(EX)) && /حدّد موعد امتحانك/.test(await P.getAttribute(EX, 'title')), 'دعوة لتحديد موعد الامتحان في الردهة');
+  await P.click(EX);
   const d30 = await P.evaluate(() => today(new Date(Date.now() + 30 * 864e5)));
   await P.fill('#exn', 'مباراة الملحقين القضائيين'); await P.fill('#exd', d30);
   ok(/هدف يومي مقترح: \d+ من الأسئلة/.test(await P.textContent('#exs')), 'هدف يومي مقترح بحسب ما بقي');
   await P.fill('#ext', '25'); await P.click('#exk');
-  await P.waitForSelector('#examCard .exr', { timeout: 3000 });
-  ok(/مباراة الملحقين القضائيين/.test(await P.textContent('#examCard')) && /30/.test(await P.textContent('#examCard .exd')) && /هدف اليوم \d+\/25/.test(await P.textContent('#examCard')), 'بطاقة الموعد: الاسم والأيام الباقية وهدف اليوم');
+  await P.waitForSelector(EX + ' .tring', { timeout: 3000 });
+  ok(/مباراة الملحقين القضائيين/.test(await P.textContent(EX + ' .tnm')) && (await P.textContent(EX + ' .exn')).trim() === '30' && /هدف اليوم \d+\/25/.test(await P.getAttribute(EX, 'title')), 'بطاقة الموعد: الاسم والأيام الباقية وهدف اليوم');
   ok(await P.evaluate(() => planStats().exam && planStats().exam.days === 30 && planStats().exam.target === 25), '«خطتي» تأخذ الموعد بعين الاعتبار');
   await sleep(200); await P.screenshot({ path: OUT + '/v82-exam.png' });
 

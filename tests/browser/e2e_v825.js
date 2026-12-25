@@ -214,12 +214,13 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
       return { cls: h.className, ring: !!h.querySelector('.mring'), seg: h.querySelectorAll('.mring .pt').length, br: BANK.branches.length,
                tiles: [...h.querySelectorAll('.hstats.hs4 .hs')].map(x => x.dataset.k || ''), next: (h.querySelector('.hnext') || {}).textContent || '',
                hello: (document.querySelector('#hHello') || {}).textContent || '', lvl: !!document.querySelector('#hRank .lvl'), ring2: !!document.querySelector('#openProfile'),
-               dq: !!document.querySelector('#dailyCard.dq .dqgo'), h: r.height, w: r.width }; });
+               dq: (() => { const k = [...document.querySelectorAll('#tools .tool')].map(t => t.dataset.k); return k[0] === 'daily' && k[1] === 'exam' && !document.getElementById('dailyCard')
+                     && !document.getElementById('examCard') && !!document.querySelector('#tools .tool[data-k="daily"] .tst.nw'); })(), h: r.height, w: r.width }; });
     ok(/\bhv\b/.test(HV.cls) && HV.ring && HV.seg === HV.br && HV.h > 150, `بطاقة التقدم: حلقة التمكّن بقطعة لكل فرع (${HV.seg}/${HV.br})، بارتفاعها (${Math.round(HV.h)})`);
     ok(HV.tiles.length === 4, `وأربع بلاطات (${HV.tiles.join('، ')})`);
     ok(/إلى «.+»: \d+ نقطة|أعلى مستوى/.test(HV.next) || HV.next.length > 4, `وشريط المستوى التالي: «${HV.next.trim().slice(0, 40)}»`);
     ok(['صباح الخير', 'مساء الخير'].includes(HV.hello.trim()) && HV.lvl, `والتحية (${HV.hello.trim()}) وشارة المستوى في الرأس`);
-    ok(HV.dq, 'وسؤال اليوم بزر واضح');
+    ok(HV.dq, 'وسؤال اليوم وموعد الامتحان قرصان أول الأدوات، ونقطة على سؤال اليوم حتى يُجاب (v8.25.2)');
     // v8.25.1: الأدوات أقراص دائرية تحت كل منها اسمها، كلها ظاهرة دون تمرير، في صفوف متوازنة كل منها في الوسط
     const toolsGrid = page => page.evaluate(() => { const el = document.getElementById('tools'), er = el.getBoundingClientRect();
       const it = [...el.querySelectorAll('.tool')].map(t => { const c = t.querySelector('.tic'), cr = c.getBoundingClientRect(), n = t.querySelector('.tnm'), nr = n.getBoundingClientRect();
@@ -379,6 +380,17 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
     sql(`select qt_tok_open('${ul}')`);
     const OFF = 'a0000000-0000-4000-8000-000000000001';
     const welcome = +sql(`select id from qt_cm_posts where uid = '${OFF}' order by id limit 1`);
+    const RAIN = /rgb\(63, 208, 201\)|rgb\(139, 124, 255\)|rgb\(217, 174, 92\)/;          // ألوان قوس قزح القديمة (#3FD0C9 و#8B7CFF و#D9AE5C)
+    const BLUE = /rgb\(61, 142, 247\)|rgb\(34, 102, 216\)/;                                  // #3D8EF7 ← #2266D8
+    // v8.25.2: بطاقة «مجتمع القانونيين» في الردهة
+    await L.evaluate(() => { CM.preview = null; CM.previewAt = 0; paintLobby(); const h = document.getElementById('cmHub'); if (h) h.scrollIntoView({ block: 'center' }); });
+    await L.waitForSelector('#cmHub:not(.hidden) .cmhi', { timeout: 10000 }).catch(() => null);
+    await sleep(600);
+    const HB = await L.evaluate(() => { const i = document.querySelector('#cmHub .cmhi'), h = document.querySelector('#cmHub .cmht h2'), b = document.querySelector('#cmHub .cmhbtn.prim');
+      return i && h && b ? { ic: getComputedStyle(i).backgroundColor, img: getComputedStyle(i).backgroundImage, t: getComputedStyle(h).color, b: getComputedStyle(b).backgroundImage, bc: getComputedStyle(b).color } : null; });
+    ok(HB && HB.ic === 'rgb(211, 233, 255)' && HB.img === 'none' && HB.t === 'rgb(169, 213, 255)' && BLUE.test(HB.b) && !RAIN.test(HB.b) && HB.bc === 'rgb(255, 255, 255)',
+       'بطاقة المجتمع في الردهة: أيقونته زرقاء فاتحة جداً، واسمه أزرق فاتح، وزر الكتابة أزرق ' + JSON.stringify(HB));
+    await L.screenshot({ path: OUT + '/v825-hub.png' });
     await L.evaluate(() => { CM.me = null; CM.at = 0; CM.preview = null; CM.previewAt = 0; cmOpen(); });
     await L.waitForSelector(`.sheet.cm article.cmcard[data-id="${welcome}"]`, { timeout: 15000 });
     const card = await L.evaluate(id => { const c = document.querySelector(`.sheet.cm article.cmcard[data-id="${id}"]`);
@@ -388,6 +400,13 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
     ok(!card.gift && card.kind === 'منشور', `ولا إهداء إليه، ونوعه «منشور» (${card.kind})`);
     ok(card.n >= 10, `والصفحة العامة غير فارغة (${card.n} منشوراً)`);
     await L.screenshot({ path: OUT + '/v825-feed.png' });
+    // v8.25.2: المجتمع بالأزرق مكان قوس قزح — الأزرار زرقاء بنص أبيض، وأيقونته وأيقونات المجموعات زرقاء فاتحة جداً، واسمه أزرق فاتح
+    const CL = await L.evaluate(() => { const cs = s => { const e = document.querySelector(s); return e ? getComputedStyle(e) : null; };
+      const fab = cs('#cmFab'), tab = cs('.cmtabs button[aria-selected="true"]'), h2 = cs('.cmti h2');
+      return { fab: fab && fab.backgroundImage, fabC: fab && fab.color, tab: tab && tab.backgroundImage, tabC: tab && tab.color, h2: h2 && h2.color, h2bg: h2 && h2.backgroundImage }; });
+    ok(BLUE.test(CL.fab) && !RAIN.test(CL.fab) && CL.fabC === 'rgb(255, 255, 255)' && BLUE.test(CL.tab) && !RAIN.test(CL.tab) && CL.tabC === 'rgb(255, 255, 255)',
+       'زر «اكتب منشوراً» و«الصفحة العامة» أزرقان بنص أبيض، لا قوس قزح');
+    ok(CL.h2 === 'rgb(169, 213, 255)' && CL.h2bg === 'none', `اسم «مجتمع القانونيين» في رأس المجتمع أزرق فاتح (${CL.h2})`);
     await L.evaluate(o => { cmUser(o); }, OFF);
     await L.waitForSelector('.sheet.cmuser .cmuh h2');
     const up = await L.evaluate(() => { const s = document.querySelector('.sheet.cmuser'); return { off: !!s.querySelector('.cmuh .cmoff'), follow: !!s.querySelector('[data-u="follow"]'),
@@ -397,6 +416,8 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
     await L.evaluate(() => cmTab('groups'));
     await L.waitForSelector('#cmga .cmgi2', { timeout: 10000 });
     const gn = await L.$$eval('#cmga .cmgi2 bdi', x => x.map(e => e.textContent.trim()));
+    const GV = await L.evaluate(() => { const e = document.querySelector('#cmga .cmgav'); const c = e && getComputedStyle(e); return c ? { bg: c.backgroundColor, img: c.backgroundImage } : {}; });
+    ok(GV.bg === 'rgb(211, 233, 255)' && GV.img === 'none', `أيقونات المجموعات زرقاء فاتحة جداً (${GV.bg})`);
     ok(['القانون المدني والالتزامات', 'القانون الجنائي والمسطرة الجنائية', 'مدونة الأسرة', 'قانون الشغل', 'القانون الدستوري والإداري', 'التحضير للمباريات والامتحانات'].every(g => gn.includes(g)),
        'والمجموعات الست في «المجموعات»');
     // نافذة الكتابة: أنواع المنشور، و«عادي» دون عنوان

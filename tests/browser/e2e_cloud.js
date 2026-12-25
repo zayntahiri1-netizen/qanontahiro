@@ -198,7 +198,8 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   await A.click('#opts .opt[data-i="0"]'); await A.click('#go');
   await sleep(800);
   await C.waitForFunction(b => LIVE.daily && LIVE.daily.n === b + 1, before, { timeout: 6000 }).catch(() => null);
-  const dstC = await C.textContent('#dailyCard .dst').catch(() => '');
+  // v8.25.2: «سؤال اليوم» قرص بين الأدوات، ونبضه في عنوانه
+  const dstC = (await C.getAttribute('#tools .tool[data-k="daily"]', 'title').catch(() => '')) || '';
   ok(/أجاب 1 اليوم/.test(dstC), `نبض سؤال اليوم يصل حياً إلى جهاز آخر عبر Ably («${dstC}»)`);
   await A.click('#go').catch(() => {}); await A.click('#qx').catch(() => {});
   await C.screenshot({ path: OUT + '/cloud-daily-pulse.png' });
