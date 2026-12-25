@@ -1,5 +1,5 @@
 // دالة النبض (Deno) تُشغَّل بشيفرتها نفسها في Node: Deno و fetch و supabase-js بدائل، والقاعدة Postgres حقيقي بدور service_role
-import { sql } from './mock-sb.mjs';
+import { sql, REMOVED } from './mock-sb.mjs';
 const fails = []; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails.push(m); };
 const ENV = { ABLY_ROOT_KEY: 'appX.root01:SeCrEt', QT_ADMIN_SECRET: 'adm-123', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc-legacy' };
 let handler; globalThis.Deno = { env: { get: k => ENV[k] }, serve: h => { handler = h; } };
@@ -92,6 +92,20 @@ ok((await call('POST', JSON.stringify({ type: 'cm_act', act: 'nuke' }), ADMH)).s
    && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'ban', uid: 'x; drop table' }), ADMH)).status === 400
    && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'delete', kind: 'post', id: -1 }), ADMH)).status === 400
    && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'delete', kind: 'table', id: 1 }), ADMH)).status === 400, 'فعل أو معرّف أو نوع غير صالح مرفوض');
+// v8.25: إزالة صورة شخصية مرفوعة من لوحة المؤلف، وحذفها من الحاوية
+const PB = 1099511627776, PID = 777001;
+sql(`reset role; insert into qt_photos (pid, uid, status, src, mime, bytes) values (${PID}, '${U1}', 'live', 'upload', 'image/webp', 5000);
+     update qt_cm_users set seed = ${PB + PID} where uid = '${U1}'`);
+ok(sql(`select seed from qt_cm_users where uid = '${U1}'`) === String(PB + PID), 'صورته المرفوعة بذرةً في ملفه');
+ok((await call('POST', JSON.stringify({ type: 'cm_act', act: 'photo', uid: U1 }))).status === 403
+   && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'photo' }), ADMH)).status === 400
+   && (await call('POST', JSON.stringify({ type: 'cm_act', act: 'photo', uid: 'x; drop' }), ADMH)).status === 400, 'إزالة الصورة: دون سر المؤلف أو دون uid صالح مرفوضة');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'photo', uid: U1 }), ADMH));
+ok(r.s === 200 && r.b.ok === true && r.b.dropped === 1 && r.b.swept === 1 && REMOVED.includes('qt-avatars/p/' + PID.toString(36))
+   && sql(`select seed from qt_cm_users where uid = '${U1}'`) === String(1 + PID % 5)
+   && sql(`select status || '|' || (swept_at is not null) from qt_photos where pid = ${PID}`) === 'gone|true', 'وبها تعود صورته أيقونة، ويُحذف الملف من الحاوية');
+r = await j(await call('POST', JSON.stringify({ type: 'cm_act', act: 'photo', uid: U1 }), ADMH));
+ok(r.b.ok === true && r.b.dropped === 0 && r.b.swept === 0, 'ومن لا صورة له: لا شيء');
 r = await j(await call('POST', JSON.stringify({ type: 'stats' }), ADMH));
 ok(r.b.cm && typeof r.b.cm.users === 'number' && typeof r.b.cm.posts === 'number', 'أرقام المجتمع في الأرقام العامة');
 sql(`reset role; delete from auth.users where id in ('${U1}', '${U2}'); delete from qt_cm_moderation_logs`);

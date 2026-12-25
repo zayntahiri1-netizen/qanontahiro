@@ -130,7 +130,7 @@ async function closeSheets(page) { await page.evaluate(() => [...document.queryS
 async function post(page, cat, title, body) {
   await page.evaluate(() => cmCompose({ from: 'test' }));
   await page.waitForSelector('.sheet.cmw #cmwb');
-  await page.click(`.sheet.cmw .cmwcat .chip[data-c="${cat}"]`);
+  await page.click(`.sheet.cmw .cmwcat .cmty[data-c="${cat}"]`);
   if (title) await page.fill('.sheet.cmw #cmwt', title);
   await page.fill('.sheet.cmw #cmwb', body);
   await page.click('.sheet.cmw #cmwS');
@@ -166,9 +166,9 @@ const noHScroll = page => page.evaluate(() => document.documentElement.scrollWid
   await G.click('#txv [data-x="cm"]');
   await G.waitForSelector('.sheet.cmw #cmwr .cmref', { timeout: 10000 });
   const prev = await G.textContent('.sheet.cmw #cmwr');
-  const chips = await G.$$eval('.sheet.cmw .cmwcat .chip', b => b.map(x => x.dataset.c));
+  const chips = await G.$$eval('.sheet.cmw .cmwcat .cmty', b => b.map(x => x.dataset.c));
   ok(/المادة المرفقة/.test(prev) && /المادة 14/.test(prev) && prev.includes(LIDX.title) && prev.includes(A14.text.replace(/\s+/g, ' ').slice(0, 40))
-     && !chips.includes('qcm') && await G.evaluate(() => document.querySelector('.sheet.cmw .cmwcat .chip[aria-pressed="true"]').dataset.c) === 'discussion',
+     && !chips.includes('qcm') && await G.evaluate(() => document.querySelector('.sheet.cmw .cmwcat .cmty[aria-pressed="true"]').dataset.c) === 'discussion',
      'نافذة الكتابة: معاينة المادة من نسخة التطبيق (عنوانها وقانونها ومطلع نصها)، والتصنيف «نقاش» افتراضياً، ولا «سؤال QCM» مع المرفق');
   ok(/علّق على ما تشاركه/.test(await G.getAttribute('.sheet.cmw #cmwb', 'placeholder')), 'ونص التعليق يدعو إلى التعليق على المرفق');
   await G.setViewportSize({ width: 320, height: 700 });

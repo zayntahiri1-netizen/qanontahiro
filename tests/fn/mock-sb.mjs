@@ -2,10 +2,12 @@
 import { execFileSync } from 'node:child_process';
 const PSQL = ['-h', process.env.QT_PG_HOST || '/var/lib/postgresql', '-p', process.env.QT_PG_PORT || '5439', '-U', 'postgres', '-d', 'qt', '-At', '-v', 'ON_ERROR_STOP=1', '-q', '-c'];
 export const sql = q => execFileSync('psql', PSQL.concat(['set role service_role; ' + q]), { encoding: 'utf8' }).trim();
-const lit = v => v == null ? 'null' : `$q$${String(v)}$q$`;
+const lit = v => v == null ? 'null' : Array.isArray(v) ? `array[${v.map(Number).filter(Number.isSafeInteger).join(',')}]::bigint[]` : `$q$${String(v)}$q$`;
+export const REMOVED = [];           // v8.25: ما حُذف من حاوية الصور
 export function createClient(url, key) {
   globalThis.__sbKey = key;
   return {
+    storage: { from: bucket => ({ remove: async paths => { REMOVED.push(...paths.map(x => bucket + '/' + x)); return { data: [], error: null }; } }) },
     rpc: async (fn, args) => ({ data: JSON.parse(sql(`select to_jsonb(public.${fn}(${Object.entries(args || {}).map(([k, v]) => `${k} => ${lit(v)}`).join(', ')}))`)), error: null }),
     from: (t) => ({
       insert: (row) => ({ select: () => ({ single: async () => {

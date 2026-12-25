@@ -194,7 +194,8 @@ async function cmAct(body, ok){ try{ const j=await call(Object.assign({ type:'cm
 function paintCm(){
   const q=CMQ||{}, it=q.items||[], rp=q.reported||[], bn=q.banned||[], st=q.stats||{};
   const userBtns=(uid, banned)=>uid ? (banned ? `<button class="b2" data-cu="unban" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px">رفع الإيقاف</button>`
-    : `<button class="b2" data-cu="ban" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px;color:var(--qirmiz)">إيقاف صاحبه</button>`) : '';
+    : `<button class="b2" data-cu="ban" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px;color:var(--qirmiz)">إيقاف صاحبه</button>`)
+    + `<button class="b2" data-cu="photo" data-uid="${esc(uid)}" style="margin-top:0;padding:6px 12px" title="إن كانت له صورة مرفوعة: تُحذف ويعود أيقونة">إزالة صورته</button>` : '';
   $('#o6').innerHTML=`<table><tr><td>أعضاء المجتمع / الموقوفون</td><td>${st.users||0} / ${st.banned||0}</td></tr>
       <tr><td>منشورات منشورة / تعليقات / مجموعات نشطة</td><td>${st.posts||0} / ${st.comments||0} / ${st.groups||0}</td></tr>
       <tr><td>تنتظر المراجعة / مخفية / بلاغات مفتوحة</td><td>${st.pending||0} / ${st.hidden||0} / ${st.reports||0}</td></tr>
@@ -223,10 +224,11 @@ function paintCm(){
   });
   $('#o6').querySelectorAll('[data-cu]').forEach(b=>b.onclick=async()=>{
     const act=b.dataset.cu, uid=b.dataset.uid;
+    if(act==='photo' && !confirm('تُحذف صورته الشخصية المرفوعة (إن كانت) ويعود إلى أيقونة. هل تتابع؟')) return;
     const note=act==='ban' ? prompt('سبب الإيقاف (يُحفظ معه، ولا يراه غيرك):', '') : '';
     if(act==='ban' && note===null) return;
     const j=await cmAct({ act, uid, note:note||'' });
-    if(j){ show('#o7', true, act==='ban' ? 'أُوقف الحساب في المجتمع' : 'رُفع الإيقاف'); $('#cmq').click(); }
+    if(j){ show('#o7', true, act==='ban' ? 'أُوقف الحساب في المجتمع' : act==='photo' ? (j.dropped ? 'أُزيلت صورته وحُذفت من الحاوية' : 'لا صورة مرفوعة لهذا الحساب') : 'رُفع الإيقاف'); $('#cmq').click(); }
   });
 }
 $('#cmq').onclick=async()=>{ try{ CMQ=await call({ type:'cm_queue' }); paintCm(); }catch(e){ show('#o6', false, e.message); } };

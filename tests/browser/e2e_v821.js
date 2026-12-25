@@ -131,7 +131,7 @@ async function closeSheets(page) { await page.evaluate(() => [...document.queryS
 async function post(page, cat, title, body) {
   await page.evaluate(() => cmCompose({ from: 'test' }));
   await page.waitForSelector('.sheet.cmw #cmwb');
-  await page.click(`.sheet.cmw .cmwcat .chip[data-c="${cat}"]`);
+  await page.click(`.sheet.cmw .cmwcat .cmty[data-c="${cat}"]`);
   if (title) await page.fill('.sheet.cmw #cmwt', title);
   await page.fill('.sheet.cmw #cmwb', body);
   await page.click('.sheet.cmw #cmwS');
@@ -148,8 +148,10 @@ async function post(page, cat, title, body) {
   ok(pos.prev === 'rail' && pos.next === 'adwLobby', 'بطاقة «مجتمع القانونيين» تحت بطاقات الفروع مباشرة، وقبل موضع الإعلان');
   await P.evaluate(() => $('#cmHub').scrollIntoView());
   await P.waitForFunction(() => CM.preview !== null, null, { timeout: 8000 });
-  ok(/مجتمع القانونيين/.test(await P.textContent('#cmHub h2')) && /لا منشورات بعد/.test(await P.textContent('#cmHub')) && /سجّل الدخول عبر Google/.test(await P.textContent('#cmHub')),
-     'البطاقة: العنوان، ولا منشورات بعد، وأن الاسم المستعار يقرأ وحده');
+  await P.waitForSelector('#cmHub .cmmini', { timeout: 8000 }).catch(() => null);
+  ok(/مجتمع القانونيين/.test(await P.textContent('#cmHub h2')) && /فريق قانون تاهيرو/.test(await P.textContent('#cmHub')) && !/لا منشورات بعد/.test(await P.textContent('#cmHub'))
+     && /سجّل الدخول عبر Google/.test(await P.textContent('#cmHub')),
+     'البطاقة: العنوان، ومنشورات الحساب الرسمي (v8.25: لا يبدأ المجتمع فارغاً)، وأن الاسم المستعار يقرأ وحده');
   await P.click('#cmHub [data-cmw]');
   await P.waitForSelector('.sheet.cmgate');
   const gate = await P.textContent('.sheet.cmgate');
@@ -196,9 +198,9 @@ async function post(page, cat, title, body) {
   await G.waitForSelector('.sheet.cmw #cmwb');
   ok(sql(`select eula_v from qt_cm_users where uid = '${ug}'`) === '2026-12-23', 'الموافقة محفوظة في الخادم بنسختها');
   const cmp = await G.textContent('.sheet.cmw');
-  ok(/هذا الفضاء للنقاش الأكاديمي/.test(cmp) && ['مقال قانوني', 'نقاش فقهي/تشريعي', 'سؤال QCM', 'مستجد تشريعي'].every(c => cmp.includes(c)) && !/إعلان مموّل|ترويج مدفوع/.test(cmp),
-     'نافذة الكتابة: التنبيه، والتصنيفات الأربعة (ولا خانة إعلان)');
-  await G.click('.sheet.cmw .cmwcat .chip[data-c="article"]');
+  ok(/هذا الفضاء للنقاش الأكاديمي/.test(cmp) && ['عادي', 'مقال', 'نقاش', 'سؤال QCM', 'مستجد'].every(c => cmp.includes(c)) && !/إعلان مموّل|ترويج مدفوع/.test(cmp),
+     'نافذة الكتابة: التنبيه، وأنواع المنشور الخمسة (v8.25: «عادي» أولها، ولا خانة إعلان)');
+  await G.click('.sheet.cmw .cmwcat .cmty[data-c="article"]');
   await G.fill('.sheet.cmw #cmwt', 'روابط مرفوضة');
   await G.fill('.sheet.cmw #cmwb', 'للتوسع في الموضوع زوروا www.example.ma أو اتصلوا 0612345678');
   await G.click('.sheet.cmw #cmwS');

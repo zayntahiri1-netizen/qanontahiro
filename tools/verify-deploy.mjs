@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.24.0';                      // آخر حزمة سُلّمت (v8.24، 24 دجنبر 2026)
+const LATEST = '8.25.0';                      // آخر حزمة سُلّمت (v8.25، 25 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -348,6 +348,18 @@ function docLocal() {
         else if (yes(v824.av) && yes(v824.cc) && yes(v824.cr) && yes(v824.cg) && yes(v824.cs) && yes(v824.pint) && v824.cols === 4 && !yes(v824.open))
           good('v8.24 في القاعدة: الصور الشخصية، والتعليق بالرد والتفاعل والإهداء والحفظ، ومنشورات المجموعات في الصفحة العامة');
         else fault('هجرة v8.24 ناقصة في القاعدة (الصور الشخصية أو التعليقات أو المجموعات): أعد خطوة الخادم');
+        // v8.25: الصورة الشخصية المرفوعة (جدولها وحارس البذرة وحاويتها العامة)، ونوع المنشور «عادي»، والحساب الرسمي ومحتواه الأول
+        const v825 = row(await sql("select to_regclass('public.qt_photos') is not null as tbl, to_regprocedure('public.qt_photo_set(uuid,bigint,text)') is not null as ps, to_regprocedure('public.qt_photo_due(integer)') is not null as pd, (select count(*) from pg_trigger where tgname = 'qt_seed_guard_b')::int as trg, coalesce((select pg_get_constraintdef(c.oid) from pg_constraint c where c.conname = 'qt_cm_posts_category_check') like '%general%', false) as gen, (select count(*) from public.qt_cm_posts where uid = public.qt_official() and status = 'published')::int as posts, (select count(*) from public.qt_cm_groups where owner_id = public.qt_official() and status = 'active')::int as groups, coalesce((select b.public from storage.buckets b where b.id = 'qt-avatars'), false) as bucket;"));
+        if (!v825) fault('تعذّر التحقق من هجرة v8.25 (الصورة الشخصية والحساب الرسمي): أعد خطوة الخادم');
+        else {
+          if (yes(v825.tbl) && yes(v825.ps) && yes(v825.pd) && Number(v825.trg) === 2 && yes(v825.gen))
+            good('v8.25 في القاعدة: الصورة الشخصية المرفوعة وحارس البذرة (اللوحة والمجتمع)، ونوع المنشور «عادي»');
+          else fault('هجرة v8.25 ناقصة في القاعدة (الصور أو حارس البذرة أو نوع «عادي»): أعد خطوة الخادم');
+          if (Number(v825.posts) > 0 && Number(v825.groups) > 0) good(`الحساب الرسمي «فريق قانون تاهيرو»: ${v825.posts} منشوراً و${v825.groups} مجموعات عامة`);
+          else note('لم يُنشر المحتوى الأول للحساب الرسمي في «مجتمع القانونيين»: أعد خطوة الخادم');
+          if (yes(v825.bucket)) good('حاوية الصور الشخصية qt-avatars عامة في Supabase Storage');
+          else note('حاوية الصور qt-avatars لم تُنشأ بعد: تُنشئها الدالة qt-ai مع أول صورة مقبولة');
+        }
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);

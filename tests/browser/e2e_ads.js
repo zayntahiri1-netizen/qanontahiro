@@ -193,6 +193,10 @@ const until = (page, fn, arg, ms = 6000) => page.waitForFunction(fn, arg, { time
   await N.screenshot({ path: OUT + '/ads-lobby.png' });
   // أزرار الصفحات القانونية (v8.1) أسفل الردهة: فوق مكان الشريط المحجوز، فلا يغطيها في أي نهاية للتمرير
   await N.evaluate(() => { const l = document.getElementById('lobby'); l.scrollTop = l.scrollHeight; });
+  // بطاقة «مجتمع القانونيين» تجلب آخر المنشورات حين تظهر (v8.25: منشورات الحساب الرسمي منذ النشر الأول) فتطول الردهة: يُنتظر ثم يُمرَّر من جديد
+  await N.waitForFunction(() => typeof CM === 'undefined' || CM.preview !== null || document.getElementById('cmHub').classList.contains('hidden'), null, { timeout: 8000 }).catch(() => null);
+  await sleep(400);
+  await N.evaluate(() => { const l = document.getElementById('lobby'); l.scrollTop = l.scrollHeight; });
   await sleep(250);
   const lg = await N.evaluate(() => { const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--adh')) || 0, H = window.innerHeight;
     return [...document.querySelectorAll('#lbLegal a')].map(a => { const r = a.getBoundingClientRect(); return { b: r.bottom, t: r.top, lim: H - h, w: r.width }; }); });

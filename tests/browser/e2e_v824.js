@@ -132,7 +132,7 @@ async function closeSheets(page) { await page.evaluate(() => [...document.queryS
 async function post(page, cat, title, body) {
   await page.evaluate(() => cmCompose({ from: 'test' }));
   await page.waitForSelector('.sheet.cmw #cmwb');
-  await page.click(`.sheet.cmw .cmwcat .chip[data-c="${cat}"]`);
+  await page.click(`.sheet.cmw .cmwcat .cmty[data-c="${cat}"]`);
   if (title) await page.fill('.sheet.cmw #cmwt', title);
   await page.fill('.sheet.cmw #cmwb', body);
   await page.click('.sheet.cmw #cmwS');
@@ -178,7 +178,7 @@ const clickV = (page, v) => page.evaluate(v => { const s = document.querySelecto
   await G.waitForSelector('#pfAv');
   await G.click('#pfAv');
   await G.waitForSelector('#avP [data-av="2"]');
-  ok((await G.$$('#avP [data-av]')).length === 6, 'تغيير الصورة: الخمس والختم');
+  ok((await G.$$('#avP [data-av]')).length === 5 && !(await G.$('#avP [data-av="0"]')), 'تغيير الصورة: الخمس (v8.25: ولا ختم)');
   await G.screenshot({ path: OUT + '/v824-avatar.png' });
   APP.length = 0;
   await G.click('#avP [data-av="2"]');

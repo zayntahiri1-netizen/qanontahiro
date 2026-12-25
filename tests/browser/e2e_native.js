@@ -169,8 +169,12 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   ok(await A.evaluate(() => CS.google && CS.email === 'amine@gmail.com'), 'العودة بالرابط: جلسة Google قائمة');
   ok(await A.evaluate(() => window.__exchanges) === 1, 'الرمز يُستبدل مرة واحدة ولو وصل الرابط مرتين');
   ok((await calls(A, 'Browser', 'close')).length === 1, 'يُغلق متصفح النظام بعد العودة (ورفضه لا يُسقط شيئاً)');
-  // Google وحده يكفي: لا يُطلب من مستخدم Google جديد اسم مستعار، ويظهر في اللوحة اسم يولّده التطبيق لا اسمه في Google
-  // البنود والشروط بعد التسجيل، وأزرار صفحاتها تُفتح في متصفح النظام (Browser.open) بلغة الواجهة
+  // Google وحده يكفي: لا يُطلب من مستخدم Google جديد أن يكتب اسماً مستعاراً؛ يختار اسمه الظاهر (v8.25) و«طالب ####» افتراضياً
+  // لا اسمه في Google؛ ثم البنود والشروط بعد التسجيل، وأزرار صفحاتها تُفتح في متصفح النظام (Browser.open) بلغة الواجهة
+  await A.waitForSelector('.sheet.gsetup #gsGo', { timeout: 12000 });
+  ok(await A.evaluate(() => (document.querySelector('.gsetup .gsn[aria-checked="true"]') || {}).dataset?.k === 'auto'
+     && [...document.querySelectorAll('.gsetup .gsn b')].some(b => b.textContent.trim() === 'Amine Idrissi')), 'ورقة الاسم الظاهر: «طالب ####» افتراضياً، واسمه في Google خيار');
+  await A.click('#gsGo');
   await A.waitForSelector('#tgate #tgC', { timeout: 12000 });
   await A.click('#tgate .legal a[data-page="terms"]');
   await A.waitForFunction(() => window.__calls.filter(c => c[0] === 'Browser' && c[1] === 'open').length === 2, null, { timeout: 5000 }).catch(() => null);
@@ -180,7 +184,7 @@ const acceptTerms = async (page, ms = 15000) => { const c = await page.waitForSe
   await acceptTerms(A);
   await A.waitForFunction(() => window.S && S.user && !document.getElementById('lobby').classList.contains('hidden'), null, { timeout: 12000 }).catch(() => null);
   const gAlias = await A.evaluate(() => S.user && S.user.alias);
-  ok(/^طالب \d{4}$/.test(gAlias || '') && await A.isHidden('#login'), `حساب Google جديد: يدخل مباشرة دون أن يُطلب منه اسم مستعار («${gAlias}»)`);
+  ok(/^طالب \d{4}$/.test(gAlias || '') && await A.isHidden('#login'), `حساب Google جديد: يدخل بضغطة «ادخل» دون أن يكتب اسماً مستعاراً («${gAlias}»)`);
   await skipOnb(A);
   await A.waitForFunction(() => window.CS && CS.mine === true, null, { timeout: 12000 }).catch(() => null);
   const gUid = sql(`select owner from qt_profiles where alias = '${gAlias}'`);

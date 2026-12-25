@@ -469,10 +469,17 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   const D = await device(browser, 'D');
   await D.goto(APP_URL); await D.waitForSelector('#gsign:not(.hidden)');
   await D.click('#gsign');
+  // v8.25: يختار اسمه الظاهر في ورقة (و«طالب ####» افتراضياً)، فيكفيه «ادخل»
+  await D.waitForSelector('.sheet.gsetup #gsGo', { timeout: 15000 }).catch(() => null);
+  const gsD = await D.evaluate(() => [...document.querySelectorAll('.gsetup .gsn')].map(b => b.dataset.k + '=' + b.querySelector('b').textContent.trim()));
+  ok(/^auto=طالب \d{4}$/.test(gsD[0] || '') && gsD.includes('gname=Karim Alaoui') && gsD.includes('mail=karim')
+     && await D.evaluate(() => (document.querySelector('.gsetup .gsn[aria-checked="true"]') || {}).dataset?.k === 'auto'),
+     `مستخدم Google جديد: يختار اسمه الظاهر، و«طالب ####» افتراضياً (${gsD.join(' | ')})`);
+  await D.click('#gsGo');
   ok(await acceptTerms(D), 'مستخدم Google جديد: البنود والشروط بعد التسجيل وقبل الدخول');
   await D.waitForSelector('#lobby:not(.hidden)', { timeout: 15000 }).catch(() => null);
   const kAlias = await D.evaluate(() => S.user && S.user.alias);
-  ok(/^طالب \d{4}$/.test(kAlias || '') && await D.isHidden('#login'), `Google وحده يكفي: دخول مباشر دون اسم مستعار («${kAlias}»)`);
+  ok(/^طالب \d{4}$/.test(kAlias || '') && await D.isHidden('#login'), `Google وحده يكفي: دخول بضغطة «ادخل» دون كتابة اسم مستعار («${kAlias}»)`);
   await skipOnb(D);
   await D.waitForFunction(() => window.CS && CS.mine === true && CS.google === true, null, { timeout: 12000 }).catch(() => null);
   ok(TAKEN_SEEN.length === 1 && TAKEN_SEEN[0] !== kAlias && !(await D.$('#rci')), 'الاسم المولَّد المأخوذ يُستبدل بغيره آلياً، ولا لوح «الاسم محجوز»');

@@ -9,6 +9,7 @@
 //   {type:"hide", alias, hidden?}               للمؤلف فقط: إخفاء اسم مستعار مخالف من اللوحات العامة
 //   {type:"cm_queue"} / {type:"cm_words"}       للمؤلف فقط (v8.21): «مجتمع القانونيين» — ما ينتظر المراجعة وما أُخفي، والبلاغات، والموقوفون، والأرقام؛ وقائمة الألفاظ
 //   {type:"cm_act", act, kind?, id?, uid?, note?} للمؤلف فقط: approve (اعتماد ونشر) | delete (حذف نهائي) | ban | unban | dismiss (تجاهل البلاغ) | word_add | word_del
+//                                                 | photo (v8.25: إزالة الصورة الشخصية المرفوعة لصاحب uid)
 // =========================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -57,6 +58,20 @@ function sameSecret(a: string, b: string) {
   return d === 0;
 }
 
+// الصور الشخصية (v8.25): ما أُزيل أو استُبدل أو حُذف حسابه يُحذف من حاوية qt-avatars ثم من الجدول (مع كل نبض لسؤال اليوم، وطلب المؤلف)
+const PHOTO_BUCKET = "qt-avatars";
+async function photoSweep(n = 20): Promise<number> {
+  try {
+    const { data } = await sb.rpc("qt_photo_due", { p_lim: n });
+    const pids = (Array.isArray(data) ? data as unknown[] : []).map(Number).filter((x) => Number.isSafeInteger(x) && x > 0);
+    if (!pids.length) return 0;
+    const { error } = await sb.storage.from(PHOTO_BUCKET).remove(pids.map((x) => `p/${x.toString(36)}`));
+    if (error && !/not found/i.test(String(error.message ?? ""))) return 0;
+    await sb.rpc("qt_photo_purge", { p_pids: pids });
+    return pids.length;
+  } catch { return 0; }
+}
+
 async function publish(name: string, data: unknown) {
   const r = await fetch(`https://rest.ably.io/channels/${encodeURIComponent(CHANNEL)}/messages`, {
     method: "POST",
@@ -93,6 +108,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const stats = { day, n: Number(data?.n ?? 0), ok: Number(data?.ok ?? 0) };
       await publish("daily", stats);
+      await photoSweep(20);
       return reply({ ok: true, stats });
     }
 
@@ -182,6 +198,14 @@ Deno.serve(async (req) => {
       const act = String(b.act ?? ""), kind = b.kind == null ? null : String(b.kind);
       const id = b.id == null ? null : Number(b.id), uid = typeof b.uid === "string" ? b.uid : null;
       const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      // v8.25: إزالة صورة شخصية مرفوعة (تعود صاحبها أيقونة) وحذفها من الحاوية
+      if (act === "photo") {
+        if (!uid || !UUID.test(uid)) return reply({ error: "uid" }, 400);
+        const { data, error } = await sb.rpc("qt_photo_drop", { p_uid: uid, p_seed: null });
+        if (error) throw error;
+        const swept = await photoSweep(20);
+        return reply({ ok: true, dropped: Number(data ?? 0), swept });
+      }
       if (!["approve", "delete", "ban", "unban", "dismiss", "word_add", "word_del"].includes(act)) return reply({ error: "act" }, 400);
       if (id != null && (!Number.isSafeInteger(id) || id <= 0)) return reply({ error: "id" }, 400);
       if (uid != null && !UUID.test(uid)) return reply({ error: "uid" }, 400);

@@ -2918,6 +2918,141 @@ async function doCm(b: Json, uid: string, dbg: boolean, ready: boolean): Promise
   return { ok: true, kind: "cm_check", status: ap.status ?? null, reason: ap.reason ?? null, strikes: Number(ap.strikes ?? 0), banned: ap.banned === true };
 }
 
+// ---------- الصورة الشخصية (v8.25) ----------
+// لمن دخل بحساب Google: صورة من جهازه (يصغّرها التطبيق إلى 256 نقطة) أو صورة حسابه في Google. تُفحص آلياً قبل حفظها (نموذج يرى الصور،
+// دون OpenRouter المجاني: صور الوجوه لا تُرسل إلى خدمة قد تتدرب عليها)، ثم تُحفظ في حاوية qt-avatars العامة باسم عشوائي، ورقمها في
+// البذرة 2^40 + pid. ولا تُسجَّل الصورة المرفوضة ولا تُحفظ. والصور المستبدلة أو المزالة تُحذف من الحاوية (photoSweep).
+const PHOTO_BASE = 1099511627776;
+const PHOTO_BUCKET = "qt-avatars";
+const PHOTO_MAX = 200_000;
+const RATE_PHOTO: [number, number] = [3, 10];
+const PHOTO_DAILY = num("QT_PHOTO_DAILY", 600);
+const PHOTO_WHY = ["none", "sexual", "violence", "hate", "drugs", "contact", "official", "other"];
+const PHOTO_SCHEMA = S({ ok: BOOL, why: { type: "string", enum: PHOTO_WHY } });
+const PHOTO_SYS = "You check profile pictures for «Qanoun Tahiro», an educational app where Moroccan law students and academics practise " +
+  "and discuss law. A member's profile picture is shown publicly next to their name in leaderboards and in the community.";
+const PHOTO_ASK = "Is this image acceptable as a public profile picture? Acceptable: a person's face or portrait (photo or drawing), an avatar, " +
+  "a landscape, an object, an animal, a pattern, a book or a study scene. Not acceptable: nudity, sexual content or sexualised poses; violence, " +
+  "blood, gore, or weapons aimed at people; hate or extremist symbols; drugs; text or QR codes that advertise or give contact details (phone " +
+  "numbers, links, usernames, emails); official emblems, police or court insignia, or anything that impersonates a state institution or an " +
+  "official; mockery of a religion; anything unsuitable for minors. Reply with JSON: ok (true if acceptable) and why (none when ok; otherwise " +
+  "one of: sexual, violence, hate, drugs, contact, official, other).";
+const photoPath = (pid: number) => `p/${pid.toString(36)}`;
+function imgType(u: Uint8Array): string | null {
+  if (u.length > 3 && u[0] === 0xff && u[1] === 0xd8 && u[2] === 0xff) return "image/jpeg";
+  if (u.length > 8 && u[0] === 0x89 && u[1] === 0x50 && u[2] === 0x4e && u[3] === 0x47) return "image/png";
+  if (u.length > 12 && u[0] === 0x52 && u[1] === 0x49 && u[2] === 0x46 && u[3] === 0x46 && u[8] === 0x57 && u[9] === 0x45 && u[10] === 0x42 && u[11] === 0x50) return "image/webp";
+  return null;
+}
+const toB64 = (u: Uint8Array) => { let x = ""; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(x); };
+// صورة حساب Google: من بيانات هويته في Supabase، ومن خوادم صور Google وحدها، بمقاس 256
+async function googlePhoto(user: Json): Promise<{ bytes: Uint8Array; mime: string } | null> {
+  const ids = Array.isArray(user.identities) ? user.identities as Json[] : [];
+  const gd = ((ids.find((x) => x && x.provider === "google")?.identity_data) ?? {}) as Json, md = (user.user_metadata ?? {}) as Json;
+  const raw = String(gd.avatar_url ?? gd.picture ?? md.avatar_url ?? md.picture ?? "");
+  let u: URL;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.protocol !== "https:" || !/(^|\.)googleusercontent\.com$/i.test(u.hostname)) return null;
+  const url = /=s\d+(-c)?$/.test(raw) ? raw.replace(/=s\d+(-c)?$/, "=s256-c") : raw + "=s256-c";
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, redirect: "follow" });
+    if (!r.ok || !/^image\//.test(r.headers.get("content-type") ?? "")) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer()), mime = imgType(bytes);
+    return mime && bytes.length <= PHOTO_MAX ? { bytes, mime } : null;
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+async function photoJudge(b64: string, mime: string): Promise<{ v: "SAFE" | "UNSAFE" | "ERROR"; why: string; model: string | null; tokIn: number; tokOut: number }> {
+  let slots = slotsFor("vision").filter((x) => !/ocr/i.test(modelOfSlot(x)) && provOfSlot(x) !== "openrouter");
+  if (!slots.length) return { v: "ERROR", why: "config", model: null, tokIn: 0, tokOut: 0 };
+  const input: Part[] = [{ inlineData: { mimeType: mime, data: b64 } }, { text: PHOTO_ASK }];
+  let tokIn = 0, tokOut = 0, model: string | null = null;
+  try {
+    // جواب لا يُفهم (ليس JSON بالحقلين): النموذج التالي في السلسلة، مرة واحدة
+    for (let k = 0; k < 2 && slots.length; k++) {
+      const out = await onSlots(slots, (slot, stop) => {
+        const p = provOfSlot(slot), m = modelOfSlot(slot);
+        if (p === "gemini") return gemini1(m, input, PHOTO_SCHEMA, 200, { system: PHOTO_SYS, think: "MINIMAL" }, stop);
+        return oaiJson(p, m, input, PHOTO_SCHEMA, 200, { system: PHOTO_SYS }, stop);
+      }, 30000);
+      tokIn += out.inTok; tokOut += out.outTok; model = out.model ?? null;
+      const j = parse(out.text), f = (j ? fit(j, PHOTO_SCHEMA) : null) as Json | null;
+      if (f && typeof f.ok === "boolean") {
+        const why = PHOTO_WHY.includes(String(f.why)) ? String(f.why) : "other";
+        return { v: f.ok ? "SAFE" : "UNSAFE", why: f.ok ? "none" : (why === "none" ? "other" : why), model, tokIn, tokOut };
+      }
+      slots = slots.filter((x) => x !== out.model);
+    }
+    return { v: "ERROR", why: "shape", model, tokIn, tokOut };
+  } catch (e) {
+    return { v: "ERROR", why: `${e instanceof AiErr ? e.code : "ai"}: ${String((e as Error)?.message ?? e)}`.slice(0, 200), model, tokIn, tokOut };
+  }
+}
+async function photoPut(path: string, bytes: Uint8Array, mime: string): Promise<boolean> {
+  for (let k = 0; k < 2; k++) {
+    const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: mime, cacheControl: "31536000", upsert: true });
+    if (!error) return true;
+    if (k || !/bucket not found|not found/i.test(String(error.message ?? ""))) return false;
+    await sb.storage.createBucket(PHOTO_BUCKET, { public: true, fileSizeLimit: 262144, allowedMimeTypes: ["image/webp", "image/jpeg", "image/png"] });
+  }
+  return false;
+}
+// حذف ما أُزيل من الحاوية ثم من الجدول (يُستدعى بعد كل صورة، ومن دالة النبض)
+async function photoSweep(n = 20): Promise<number> {
+  try {
+    const { data } = await sb.rpc("qt_photo_due", { p_lim: n });
+    const pids = (Array.isArray(data) ? data as unknown[] : []).map(Number).filter((x) => Number.isSafeInteger(x) && x > 0);
+    if (!pids.length) return 0;
+    const { error } = await sb.storage.from(PHOTO_BUCKET).remove(pids.map(photoPath));
+    if (error && !/not found/i.test(String(error.message ?? ""))) return 0;
+    await sb.rpc("qt_photo_purge", { p_pids: pids });
+    return pids.length;
+  } catch { return 0; }
+}
+async function doPhoto(b: Json, user: Json, dbg: boolean, ready: boolean): Promise<Json> {
+  const uid = String(user.id);
+  if (b.act === "sweep") return { ok: true, kind: "photo", swept: await photoSweep(20) };
+  if (user.is_anonymous) return { ok: false, error: "google" };
+  // 1) الصورة: من الجهاز (base64) أو من حساب Google
+  let bytes: Uint8Array | null = null, mime: string | null = null;
+  const src = b.src === "google" ? "google" : "upload";
+  if (src === "google") {
+    const g = await googlePhoto(user);
+    if (!g) return { ok: false, error: "nogoogle" };
+    bytes = g.bytes; mime = g.mime;
+  } else {
+    const x = typeof b.img === "string" ? b.img.replace(/^data:[^,]*,/, "") : "";
+    if (x.length < 800 || x.length > 280_000 || !B64.test(x.slice(0, 64)) || !B64.test(x.slice(-64))) return { ok: false, error: "input" };
+    try { bytes = Uint8Array.from(atob(x), (c) => c.charCodeAt(0)); } catch { return { ok: false, error: "input" }; }
+    mime = imgType(bytes);
+  }
+  if (!bytes || !mime || bytes.length > PHOTO_MAX) return { ok: false, error: "input" };
+  // 2) الحدود: ست صور في اليوم لصاحبها، وثلاث محاولات في الدقيقة وعشر في الساعة، وصمام يومي عام
+  const { data: q } = await sb.rpc("qt_photo_quota", { p_uid: uid });
+  if (!q || q.ok !== true) return { ok: false, error: q && q.why === "google" ? "google" : "limit" };
+  const [pm, ph] = dbg ? [0, 0] : RATE_PHOTO;
+  const { data: gate } = await sb.rpc("qt_ai_gate", { p_uid: uid, p_lane: "photo", p_min: pm, p_hour: ph, p_budget: PHOTO_DAILY });
+  if (!gate?.ok) return { ok: false, error: gate?.why === "budget" ? "busy" : "rate" };
+  if (!ready) return { ok: false, error: "config" };
+  // 3) الفحص
+  const t0 = Date.now();
+  let r: Awaited<ReturnType<typeof photoJudge>> = { v: "ERROR", why: "config", model: null, tokIn: 0, tokOut: 0 };
+  await REQ.run({ until: t0 + 40000 }, async () => { r = await photoJudge(toB64(bytes!), mime!); });
+  await sb.from("qt_ai_log").insert({ uid, kind: "photo", model: r.model, cached: false, in_tok: r.tokIn, out_tok: r.tokOut, ms: Date.now() - t0,
+    ok: r.v !== "ERROR", err: r.v === "ERROR" ? r.why : r.v === "UNSAFE" ? "unsafe:" + r.why : null, web: 0, lane: "photo" });
+  if (r.v === "ERROR") return { ok: false, error: "busy" };
+  if (r.v === "UNSAFE") return { ok: false, error: "unsafe", why: r.why };
+  // 4) الحفظ: رقم محجوز ثم الرفع ثم صارت صورته
+  const { data: nw } = await sb.rpc("qt_photo_new", { p_uid: uid, p_src: src, p_mime: mime, p_bytes: bytes.length, p_model: r.model });
+  if (!nw || nw.ok !== true) return { ok: false, error: nw && nw.why === "limit" ? "limit" : nw && nw.why === "google" ? "google" : "busy" };
+  const pid = Number(nw.pid);
+  if (!(await photoPut(photoPath(pid), bytes, mime))) { await sb.rpc("qt_photo_fail", { p_pid: pid }); return { ok: false, error: "store" }; }
+  const { data: st } = await sb.rpc("qt_photo_set", { p_uid: uid, p_pid: pid, p_alias: clip(b.alias, 18) });
+  if (!st || st.ok !== true) { await sb.rpc("qt_photo_fail", { p_pid: pid }); await photoSweep(5); return { ok: false, error: "state" }; }
+  await photoSweep(10).catch(() => 0);
+  return { ok: true, kind: "photo", seed: PHOTO_BASE + pid, pid, path: photoPath(pid), src };
+}
+
 // ---------- الخادم ----------
 const KINDS = ["why", "twin", "ask", "case", "scan", "explain", "compare", "essay", "drill", "cards", "oral", "plan", "gen",
                "chat", "stt", "tts", "map", "weak"];
@@ -2965,6 +3100,8 @@ Deno.serve(async (req) => {
   }
   // v8.21: فحص المجتمع مجاني بلا محفظة، بحارس خاص (مسار cm)
   if (kind === "cm_check") return reply(await doCm(b, user.id, dbg, ready));
+  // v8.25: الصورة الشخصية مجانية بلا محفظة، بحارس خاص (مسار photo)
+  if (kind === "photo") return reply(await doPhoto(b, user as unknown as Json, dbg, ready));
   if (!KINDS.includes(kind)) return reply({ ok: false, error: "kind" }, 400);
   if (!ready || (kind === "tts" && !GEMINI && !keyOf("groq"))) return reply({ ok: false, error: "config" }, 503);
   // نص المستخدم الحر: بلا معرّفات شخصية ظاهرة (الهاتف والبريد والحسابات والبطاقة الوطنية) قبل أي إرسال إلى مزوّد،

@@ -172,7 +172,7 @@ insert into qt_cm_blocks (blocker, blocked) values ('00000000-0000-0000-0000-000
 select t_ok((select count(*) from qt_cm_find('التعويض عن الفصل التعسفي', '00000000-0000-0000-0000-000000823a01', 5) c where c.name = 'cm823bilal') = 0
             and (select count(*) from qt_cm_find('التعويض عن الفصل التعسفي', '00000000-0000-0000-0000-000000823a04', 5) c where c.name = 'cm823bilal') = 1,
             'ولا منشور بين السائل وصاحبه حظر');
-select t_ok((select count(*) from qt_cm_find('مرحبا', null, 3)) = 0, 'والتحية لا تجلب شيئاً');
+select t_ok((select count(*) from qt_cm_find('مرحبا', null, 3) c where c.name <> 'فريق قانون تاهيرو') = 0, 'والتحية لا تجلب شيئاً (سوى منشور الترحيب الرسمي، v8.25)');
 select t_ok((qt_tok_fill('cm', 100)->>'left')::int = 0 and (qt_tok_fill('status', 0)->>'cm')::int = 0, 'المنشورات لا يبقى منها ما لم يُقطَّع');
 
 -- 5) الصلاحيات: البحث والتقطيع والملء للخادم وحده، والنشر بمرفق لحساب مسجّل، ولا بقاء للتوقيع القديم
