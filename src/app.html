@@ -1719,7 +1719,7 @@ const T = {
     shareHead:'سؤال من «قانون تاهيرو»', shareMulti:'قد يصح أكثر من جواب، وقد لا يصح أي منها.', bonus:'مكافأة سؤال اليوم', finish:'إنهاء',
     repT:'الإبلاغ عن خطأ', repWhy:'نوع المشكلة', rep1:'المرجع أو رقم المادة غير صحيح', rep2:'الجواب المعتمد خاطئ', rep3:'صياغة ملتبسة', rep4:'النص منسوخ أو معدَّل', rep5:'مشكلة أخرى',
     repNote:'تفاصيل إضافية (اختياري)', repSend:'حفظ البلاغ', repSaved:'حُفظ البلاغ. شكراً لك.', repNone:'لا بلاغات محفوظة.', repCopy:'نسخ كل البلاغات',
-    exBranches:'الفروع', exAll:'الكل', exCount:'عدد الأسئلة', exTime:'المدة', exNoLimit:'بلا توقيت', exMin:'د',
+    exType:'نوع البنود', exBranches:'الفروع', exAll:'الكل', exCount:'عدد الأسئلة', exTime:'المدة', exNoLimit:'بلا توقيت', exMin:'د',
     exVerified:'المُثبَّت من النصوص فقط', exOrder:'من الأسهل إلى الأصعب', exStart:'ابدأ الامتحان', exPool:'سؤالاً متاحاً',
     timeUp:'انتهى الوقت', unanswered:'دون جواب', byBranch:'النتيجة حسب الفرع', history:'سجل الامتحانات',
     duelNew:'أنشئ تحدياً', duelScope:'النطاق', duelCreate:'إنشاء الرمز', duelCode:'رمز التحدي', duelEnter:'لديك رمز؟', duelPlay:'ابدأ التحدي',
@@ -1875,7 +1875,7 @@ const T = {
     shareHead:'Question de « Qanoun Tahiro »', shareMulti:'Plusieurs réponses peuvent être justes — ou aucune.', bonus:'Bonus question du jour', finish:'Terminer',
     repT:'Signaler une erreur', repWhy:'Type de problème', rep1:'Référence ou article inexact', rep2:'Réponse retenue erronée', rep3:'Formulation ambiguë', rep4:'Texte abrogé ou modifié', rep5:'Autre problème',
     repNote:'Précisions (facultatif)', repSend:'Enregistrer le signalement', repSaved:'Signalement enregistré. Merci.', repNone:'Aucun signalement.', repCopy:'Copier tous les signalements',
-    exBranches:'Branches', exAll:'Toutes', exCount:'Nombre de questions', exTime:'Durée', exNoLimit:'Sans limite', exMin:'min',
+    exType:'Type d’exercice', exBranches:'Branches', exAll:'Toutes', exCount:'Nombre de questions', exTime:'Durée', exNoLimit:'Sans limite', exMin:'min',
     exVerified:'Questions vérifiées seulement', exOrder:'Du plus facile au plus difficile', exStart:'Commencer l’examen', exPool:'questions disponibles',
     timeUp:'Temps écoulé', unanswered:'sans réponse', byBranch:'Résultat par branche', history:'Historique des examens',
     duelNew:'Créer un défi', duelScope:'Portée', duelCreate:'Créer le code', duelCode:'Code du défi', duelEnter:'Vous avez un code ?', duelPlay:'Lancer le défi',
@@ -2031,7 +2031,7 @@ const T = {
     shareHead:'A question from “Qanoun Tahiro”', shareMulti:'More than one answer may be right — or none at all.', bonus:'Question-of-the-day bonus', finish:'Finish',
     repT:'Report a problem', repWhy:'Problem type', rep1:'Wrong reference or article number', rep2:'The marked answer is wrong', rep3:'Ambiguous wording', rep4:'Repealed or amended text', rep5:'Other problem',
     repNote:'Details (optional)', repSend:'Save report', repSaved:'Report saved. Thank you.', repNone:'No saved reports.', repCopy:'Copy all reports',
-    exBranches:'Branches', exAll:'All', exCount:'Number of questions', exTime:'Time limit', exNoLimit:'No limit', exMin:'min',
+    exType:'Item type', exBranches:'Branches', exAll:'All', exCount:'Number of questions', exTime:'Time limit', exNoLimit:'No limit', exMin:'min',
     exVerified:'Verified questions only', exOrder:'Easiest to hardest', exStart:'Start exam', exPool:'questions available',
     timeUp:'Time is up', unanswered:'unanswered', byBranch:'Result by branch', history:'Exam history',
     duelNew:'Create a challenge', duelScope:'Scope', duelCreate:'Create code', duelCode:'Challenge code', duelEnter:'Have a code?', duelPlay:'Start challenge',
@@ -3840,9 +3840,12 @@ function openLibrary(){
 }
 
 /* ---------- الامتحان المخصص ---------- */
-function builderPool(c){ return BANK.questions.filter(q=>c.br.has(q.branch) && (!c.v || q.conf!=='r')); }
+// أنواع البنود الأربعة (v8.26: «لغز»)، بترتيب العرض في الإحصاءات ومصفاة الامتحان المخصص
+const TYPE_KEYS=[['knowledge','tk'],['problem','tp'],['case','tc'],['riddle','trd']];
+function builderPool(c){ return BANK.questions.filter(q=>c.br.has(q.branch) && (!c.v || q.conf!=='r') && (!c.ty || !c.ty.size || c.ty.has(q.type||'knowledge'))); }
 function openBuilder(){
-  const c = S.examCfg || (S.examCfg={ br:new Set(BANK.branches.map(b=>b.id)), n:20, m:20, v:true, o:true });
+  const c = S.examCfg || (S.examCfg={ br:new Set(BANK.branches.map(b=>b.id)), ty:new Set(), n:20, m:20, v:true, o:true });
+  if(!c.ty) c.ty=new Set();   // إعداد محفوظ من نسخة سابقة بلا مصفاة الأنواع
   const w=sheet(`<h2>${t('customT')}</h2><div id="exb"></div>`);
   const paint=()=>{
     const pool=builderPool(c), all=c.br.size===BANK.branches.length;
@@ -3850,6 +3853,8 @@ function openBuilder(){
       <h3 style="margin-top:0">${t('exBranches')}</h3>
       <div class="chips"><button class="chip" data-b="*" aria-pressed="${all}">${t('exAll')}</button>${BANK.branches.map(b=>
         `<button class="chip" data-b="${b.id}" aria-pressed="${c.br.has(b.id)}">${esc(bName(b))}</button>`).join('')}</div>
+      <h3>${t('exType')}</h3><div class="chips"><button class="chip" data-ty="*" aria-pressed="${!c.ty.size}">${t('exAll')}</button>${TYPE_KEYS.map(([k,l])=>
+        `<button class="chip" data-ty="${k}" aria-pressed="${c.ty.has(k)}">${t(l)}</button>`).join('')}</div>
       <h3>${t('exCount')}</h3><div class="chips">${[10,20,40,60,100].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${c.n===n}">${n}</button>`).join('')}</div>
       <h3>${t('exTime')}</h3><div class="chips">${[0,10,20,30,60,90].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${c.m===m}">${m?m+' '+t('exMin'):t('exNoLimit')}</button>`).join('')}</div>
       <div class="chips" style="margin-top:18px"><button class="chip" id="exv" aria-pressed="${c.v}">${t('exVerified')}</button><button class="chip" id="exo" aria-pressed="${c.o}">${t('exOrder')}</button></div>
@@ -3858,6 +3863,9 @@ function openBuilder(){
     w.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{ const b=el.dataset.b;
       if(b==='*') c.br = all ? new Set() : new Set(BANK.branches.map(x=>x.id));
       else c.br.has(b)?c.br.delete(b):c.br.add(b);
+      paint(); });
+    w.querySelectorAll('[data-ty]').forEach(el=>el.onclick=()=>{ const k=el.dataset.ty;
+      if(k==='*') c.ty.clear(); else { c.ty.has(k)?c.ty.delete(k):c.ty.add(k); if(c.ty.size===TYPE_KEYS.length) c.ty.clear(); }
       paint(); });
     w.querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>{ c.n=+el.dataset.n; paint(); });
     w.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{ c.m=+el.dataset.m; paint(); });
@@ -3880,7 +3888,7 @@ function makeCode(scope, n=10){
   return `QT-${(seed>>>0).toString(36).toUpperCase()}-${scope}${n.toString(36).toUpperCase()}-${BANKSIG}`;
 }
 function parseCode(str){
-  const m=String(str||'').trim().toUpperCase().replace(/\s+/g,'').match(/^QT-([0-9A-Z]{1,7})-([0-9A-CX])([0-9A-Z])-([0-9A-Z]{2})$/);
+  const m=String(str||'').trim().toUpperCase().replace(/\s+/g,'').match(/^QT-([0-9A-Z]{1,7})-([0-9A-Z])([0-9A-Z])-([0-9A-Z]{2})$/);
   if(!m) return null;
   const seed=parseInt(m[1],36)>>>0, n=parseInt(m[3],36), scope=m[2];
   if(!n || n>30 || (scope!=='X' && parseInt(scope,36)>=BANK.branches.length)) return null;
@@ -3902,7 +3910,7 @@ function playCode(str){
 }
 // رمز تحدٍّ في نص ملصوق: الرمز وحده، أو رسالة الدعوة كلها، أو رابطها
 function duelInText(v){
-  const u=String(v||'').toUpperCase(), m=u.match(/QT-[0-9A-Z]{1,7}-[0-9A-CX][0-9A-Z]-[0-9A-Z]{2}(?![0-9A-Z])/);
+  const u=String(v||'').toUpperCase(), m=u.match(/QT-[0-9A-Z]{1,7}-[0-9A-Z][0-9A-Z]-[0-9A-Z]{2}(?![0-9A-Z])/);
   const c=parseCode(m ? m[0] : u); return c ? c.code : '';
 }
 // «تحدَّ صديقاً» (v8.16): من أنشأ الرمز ومن أدخله ينتظرون في غرفته، ومن يضغط «ابدأ التحدي» ينقلهم إلى الأسئلة معاً
@@ -4186,7 +4194,7 @@ function openAnalytics(){
     </div>
     <h3>${t('anHeat')}</h3><div class="heat">${days.map(([k,n])=>`<i class="l${n?Math.min(4,Math.ceil(n/mx*4)):0}" title="${k}: ${n}"></i>`).join('')}</div>
     <h3>${t('anDiff')}</h3>${[1,2,3,4,5].map(k=>bar(`${t('diffL')} ${k}`, p.byDiff[k], 'var(--fes)')).join('')}
-    <h3>${t('anType')}</h3>${[['knowledge','tk'],['case','tc'],['problem','tp']].map(([k,l])=>bar(t(l), p.byType[k], 'var(--brass)')).join('')}
+    <h3>${t('anType')}</h3>${TYPE_KEYS.map(([k,l])=>bar(t(l), p.byType[k], 'var(--brass)')).join('')}
     <h3>${t('anBoxes')}</h3><div class="boxes">${boxes.map((n,i)=>`<div class="bx"><i style="height:${Math.round(n/bmax*80)}%"></i><b>${n}</b><span>${t('boxL')} ${i+1}</span></div>`).join('')}</div>
     <h3>${t('anWeak')}</h3>${weak.length ? weak.map((x,i)=>`<div class="li"><span class="nm"><bdi>${esc(lawTitle(x.k))}</bdi>${x.k[0]==='J'?`<em class="jur">${t('libJur')}</em>`:''}<small>${Math.round(x.v*100)}% · ${x.o.c}/${x.o.a}</small></span><button class="chip" data-w="${i}">${t('train')}</button></div>`).join('')
       : `<p class="meta">${t('anWeakNone')}</p>`}

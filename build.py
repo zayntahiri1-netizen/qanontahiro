@@ -29,14 +29,18 @@ SECRET_MARKERS = [r"sb_secret_", r"service_role", r"bjCE2A\.7YUitA", r"-----BEGI
                   r"\"type\"\s*:\s*\"service_account\"", r"\bsbp_[0-9a-f]{20,}", r"\bAQ\.[A-Za-z0-9_-]{30,}",
                   r"\btvly-[A-Za-z0-9_-]{20,}", r"\bgsk_[A-Za-z0-9]{20,}", r"\bsk-or-v1-[0-9a-f]{20,}"]
 
-# الحصة المستهدفة لكل فرع من أصل 10.000
+# الحصة المستهدفة لكل فرع من أصل 100.000 (v8.26: الهدف عشرة أضعاف ما كان، وستة فروع جديدة)
 TARGET = {
-    "obligations": 1000, "criminal": 1000, "labour": 1000, "family": 1000,
-    "commercial": 850, "real_estate": 850, "administrative": 850,
-    "civil_proc": 850, "criminal_proc": 850,
-    "constitutional": 600, "companies": 600, "judicial_org": 550,
-    "local_gov": 450,
+    "obligations": 9500, "criminal": 8500, "labour": 7000, "family": 7000,
+    "commercial": 7000, "real_estate": 6000, "administrative": 6000,
+    "civil_proc": 7000, "criminal_proc": 7000,
+    "constitutional": 4500, "companies": 4500, "judicial_org": 3500,
+    "local_gov": 3500,
+    "private_intl": 3000, "professions": 4000, "public_finance": 3500,
+    "insurance": 3000, "intellectual_property": 2500, "urbanism": 3000,
 }
+# أنواع البنود: سؤال معرفة، ونازلة، ومسألة، ولغز (v8.26)
+TYPES = ("knowledge", "case", "problem", "riddle")
 # نسب الصعوبة المستهدفة: (1-2), (3), (4-5)
 DIFF_MIX = (0.25, 0.45, 0.30)
 TOL = 0.12       # هامش التسامح في نسب الصعوبة
@@ -82,6 +86,10 @@ def load():
 
 def validate(bank):
     ids = {b["id"] for b in bank["branches"]}
+    # رمز «تحدَّ صديقاً» يحمل رقم الفرع حرفاً واحداً بالأساس 36، و«X» (=33) يعني المزيج:
+    # الفرع الرابع والثلاثون سيُقرأ مزيجاً، فيُمنع البناء قبل أن يصل إليه
+    if len(bank["branches"]) > 33:
+        E(f"{len(bank['branches'])} فرعاً — رمز التحدي لا يتسع لأكثر من 33 (X محجوز للمزيج)")
     seen, stems = set(), []
     for q in bank["questions"]:
         qid = q.get("id", "?")
@@ -103,11 +111,11 @@ def validate(bank):
                 E(f"{qid}: مؤشر خارج المجال ({i})")
         if not 1 <= q.get("difficulty", 0) <= 5:
             E(f"{qid}: صعوبة خارج 1-5")
-        if q.get("type") not in ("knowledge", "case", "problem"):
+        if q.get("type") not in TYPES:
             E(f"{qid}: نوع غير معروف « {q.get('type')} »")
         # حقل غير معرَّف في المخطط: يمرّ صامتاً ويوهم بأن له أثراً وهو مُهمَل
         extra = set(q) - {"id","branch","difficulty","type","conf","src","stem",
-                          "options","correct","source","explain","_src"}
+                          "options","correct","source","explain","hint","_src"}
         if extra:
             W(f"{qid}: حقول غير معرَّفة في المخطط: {', '.join(sorted(extra))}")
         # تناقض: قُرئ في نص رسمي ومع ذلك مرجعه «يحتاج تثبيتاً».
@@ -146,13 +154,46 @@ def validate(bank):
     idx = {q["id"]: q for q in bank["questions"]}
     for qid, toks in stems:
         by_branch[idx[qid]["branch"]].append((qid, toks))
-    for br, lst in by_branch.items():
-        for (a, ta), (b, tb) in itertools.combinations(lst, 2):
-            if not ta or not tb:
+    for a, b, j in similar_pairs(by_branch, SIM):
+        W(f"{a} ≈ {b}: تشابه {j:.0%} — تحقق من الازدواج")
+
+
+SIM = 0.72   # عتبة التشابه (جاكار على كلمات الجذع) التي يُنذر فوقها بالازدواج
+
+
+def similar_pairs(groups, thr=SIM):
+    """أزواج البنود التي يتجاوز تشابهها العتبة داخل كل مجموعة (الفرع)، بالترتيب الذي تظهر به.
+
+    المقارنة الثنائية الكاملة (n²) تكفي لعشرة آلاف بند وتختنق بمئة ألف: فرعٌ من ثمانية آلاف بند
+    يعني اثنين وثلاثين مليون مقارنة. نستعمل «ترشيح البادئة» (prefix filtering) وهو دقيق لا تقريبي:
+    تُرتَّب كلمات كل بند من الأندر إلى الأشيع في مجموعته، ويكفي أن نقارن البندين اللذين يشتركان
+    في كلمة من بادئة كل منهما (طولها |س| − ⌈ع·|س|⌉ + 1)، لأن أول كلمة مشتركة بينهما في هذا الترتيب
+    تقع حتماً في البادئتين متى بلغ التشابه العتبة ع. والنتيجة هي نفسها نتيجة المقارنة الكاملة.
+    """
+    import math
+    out = []
+    for lst in groups.values():
+        df = collections.Counter(t for _, ts in lst for t in ts)
+        index = collections.defaultdict(list)    # كلمة ← مواضع البنود السابقة التي في بادئتها
+        hits = []
+        for i, (qid, ts) in enumerate(lst):
+            if not ts:
                 continue
-            j = len(ta & tb) / len(ta | tb)
-            if j > 0.72:
-                W(f"{a} ≈ {b}: تشابه {j:.0%} — تحقق من الازدواج")
+            toks = sorted(ts, key=lambda t: (df[t], t))
+            p = len(toks) - math.ceil(thr * len(toks) - 1e-9) + 1
+            cand = set()
+            for t in toks[:p]:
+                cand.update(index[t])
+                index[t].append(i)
+            for j in cand:
+                ta = lst[j][1]
+                jac = len(ta & ts) / len(ta | ts)
+                if jac > thr:
+                    hits.append((j, i, jac))
+        # ترتيب المقارنة الكاملة نفسه: بموضع البند الأول ثم الثاني
+        hits.sort()
+        out += [(lst[j][0], lst[i][0], jac) for j, i, jac in hits]
+    return out
 
 
 def check_laws(bank):
@@ -255,6 +296,8 @@ def check_laws(bank):
     # وعلى أسماء النصوص غير المرقّمة معاً.
     nums = {n for k in reg for n in re.findall(r"\d+\.\d+", k)}
     names = {k for k in reg if not re.search(r"\d+\.\d+", k)}
+    # أسماء بديلة (v8.26) لنصٍّ يُستشهد به بتسميته الكاملة، كـ«ظهير 12 غشت 1913 بشأن الوضعية المدنية للفرنسيين والأجانب»
+    names |= {a for L in reg.values() for a in L.get("aka", [])}
     for q in bank["questions"]:
         law = q.get("source", {}).get("law", "")
         if not law:
@@ -370,7 +413,8 @@ def report(bank, batches):
     ty = collections.Counter(q["type"] for q in qs)
     apply_r = (ty["case"] + ty["problem"]) / total
     print(f"النوع: سؤال {ty['knowledge']/total:.0%} · نازلة {ty['case']/total:.0%} "
-          f"· مسألة {ty['problem']/total:.0%}   (تطبيقي {apply_r:.0%}، المستهدف {APPLY_MIN:.0%})")
+          f"· مسألة {ty['problem']/total:.0%} · لغز {ty['riddle']/total:.0%} ({ty['riddle']})"
+          f"   (تطبيقي {apply_r:.0%}، المستهدف {APPLY_MIN:.0%})")
     if apply_r < APPLY_MIN - APPLY_TOL:
         need_apply = round((APPLY_MIN * total - (ty["case"] + ty["problem"])) / (1 - APPLY_MIN))
         W(f"الأسئلة التطبيقية {apply_r:.0%} دون المستهدف {APPLY_MIN:.0%}")
@@ -393,8 +437,17 @@ def report(bank, batches):
 
     print(f"\n{'الدفعة':<20}{'العدد':>7}{'واحد':>8}{'نازلة':>8}{'سهل':>7}{'متوسط':>8}")
     print("─" * 60)
-    for src in dict.fromkeys(q["_src"] for q in qs):
-        s = [q for q in qs if q["_src"] == src]; n = len(s)
+    # v8.26: جدول الدفعات كلها صار يتجاوز ألف سطر؛ الأحدث وحده يقول هل تسحب الدفعات البنك نحو هدفه
+    by_src = collections.defaultdict(list)
+    for q in qs:
+        by_src[q["_src"]].append(q)
+    # بترتيب رقم الدفعة لا بترتيب اسم الملف (batch-99 قبل batch-989 أبجدياً)
+    num = lambda f: int(re.sub(r"\D", "", f) or 0)
+    srcs = sorted(by_src, key=num)
+    if len(srcs) > 12:
+        print(f"{'… ' + str(len(srcs) - 12) + ' دفعة أقدم':<20}{sum(len(by_src[x]) for x in srcs[:-12]):>7}")
+    for src in srcs[-12:]:
+        s = by_src[src]; n = len(s)
         o = sum(1 for q in s if len(q["correct"]) == 1)
         m = sum(1 for q in s if len(q["correct"]) > 1)
         z = sum(1 for q in s if not q["correct"])
@@ -1010,7 +1063,7 @@ def write_site(out, cloud, version):
           "operatingSystem": "Android, Web", "inLanguage": ["ar", "fr", "en"], "url": site_url + "/",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MAD"},
           "author": {"@type": "Person", "name": "Ahmed Bakkali Tahiri"},
-          "description": f"بنك أسئلة القانون المغربي: {len(qs)} سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً."}
+          "description": f"بنك أسئلة القانون المغربي: {len(qs)} سؤالاً ومسألة ونازلة ولغزاً في {len(branches)} فرعاً."}
     if (cloud or {}).get("play"):
         ld["downloadUrl"] = cloud["play"]
     # يُهرَّب «</» داخل JSON المحقون في <script> حتى لا يُغلق نص سؤالٍ الوسمَ قبل أوانه
@@ -1018,7 +1071,7 @@ def write_site(out, cloud, version):
     # v8.19: عدد القوانين والمواد في المكتبة (صفحة «من نحن»)، ورابط Google Play
     libx = json.loads((SITE / "lib" / "index.json").read_text(encoding="utf-8"))["laws"] if (SITE / "lib" / "index.json").exists() else []
     play = (cloud or {}).get("play") or f"https://play.google.com/store/apps/details?id={APP_ID}"
-    fill = lambda s: (s.replace("__SITE__", site_url).replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
+    fill = lambda s: (s.replace("__SITE__", site_url).replace("__NB__", f"{len(branches)}").replace("__N__", f"{len(qs)}").replace("__V__", f"{len(verified)}")
                        .replace("__LAWS__", str(len(libx))).replace("__ARTS__", str(sum(int(x.get("n") or 0) for x in libx)))
                        .replace("__PLAY__", play)
                        .replace("__AMD__", str(len(amends))).replace("<!--__FONTS__-->", fonts_html("/fonts/"))
@@ -1032,7 +1085,7 @@ def write_site(out, cloud, version):
     shell = (SITE / "index.html").read_text(encoding="utf-8")
     if shell.count("<title>قانون تاهيرو</title>") != 1:
         sys.exit("✗ قشرة التطبيق بلا عنوان واحد <title>قانون تاهيرو</title>: لا موضع لوصف الجذر")
-    desc = (f"قانون تاهيرو: بنك أسئلة القانون المغربي، {len(qs)} سؤالاً ومسألة ونازلة في ثلاثة عشر فرعاً، لكل جواب مرجعه في القانون والمادة؛ "
+    desc = (f"قانون تاهيرو: بنك أسئلة القانون المغربي، {len(qs)} سؤالاً ومسألة ونازلة ولغزاً في {len(branches)} فرعاً، لكل جواب مرجعه في القانون والمادة؛ "
             "ومكتبة النصوص القانونية وقرارات محكمة النقض، وTAHIRO AI، وسؤال يومي، وتحدٍّ مباشر بين الأصدقاء.")
     seo = (f'<meta name="description" content="{desc}">'
            f'<link rel="canonical" href="{site_url}/">'

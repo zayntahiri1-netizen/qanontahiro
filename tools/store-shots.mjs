@@ -37,7 +37,8 @@ const URL0 = `http://127.0.0.1:${srv.address().port}/index.html`;
 // ---------- أجوبة TAHIRO AI المحضَّرة (من نصوص المواد كما هي في المكتبة، ومصدر رسمي حقيقي) ----------
 const labour = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'corpus', 'labour.json'), 'utf8'));
 // العددان في العناوين من البناء نفسه لا مكتوبين باليد: أسئلة البنك وقوانين المكتبة
-const NQ = JSON.parse(fs.readFileSync(path.join(APP, 'questions.json'), 'utf8')).questions.length;
+const BANKJ = JSON.parse(fs.readFileSync(path.join(APP, 'questions.json'), 'utf8'));
+const NQ = BANKJ.questions.length, NB = BANKJ.branches.length;
 const NLAWS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'corpus', 'index.json'), 'utf8')).laws.length;
 const lawTitle = labour.title;
 const art = n => { const a = labour.items.find(x => x.n === n); return { key: 'labour:' + n, slug: 'labour', n, label: a.label, title: lawTitle, path: a.path || '', text: a.text, notes: [], stale: [] }; };
@@ -78,7 +79,7 @@ const CANNED = {
 };
 
 const SHOTS = [
-  ['01-home', `${NQ} أسئلة في 13 فرعاً من القانون المغربي`],
+  ['01-home', `${NQ} سؤالاً ومسألة ونازلة ولغزاً في ${NB} فرعاً من القانون المغربي`],
   ['02-question', 'كل خيار بشرحه ومرجعه في القانون'],
   ['03-texts', `${NLAWS} قانوناً بنصوصها داخل التطبيق، حتى دون اتصال`],
   ['04-tahiro', TIER === 'paid' ? 'اسأل TAHIRO AI: من نصوص القوانين أولاً، ثم آخر المستجدات' : 'اسأل TAHIRO AI: من نصوص القوانين أولاً، ثم الشرح والتوسّع'],

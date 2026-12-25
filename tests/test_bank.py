@@ -54,7 +54,8 @@ for x in qs:
     ok(x.get("src") in (None, "text", "bo"), f"{x['id']}: قيمة src غير مقبولة « {x.get('src')} »")
 
 # المخطط مغلق: أي حقل زائد يعني إما خطأ كتابة أو ميزة يظنها المؤلف عاملة وهي مُهمَلة
-SCHEMA = {"id","branch","difficulty","type","conf","src","stem","options","correct","source","explain"}
+# «hint» (v8.26): تلميح اختياري يُكشف بزر «تلميح» قبل الجواب، أكثر ما يكون في الألغاز
+SCHEMA = {"id","branch","difficulty","type","conf","src","stem","options","correct","source","explain","hint"}
 for x in qs:
     extra = set(x) - SCHEMA
     ok(not extra, f"{x['id']}: حقول غير معرَّفة {sorted(extra)}")

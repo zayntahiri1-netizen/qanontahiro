@@ -104,7 +104,7 @@ p{color:var(--txt2);margin:6px 0}
   var raw = (location.pathname.match(/\/c\/([^\/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('c') || location.hash.slice(1) || '';
   try { raw = decodeURIComponent(raw); } catch (e) {}
   raw = raw.trim().toUpperCase().replace(/\s+/g, '');
-  var m = raw.match(/^QT-([0-9A-Z]{1,7})-([0-9A-CX])([0-9A-Z])-([0-9A-Z]{2})$/);
+  var m = raw.match(/^QT-([0-9A-Z]{1,7})-([0-9A-Z])([0-9A-Z])-([0-9A-Z]{2})$/);
   var code = m && parseInt(m[3], 36) >= 1 && parseInt(m[3], 36) <= 30 ? raw : '';
   var ua = navigator.userAgent || '';
   var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

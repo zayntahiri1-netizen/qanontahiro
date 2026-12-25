@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-08-31",
+ "updated": "2026-12-25",
  "note": "correct = مصفوفة مؤشرات الأجوبة الصحيحة (0-based). مصفوفة فارغة تعني: جميع الأجوبة خاطئة.",
  "branches": [
   {
@@ -118,6 +118,60 @@
    "en": "Local Government",
    "law": "القوانين التنظيمية 111.14 و112.14 و113.14 والقانون 55.19 والقانون 57.19 — كما تشرحها دوريات وزارة الداخلية",
    "hue": 145,
+   "points": 5
+  },
+  {
+   "id": "private_intl",
+   "ar": "القانون الدولي الخاص",
+   "fr": "Droit international privé",
+   "en": "Private International Law",
+   "law": "ظهير الجنسية (1958) كما غُيّر بالقانون 62.06، وظهير الوضعية المدنية للأجانب (1913)، والاتفاقيات المصادق عليها",
+   "hue": 290,
+   "points": 7
+  },
+  {
+   "id": "professions",
+   "ar": "المهن القانونية والقضائية",
+   "fr": "Professions juridiques et judiciaires",
+   "en": "Legal & Judicial Professions",
+   "law": "القوانين 66.23 (المحاماة) و051.26 (العدول) و32.09 (التوثيق) و46.21 (المفوضون القضائيون) و01.24 (الخبراء) و52.23 (التراجمة)",
+   "hue": 305,
+   "points": 6
+  },
+  {
+   "id": "public_finance",
+   "ar": "المالية العامة",
+   "fr": "Finances publiques",
+   "en": "Public Finance",
+   "law": "القانون التنظيمي 130.13، ومدونة المحاكم المالية 62.99، ومدونة تحصيل الديون العمومية 15.97",
+   "hue": 64,
+   "points": 6
+  },
+  {
+   "id": "insurance",
+   "ar": "قانون التأمين",
+   "fr": "Droit des assurances",
+   "en": "Insurance Law",
+   "law": "مدونة التأمينات 17.99، وظهير 2 أكتوبر 1984 (تعويض ضحايا حوادث السير)",
+   "hue": 243,
+   "points": 6
+  },
+  {
+   "id": "intellectual_property",
+   "ar": "الملكية الفكرية",
+   "fr": "Propriété intellectuelle",
+   "en": "Intellectual Property",
+   "law": "القانون 17.97 (الملكية الصناعية) والقانون 2.00 (حقوق المؤلف والحقوق المجاورة)",
+   "hue": 185,
+   "points": 6
+  },
+  {
+   "id": "urbanism",
+   "ar": "التعمير والبناء",
+   "fr": "Urbanisme et construction",
+   "en": "Urban Planning & Building",
+   "law": "القانون 12.90 (التعمير)، والقانون 25.90 (التجزئات العقارية)، والقانون 94.12 (المباني الآيلة للسقوط)",
+   "hue": 118,
    "points": 5
   }
  ],

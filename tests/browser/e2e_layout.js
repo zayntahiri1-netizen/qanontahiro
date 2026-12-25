@@ -5,6 +5,8 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..'), APP = path.join(ROOT, 'dist', 'app');
+// عدد الفروع من البنك نفسه (v8.26: تسعة عشر)، فلا يُعدَّل الاختبار كلما أُضيف فرع
+const NB = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'questions.json'), 'utf8')).branches.length;
 const errs = [];
 const ok = (c, m) => { if (!c) { errs.push('FAIL: ' + m); console.log('✗', m); } else console.log('✓', m); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.woff': 'font/woff',
@@ -66,7 +68,7 @@ const OVER = () => { const W = document.documentElement.clientWidth, bad = [];
         return { ids: new Set(c.map(x => x.dataset.b)).size, img: c.every(x => x.querySelector('img').naturalWidth > 0),
                  over: c.filter(x => { const t = x.querySelector('.bkt'); return t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1; }).map(x => x.dataset.b),
                  small: c.filter(x => parseFloat(x.querySelector('.bkt').style.fontSize) < 9.5).map(x => x.dataset.b) }; });
-      ok(BK.ids === 13 && BK.img && !BK.over.length && !BK.small.length, `${tag}: الفروع كتب (13 غلافاً)، واسم كل فرع داخل غلافه بخط مقروء ` + JSON.stringify(BK));
+      ok(BK.ids === NB && BK.img && !BK.over.length && !BK.small.length, `${tag}: الفروع كتب (${NB} غلافاً)، واسم كل فرع داخل غلافه بخط مقروء ` + JSON.stringify(BK));
       await page.waitForFunction(() => [...document.querySelectorAll('img.rico')].every(i => i.complete), null, { timeout: 8000 }).catch(() => {});
       const IC = await page.evaluate(() => ({ tools: [...document.querySelectorAll('#tools img.rico')].filter(i => i.naturalWidth > 0).length,
         sp: [...document.querySelectorAll('#track img.spic')].filter(i => i.naturalWidth > 0).length }));

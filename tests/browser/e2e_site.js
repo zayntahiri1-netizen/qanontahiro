@@ -3,6 +3,8 @@ const { chromium } = require('playwright');
 const path = require('path'), os = require('os'), fs = require('fs');
 const OUT = process.env.QT_SHOTS || path.join(os.tmpdir(), 'qt-shots'); fs.mkdirSync(OUT, { recursive: true });
 const SITE_URL = (process.env.QT_SITE_URL || 'http://localhost:8766').replace(/\/+$/, '');
+// عدد الفروع من البنك نفسه (v8.26: تسعة عشر فرعاً، والعدد يكبر مع البنك)
+const NB = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'questions.json'), 'utf8')).branches.length;
 const errs = [];
 const ok = (c, m) => { if (!c) { errs.push('FAIL: ' + m); console.log('✗', m); } else console.log('✓', m); };
 const MOCK_AB = `window.Ably={ Realtime:class{ constructor(o){ this.cbs=[]; const s=this; window.__abInst=this;
@@ -38,10 +40,11 @@ async function run(live) {
     await page.goto(SITE_URL + '/about.html');            // صفحة التعريف (v8.17: ‎/about؛ والجذر هو التطبيق، e2e_v817.js)
     await page.waitForSelector('#dq .stem');
     ok(await page.$$eval('#dq .opt', x => x.length) === 4, `${name}${live ? '' : ' (دون اتصال)'}: سؤال اليوم بخياراته الأربعة`);
-    ok(await page.$$eval('#ros polygon.pf', x => x.length) === 13, `${name}: وردة البنك بثلاث عشرة بتلة`);
+    ok(await page.$$eval('#ros polygon.pf', x => x.length) === NB, `${name}: وردة البنك ببتلة لكل فرع (${NB})`);
     ok(await page.$$eval('#tl .tli', x => x.length) === 3 && await page.$$eval('#tl .tli, #tl2 .tli', x => x.length) === 6,
        `${name}: ستة تعديلات في خط المستجدات (ثلاثة ثم موضع الإعلان ضمن الخلاصة ثم ثلاثة، v8.18)`);
-    ok(await page.$$eval('#brs .brow', x => x.length) === 13, `${name}: الفروع الثلاثة عشر بأعدادها`);
+    ok(await page.$$eval('#brs .brow', x => x.length) === NB, `${name}: الفروع (${NB}) بأعدادها`);
+    ok(await page.$eval('#branches h2', (x, n) => x.textContent.includes(String(n)), NB), `${name}: عنوان الفروع يذكر عددها`);
     if (live) {
       await page.waitForSelector('#bb table');
       ok(await page.$$eval('#bb tbody tr', x => x.length) === 3, `${name}: لوحة المتنافسين من Supabase`);

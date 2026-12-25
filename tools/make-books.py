@@ -6,6 +6,7 @@
 # والكتابة على الغلاف (اسم الفرع بلغة الواجهة) نصٌّ في التطبيق نفسه فوق الميزان، لا في الصورة.
 #
 # التشغيل (مرة واحدة، أو حين تتغير الصورة):  python3 tools/make-books.py <صورة الكتب.png> [مجلد المخرجات]
+# وأغلفة الفروع الجديدة (v8.26) تُشتق من الأغلفة القائمة:  python3 tools/make-books.py --derive
 # يحتاج Pillow وnumpy.
 # =========================================================================
 import sys
@@ -86,7 +87,40 @@ def recolor(px, shift, ks, kv):
     return np.concatenate([hsv2rgb(h2, s2, v2), al], -1)
 
 
+# الفروع الستة الجديدة (v8.26): لا تُقصّ من الصورة الأصلية، بل تُشتق من غلاف قائم قريب اللون بتدوير جلده
+# إلى لون الفرع في التطبيق (الزخارف الذهبية وورق الصفحات لا تُمسّ)، مع تشبع وإضاءة تميّز المتقاربين
+# الفرع ← (الغلاف المصدر في resources/books، لون الجلد المستهدف بالدرجات، معامل التشبع، معامل الإضاءة)
+DERIVED = {
+    "private_intl":          ("criminal_proc", 290, 1.05, 1.12),   # بنفسجي فاتح
+    "professions":           ("family", 305, 0.95, 0.92),          # أرجواني (يتميز عن بنفسجي المسطرة الجنائية)
+    "public_finance":        ("commercial", 64, 1.10, 1.0),        # مغري ذهبي (يتميز عن زيتوني الحقوق العينية)
+    "insurance":             ("administrative", 243, 1.05, 1.18),  # نيلي
+    "intellectual_property": ("obligations", 185, 1.10, 1.15),     # فيروزي
+    "urbanism":              ("real_estate", 118, 1.15, 1.22),     # أخضر عشبي فاتح (يتميز عن أخضر الجماعات الترابية)
+}
+
+
+def derive():
+    """python3 tools/make-books.py --derive — أغلفة DERIVED من الأغلفة القائمة (لا تحتاج الصورة الأصلية)."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    src_dir = ROOT / "resources" / "books"
+    for branch, (base, target, ks, kv) in DERIVED.items():
+        px = np.asarray(Image.open(src_dir / f"{base}.webp").convert("RGBA")).astype(float) / 255
+        if px.shape[:2] != (H, W):
+            sys.exit(f"✗ {base}.webp: مقاس {px.shape[1]}×{px.shape[0]} بدل {W}×{H}")
+        shift = round((target - leather_hue(px) + 180) % 360 - 180)
+        out = recolor(px, shift, ks, kv)
+        im = Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+        f = OUT / f"{branch}.webp"
+        im.save(f, "WEBP", quality=86, method=6, alpha_quality=90)
+        got = leather_hue(np.asarray(Image.open(f).convert("RGBA")).astype(float) / 255)
+        print(f"  ✓ {f.name}: من {base} ({shift:+d}°) ← جلد {got:.0f}° · {f.stat().st_size // 1024} ك.ب")
+    print(f"✓ {len(DERIVED)} غلافاً مشتقاً في {OUT}")
+
+
 def main():
+    if sys.argv[1:2] == ["--derive"]:
+        return derive()
     if len(sys.argv) < 2:
         sys.exit("الاستعمال: python3 tools/make-books.py <صورة الكتب.png> [مجلد المخرجات]")
     src = Image.open(sys.argv[1]).convert("RGBA")

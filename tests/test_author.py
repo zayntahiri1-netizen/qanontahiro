@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""v8.26 — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
+
+يُشغَّل بعد python3 build.py:  python3 tests/test_author.py
+  • كل دفعة كتبتها الأداة (فيها حقل «tag») تجتاز قواعد الأداة نفسها: اقتباس حرفي من المادة المذكورة،
+    والحروف الأربعة في التعليل، و«فالصحيح (…)» يطابق الخيارات الصحيحة، واسم قانون لا يلتبس، ولا نص فاته تعديل.
+  • الألغاز نوع رابع حاضر في البنك المبني، والتطبيق يعرضه في الشارة والإحصاءات ومصفاة الامتحان المخصص.
+  • لكل فرع جديد اسم بثلاث لغات ولون وغلاف كتاب، ورمز معرّف لا يشاركه فيه فرع آخر.
+  • «ترشيح البادئة» في كشف التكرار يعطي نتيجة المقارنة الكاملة نفسها (دقيق لا تقريبي).
+  • رمز «تحدَّ صديقاً» يتسع لكل الفروع، و«دستور» لا يلتقط «المحكمة الدستورية».
+"""
+import importlib.util
+import json
+import pathlib
+import random
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+fails = []
+
+
+def ok(cond, msg):
+    if not cond:
+        fails.append(msg)
+
+
+def _mod(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    argv, sys.argv = sys.argv, [str(path)]
+    try:
+        spec.loader.exec_module(m)
+    finally:
+        sys.argv = argv
+    return m
+
+
+A = _mod("qt_author", ROOT / "tools" / "author.py")
+B = A.B
+C = A.Corpus()
+
+# ── 1. دفعات الأداة تجتاز قواعدها ─────────────────────────────────────────────
+tagged = []
+for f in sorted((ROOT / "data").glob("batch-*.json")):
+    b = json.loads(f.read_text(encoding="utf-8"))
+    if b.get("tag"):
+        tagged.append(f)
+ok(len(tagged) >= 40, f"دفعات الأداة {len(tagged)} — يُنتظر أربعون على الأقل منذ v8.26")
+n, errs = A.audit([str(f) for f in tagged], C)
+ok(n >= 1000, f"بنود الأداة {n} — يُنتظر ألف على الأقل")
+for e in errs[:20]:
+    ok(False, "تدقيق الأداة: " + e)
+if len(errs) > 20:
+    ok(False, f"… و{len(errs) - 20} خطأً آخر في تدقيق الأداة")
+
+# أداة التأليف ترفض ما تنبّه عليه قاعدة البناء SPLIT (جواب واحد مقسوم على خيارين صحيحين)
+probe = {"id": "TST-001", "branch": "commercial", "difficulty": 3, "type": "knowledge", "conf": "v", "src": "text",
+         "stem": "سؤال تجريبي", "options": ["خيار أول كامل", "التي تكمل الخيار الأول", "خيار ثالث", "خيار رابع"],
+         "correct": [0, 1], "source": {"law": "مدونة التجارة", "ref": "المادة 245"},
+         "explain": "**قاعدة**: تنص المادة 245 على أنه «يعتبر اشتراط الفائدة في الشيك كأن لم يكن»، فالصحيح (أ وب). ويكون (ج خطأ) و(د خطأ) "
+                    "لأنهما لا يطابقان النص، وهذا تعليل تجريبي طويل بما يكفي لتجاوز حد الطول الأدنى في الأداة."}
+ok(any("كتتمة" in e for e in A.check_item(probe, C)), "الأداة لا ترفض خياراً صحيحاً يبدأ كتتمة لسابقه")
+
+# ── 2. البنك المبني: الألغاز والفروع ────────────────────────────────────────────
+bank = json.loads((ROOT / "dist" / "app" / "questions.json").read_text(encoding="utf-8"))
+qs = bank["questions"]
+types = {q.get("type", "knowledge") for q in qs}
+ok(types <= set(B.TYPES), f"أنواع خارج المخطط: {sorted(types - set(B.TYPES))}")
+riddles = [q for q in qs if q.get("type") == "riddle"]
+ok(len(riddles) >= 50, f"الألغاز {len(riddles)} — يُنتظر خمسون على الأقل")
+ok(sum(1 for q in qs if q.get("hint")) >= 20, "التلميحات أقل من عشرين")
+NEW = ("private_intl", "professions", "public_finance", "insurance", "intellectual_property", "urbanism")
+br = {b["id"]: b for b in bank["branches"]}
+for k in NEW:
+    b = br.get(k)
+    ok(b is not None, f"الفرع {k} مفقود من البنك")
+    if not b:
+        continue
+    ok(all(b.get(x) for x in ("ar", "fr", "en")) and isinstance(b.get("hue"), int), f"{k}: اسم بثلاث لغات ولون")
+    ok((ROOT / "resources" / "books" / f"{k}.webp").exists(), f"{k}: بلا غلاف كتاب")
+    cnt = sum(1 for q in qs if q["branch"] == k)
+    ok(cnt >= 60, f"{k}: {cnt} بنداً فقط")
+codes = {}
+for q in qs:
+    codes.setdefault(q["id"].split("-")[0], set()).add(q["branch"])
+ok(all(len(v) == 1 for v in codes.values()), f"رمز معرّف لأكثر من فرع: { {c: sorted(v) for c, v in codes.items() if len(v) > 1} }")
+ok(len(bank["branches"]) <= 33, "رمز التحدي لا يتسع لأكثر من 33 فرعاً")
+
+# ── 3. التطبيق: شارة اللغز والإحصاءات والمصفاة ورمز التحدي ─────────────────────
+app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+ok("riddle:'trd'" in app.replace(" ", ""), "شارة «لغز» مفقودة من ورقة السؤال")
+ok("['riddle','trd']" in app and "TYPE_KEYS.map(([k,l])=>bar(" in app, "الإحصاءات لا تعدّ الألغاز")
+ok("c.ty.has(q.type||'knowledge')" in app and 'data-ty="${k}"' in app, "الامتحان المخصص بلا مصفاة أنواع")
+ok("[0-9A-CX]" not in app and "[0-9A-CX]" not in (ROOT / "src" / "challenge.html").read_text(encoding="utf-8"),
+   "رمز التحدي ما زال محصوراً في ثلاثة عشر فرعاً")
+ok(app.count("trd:'") >= 3, "اسم «لغز» ناقص في إحدى اللغات")
+
+# ── 4. ترشيح البادئة = المقارنة الكاملة ─────────────────────────────────────────
+rnd = random.Random(826)
+groups = {}
+for q in qs:
+    groups.setdefault(q["branch"], []).append((q["id"], A.tok(q)))
+sample = {k: (v if len(v) <= 450 else rnd.sample(v, 450)) for k, v in list(groups.items())[:5]}
+fast = B.similar_pairs(sample, 0.3)                  # عتبة منخفضة لتكثر الأزواج فيظهر أي فرق
+brute = []
+for lst in sample.values():
+    for i in range(len(lst)):
+        for j in range(i):
+            a, b2 = lst[j][1], lst[i][1]
+            if a and b2:
+                jac = len(a & b2) / len(a | b2)
+                if jac > 0.3:
+                    brute.append((lst[j][0], lst[i][0]))
+ok(sorted((a, b2) for a, b2, _ in fast) == sorted(brute), f"ترشيح البادئة {len(fast)} زوجاً والمقارنة الكاملة {len(brute)}")
+
+# ── 5. «دستور» لا يلتقط «الدستورية» ────────────────────────────────────────────
+ix = {L["slug"]: L for L in json.loads((ROOT / "data" / "corpus" / "index.json").read_text(encoding="utf-8"))["laws"]}
+rx = re.compile(ix["constitution"]["bank"])
+ok(rx.search("دستور 2011") and not rx.search("القانون التنظيمي 066.13 المتعلق بالمحكمة الدستورية"),
+   "نمط الدستور يلتقط «المحكمة الدستورية»")
+ok(C.resolve("القانون التنظيمي 066.13 المتعلق بالمحكمة الدستورية") == "constitutional_court", "066.13 لا يفتح نص المحكمة الدستورية")
+
+if fails:
+    print(f"✗ {len(fails)} فشلاً:")
+    for m in fails:
+        print("  -", m)
+    sys.exit(1)
+print(f"✓ أداة التأليف: {n} بنداً في {len(tagged)} دفعة تجتاز قواعدها؛ {len(riddles)} لغزاً؛ "
+      f"{len(NEW)} فروع جديدة بأغلفتها؛ ترشيح البادئة يطابق المقارنة الكاملة ({len(fast)} زوجاً)؛ رمز التحدي لـ{len(bank['branches'])} فرعاً.")
