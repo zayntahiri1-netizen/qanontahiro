@@ -1496,6 +1496,32 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
   .cmwcat{gap:4px}.cmty b{font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){.hbar i,.mring .rf{filter:none;box-shadow:none}}
+
+/* v8.25.1 — الأدوات أقراصاً دائرية تحت كل منها اسمها، كلها ظاهرة في صفوف متوازنة (لا تمرير أفقي) */
+.tools.tg{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 6px;overflow:visible;padding:4px 16px 18px;
+  --ts:clamp(46px,14vw,58px)}
+.tools.tg .tbr{flex:0 0 100%;height:0;margin-top:-14px;padding:0}
+.tools.tg .tool{position:relative;flex:0 0 calc((100% - (var(--tper,4) - 1) * 6px) / var(--tper,4));min-width:0;display:flex;flex-direction:column;
+  align-items:center;gap:7px;padding:0;border:0;border-radius:16px;background:none;box-shadow:none;white-space:normal;font-size:inherit;color:inherit;
+  -webkit-tap-highlight-color:transparent}
+.tools.tg .tic{width:var(--ts);height:var(--ts);border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(120% 120% at 30% 18%,color-mix(in srgb,var(--tc,var(--brass)) 30%,var(--qt-glass2)) 0%,color-mix(in srgb,var(--tc,var(--brass)) 9%,var(--qt-glass)) 72%);
+  border:1px solid color-mix(in srgb,var(--tc,var(--brass)) 40%,var(--qt-stroke));
+  box-shadow:0 10px 22px -14px color-mix(in srgb,var(--tc,var(--brass)) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.09);
+  transition:transform .15s ease,box-shadow .2s ease}
+.tools.tg .tic img.rico{width:60%;height:60%;margin:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.tools.tg .tic svg{width:44%;height:44%;stroke:var(--tc,var(--brass));stroke-width:1.8}
+.tools.tg .tnm{font-family:var(--display);font-weight:500;font-size:clamp(10.5px,2.95vw,12.5px);line-height:1.28;text-align:center;color:var(--txt2);
+  width:100%;min-height:2.56em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tools.tg .tool .dot,.tools.tg .tool em{position:absolute;top:-3px;inset-inline-end:calc(50% - var(--ts) / 2 - 7px);min-width:20px;height:20px;
+  padding:0 5px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:11px;font-style:normal;line-height:1;
+  box-shadow:0 0 0 2px var(--ink)}
+.tools.tg .tool em{background:var(--qt-glass2);color:var(--txt2);border:1px solid var(--qt-stroke);backdrop-filter:blur(6px)}
+.tools.tg .tool:active .tic{transform:scale(.93)}
+.tools.tg .tool:focus-visible{outline:none}
+.tools.tg .tool:focus-visible .tic{box-shadow:0 0 0 3px color-mix(in srgb,var(--qt-a1) 55%,transparent)}
+@media (hover:hover){.tools.tg .tool:hover .tic{transform:translateY(-2px);box-shadow:0 14px 26px -14px color-mix(in srgb,var(--tc,var(--brass)) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.1)}}
+@media (prefers-reduced-motion:reduce){.tools.tg .tic{transition:none}.tools.tg .tool:active .tic,.tools.tg .tool:hover .tic{transform:none}}
 </style>
 </head>
 <body>
@@ -1725,7 +1751,7 @@ const T = {
     txExplain:'اشرح المادة', txCards:'بطاقات مراجعة', txBank:'أسئلة البنك ({n})', txAsk:'اسأل TAHIRO AI عنها', txCopy:'انسخ', txOpen:'افتح في النصوص', txRead:'نص المادة',
     txEmpty:'لا نص لهذه المادة في الصيغة المعتمدة (منسوخة أو فارغة).', txNoArt:'لم أجد المادة {n} في هذا القانون.', txAskQ:'بخصوص {a} من {l}: ',
     txDisc:'النصوص مستخرجة آلياً من الصيغ المعتمدة لأغراض التعلم، وقد يقع فيها خطأ استخراج طفيف؛ المرجع الرسمي هو الجريدة الرسمية.',
-    juT:'قرارات محكمة النقض', juSub:'{n} قراراً لمحكمة النقض (والمجلس الأعلى قبلها)، بقواعدها ونصوصها كما نُشرت، تقرؤها وتبحث فيها حتى دون اتصال.',
+    juT:'قرارات محكمة النقض', juTile:'قرارات محكمة النقض', juSub:'{n} قراراً لمحكمة النقض (والمجلس الأعلى قبلها)، بقواعدها ونصوصها كما نُشرت، تقرؤها وتبحث فيها حتى دون اتصال.',
     juSearchPh:'ابحث بموضوع أو كلمة أو رقم قرار أو ملف…', juChH:'الغرف', juTpH:'المواضيع', juFavs:'قراراتي المحفوظة', juAll:'كل القرارات',
     juCh_civil:'الغرفة المدنية', juCh_family:'غرفة الأحوال الشخصية والميراث', juCh_commercial:'الغرفة التجارية', juCh_admin:'الغرفة الإدارية',
     juCh_social:'الغرفة الاجتماعية', juCh_criminal:'الغرفة الجنائية', juCh_x:'غرفة غير مذكورة',
@@ -1881,7 +1907,7 @@ const T = {
     txExplain:'Expliquer l’article', txCards:'Fiches de révision', txBank:'Questions de la banque ({n})', txAsk:'Demander à TAHIRO AI', txCopy:'Copier', txOpen:'Ouvrir dans les textes', txRead:'Texte de l’article',
     txEmpty:'Pas de texte pour cet article dans la version retenue (abrogé ou vide).', txNoArt:'Article {n} introuvable dans cette loi.', txAskQ:'À propos de {a} de {l} : ',
     txDisc:'Textes extraits automatiquement des versions retenues, à des fins d’apprentissage ; une petite erreur d’extraction reste possible. La référence officielle est le Bulletin officiel.',
-    juT:'Arrêts de la Cour de cassation', juSub:'{n} arrêts de la Cour de cassation (et de la Cour suprême avant elle), avec leur principe et leur texte tels que publiés, à lire et à chercher même hors ligne.',
+    juT:'Arrêts de la Cour de cassation', juTile:'Arrêts de cassation', juSub:'{n} arrêts de la Cour de cassation (et de la Cour suprême avant elle), avec leur principe et leur texte tels que publiés, à lire et à chercher même hors ligne.',
     juSearchPh:'Chercher un thème, un mot, un numéro d’arrêt ou de dossier…', juChH:'Chambres', juTpH:'Thèmes', juFavs:'Mes arrêts enregistrés', juAll:'Tous les arrêts',
     juCh_civil:'Chambre civile', juCh_family:'Chambre du statut personnel et successoral', juCh_commercial:'Chambre commerciale', juCh_admin:'Chambre administrative',
     juCh_social:'Chambre sociale', juCh_criminal:'Chambre criminelle', juCh_x:'Chambre non précisée',
@@ -2037,7 +2063,7 @@ const T = {
     txExplain:'Explain this article', txCards:'Review cards', txBank:'Bank questions ({n})', txAsk:'Ask TAHIRO AI', txCopy:'Copy', txOpen:'Open in law texts', txRead:'Article text',
     txEmpty:'No text for this article in the adopted version (repealed or empty).', txNoArt:'Article {n} not found in this law.', txAskQ:'About {a} of {l}: ',
     txDisc:'Texts are extracted automatically from the adopted versions for learning; a minor extraction error is possible. The official reference is the Official Bulletin.',
-    juT:'Court of Cassation rulings', juSub:'{n} rulings of the Court of Cassation (and the Supreme Court before it), with their holding and text as published, to read and search even offline.',
+    juT:'Court of Cassation rulings', juTile:'Cassation rulings', juSub:'{n} rulings of the Court of Cassation (and the Supreme Court before it), with their holding and text as published, to read and search even offline.',
     juSearchPh:'Search a topic, a word, a ruling or file number…', juChH:'Chambers', juTpH:'Topics', juFavs:'My saved rulings', juAll:'All rulings',
     juCh_civil:'Civil chamber', juCh_family:'Personal status & inheritance chamber', juCh_commercial:'Commercial chamber', juCh_admin:'Administrative chamber',
     juCh_social:'Social chamber', juCh_criminal:'Criminal chamber', juCh_x:'Chamber not stated',
@@ -3236,25 +3262,53 @@ function paintTools(){
   const p=S.p, due=dueList().length, bm=Object.keys(p.bm).filter(id=>IDX[id]).length;
   const tiles=[
     {k:'due',    ic:ICO.due,    b:t('dueT'),    dot:due, tc:'var(--fes)'},
-    {k:'custom', ic:rico('papers', ICO.custom), b:t('customT')},
+    {k:'custom', ic:rico('papers', ICO.custom), b:t('customT'), tc:'var(--zel)'},
     {k:'sprint', ic:rico('torch', ICO.bolt),    b:t('spT'),     tc:'var(--brass)'},
     {k:'lib',    ic:rico('books', ICO.lib),     b:t('libT'),    tc:'var(--fes)'},
     {k:'texts',  ic:rico('lawbook', ICO.book),  b:t('txT'),     tc:'var(--brass)'},
-    {k:'juris',  ic:rico('gavel', ICO.gavel),   b:t('juT'),     tc:'var(--qirmiz)'},
+    {k:'juris',  ic:rico('gavel', ICO.gavel),   b:t('juTile'),  tc:'var(--qirmiz)'},
     {k:'duel',   ic:rico('shield', ICO.duel),   b:t('duelT'),   tc:'var(--qirmiz)'},
-    {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm}
+    {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm, tc:'var(--qt-a2)'}
   ];
   if(CLOUD && CLOUD.supabase) tiles.splice(1, 0, {k:'ai', ic:ICO.ai, b:t('aiTile'), tc:'var(--fes)'});
   // «ادعُ صديقاً» (v8.16): بعد «تحدَّ صديقاً»، حيث المحفظة، ما لم يقل الخادم إنها معطلة
   if(CLOUD && CLOUD.supabase && !TOK.off && !REF.off) tiles.splice(tiles.findIndex(x=>x.k==='duel')+1, 0, {k:'ref', ic:ICO.invite, b:t('rfTile'), tc:'var(--brass)'});
   // «ملاحظاتي» (v8.8): تظهر حين توجد ملاحظة واحدة على الأقل، من أجوبة TAHIRO AI أو على المواد
   const nn=(Array.isArray(p.aiNotes) ? p.aiNotes.length : 0) + Object.keys(p.notes||{}).length;
-  if(nn) tiles.push({k:'notes', ic:rico('quill', ICO.pen), b:t('anT'), n:nn});
-  $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}><span class="tic">${x.ic}</span><span>${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
+  if(nn) tiles.push({k:'notes', ic:rico('quill', ICO.pen), b:t('anT'), n:nn, tc:'var(--qt-a1)'});
+  // v8.25.1: أقراص دائرية تحت كل منها اسمها، كلها ظاهرة دون تمرير (fitTools يوزعها صفوفاً متوازنة)
+  $('#tools').classList.add('tg');
+  $('#tools').innerHTML = tiles.map(x=>`<button class="tool" data-k="${x.k}"${x.tc?` style="--tc:${x.tc}"`:''}><span class="tic">${x.ic}</span><span class="tnm">${esc(x.b)}</span>${x.dot?`<i class="dot">${x.dot>99?'99+':x.dot}</i>`:''}${x.n?`<em>${x.n}</em>`:''}</button>`).join('');
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
     due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), juris:()=>openJuris(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
     notes:()=>openNotes(), ref:()=>openInvite({ from:'tile' }) })[el.dataset.k]());
+  fitTools();
 }
+// عدد الأقراص في الصف بحسب العرض (من 4 إلى 6)، وصفوف متوازنة كل منها في الوسط: 10 أدوات صفّان من 5 حيث يتسع الاسم،
+// وإلا 4 و3 و3؛ و11 أداة 4 و4 و3 (أو 6 و5 في اللوحي). وإن لم يتسع اسمٌ لسطرين في قرصه قلّ العدد في الصف.
+// ويُعاد عند تغيّر عرض الردهة (الاتجاه، وظهورها أول مرة) وحين تصل الخطوط
+function fitTools(){
+  const el=$('#tools'); if(!el) return;
+  const tools=[...el.querySelectorAll('.tool')], n=tools.length; if(!n) return;
+  const cs=getComputedStyle(el), pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const vis=el.clientWidth>0, w=(vis ? el.clientWidth : Math.min(innerWidth, 640)) - pad;
+  const lay=c=>{
+    const rows=Math.ceil(n/c), base=Math.floor(n/rows), extra=n%rows;
+    el.querySelectorAll('.tbr').forEach(x=>x.remove());
+    el.style.setProperty('--tper', base+(extra?1:0));
+    for(let r=0, i=0; r<rows-1; r++){ i+=base+(r<extra?1:0); const br=document.createElement('i'); br.className='tbr'; tools[i-1].after(br); }
+  };
+  // اسم في أكثر من سطرين (يزيد ارتفاعه نصف سطر على السطرين)، أو كلمة أعرض من قرصها
+  const over=()=>tools.some(x=>{ const m=x.querySelector('.tnm'); if(!m) return false; const fs=parseFloat(getComputedStyle(m).fontSize)||12;
+    return m.scrollHeight-m.clientHeight>fs*.6 || m.scrollWidth>m.clientWidth+2; });
+  let cols=Math.max(4, Math.min(6, Math.floor((w+6)/68)));
+  lay(cols);
+  if(vis) while(cols>4 && over()){ cols--; lay(cols); }
+  el._tw=el.clientWidth;
+}
+addEventListener('resize', ()=>{ clearTimeout(fitTools.tm); fitTools.tm=setTimeout(fitTools, 120); });
+try{ const el=document.getElementById('tools'); if(el && 'ResizeObserver' in window) new ResizeObserver(()=>{ if(el.clientWidth && el.clientWidth!==el._tw) fitTools(); }).observe(el); }catch(e){}
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>fitTools());
 
 // حجم اسم الفرع على الغلاف بطوله ولغته، ثم يُصغَّر إن لم يتسع (fitBooks) حين تُرسم الصفحة وحين تصل الخطوط
 const bookFs = s => { const n=s.length, lat=!/[\u0600-\u06FF]/.test(s); return lat ? (n<=12 ? 13 : n<=18 ? 12 : 11) : (n<=9 ? 16 : n<=13 ? 14.5 : n<=17 ? 13.5 : 12.5); };

@@ -232,11 +232,12 @@ const noModelName = async page => !/gemini/i.test(await page.evaluate(() => docu
   await P.evaluate(() => document.querySelectorAll('.sheet').forEach(s => s.remove())); await sleep(200);
 
   // ===== اللغات الثلاث =====
-  for (const [lg, T, CH, NUM, ASK] of [['fr', 'Arrêts de la Cour de cassation', 'Chambre sociale', 'Arrêt n° 925', /l’arrêt de la Cour suprême n° 925 du 29 novembre 1982/],
-                                       ['en', 'Court of Cassation rulings', 'Social chamber', 'Ruling no. 925', /ruling no\. 925 of the Supreme Court dated 29 November 1982/]]) {
+  // v8.25.1: اسم الأداة تحت قرصها مختصر بالفرنسية والإنجليزية (TT)، والعنوان في الشاشة كاملاً (T)
+  for (const [lg, T, CH, NUM, ASK, TT] of [['fr', 'Arrêts de la Cour de cassation', 'Chambre sociale', 'Arrêt n° 925', /l’arrêt de la Cour suprême n° 925 du 29 novembre 1982/, 'Arrêts de cassation'],
+                                       ['en', 'Court of Cassation rulings', 'Social chamber', 'Ruling no. 925', /ruling no\. 925 of the Supreme Court dated 29 November 1982/, 'Cassation rulings']]) {
     await P.evaluate(l => { S.lang = l; paintLobby(); }, lg);
     await sleep(200);
-    ok(await P.$eval('#tools .tool[data-k="juris"]', e => e.textContent.trim()) === T, `${lg}: الأداة «${T}»`);
+    ok(await P.$eval('#tools .tool[data-k="juris"]', e => e.textContent.trim()) === TT, `${lg}: الأداة «${TT}»`);
     await P.click('#tools .tool[data-k="juris"]'); await P.waitForSelector('#juv h2');
     ok(await P.textContent('#juv h2') === T && (await P.$$eval('#juv .jchips [data-ch]', x => x.map(b => b.textContent))).some(s => s.startsWith(CH)), `${lg}: العنوان والغرف (${CH})`);
     await P.evaluate(() => document.querySelectorAll('.sheet').forEach(s => s.remove())); await sleep(150);

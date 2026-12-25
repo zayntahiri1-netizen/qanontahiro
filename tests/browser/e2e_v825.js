@@ -220,6 +220,24 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
     ok(/إلى «.+»: \d+ نقطة|أعلى مستوى/.test(HV.next) || HV.next.length > 4, `وشريط المستوى التالي: «${HV.next.trim().slice(0, 40)}»`);
     ok(['صباح الخير', 'مساء الخير'].includes(HV.hello.trim()) && HV.lvl, `والتحية (${HV.hello.trim()}) وشارة المستوى في الرأس`);
     ok(HV.dq, 'وسؤال اليوم بزر واضح');
+    // v8.25.1: الأدوات أقراص دائرية تحت كل منها اسمها، كلها ظاهرة دون تمرير، في صفوف متوازنة كل منها في الوسط
+    const toolsGrid = page => page.evaluate(() => { const el = document.getElementById('tools'), er = el.getBoundingClientRect();
+      const it = [...el.querySelectorAll('.tool')].map(t => { const c = t.querySelector('.tic'), cr = c.getBoundingClientRect(), n = t.querySelector('.tnm'), nr = n.getBoundingClientRect();
+        const fs = parseFloat(getComputedStyle(n).fontSize);
+        return { top: Math.round(t.getBoundingClientRect().top), l: cr.left, r: cr.right, w: Math.round(cr.width), h: Math.round(cr.height), rad: getComputedStyle(c).borderRadius,
+                 below: nr.top >= cr.bottom - 1, clip: n.scrollHeight - n.clientHeight > fs * .6 || n.scrollWidth > n.clientWidth + 2, txt: n.textContent.trim() }; });
+      const rows = []; it.forEach(i => { const r = rows.find(x => Math.abs(x.top - i.top) < 4); if (r) r.items.push(i); else rows.push({ top: i.top, items: [i] }); });
+      const pad = parseFloat(getComputedStyle(el).paddingLeft);
+      return { tg: el.classList.contains('tg'), n: it.length, sizes: rows.map(r => r.items.length), noscroll: el.scrollWidth <= el.clientWidth + 1,
+               inside: it.every(i => i.l >= er.left + pad - 2 && i.r <= er.right - pad + 2), round: it.every(i => i.w === i.h && i.w >= 44 && i.w <= 60 && /50%|9999|[3-9]\dpx/.test(i.rad)),
+               below: it.every(i => i.below && i.txt.length > 0), clipped: it.filter(i => i.clip).map(i => i.txt), circle: it[0].w,
+               centered: rows.every(r => { const L = Math.min(...r.items.map(i => i.l)) - er.left, R = er.right - Math.max(...r.items.map(i => i.r)); return Math.abs(L - R) < 3; }) }; });
+    let TG = await toolsGrid(L);
+    ok(TG.tg && TG.n >= 9 && TG.noscroll && TG.inside, `الأدوات كلها ظاهرة دون تمرير أفقي (${TG.n} أداة)`);
+    ok(TG.round && TG.below, `كل أداة قرص دائري (${TG.circle} بكسل) تحته اسمها`);
+    ok(Math.max(...TG.sizes) - Math.min(...TG.sizes) <= 1 && TG.sizes.every((x, i, a) => i === 0 || x <= a[i - 1]) && TG.sizes[0] >= 4 && TG.sizes.length <= 3 && TG.centered,
+       `في صفوف متوازنة كل منها في الوسط (${TG.sizes.join(' و')})`);
+    ok(!TG.clipped.length, 'ولا اسم مقطوع: سطران على الأكثر ' + TG.clipped.join('، '));
     await L.evaluate(() => { const c = document.getElementById('consent'); if (c) c.classList.add('hidden'); window.scrollTo(0, 0); });
     await sleep(300);
     await L.screenshot({ path: OUT + '/v825-lobby.png' });
@@ -230,8 +248,19 @@ const lobbyAv = page => page.evaluate(() => { const i = document.querySelector('
     await L.evaluate(() => { document.documentElement.dataset.theme = 'dark'; paintLobby(); });
     ok(!!lightBg, `الوضع الفاتح يُرسم (${lightBg})`);
     await L.setViewportSize({ width: 320, height: 700 });
-    await sleep(300);
+    await sleep(400);
     ok(await noHScroll(L), 'الردهة في 320 بكسل دون فيض أفقي');
+    TG = await toolsGrid(L);
+    ok(TG.noscroll && TG.inside && TG.round && !TG.clipped.length && Math.max(...TG.sizes) - Math.min(...TG.sizes) <= 1 && TG.sizes[0] >= 3 && TG.centered,
+       `والأدوات في 320 بكسل: كلها ظاهرة، أقراص ${TG.circle} بكسل، صفوف ${TG.sizes.join(' و')}`);
+    for (const lg of ['fr', 'en']) {
+      await L.setViewportSize({ width: 390, height: 844 });
+      await L.evaluate(l => { S.lang = l; paintLobby(); }, lg); await sleep(350);
+      TG = await toolsGrid(L);
+      ok(TG.noscroll && TG.round && !TG.clipped.length && Math.max(...TG.sizes) - Math.min(...TG.sizes) <= 1, `${lg}: الأسماء الأطول في سطرين دون قطع (${TG.sizes.join(' و')})`);
+    }
+    await L.evaluate(() => { S.lang = 'ar'; paintLobby(); });
+    await L.setViewportSize({ width: 320, height: 700 }); await sleep(300);
     await L.screenshot({ path: OUT + '/v825-lobby-320.png' });
     await L.setViewportSize({ width: 390, height: 844 });
 
