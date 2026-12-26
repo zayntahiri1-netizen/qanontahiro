@@ -639,7 +639,7 @@
    "bank": "(?<![\\d.])7\\.81(?![\\d.])",
    "source": "0e93bfc5-38.pdf",
    "sha": "4d9c92e775f3c2fc",
-   "consolidated": "2011-10-26",
+   "consolidated": "2026-02-23",
    "stale": [],
    "articles": 70,
    "coverage": 1.0,

@@ -35,6 +35,10 @@
   • لا بند يشبه بنداً آخر في فرعه فوق عتبة البناء (build.py) — ولا بين البنود الجديدة نفسها.
 
 إعادة تشغيل الملف المصدر نفسه تكتب فوق دفعته وتحفظ معرّفاتها (الوسم في حقل «tag» من الدفعة).
+
+موضع الجواب (v8.29): يكتب المؤلف الخيار الصحيح حيث شاء، والأداة توزّع موضع الصحيح في الدفعة على أ ب ج د
+توزيعاً متقارباً وحتمياً، وتنقل حروف التعليل («فالصحيح (…)»، «(ب خطأ)» …) مع خياراتها، ثم تدقق البند بعد الترتيب
+بالقواعد نفسها. والبند الذي يحيل أحد خياراته أو سؤاله على مواضع الخيارات («ما سبق»، «كلاهما»، «(ب)») يبقى كما كُتب.
 """
 import collections
 import datetime
@@ -379,6 +383,90 @@ def code_of(branch, bank):
     sys.exit(f"✗ فرع بلا رمز معرّف: {branch}")
 
 
+# ── v8.29: موضع الجواب الصحيح ───────────────────────────────────────────────────
+# المؤلف يكتب الخيار الصحيح حيث شاء (وأكثر ما يكتبه أولاً)، والتطبيق يعرض الخيارات بترتيبها المحفوظ وحروفها؛
+# فإن بقي الصحيح «أ» في أغلب البنود صار الموضع نفسه دليلاً على الجواب. الأداة توزّع الموضع في كل دفعة توزيعاً
+# متقارباً على أ ب ج د، حتمياً (البذرة من وسم الدفعة ومعرّف البند: إعادة الكتابة تعطي الترتيب نفسه)، وتبدّل حروف
+# التعليل تبعاً له خارج الاقتباسات «…»، وترتّب جمل «ويكون (…)» بحروفها. ويبقى كما كُتب كلُّ بند يحيل سؤاله أو
+# تلميحه أو أحد خياراته على مواضع الخيارات («ما سبق»، «كلاهما»، «(ب)» …).
+import hashlib
+import random
+
+_LGRP = re.compile(r"\(([^()]{1,60})\)")
+_LETS = re.compile(r"و?[أبجد](?:\s+و?[أبجد])*(?:\s+خطأ)?")
+_LREF = (r"\(\s*و?[أبجد](?:\s+و?[أبجد])*(?:\s+خطأ)?\s*\)|(?<!\S)[أبجد]\s+و\s*[أبجد](?!\S)"
+         r"|الخيارات|الأجوبة|الإجابات|الخياران|الخيارين|الجوابان|الجوابين|الخيار (?:الأول|الثاني|الثالث|الرابع|الأخير|السابق)")
+_POSDEP = re.compile(r"ما سبق|ما تقدم|ما ذكر|كلاهما|كلتاهما|أعلاه|أدناه|" + _LREF)   # في الخيارات
+_STEMREF = re.compile(_LREF)                                                               # في السؤال والتلميح
+
+
+def _seed(s):
+    return int(hashlib.sha256(s.encode("utf-8")).hexdigest()[:12], 16)
+
+
+def _regroup(grp, mp):
+    """«ب وج خطأ» مع mp ← حروف الموضع الجديد مرتبة: «أ ود خطأ»."""
+    toks = grp.split()
+    wrong = toks[-1] == "خطأ"
+    lets = sorted({mp[t[-1]] for t in (toks[:-1] if wrong else toks)}, key=LETTERS.index)
+    return lets[0] + "".join(" و" + x for x in lets[1:]) + (" خطأ" if wrong else "")
+
+
+def relabel(text, mp):
+    """حروف الخيارات في أقواس التعليل خارج «…» تتبع الخيارات إلى مواضعها الجديدة (mp: الحرف القديم ← الجديد)،
+    وتُرتَّب السلاسل «(ب خطأ) و(ج خطأ)» وجمل «ويكون (…)» التالية لـ«فالصحيح (…)» أو «فلا خيار صحيح» بحروفها."""
+    parts = re.split(r"(«[^«»]*»)", text)
+    for i in range(0, len(parts), 2):
+        seg = _LGRP.sub(lambda m: "(" + _regroup(m.group(1).strip(), mp) + ")"
+                        if _LETS.fullmatch(m.group(1).strip()) else m.group(0), parts[i])
+        parts[i] = re.sub(r"\(([أبجد]) خطأ\)((?:\s*و\([أبجد] خطأ\))+)",
+                          lambda m: " و".join(f"({x} خطأ)" for x in sorted(re.findall(r"([أبجد]) خطأ", m.group(0)),
+                                                                             key=LETTERS.index)), seg)
+    t = "".join(parts)
+    spans = [m.span() for m in re.finditer(r"«[^«»]*»", t)]
+    inq = lambda k: any(a <= k < b for a, b in spans)
+    marks = [m.end() for m in re.finditer(r"فالصحيح(?:\s+كذلك)?\s*\([^()]{1,40}\)|فلا خيار صحيح", t) if not inq(m.start())]
+    starts = [m.start() for m in re.finditer(r"ويكون \(", t) if not inq(m.start())]
+    if not marks or not starts or starts[0] < marks[-1]:
+        return t
+    head, tail = t[:starts[0]], t[starts[0]:]
+    cuts = [k - starts[0] for k in starts]
+    segs = [tail[a:b].strip() for a, b in zip(cuts, cuts[1:] + [len(tail)])]
+    key = lambda s: LETTERS.index(re.match(r"ويكون \(([أبجد])", s).group(1))
+    return head + " ".join(sorted(segs, key=key))
+
+
+def place(items, tag):
+    """يرتّب خيارات بنود الدفعة (في مكانها) فيتوزع موضع الصحيح على أ ب ج د؛ ويعيد عدد البنود التي بقيت كما كُتبت."""
+    bag, rng, kept = [], random.Random(_seed("pos:" + tag)), 0
+    for q in items:
+        opts, cor = q["options"], q["correct"]
+        if (len(opts) != 4 or any(_POSDEP.search(o) for o in opts)
+                or _STEMREF.search(q["stem"]) or _STEMREF.search(q.get("hint", ""))):
+            kept += 1
+            continue
+        r = random.Random(_seed("opt:" + q["id"]))
+        if len(cor) == 1:
+            if not bag:
+                bag = [0, 1, 2, 3]
+                rng.shuffle(bag)
+            rest = [i for i in range(4) if i != cor[0]]
+            r.shuffle(rest)
+            order = rest[:]
+            order.insert(bag.pop(), cor[0])
+        else:
+            for _ in range(60):
+                order = r.sample(range(4), 4)
+                new = sorted(order.index(i) for i in cor)
+                if not any(0 < j and (j - 1) in new and B.SPLIT.match(opts[order[j]].strip()) for j in new):
+                    break
+        inv = {old: new for new, old in enumerate(order)}
+        q["options"] = [opts[i] for i in order]
+        q["correct"] = sorted(inv[i] for i in cor)
+        q["explain"] = relabel(q["explain"], {LETTERS[i]: LETTERS[inv[i]] for i in range(4)})
+    return kept
+
+
 def build_items(src, bank, C, reuse, mx):
     raw = parse(src)
     ids = list(reuse)
@@ -403,11 +491,19 @@ def build_items(src, bank, C, reuse, mx):
              "explain": (f"**{rule}**: " if rule else "") + body}
         if it["hint"].strip():
             q["hint"] = it["hint"].strip()
-        for e in check_item(q, C, it["head"]["slug"]):
+        bad = check_item(q, C, it["head"]["slug"])            # بحروف الملف المصدر كما كتبها المؤلف
+        for e in bad:
             errs.append(f"{src}:{it['line']}: {e}")
         if not rule:
             errs.append(f"{src}:{it['line']}: {qid}: بلا قاعدة «!»")
         out.append(q)
+        q["_line"], q["_ok"] = it["line"], not bad
+    place(out, pathlib.Path(src).stem)
+    for q in out:                                              # والبند بعد توزيع المواضع يجتاز القواعد نفسها
+        line, good = q.pop("_line"), q.pop("_ok")
+        if good:
+            for e in check_item(q, C, None):
+                errs.append(f"{src}:{line}: بعد ترتيب الخيارات: {e}")
     return out, errs
 
 
@@ -453,9 +549,11 @@ def stats(items):
     d = collections.Counter("سهل" if q["difficulty"] <= 2 else ("متوسط" if q["difficulty"] == 3 else "صعب") for q in items)
     one = sum(1 for q in items if len(q["correct"]) == 1)
     none_ = sum(1 for q in items if not q["correct"])
+    pos = collections.Counter(LETTERS[q["correct"][0]] for q in items if len(q["correct"]) == 1)
     return (f"{len(items)} بنداً — سؤال {ty['knowledge']} · مسألة {ty['problem']} · نازلة {ty['case']} · لغز {ty['riddle']}"
             f" | سهل {d['سهل']/n:.0%} · متوسط {d['متوسط']/n:.0%} · صعب {d['صعب']/n:.0%}"
-            f" | واحد {one/n:.0%} · متعدد {(len(items)-one-none_)/n:.0%} · لا شيء {none_/n:.0%}")
+            f" | واحد {one/n:.0%} · متعدد {(len(items)-one-none_)/n:.0%} · لا شيء {none_/n:.0%}"
+            f" | موضع الصحيح: " + " · ".join(f"{L} {pos[L]}" for L in LETTERS))
 
 
 def audit(files, C):

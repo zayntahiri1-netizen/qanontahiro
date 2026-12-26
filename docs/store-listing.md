@@ -28,7 +28,7 @@
 قانون تاهيرو: رفيقك في دراسة القانون المغربي والاستعداد للمباريات والامتحانات.
 
 ◆ بنك أسئلة كبير
-9247 سؤالاً ومسألة ونازلة ولغزاً في تسعة عشر فرعاً: الالتزامات والعقود، والتجارة، والأسرة، والشغل، والجنائي، والمسطرتين المدنية والجنائية، والحقوق العينية، والتنظيم القضائي، والدستور، والقانون الدولي الخاص، والمهن القانونية، والمالية العامة، والتأمين، والملكية الفكرية، والتعمير، وغيرها.
+9310 سؤالاً ومسألة ونازلة ولغزاً في تسعة عشر فرعاً: الالتزامات والعقود، والتجارة، والأسرة، والشغل، والجنائي، والمسطرتين المدنية والجنائية، والحقوق العينية، والتنظيم القضائي، والدستور، والقانون الدولي الخاص، والمهن القانونية، والمالية العامة، والتأمين، والملكية الفكرية، والتعمير، وغيرها.
 لكل خيار شرحه ومرجعه في القانون، ومراجعة متباعدة تعيد إليك ما أخطأت فيه في الوقت المناسب، وامتحانات بتوقيت، وتحديات مع الأصدقاء، ولوحة ترتيب.
 
 ◆ النصوص القانونية داخل التطبيق
@@ -62,7 +62,7 @@
 Qanoun Tahiro : votre compagnon pour étudier le droit marocain et préparer concours et examens.
 
 ◆ Une grande banque de questions
-9 247 QCM, cas pratiques, problèmes et énigmes dans dix-neuf branches : obligations et contrats, commerce, famille, travail, pénal, procédures civile et pénale, droits réels, organisation judiciaire, Constitution, droit international privé, professions juridiques, finances publiques, assurances, propriété intellectuelle, urbanisme…
+9 310 QCM, cas pratiques, problèmes et énigmes dans dix-neuf branches : obligations et contrats, commerce, famille, travail, pénal, procédures civile et pénale, droits réels, organisation judiciaire, Constitution, droit international privé, professions juridiques, finances publiques, assurances, propriété intellectuelle, urbanisme…
 Chaque option est expliquée avec sa référence légale ; révision espacée, examens chronométrés, défis entre amis et classement.
 
 ◆ Les textes de loi dans l’application
@@ -92,7 +92,7 @@ Conditions d’utilisation : https://qanon-47831.web.app/terms
 Qanoun Tahiro: your companion for studying Moroccan law and preparing for competitive exams.
 
 ◆ A large question bank
-9,247 multiple-choice questions, problems, cases and riddles across nineteen branches: obligations and contracts, commercial, family, labour, criminal, civil and criminal procedure, property rights, judicial organisation, the Constitution, private international law, legal professions, public finance, insurance, intellectual property, urban planning and more.
+9,310 multiple-choice questions, problems, cases and riddles across nineteen branches: obligations and contracts, commercial, family, labour, criminal, civil and criminal procedure, property rights, judicial organisation, the Constitution, private international law, legal professions, public finance, insurance, intellectual property, urban planning and more.
 Every option is explained with its legal reference; spaced review, timed exams, challenges with friends and a leaderboard.
 
 ◆ The law texts inside the app

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v8.26 (وv8.27) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
+"""v8.26 (وv8.27 وv8.28 وv8.29) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
 
 يُشغَّل بعد python3 build.py:  python3 tests/test_author.py
   • كل دفعة كتبتها الأداة (فيها حقل «tag») تجتاز قواعد الأداة نفسها: اقتباس حرفي من المادة المذكورة،
@@ -151,6 +151,33 @@ ok(len(v828) >= 8 and n828 >= 218, f"دفعات v8.28 {len(v828)} وبنودها
 ok(all(b["note"].startswith("v8.2") for b in b828), "ملاحظة دفعة من دفعات v8.28 بلا رقم إصدار")
 stems = [q["stem"] for b in b828 for q in b["questions"] if not q["correct"]]
 ok(len(set(stems)) == len(stems), "بندان «لا خيار صحيح» بالصيغة نفسها في دفعات v8.28")
+
+# ── 8. v8.29: موضع الصحيح موزَّع في الدفعات الجديدة، ونزع الملكية 7.81 بصيغته المحينة ─────────
+mp = {"أ": "ج", "ب": "أ", "ج": "د", "د": "ب"}
+t = ("**ق**: ينص الفصل 1 على أنه «يعتبر (أ) كذا»، فالصحيح (أ وب). ويكون (ج خطأ) لأن 1.000.000 درهم كذا. "
+     "ويكون (د خطأ) لأنه كذا.")
+ok(A.relabel(t, mp) == ("**ق**: ينص الفصل 1 على أنه «يعتبر (أ) كذا»، فالصحيح (أ وج). ويكون (ب خطأ) لأنه كذا. "
+                        "ويكون (د خطأ) لأن 1.000.000 درهم كذا."), "relabel: حروف التعليل لا تتبع خياراتها")
+ok(A.relabel("«x»، فلا خيار صحيح. ويكون (أ خطأ) و(ب خطأ) و(ج خطأ) و(د خطأ) لأنها تخالف النص.", mp)
+   == "«x»، فلا خيار صحيح. ويكون (أ خطأ) و(ب خطأ) و(ج خطأ) و(د خطأ) لأنها تخالف النص.", "relabel: سلسلة «(… خطأ)» لا تُرتَّب")
+v829 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1357]
+b829 = [json.loads(f.read_text(encoding="utf-8")) for f in v829]
+one = [q for b in b829 for q in b["questions"] if len(q["correct"]) == 1]
+ok(len(v829) >= 1 and len(one) >= 40, f"دفعات v8.29 {len(v829)} وبنودها ذات الجواب الواحد {len(one)}")
+for L in A.LETTERS:
+    k = sum(1 for q in one if A.LETTERS[q["correct"][0]] == L)
+    ok(0.15 <= k / max(1, len(one)) <= 0.35, f"موضع الصحيح «{L}» في {k} من {len(one)} بنداً في دفعات v8.29 — التوزيع مختل")
+exp = [q for b in b829 for q in b["questions"] if C.resolve(q["source"]["law"]) == "expropriation"]
+ok(len(exp) >= 60, f"بنود نزع الملكية 7.81 في v8.29 {len(exp)} — يُنتظر ستون على الأقل")
+cx = json.loads((ROOT / "data" / "corpus" / "expropriation.json").read_text(encoding="utf-8"))
+ok(cx.get("consolidated") == "2026-02-23", f"7.81: تاريخ التحيين {cx.get('consolidated')} لا 2026-02-23")
+txt = json.dumps(cx, ensure_ascii=False)
+ok(not any(w in txt for w in ("المذكور ان", "المطال بين", "الم تغي بين")), "7.81: كلمات فصلها الاستخراج ما زالت في النص")
+split = [f.stem for f in sorted((ROOT / "data" / "corpus").glob("*.json"))
+         if any(w in f.read_text(encoding="utf-8") for w in ("المذكور ان", "المطال بين", "الم تغي بين"))]
+ok(not split, f"الكلمات المفصولة نفسها ما زالت في نصوص المكتبة: {split}")
+ok(json.loads((ROOT / "data" / "laws.json").read_text(encoding="utf-8"))["laws"]["القانون 7.81"]["held"]["consolidated"]
+   == "2026-02-23", "السجل: 7.81 بلا تاريخ الصيغة المحينة 2026-02-23")
 
 if fails:
     print(f"✗ {len(fails)} فشلاً:")
