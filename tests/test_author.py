@@ -143,6 +143,15 @@ for key, br in (("القانون 01.24", "professions"), ("القانون 52.23"
                 ("الاتفاقية المغربية الإسبانية 1997", "private_intl")):
     ok(br in reg.get(key, {}).get("branches", []), f"السجل: «{key}» بلا فرع {br}")
 
+# ── 7. v8.28: ثماني دفعات جديدة بملاحظة الإصدار، ولا بند «لا خيار صحيح» بصيغة عامة مكررة ─────────
+v828 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1349]
+b828 = [json.loads(f.read_text(encoding="utf-8")) for f in v828]
+n828 = sum(len(b["questions"]) for b in b828)
+ok(len(v828) >= 8 and n828 >= 218, f"دفعات v8.28 {len(v828)} وبنودها {n828} — يُنتظر 8 دفعات و218 بنداً على الأقل")
+ok(all(b["note"].startswith("v8.2") for b in b828), "ملاحظة دفعة من دفعات v8.28 بلا رقم إصدار")
+stems = [q["stem"] for b in b828 for q in b["questions"] if not q["correct"]]
+ok(len(set(stems)) == len(stems), "بندان «لا خيار صحيح» بالصيغة نفسها في دفعات v8.28")
+
 if fails:
     print(f"✗ {len(fails)} فشلاً:")
     for m in fails:
