@@ -2955,7 +2955,7 @@ function artsOf(q){
   r=r.slice(m.index).replace(/\d+\.\d+/g,' ').replace(/الأولى|الاولى/g,'1');
   const cut=r.search(/\s(?:بتاريخ|عدد|ظهير)\s|[—(«]/);
   if(cut>0) r=r.slice(0,cut);
-  const nums=r.match(/\d+(?:-\d+)?(?:\s*مكرر(?:\s*(?:مرتين|ثلاث مرات))?)?/g)||[];
+  const nums=r.match(/\d+(?:-\d+)?(?:\s*مكرر(?:\s*(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات))?)?/g)||[];
   return [...new Set(nums.map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>parseInt(x,10)<1500))].slice(0,4);
 }
 function artKey(a){
@@ -6735,7 +6735,7 @@ function txSnip(a, toks){
   const from=Math.max(0, k-70), sn=(from?'… ':'')+a.t.slice(from, from+220)+(a.t.length>from+220?' …':'');
   const rx=txRx(toks); return rx ? esc(sn).replace(rx, '<mark>$1</mark>') : esc(sn);
 }
-const isArtNo = q => /^\s*(?:(?:المادة|الفصل|art(?:icle)?\.?)\s*)?[0-9٠-٩]+(?:\s*[-–]\s*[0-9٠-٩]+)?(?:\s*مكرر(?:\s*(?:مرتين|ثلاث مرات))?)?\s*$/i.test(q);
+const isArtNo = q => /^\s*(?:(?:المادة|الفصل|art(?:icle)?\.?)\s*)?[0-9٠-٩]+(?:\s*[-–]\s*[0-9٠-٩]+)?(?:\s*مكرر(?:\s*(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات))?)?\s*$/i.test(q);
 // قانون المكتبة الذي يقابل مصدر سؤال من البنك، ورقم المادة فيه
 function txFor(q){
   if(q.art && q.art.slug) return q.art;

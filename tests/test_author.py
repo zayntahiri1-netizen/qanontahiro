@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v8.26 — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
+"""v8.26 (وv8.27) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
 
 يُشغَّل بعد python3 build.py:  python3 tests/test_author.py
   • كل دفعة كتبتها الأداة (فيها حقل «tag») تجتاز قواعد الأداة نفسها: اقتباس حرفي من المادة المذكورة،
@@ -120,6 +120,28 @@ rx = re.compile(ix["constitution"]["bank"])
 ok(rx.search("دستور 2011") and not rx.search("القانون التنظيمي 066.13 المتعلق بالمحكمة الدستورية"),
    "نمط الدستور يلتقط «المحكمة الدستورية»")
 ok(C.resolve("القانون التنظيمي 066.13 المتعلق بالمحكمة الدستورية") == "constitutional_court", "066.13 لا يفتح نص المحكمة الدستورية")
+
+# ── 6. v8.27: مراجع «مكرر أربع مرات»، والمراجعة البشرية، ودفعات الإصدار، وفروع السجل ─────────
+ok(A.arts_of("المادة 16 مكرر أربع مرات") == ["16 مكرر أربع مرات"], "المرجع «16 مكرر أربع مرات» لا يُقرأ كاملاً")
+ok(C.article("copropriety", "16 مكرر أربع مرات") is not None, "المادة 16 مكرر أربع مرات من 18.00 غير موجودة")
+ok(A.arts_of("المادتان 27 مكرر و21") == ["27 مكرر", "21"], "المرجع «المادتان 27 مكرر و21» لا يُقرأ")
+v827 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1327]
+n827 = sum(len(json.loads(f.read_text(encoding="utf-8"))["questions"]) for f in v827)
+ok(len(v827) >= 22 and n827 >= 560, f"دفعات v8.27 {len(v827)} وبنودها {n827} — يُنتظر 22 دفعة و560 بنداً على الأقل")
+ok(C.resolve("القانون 13.97") == "gie", "«القانون 13.97» لا يفتح نص المجموعات ذات النفع الاقتصادي")
+gie = [q for f in v827 for q in json.loads(f.read_text(encoding="utf-8"))["questions"]
+       if C.resolve(q["source"]["law"]) == "gie"]
+ok(len(gie) >= 40, f"بنود المجموعات ذات النفع الاقتصادي {len(gie)} — يُنتظر أربعون على الأقل")
+flag = A.review([str(f) for f in v827], C)
+ok(all(len(r) == 5 for r in flag), "شكل نتيجة --review تغيّر")
+ok(len(flag) <= len(v827), f"--review نبّه على {len(flag)} بنداً في دفعات v8.27 — راجعها")
+app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+ok(app.count("(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات)") >= 2, "التطبيق (artsOf وisArtNo) لا يقرأ «مكرر أربع مرات»")
+reg = json.loads((ROOT / "data" / "laws.json").read_text(encoding="utf-8"))["laws"]
+for key, br in (("القانون 01.24", "professions"), ("القانون 52.23", "professions"),
+                ("القانون 46.21", "professions"), ("اتفاقية لاهاي 1996", "private_intl"),
+                ("الاتفاقية المغربية الإسبانية 1997", "private_intl")):
+    ok(br in reg.get(key, {}).get("branches", []), f"السجل: «{key}» بلا فرع {br}")
 
 if fails:
     print(f"✗ {len(fails)} فشلاً:")

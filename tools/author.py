@@ -67,6 +67,8 @@ def _build():
 
 
 B = _build()
+# إصدار التطبيق (major.minor) في ملاحظة الدفعة التي تكتبها الأداة
+VER = ".".join(json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"].split(".")[:2])
 
 _dia = re.compile(r"[\u064B-\u0652\u0670\u0640]")
 _digits = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -92,7 +94,7 @@ def arts_of(ref):
     cut = re.search(r"\s(?:بتاريخ|عدد|ظهير)\s|[—(«]", r)
     if cut and cut.start() > 0:
         r = r[:cut.start()]
-    nums = re.findall(r"\d+(?:-\d+)?(?:\s*مكرر(?:\s*(?:مرتين|ثلاث مرات))?)?", r)
+    nums = re.findall(r"\d+(?:-\d+)?(?:\s*مكرر(?:\s*(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات))?)?", r)
     out = []
     for x in nums:
         x = re.sub(r"\s+", " ", x).strip()
@@ -466,8 +468,66 @@ def audit(files, C):
     return n, errs
 
 
+# كلمات لا تدل على مضمون الخيار (تُستبعد من قياس سند الخيار في نص المادة)
+_STOP = set("""في من على إلى عن مع أو أم ثم أن إن لا لم لن ما هو هي هم كل بعد قبل عند حتى إلا غير دون بين التي الذي الذين اللتان
+وفي ومن وعلى وإلى أي كان كانت يكون تكون له لها لهم به بها فيه فيها منه منها عليه عليها ذلك تلك هذا هذه فقط وحده وحدها كلها كله""".split())
+
+
+def _words(s):
+    return [w for w in nrm(s).split() if len(w) > 2 and w not in _STOP]
+
+
+def support(opt, hay_words):
+    """نسبة كلمات الخيار ذات المعنى الموجودة في نص المادة (مع إسقاط «و» و«ال» الملتصقتين)."""
+    ws = _words(opt)
+    if not ws:
+        return 0.0
+    def has(w):
+        if w in hay_words:
+            return True
+        for pre in ("و", "ف", "ب", "ل", "ال", "وال", "بال", "لل", "فال"):
+            if w.startswith(pre) and len(w) - len(pre) > 2 and w[len(pre):] in hay_words:
+                return True
+        return ("ال" + w) in hay_words or ("و" + w) in hay_words
+    return sum(1 for w in ws if has(w)) / len(ws)
+
+
+def review(files, C):
+    """مراجعة بشرية موجّهة (v8.27): لا تمنع الكتابة، بل تدل على البنود التي يحسن أن تُقرأ مرة ثانية:
+    خيار خاطئ أقرب إلى لفظ المادة من الخيار الصحيح، أو بند «لا خيار صحيح» فيه خيار منقول من المادة تقريباً بلفظه."""
+    out = []
+    for f in files:
+        b = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
+        for q in b["questions"]:
+            slug = C.resolve(q["source"]["law"])
+            arts = [C.article(slug, n) for n in arts_of(q["source"]["ref"])] if slug else []
+            hw = set(nrm(" ".join((a or {}).get("text") or "" for a in arts)).split())
+            if not hw:
+                continue
+            sc = [support(o, hw) for o in q["options"]]
+            cor = set(q["correct"])
+            wrong = [sc[i] for i in range(4) if i not in cor]
+            why = None
+            if cor and q.get("type") == "knowledge":
+                lo = min(sc[i] for i in cor)
+                if max(wrong) >= 0.85 and max(wrong) >= lo + 0.15:
+                    why = "خيار خاطئ أقرب إلى لفظ المادة من الصحيح"
+            elif not cor and max(sc) >= 0.9:
+                why = "«لا خيار صحيح» وفيه خيار منقول من المادة تقريباً بلفظه"
+            if why:
+                out.append((pathlib.Path(f).name, q["id"], why, [round(x, 2) for x in sc], q))
+    return out
+
+
 def main(argv):
     C = Corpus()
+    if "--review" in argv:
+        files = [a for a in argv if not a.startswith("--")]
+        rows = review(files, C)
+        for f, qid, why, sc, q in rows:
+            print(f"  ? {f}: {qid}: {why} {sc} (الصحيح {[LETTERS[i] for i in q['correct']] or '—'})")
+        print(f"{len(rows)} بنداً للمراجعة البشرية من {len(files)} دفعة")
+        return 0
     if "--audit" in argv:
         files = [a for a in argv if not a.startswith("--")]
         n, errs = audit(files, C)
@@ -526,7 +586,7 @@ def main(argv):
             f = DATA / f"batch-{num}.json"
         laws = list(dict.fromkeys(q["source"]["law"] for q in items))
         body = {"batch": num, "date": today, "tag": tag,
-                "note": f"v8.26 — {len(items)} بنداً من نصوص سارية، كل اقتباس فيها مطابق لمادته: " + "، ".join(laws),
+                "note": f"v{VER} — {len(items)} بنداً من نصوص سارية، كل اقتباس فيها مطابق لمادته: " + "، ".join(laws),
                 "questions": items}
         f.write_text(json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"→ {f.relative_to(ROOT)}  ({tag}: {len(items)} بنداً، {items[0]['id']} … {items[-1]['id']})")
