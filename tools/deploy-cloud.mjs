@@ -11,6 +11,7 @@
 //   5ب) مكتبة القوانين: نصوص المواد (data/corpus/) تُحمَّل إلى qt_laws وqt_law_articles، ولا يُعاد التحميل إن لم تتغير
 //   5ج) مكتبة قرارات محكمة النقض (v8.11): data/juris/ تُحمَّل إلى qt_juris، ولا يُعاد التحميل إن لم تتغير
 //   5د) المكتبة الخاصة لـ TAHIRO AI (v8.12): private/doctrine/ على هذا الجهاز وحده (لا في المستودع ولا في التطبيق) تُحمَّل إلى qt_doc؛
+//       والحزم الإضافية (v8.31.1): private/doctrine-add/<الحزمة>/ كلٌّ بنسختها، لا تحذفها المكتبة الأصلية ولا تحذف منها؛
 //       وإن لم تكن على الجهاز بقيت على الخادم كما هي
 //   5هـ) البحث الجديد (v8.23): كلمات كل مصدر (القوانين، والبنك، والقرارات، ومنشورات المجتمع) تُقطَّع على الخادم على دفعات
 //       (qt_tok_fill) حتى لا يبقى شيء. مرة واحدة: بعدها يقطّع كل تحميل ما يحمّله وحده (والمكتبة الخاصة على فهرسها القديم)
@@ -45,6 +46,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { uploadDoctrine } from './doctrine-upload.mjs';   // v8.31.1: الخطوة 5د
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
@@ -451,60 +453,9 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   // ---------- 5د) المكتبة الخاصة لـ TAHIRO AI (v8.12) ----------
   // مراجع فقهية يقرؤها الخادم وحده (لا تُعرض ولا تُنشر): private/doctrine على هذا الجهاز، وليست في المستودع العام (‎.gitignore)
   step('5د', 'المكتبة الخاصة لـ TAHIRO AI: مراجع يقرؤها الخادم ولا تُعرض');
-  const ddir = path.join(ROOT, 'private', 'doctrine');
-  if (!fs.existsSync(path.join(ddir, 'index.json'))) say('  · لا مكتبة خاصة على هذا الجهاز (private/doctrine): تبقى على الخادم كما هي، وTAHIRO AI يعمل بها أو دونها');
-  else {
-    const draw = fs.readFileSync(path.join(ddir, 'index.json'), 'utf8'), dix = JSON.parse(draw);
-    const dh = crypto.createHash('sha1').update(draw), drows = [];
-    for (const f of fs.readdirSync(ddir).filter(f => /^c\d+\.json$/.test(f)).sort()) {
-      const raw = fs.readFileSync(path.join(ddir, f), 'utf8'); dh.update(raw);
-      for (const r of JSON.parse(raw)) drows.push(r);
-    }
-    const dstamp = dh.digest('hex').slice(0, 12);
-    const ds0 = await sqlq(token, 'select public.qt_doc_stamp() as s');
-    if (ds0.ok && Array.isArray(ds0.data) && ds0.data[0] && ds0.data[0].s === dstamp) say(`  · ${drows.length} مقطعاً محمّلة من قبل (النسخة ${dstamp})`);
-    else {
-      // نحو مئة طلب: إن ضاق الخادم بها (429) أو تعثر (5xx) يُعاد الطلب بعد مهلة متزايدة، حتى خمس مرات
-      // (وانقطاع الشبكة كذلك: لا يُسقط النشر من أول تعثر)
-      const tryq = q => sqlq(token, q).catch(e => ({ ok: false, status: 0, data: (e && e.cause && e.cause.code) || (e && e.message) || 'network' }));
-      const loadq = async q => {
-        let r = await tryq(q);
-        for (let k = 1; !r.ok && (r.status === 429 || r.status >= 500 || !r.status) && k <= 5; k++) { await wait(4000 * k); r = await tryq(q); }
-        return r;
-      };
-      // دفعات حتى 300 صف أو نحو 450 ك.ب (مثل القرارات): المقاطع، والعناوين كذلك (v8.12.1: آلاف صور الصفحات، فلا تكفيها دفعة واحدة)
-      const batches = (rows, max) => {
-        const out = []; let i = 0;
-        while (i < rows.length) {
-          const part = []; let bytes = 2;
-          while (i < rows.length && part.length < max) {
-            const b = Buffer.byteLength(JSON.stringify(rows[i])) + 1;
-            if (part.length && bytes + b > 450000) break;
-            part.push(rows[i++]); bytes += b;
-          }
-          out.push(JSON.stringify(part));
-        }
-        return out;
-      };
-      const metaRows = (dix.docs || []).map(({ doc, title, kind, lang, pages }) => ({ doc, title, kind, lang, pages }));
-      for (const meta of batches(metaRows, 5000)) {
-        if (meta.includes('$qtd$')) fail('عنوان في المكتبة الخاصة يحمل الفاصل $qtd$');
-        const mr = await loadq(`select public.qt_doc_src_load($qtd$${meta}$qtd$::jsonb, '${dstamp}') as n;`);
-        if (!mr.ok) fail(`فشل تحميل مراجع المكتبة الخاصة (${mr.status}): ${short(mr.data)}`);
-      }
-      let n = 0;
-      for (const body of batches(drows, 300)) {
-        if (body.includes('$qtd$')) fail('مقطع في المكتبة الخاصة يحمل الفاصل $qtd$');
-        const r = await loadq(`select public.qt_doc_load($qtd$${body}$qtd$::jsonb, '${dstamp}') as n;`);
-        if (!r.ok) fail(`فشل تحميل المكتبة الخاصة (${r.status}): ${short(r.data)} — أعد أمر الرفع، فيكمل من جديد`);
-        n += Array.isArray(r.data) ? Number(r.data[0].n) : 0;
-        process.stdout.write(`\r  … ${n}/${drows.length}`);
-      }
-      const pr = await sqlq(token, `select public.qt_doc_prune('${dstamp}') as r;`);
-      const pv = (pr.ok && Array.isArray(pr.data) && pr.data[0] && pr.data[0].r) || {};
-      say(`\r  ✓ ${pv.chunks ?? n} مقطعاً من ${pv.docs ?? (dix.docs || []).length} مرجعاً في المكتبة الخاصة (النسخة ${dstamp})`);
-    }
-  }
+  // v8.31.1: في tools/doctrine-upload.mjs (المكتبة الأصلية private/doctrine، والحزم الإضافية private/doctrine-add/<الحزمة>/)،
+  // ويختبرها tests/fn/run-doctrine.mjs على Postgres حقيقي
+  await uploadDoctrine({ root: ROOT, sqlq: q => sqlq(token, q), say, fail, wait });
 
   // ---------- 5هـ) البحث الجديد في مصادر TAHIRO AI (v8.23) ----------
   // كلمات كل نص مجذَّعة وأزواجها: يجد البحث بها المادة الصحيحة لـ 83٪ من أسئلة البنك في العشر الأولى (كان 9٪). يُقطَّع ما لم

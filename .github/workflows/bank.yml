@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Error lines (✗) as annotations (tools/verify-deploy.mjs prints them in Termux)
+        run: echo "::add-matcher::.github/qt-errors.json"
+
       - name: Audit the bank (build.py --test)
         run: python3 build.py --test
 
@@ -43,6 +46,9 @@ jobs:
       - name: TAHIRO AI private library stays out of the repo, app and site (private/)
         run: python3 tests/test_private.py
 
+      - name: Deploy tools — version guard and error annotations (tests/test_deploy_tools.py)
+        run: python3 tests/test_deploy_tools.py
+
       - name: App icons and bundled fonts (resources/)
         run: python3 -m pip install --quiet --break-system-packages pillow && python3 tests/test_icons.py
 
@@ -55,7 +61,8 @@ jobs:
   cloud:
     name: Supabase SQL + qt-pulse + qt-ai (with the law library)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # ‏14 دقيقة عادةً، وقد تبلغ 25 على حاسوب أبطأ (أُلغي تشغيل v8.31 عند حدّ 20 قبل آخر أربعة أقسام): 45 هامش آمن
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:16
@@ -75,6 +82,9 @@ jobs:
       QT_SKIP_BROWSER: "1"
     steps:
       - uses: actions/checkout@v7
+
+      - name: Error lines (✗) as annotations (tools/verify-deploy.mjs prints them in Termux)
+        run: echo "::add-matcher::.github/qt-errors.json"
 
       - uses: actions/setup-node@v7
         with:

@@ -12,6 +12,8 @@
 # الرفع: يدوياً من تبويب Actions ← iOS ← Run workflow؛ وعند كل دفع إلى main إن ضُبط متغير المستودع QT_IOS_AUTO_UPLOAD = true.
 # رقم البناء يزيد دائماً (دقائق منذ 1970)؛ والإصدار الظاهر من package.json.
 # نسخة iPhone بلا إعلانات ولا إحصاءات ولا تتبع (لا تُضمَّن إضافتا AdMob وFirebase فيها).
+# v8.31.2: الخطوات الطويلة تحفظ سجلها، وإن فشلت كتب scripts/ci-errors.sh أسطر الخطأ «ملاحظاتٍ» (Annotations) في صفحة التشغيل،
+# ويطبعها tools/verify-deploy.mjs في Termux: يُعرف سبب الفشل دون فتح السجل.
 name: iOS
 
 on:
@@ -49,8 +51,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Error lines (✗) as annotations (tools/verify-deploy.mjs prints them in Termux)
+        run: echo "::add-matcher::.github/qt-errors.json"
+
       - name: Build the bank, the app shell and the law texts (build.py)
-        run: python3 build.py
+        run: |
+          python3 build.py > "$RUNNER_TEMP/build.log" 2>&1 || { bash scripts/ci-errors.sh "build.py" "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -40 "$RUNNER_TEMP/build.log"
 
       - uses: actions/setup-node@v7
         with:
@@ -58,7 +65,9 @@ jobs:
           package-manager-cache: false
 
       - name: Install Capacitor 8 (+ iOS platform)
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 || { bash scripts/ci-errors.sh "npm install" "$RUNNER_TEMP/npm.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/npm.log"
 
       - name: Prepare www/ (app + capacitor.js + native bridge)
         run: node tools/cap-web.mjs
@@ -71,7 +80,8 @@ jobs:
 
       - name: Generate the iOS project (Capacitor template + qt-ios-hook)
         run: |
-          npx cap add ios
+          npx cap add ios > "$RUNNER_TEMP/cap.log" 2>&1 || { bash scripts/ci-errors.sh "cap add ios" "$RUNNER_TEMP/cap.log"; exit 1; }
+          cat "$RUNNER_TEMP/cap.log"
           test -d ios/App/App.xcodeproj || { echo "::error::ios/App/App.xcodeproj not generated"; exit 1; }
           CAPACITOR_PLATFORM_NAME=ios node scripts/qt-ios-hook.cjs   # مرة ثانية للاطمئنان (لا يتغير شيء إن طُبّق)
           plutil -lint ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy
@@ -124,15 +134,19 @@ jobs:
         run: |
           gem install xcodeproj --no-document --user-install
           export GEM_HOME="$(ruby -e 'print Gem.user_dir')"; export PATH="$GEM_HOME/bin:$PATH"
-          ruby scripts/qt-ios-project.rb
+          ruby scripts/qt-ios-project.rb > "$RUNNER_TEMP/xcproj.log" 2>&1 || { bash scripts/ci-errors.sh "qt-ios-project.rb" "$RUNNER_TEMP/xcproj.log"; exit 1; }
+          cat "$RUNNER_TEMP/xcproj.log"
 
       - name: Archive and export a signed IPA
         if: env.HAS_SIGNING == 'true'
         run: |
           set -euo pipefail
           if [ -d ios/App/App.xcworkspace ]; then PRJ=(-workspace ios/App/App.xcworkspace); else PRJ=(-project ios/App/App.xcodeproj); fi
+          LOG="$RUNNER_TEMP/archive.log"
           xcodebuild "${PRJ[@]}" -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" OTHER_CODE_SIGN_FLAGS="--keychain $QT_KEYCHAIN" archive | tail -40
+            -archivePath "$RUNNER_TEMP/App.xcarchive" OTHER_CODE_SIGN_FLAGS="--keychain $QT_KEYCHAIN" archive > "$LOG" 2>&1 \
+            || { bash scripts/ci-errors.sh "Archive (xcodebuild)" "$LOG"; exit 1; }
+          tail -40 "$LOG"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -147,8 +161,10 @@ jobs:
           </dict></plist>
           PLIST
           plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          LOG="$RUNNER_TEMP/export.log"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" | tail -20
+            -exportPath "$RUNNER_TEMP/export" > "$LOG" 2>&1 || { bash scripts/ci-errors.sh "Export (xcodebuild)" "$LOG"; exit 1; }
+          tail -20 "$LOG"
           IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1); test -s "$IPA"
           mkdir -p out && cp "$IPA" "out/qanoun-tahiro-$QT_VERSION-$QT_BUILD.ipa"
           unzip -l "$IPA" | grep -E "Payload/App.app/(public/index.html|PrivacyInfo.xcprivacy|Info.plist)$"
@@ -159,8 +175,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ -d ios/App/App.xcworkspace ]; then PRJ=(-workspace ios/App/App.xcworkspace); else PRJ=(-project ios/App/App.xcodeproj); fi
+          LOG="$RUNNER_TEMP/simulator.log"
           xcodebuild "${PRJ[@]}" -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -30
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$LOG" 2>&1 \
+            || { bash scripts/ci-errors.sh "Simulator build (xcodebuild)" "$LOG"; exit 1; }
+          tail -30 "$LOG"
           APP=$(find "$RUNNER_TEMP/dd" -name 'App.app' -path '*iphonesimulator*' | head -1); test -n "$APP"
           mkdir -p out && ( cd "$(dirname "$APP")" && zip -qry "$GITHUB_WORKSPACE/out/qanoun-tahiro-simulator-$QT_VERSION-$QT_BUILD.zip" App.app )
           echo "::notice::Simulator build OK. Add the signing secrets (bash scripts/ios-signing.sh secrets) to get a signed IPA for TestFlight."
@@ -176,7 +195,10 @@ jobs:
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s\n' "$ASC_KEY_P8" > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
           IPA=$(ls out/*.ipa | head -1)
-          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal
+          LOG="$RUNNER_TEMP/upload.log"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal > "$LOG" 2>&1 \
+            || { bash scripts/ci-errors.sh "Upload to TestFlight (altool)" "$LOG"; exit 1; }
+          cat "$LOG"
           echo "::notice::Uploaded $QT_VERSION ($QT_BUILD) to App Store Connect. It appears in TestFlight after Apple finishes processing (5–30 min)."
 
       - name: Clean up the keychain

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // =========================================================================
 // قانون تاهيرو — هل وصل النشر كاملاً؟ (قراءة فقط: لا يرفع شيئاً ولا يغيّر شيئاً، ولا يحفظ رمزاً ولا يطبعه)
-//   node tools/verify-deploy.mjs
+//   node tools/verify-deploy.mjs           (‎--wait: ينتظر حتى ينتهي بناء GitHub Actions لآخر التزام، 40 دقيقة على الأكثر، ثم يحكم عليه)
 // يقارن ما على هذا الجهاز (آخر حزمة فُكّت هنا، وآخر بناء بـ python3 build.py) بالأماكن الثلاثة التي ينشر إليها tools/deploy-all.sh:
 //   [2] GitHub: آخر التزام على main هو ما على الجهاز نفسه، وسجل الإصدارات المدفوعة، ولا ملف من المكتبة الخاصة، وحالة بناء أندرويد
 //   [3] Firebase Hosting: كل ملف في dist/site مطابق للمنشور بايتاً ببايت (ينزّل نحو 30 م.ب)، والمكتبة الخاصة غير منشورة
@@ -9,6 +9,8 @@
 //       (البصمة نفسها التي يحسبها tools/deploy-cloud.mjs). يطلب رمز الوصول الشخصي (sbp_…) بإدخال مخفي، أو يقرؤه من
 //       SUPABASE_ACCESS_TOKEN؛ و«Enter» فارغاً يتخطى هذا القسم.
 // الحزم تراكمية: كل حزمة تحمل ما قبلها، فيكفي أن يطابق كل شيء آخر حزمة. وفك حزمة أقدم بعد أحدث يعيد ملفات قديمة.
+//   [5] (v8.31.2) بناء GitHub Actions لآخر التزام: أندرويد وiPhone والاختبارات؛ وما فشل منها بخطوته وأسطر خطئها (Annotations)
+//   [6] (v8.31.2) قائمة ما سُلّم في v8.31 وv8.31.1 وv8.31.2، بنداً بنداً، وهل هو منشور (من الفحوص أعلاه على الخادم والموقع نفسيهما)
 // لتخطي قسم: QT_SKIP=github أو hosting أو cloud (أو أكثر، بفواصل). ورمز الخروج 1 إن وُجدت مشكلة.
 // =========================================================================
 import fs from 'node:fs';
@@ -20,7 +22,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.31.0';                      // آخر حزمة سُلّمت (v8.31، 28 دجنبر 2026)
+const LATEST = '8.31.2';                      // آخر حزمة سُلّمت (v8.31.2، 28 دجنبر 2026)
+const WAIT = process.argv.includes('--wait');  // v8.31.2: انتظار بناء GitHub Actions
+const GH_API = (process.env.QT_GH_API || 'https://api.github.com').replace(/\/+$/, '');   // QT_GH_API للاختبار المحلي فقط
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -103,13 +107,26 @@ function docLocal() {
   const raw = fs.readFileSync(path.join(dir, 'index.json'), 'utf8'), dix = JSON.parse(raw), h = crypto.createHash('sha1').update(raw);
   const docs = new Set((dix.docs || []).map(d => d.doc));
   const files = fs.readdirSync(dir).filter(f => /^c\d+\.json$/.test(f)).sort();
-  let n = 0, orphan = 0;
+  let n = 0, orphan = 0; const per = {};
   for (const f of files) {
     const r = fs.readFileSync(path.join(dir, f), 'utf8'); h.update(r);
-    for (const x of JSON.parse(r)) { n++; if (!docs.has(x.doc)) orphan++; }
+    for (const x of JSON.parse(r)) { n++; per[x.doc] = (per[x.doc] || 0) + 1; if (!docs.has(x.doc)) orphan++; }
   }
-  return { stamp: h.digest('hex').slice(0, 12), n, docs: docs.size, total: dix.total, files: files.length, wantFiles: dix.files, orphan };
+  return { stamp: h.digest('hex').slice(0, 12), n, docs: docs.size, total: dix.total, files: files.length, wantFiles: dix.files, orphan, per, docSet: docs };
 }
+// v8.31.2: الحزم الإضافية على هذا الجهاز (private/doctrine-add/<الحزمة>/)، بالبصمة نفسها التي يحسبها tools/doctrine-upload.mjs
+function packsLocal() {
+  const adir = path.join(ROOT, 'private', 'doctrine-add');
+  if (!fs.existsSync(adir)) return [];
+  return fs.readdirSync(adir).filter(p => /^[a-z0-9-]{1,24}$/.test(p) && fs.existsSync(path.join(adir, p, 'index.json'))).sort().map(pack => {
+    const dir = path.join(adir, pack), raw = fs.readFileSync(path.join(dir, 'index.json'), 'utf8'), dix = JSON.parse(raw);
+    const h = crypto.createHash('sha1').update(raw); let n = 0;
+    for (const f of fs.readdirSync(dir).filter(f => /^c\d+\.json$/.test(f)).sort()) { const r = fs.readFileSync(path.join(dir, f), 'utf8'); h.update(r); n += JSON.parse(r).length; }
+    return { pack, stamp: `add:${pack}:${h.digest('hex').slice(0, 12)}`, n, total: dix.total, docs: (dix.docs || []).map(d => d.doc) };
+  });
+}
+// v8.31.2: ما يُفحص في قائمة ما سُلّم ([6])، يملؤه كل قسم بما وجد: true أو false، أو undefined إن لم يُفحص
+const CK = {};
 
 (async () => {
   say('قانون تاهيرو — التحقق من النشر (قراءة فقط: لا يُرفع شيء ولا يتغير شيء)');
@@ -120,7 +137,7 @@ function docLocal() {
   if (vcmp(VER, LATEST) < 0)
     fault(`الإصدار هنا ${VER}، وآخر حزمة ${LATEST}: فُكّت حزمة أقدم بعد الأحدث، أو لم تُفك ${label(LATEST)} بعد. فك حزمة ${label(LATEST)} وحدها ثم انشر`);
   else good(`الإصدار هنا ${VER}`);
-  const KB = kbLocal(), LAWS = lawsLocal(), JUR = jurisLocal(), DOC = docLocal();
+  const KB = kbLocal(), LAWS = lawsLocal(), JUR = jurisLocal(), DOC = docLocal(), PACKS = packsLocal();
   if (LAWS) info(`مكتبة القوانين: ${LAWS.laws} قانوناً و${LAWS.arts} مادة`);
   if (JUR) info(`مكتبة القرارات: ${JUR.n} قراراً`);
   if (KB) info(`بنك الأسئلة المبني: ${KB.n} سؤالاً`);
@@ -130,14 +147,23 @@ function docLocal() {
     if (built !== LAWS.laws) fault(`البناء في dist/ أقدم من البيانات (${built} قانوناً مقابل ${LAWS.laws}): شغّل python3 build.py ثم انشر`);
   }
   if (!DOC) note('لا مكتبة خاصة على هذا الجهاز (private/doctrine): يُفحص عددها على الخادم وحده');
-  else if (DOC.n !== DOC.total || DOC.orphan || (DOC.wantFiles && DOC.files !== DOC.wantFiles))
-    fault(`المكتبة الخاصة على الجهاز مختلطة (بقايا حزمة أخرى): في ملفاتها ${DOC.n} مقطعاً في ${DOC.files} ملفاً، وفهرسها يقول ${DOC.total} في ${DOC.wantFiles ?? '?'}`
-      + (DOC.orphan ? `، و${DOC.orphan} مقطعاً لمراجع ليست في الفهرس` : '') + '. العلاج: rm -f private/doctrine/c*.json ثم فك آخر حزمة ثم انشر');
-  else good(`المكتبة الخاصة: ${DOC.total} مقطعاً من ${DOC.docs} مرجعاً، متسقة مع فهرسها`);
+  else if (DOC.n !== DOC.total || DOC.orphan || !DOC.n || (DOC.wantFiles && DOC.files !== DOC.wantFiles)) {
+    // v8.31.2: لا تُحذف ملفات المكتبة أبداً (كان العلاج قبلُ حذفها ثم فك آخر حزمة، وآخر الحزم لا تحملها)؛ وأداة النشر لا ترفع مكتبة ناقصة
+    fault(`المكتبة الخاصة على الجهاز ناقصة أو مختلطة: في ملفاتها ${DOC.n} مقطعاً في ${DOC.files} ملفاً، وفهرسها يقول ${DOC.total} في ${DOC.wantFiles ?? '?'}`
+      + (DOC.orphan ? `، و${DOC.orphan} مقطعاً لمراجع ليست في الفهرس` : '') + '. أداة النشر لا ترفعها، فالخادم يحتفظ بنسخته (انظر [4]). لا تحذف شيئاً من private/، '
+      + "وأعد ملفاتها من حزمتها (v8.18):  unzip -o /sdcard/Download/qanoun-tahiro-v8.18.zip 'private/doctrine/*' -d .");
+    CK.devDoc = false;
+  } else { good(`المكتبة الخاصة: ${DOC.total} مقطعاً من ${DOC.docs} مرجعاً، متسقة مع فهرسها`); CK.devDoc = true; }
+  for (const pk of PACKS) {
+    if (pk.n !== pk.total || !pk.n) { fault(`الحزمة الإضافية «${pk.pack}» على الجهاز ناقصة (في ملفاتها ${pk.n} مقطعاً، وفهرسها يقول ${pk.total}): أعد فك ملفها (qanoun-tahiro-private-${pk.pack}.zip) ثم انشر`); CK.devPack = false; }
+    else { good(`الحزمة الإضافية «${pk.pack}»: ${pk.n} مقطعاً من ${pk.docs.length} مراجع، متسقة مع فهرسها`); if (CK.devPack !== false) CK.devPack = true; }
+  }
+  if (!PACKS.length) info('لا حزمة إضافية على هذا الجهاز (private/doctrine-add): يُفحص ما على الخادم منها وحده');
 
   // ---------- [2] GitHub ----------
+  let GHR = null;                                   // المستودع وآخر التزام عليه: لقسم البناء [5]
   if (!SKIP.includes(',github,')) {
-    say('\n[2] GitHub (المستودع، ومنه يُبنى تطبيق أندرويد)');
+    say('\n[2] GitHub (المستودع، ومنه تُبنى تطبيقات أندرويد وiPhone)');
     let url = tryGit('remote', 'get-url', 'origin') || '';
     const m = url.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/);
     const owner = m ? m[1] : (process.env.GH_USER || 'zayntahiri1-netizen'), repo = m ? m[2] : (process.env.GH_REPO || 'qanontahiro');
@@ -148,6 +174,7 @@ function docLocal() {
     if (!head) fault('هذا المجلد ليس مستودع git: شغّل الأمر من ~/qanoun-tahiro');
     else if (!remote) fault(`تعذّر الوصول إلى ${owner}/${repo} على GitHub (الإنترنت؟)`);
     else {
+      GHR = { owner, repo, remote };
       if (!gitOk('cat-file', '-e', remote + '^{commit}')) tryGit('fetch', '-q', url, 'main');
       const have = gitOk('cat-file', '-e', remote + '^{commit}');
       const date = have ? tryGit('show', '-s', '--format=%cd', '--date=format:%Y-%m-%d %H:%M', remote) : '';
@@ -158,11 +185,12 @@ function docLocal() {
         fault('على هذا الجهاز التزام لم يصل إلى GitHub: أعد خطوة GitHub:  QT_SKIP=cloud,hosting bash tools/deploy-all.sh');
       else fault(`على GitHub (${remote.slice(0, 7)}، ${date}) غير ما على هذا الجهاز (${head.slice(0, 7)})`);
       const dirty = (tryGit('status', '--porcelain') || '').split('\n').filter(l => l.trim() && !l.endsWith(SELF));
-      if (dirty.length) fault(`${cnt(dirty.length, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً')} تغيّر على هذا الجهاز ولم يُدفع إلى GitHub (أولها: ${dirty.slice(0, 3).map(l => l.slice(3)).join('، ')})`);
+      if (dirty.length) fault(`${cnt(dirty.length, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً')} تغيّر على هذا الجهاز ولم يُدفع إلى GitHub (أولها: ${dirty.slice(0, 3).map(l => l.trimStart().replace(/^\S{1,2}\s+/, '')).join('، ')})`);
       if (have) {
         const rv = (() => { try { return JSON.parse(git('show', remote + ':package.json')).version; } catch { return '?'; } })();
         if (rv === VER) good(`الإصدار على GitHub ${rv}`);
         else fault(`الإصدار على GitHub ${rv}، وعلى هذا الجهاز ${VER}`);
+        CK.gh = rv === VER && (remote === head || tryGit('rev-parse', remote + '^{tree}') === tryGit('rev-parse', 'HEAD^{tree}'));
         // سجل الحزم المدفوعة: رسالة كل دفع تبدأ بـ «قانون تاهيرو vX:»
         const rel = (tryGit('log', '--format=%h%x09%cd%x09%s', '--date=format:%Y-%m-%d %H:%M', '-n', '40', remote) || '').split('\n')
           .map(l => l.split('\t')).map(([h, d, s]) => ({ h, d, v: ((s || '').match(/^قانون تاهيرو (v\d+(?:\.\d+)*)/) || [])[1] })).filter(r => r.v);
@@ -171,26 +199,15 @@ function docLocal() {
           info('الحزم المدفوعة (الأحدث أولاً): ' + rel.slice(0, 8).map(r => `${r.v} (${r.d})`).join(' ← '));
           if (vcmp(rel[0].v, top) < 0) {
             const after = rel.find(r => r.v === top);
+            CK.gh = false;
             fault(`آخر دفعة (${rel[0].d}) حزمة ${rel[0].v}، وقد دُفعت قبلها ${top} (${after.d}): فُكّت حزمة أقدم بعد الأحدث فأعادت ملفات قديمة. `
-              + `العلاج: فك ${top} وحدها (بعد rm -f private/doctrine/c*.json) ثم انشر`);
+              + `العلاج: أعد أمر آخر حزمة (qanoun-tahiro-${top}.zip) وحده، ولا تحذف شيئاً من private/`);
           } else good(`آخر حزمة مدفوعة ${rel[0].v}، ولا أقدم منها بعدها`);
         }
         const priv = (tryGit('ls-tree', '-r', '--name-only', remote) || '').split('\n').filter(f => f.startsWith('private/'));
         if (priv.length) fault(`${cnt(priv.length, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً')} من المكتبة الخاصة على GitHub! (${priv.slice(0, 2).join('، ')})`);
         else good('لا ملف من المكتبة الخاصة (private/) على GitHub');
-        // بناء أندرويد (GitHub Actions) لهذا الالتزام: واجهة GitHub العامة، دون رمز
-        const ar = await call('GET', `https://api.github.com/repos/${owner}/${repo}/actions/runs?head_sha=${remote}&per_page=20`,
-          { headers: { 'User-Agent': 'qanoun-tahiro-verify', Accept: 'application/vnd.github+json' } });
-        const runs = ar.ok && ar.data && Array.isArray(ar.data.workflow_runs) ? ar.data.workflow_runs : null;
-        if (!runs) note(`تعذّرت قراءة حالة البناء من GitHub (${ar.status}): افتحها من https://github.com/${owner}/${repo}/actions`);
-        else if (!runs.length) note('لم يبدأ بناء لهذا الالتزام بعد (يبدأ خلال دقيقة من الدفع): أعد الفحص بعد قليل');
-        else for (const r of runs) {
-          const nm = r.name || r.display_title || 'build';
-          if (r.status !== 'completed') info(`⏳ «${nm}» جارٍ (${r.status}): أعد الفحص بعد دقائق`);
-          else if (r.conclusion === 'success') good(`«${nm}» نجح`);
-          else if (r.conclusion === 'skipped') info(`«${nm}» متروك (${r.conclusion})`);
-          else fault(`«${nm}» انتهى بـ ${r.conclusion}: ${r.html_url}`);
-        }
+        // بناء هذا الالتزام في GitHub Actions: في القسم [5] آخر الفحص (v8.31.2)
       }
     }
   }
@@ -231,6 +248,7 @@ function docLocal() {
       };
       await Promise.all(Array.from({ length: 6 }, worker));
       if (process.stdout.isTTY) process.stdout.write('\r' + ' '.repeat(30) + '\r');
+      CK.site = !diff.length && !miss.length;
       if (!diff.length && !miss.length) good(`${same} ملفاً من ${files.length} مطابقة للمنشور بايتاً ببايت (نُزّل ${(bytes / 1048576).toFixed(1)} م.ب)`);
       else {
         if (diff.length) fault(`${cnt(diff.length, 'ملف منشور واحد', 'ملفان منشوران', 'ملفات منشورة', 'ملفاً منشوراً')} يختلف عن بناء هذا الجهاز (أولها: ${diff.slice(0, 4).join('، ')}): أعد خطوة الموقع:  QT_SKIP=cloud,github bash tools/deploy-all.sh`
@@ -369,9 +387,36 @@ function docLocal() {
         // v8.31: البحث بالمعنى (المعجم ودالتا البحث وجسر البنك)، وعمودا البنك، وخطط الاستعلام المخصصة
         const v831 = row(await sql("select (select count(*) from public.qt_syn)::int as syn, to_regprocedure('public.qt_law_hunt(text,int,text[],text[],text[])') is not null as hunt, to_regprocedure('public.qt_kb_hunt(text,int,text)') is not null as kbh, (select count(*) from public.qt_kb where ls is not null)::int as ls, (select count(*) from public.qt_kb where o is not null)::int as o, coalesce((select proconfig from pg_proc where oid = to_regprocedure('public.qt_kb_find(text,int,text)')), '{}') @> array['plan_cache_mode=force_custom_plan'] as plan;"));
         if (!v831) fault('تعذّر التحقق من هجرة v8.31 (البحث بالمعنى): أعد خطوة الخادم');
-        else if (Number(v831.syn) > 1000 && yes(v831.hunt) && yes(v831.kbh) && yes(v831.plan))
+        else if (Number(v831.syn) > 1000 && yes(v831.hunt) && yes(v831.kbh) && yes(v831.plan)) {
           good(`v8.31 في القاعدة: البحث بالمعنى (${v831.syn} صورة في معجم المرادفات)${Number(v831.ls) ? `، وجسر البنك إلى ${v831.ls} سؤالاً، وترتيب الخيارات القديم لـ ${v831.o}` : '؛ والبنك لم يُحمَّل بعد بعمودي v8.31: أعد خطوة قاعدة المعرفة'}`);
-        else fault('هجرة v8.31 ناقصة في القاعدة (المعجم أو دالتا البحث بالمعنى أو خطط الاستعلام): أعد خطوة الخادم');
+          CK.syn = Number(v831.syn); CK.o = Number(v831.o); CK.bridge = Number(v831.ls);
+        } else { fault('هجرة v8.31 ناقصة في القاعدة (المعجم أو دالتا البحث بالمعنى أو خطط الاستعلام): أعد خطوة الخادم'); CK.syn = false; }
+        // v8.31.2: قائمة ما سُلّم — الفصل 505 بنصه المصحَّح على الخادم، وثلاثة أسئلة طلبة دون رقم مادة (بالدارجة والفرنسية) تجد موادها
+        // ببحث TAHIRO AI الأول نفسه (qt_law_hunt بكلام الطالب، العشر الأولى)
+        if (CK.syn) {
+          const f505 = row(await sql("select coalesce((select body from public.qt_law_articles where slug = 'doc' and n = '505'), '') as b;"));
+          CK.doc505 = !!(f505 && f505.b.includes('كان للبائع أن يحبسها'));
+          if (CK.doc505) good('الفصل 505 من ق.ل.ع على الخادم بنصه المصحَّح: «كان للبائع أن يحبسها»');
+          else fault(`الفصل 505 من ق.ل.ع على الخادم ليس بنصه المصحَّح (${f505 ? short(f505.b).slice(0, 60) : 'تعذّرت قراءته'}): أعد خطوة الخادم`);
+          const HUNT = [['طردني الباطرون بلا سبب، شنو حقي فالتعويض؟', ['labour:35', 'labour:41', 'labour:39', 'labour:43'], 'مدونة الشغل'],
+                        ['licenciement abusif indemnité du salarié', ['labour:41', 'labour:35', 'labour:39'], 'مدونة الشغل'],
+                        ['شحال مدة الحراسة النظرية فالكوميسارية؟', ['criminal_proc:66', 'criminal_proc:80'], 'المسطرة الجنائية']];
+          const got = [];
+          for (const [q, gold, law] of HUNT) {
+            const h = row(await sql(`select coalesce(string_agg(h.slug || ':' || h.n, ',' order by h.rk), '') as top from public.qt_law_hunt($qth$${q}$qth$, 10) with ordinality as h(slug, n, label, path, body, notes, title, word, stale, score, rk);`));
+            const top = h ? h.top.split(',').filter(Boolean) : [];
+            const hit = top.findIndex(k => gold.includes(k));
+            got.push({ q, law, hit, art: hit >= 0 ? top[hit].split(':')[1] : '' });
+          }
+          CK.hunt = got;
+          if (got.every(g => g.hit >= 0)) good('البحث بالمعنى دون رقم المادة: ' + got.map(g => `«${g.q.slice(0, 26)}…» ← ${g.law} ${g.art} (المرتبة ${g.hit + 1})`).join('، '));
+          else fault('البحث بالمعنى لم يجد مادة سؤال دون رقم: ' + got.filter(g => g.hit < 0).map(g => `«${g.q}»`).join('، ') + ' — أعد خطوة الخادم');
+        }
+        // v8.31.1: الحزم الإضافية في المكتبة الخاصة (الدليل العملي لقانون المسطرة المدنية 58.25)، لا تحذفها المكتبة الأصلية
+        const v8311 = row(await sql("select to_regprocedure('public.qt_doc_pack_prune(text,text)') is not null as fn, to_regprocedure('public.qt_doc_pack_claim(text,text[])') is not null as claim;"));
+        if (!v8311) fault('تعذّر التحقق من هجرتي v8.31.1 وv8.31.2 (حزم المكتبة الخاصة): أعد خطوة الخادم');
+        else if (!yes(v8311.fn) || !yes(v8311.claim)) fault(`هجرة ${yes(v8311.fn) ? 'v8.31.2' : 'v8.31.1'} ناقصة في القاعدة (حزم المكتبة الخاصة): أعد خطوة الخادم`);
+        else good('v8.31.1 وv8.31.2 في القاعدة: الحزم الإضافية في المكتبة الخاصة، وتحلّ كل حزمة محل النسخة القديمة من مراجعها');
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);
@@ -392,14 +437,14 @@ function docLocal() {
         if (KB) {
           const r = row(await sql(`select count(*)::int as n, count(*) filter (where stamp = '${KB.stamp}')::int as m from public.qt_kb;`));
           if (!r) fault('تعذّرت قراءة قاعدة المعرفة');
-          else if (r.m === KB.n && r.n === KB.n) good(`قاعدة المعرفة: ${r.n} سؤالاً، نسخة هذا الجهاز (${KB.stamp})`);
-          else fault(`قاعدة المعرفة على الخادم ${r.n} سؤالاً، منها ${r.m} من بنك هذا الجهاز (${KB.n}): أعد خطوة الخادم`);
+          else if (r.m === KB.n && r.n === KB.n) { good(`قاعدة المعرفة: ${r.n} سؤالاً، نسخة هذا الجهاز (${KB.stamp})`); CK.kb = r.n; }
+          else { fault(`قاعدة المعرفة على الخادم ${r.n} سؤالاً، منها ${r.m} من بنك هذا الجهاز (${KB.n}): أعد خطوة الخادم`); CK.kb = false; }
         }
         // مكتبة القوانين
         if (LAWS) {
           const r = row(await sql('select public.qt_law_stamp() as s, (select count(*) from public.qt_laws)::int as laws, (select count(*) from public.qt_law_articles)::int as arts;'));
           if (!r) fault('تعذّرت قراءة مكتبة القوانين');
-          else if (r.s === LAWS.stamp && r.laws === LAWS.laws && r.arts === LAWS.arts) good(`مكتبة القوانين: ${r.laws} قانوناً و${r.arts} مادة، نسخة هذا الجهاز (${LAWS.stamp})`);
+          else if (r.s === LAWS.stamp && r.laws === LAWS.laws && r.arts === LAWS.arts) { good(`مكتبة القوانين: ${r.laws} قانوناً و${r.arts} مادة، نسخة هذا الجهاز (${LAWS.stamp})`); CK.laws = true; }
           else fault(`مكتبة القوانين على الخادم ${r.laws} قانوناً و${r.arts} مادة (النسخة ${r.s || (r.n || r.laws ? 'مختلطة' : 'فارغة')})، وعلى الجهاز ${LAWS.laws} و${LAWS.arts} (${LAWS.stamp}): أعد خطوة الخادم`);
         }
         // مكتبة القرارات
@@ -409,14 +454,130 @@ function docLocal() {
           else if (r.s === JUR.stamp && r.n === JUR.n) good(`مكتبة القرارات: ${r.n} قراراً، نسخة هذا الجهاز (${JUR.stamp})`);
           else fault(`مكتبة القرارات على الخادم ${r.n} قراراً (النسخة ${r.s || (r.n || r.laws ? 'مختلطة' : 'فارغة')})، وعلى الجهاز ${JUR.n} (${JUR.stamp}): أعد خطوة الخادم`);
         }
-        // المكتبة الخاصة
-        const r = row(await sql('select public.qt_doc_stamp() as s, (select count(*) from public.qt_doc)::int as n, (select count(*) from public.qt_doc_src)::int as d;'));
+        // المكتبة الخاصة: الأصلية بنسختها، والحزم الإضافية كلٌّ بنسختها، ومرجع تحمله حزمة له نصها وحده (v8.31.2: لا بقايا من نسخته القديمة)
+        const r = row(await sql(`with p as (select coalesce(array_agg(distinct doc), '{}') as docs from public.qt_doc where stamp like 'add:%')
+          select public.qt_doc_stamp() as s, (select count(*) from public.qt_doc where coalesce(stamp, '') not like 'add:%')::int as main,
+                 (select count(*) from public.qt_doc where stamp like 'add:%')::int as add, (select count(*) from public.qt_doc)::int as n,
+                 (select count(*) from public.qt_doc_src)::int as d, (select array_to_json(docs) from p) as pdocs,
+                 (select count(*) from public.qt_doc q, p where coalesce(q.stamp, '') not like 'add:%' and q.doc = any (p.docs))::int as stale,
+                 coalesce((select json_object_agg(stamp, n) from (select stamp, count(*)::int as n from public.qt_doc where stamp like 'add:%' group by stamp) x), '{}'::json) as packs;`));
         if (!r) fault('تعذّرت قراءة المكتبة الخاصة');
-        else if (!DOC) info(`المكتبة الخاصة على الخادم: ${r.n} مقطعاً من ${r.d} مرجعاً (النسخة ${r.s || (r.n || r.laws ? 'مختلطة' : 'فارغة')})`);
-        else if (r.s === DOC.stamp && r.n === DOC.n && r.d === DOC.docs) good(`المكتبة الخاصة: ${r.n} مقطعاً من ${r.d} مرجعاً، نسخة هذا الجهاز (${DOC.stamp})`);
-        else fault(`المكتبة الخاصة على الخادم ${r.n} مقطعاً من ${r.d} مرجعاً (النسخة ${r.s || (r.n || r.laws ? 'مختلطة' : 'فارغة')})، وعلى الجهاز ${DOC.n} من ${DOC.docs} (${DOC.stamp}): أعد خطوة الخادم`);
+        else {
+          const pdocs = new Set([...(r.pdocs || []), ...PACKS.flatMap(pk => pk.docs)]);
+          const keep = DOC ? Object.entries(DOC.per).reduce((a, [d, k]) => a + (pdocs.has(d) ? 0 : k), 0) : null;
+          const wantDocs = DOC ? new Set([...DOC.docSet, ...pdocs]).size : null;
+          const ver = r.s || (r.main ? 'مختلطة' : 'فارغة');
+          if (r.stale) { fault(`بقي على الخادم ${r.stale} مقطعاً من النسخة القديمة لمراجع تحملها حزمة إضافية: أعد خطوة الخادم (تحذفها الخطوة 5د)`); CK.doc = false; }
+          if (!DOC) { info(`المكتبة الخاصة على الخادم: ${r.main} مقطعاً في الأصلية (النسخة ${ver}) و${r.add} في الحزم الإضافية، من ${r.d} مرجعاً`); if (!r.stale) CK.doc = r.main > 0; }
+          else if (r.stale) { /* سببه في السطر أعلاه */ }
+          else if (r.s === DOC.stamp && r.main === keep && r.d === wantDocs) {
+            good(`المكتبة الخاصة: ${r.main} مقطعاً في الأصلية، نسخة هذا الجهاز (${DOC.stamp})${r.add ? `، و${r.add} في الحزم الإضافية` : ''}؛ ${r.n} مقطعاً من ${r.d} مرجعاً`);
+            CK.doc = true;
+          } else { fault(`المكتبة الخاصة على الخادم ${r.main} مقطعاً في الأصلية (النسخة ${ver}) من ${r.d} مرجعاً، وينتظر من هذا الجهاز ${keep} من ${wantDocs} (${DOC.stamp}): أعد خطوة الخادم`); CK.doc = false; }
+          for (const pk of PACKS) {
+            const n = Number((r.packs || {})[pk.stamp] || 0);
+            if (n === pk.n) { good(`الحزمة الإضافية «${pk.pack}» على الخادم: ${n} مقطعاً من ${pk.docs.length} مراجع، نسخة هذا الجهاز${r.stale ? '' : '، ولا بقايا من نسخة مراجعها القديمة'}`); CK.pack = CK.pack !== false && !r.stale; CK.packN = n; CK.packDocs = pk.docs.length; }
+            else { fault(`الحزمة الإضافية «${pk.pack}» على الخادم ${n ? n + ' مقطعاً بغير نسخة هذا الجهاز' : 'غائبة'} (على الجهاز ${pk.n}): أعد خطوة الخادم`); CK.pack = false; }
+          }
+          if (!PACKS.length && r.add) { info(`على الخادم ${r.add} مقطعاً في ${Object.keys(r.packs || {}).length} حزم إضافية ليست على هذا الجهاز`); CK.pack = !r.stale; CK.packN = r.add; }
+        }
       }
     }
+  }
+
+  // ---------- [5] بناء GitHub Actions لآخر التزام (v8.31.2) ----------
+  // واجهة GitHub العامة دون رمز (60 طلباً في الساعة لكل عنوان). وما فشل: المهمة والخطوة وأسطر الخطأ (Annotations) التي تكتبها
+  // scripts/ci-errors.sh و.github/qt-errors.json، فيُعرف السبب هنا دون فتح السجل.
+  const BUILDS = {};
+  if (GHR) {
+    say(`\n[5] بناء GitHub Actions لآخر التزام (${GHR.remote.slice(0, 7)}): أندرويد وiPhone والاختبارات`);
+    const H = { headers: { 'User-Agent': 'qanoun-tahiro-verify', Accept: 'application/vnd.github+json' } };
+    const gh = u => call('GET', /^https?:/.test(u) ? u : `${GH_API}/repos/${GHR.owner}/${GHR.repo}${u}`, H);
+    // آخر تشغيل لكل مسار (وإعادة التشغيل محاولة في التشغيل نفسه)
+    const latest = rs => Object.values(rs.reduce((a, r) => { const k = r.workflow_id || r.name; if (!a[k] || (r.run_number || 0) > (a[k].run_number || 0)) a[k] = r; return a; }, {}));
+    const list = async () => { const ar = await gh(`/actions/runs?head_sha=${GHR.remote}&per_page=30`); return { ar, runs: ar.ok && ar.data && Array.isArray(ar.data.workflow_runs) ? latest(ar.data.workflow_runs) : null }; };
+    let { ar, runs } = await list();
+    const t0 = Date.now(), pending = rs => !rs.length || rs.some(r => r.status !== 'completed'); let shown = -1;
+    while (WAIT && runs && pending(runs) && Date.now() - t0 < 40 * 60e3 && !(!runs.length && Date.now() - t0 > 5 * 60e3)) {
+      const m = Math.round((Date.now() - t0) / 60e3);
+      const st = runs.length ? runs.map(r => `${r.name} ${r.status !== 'completed' ? '⏳' : r.conclusion === 'success' ? '✓' : '✗'}`).join(' · ') : 'لم يبدأ بعد';
+      if (process.stdout.isTTY) process.stdout.write(`\r  ⏳ ينتظر البناء (${m} د من 40 على الأكثر): ${st}      `);
+      else if (m % 5 === 0 && m !== shown) { say(`  ⏳ ${m} د: ${st}`); shown = m; }
+      await new Promise(z => setTimeout(z, Number(process.env.QT_WAIT_MS || 75000)));
+      const nx = await list();
+      if (!nx.runs) { ar = nx.ar; runs = null; break; }
+      runs = nx.runs;
+    }
+    if (WAIT && process.stdout.isTTY) process.stdout.write('\r' + ' '.repeat(100) + '\r');
+    if (!runs) note(`تعذّرت قراءة حالة البناء من GitHub (${ar.status}${ar.status === 403 || ar.status === 429 ? '، حدّ الطلبات العامة: أعد الفحص بعد ساعة' : ''}): افتحها من https://github.com/${GHR.owner}/${GHR.repo}/actions`);
+    else if (!runs.length) note('لم يبدأ بناء لهذا الالتزام بعد (يبدأ خلال دقيقة من الدفع): أعد الفحص بعد قليل بـ  node tools/verify-deploy.mjs --wait');
+    else {
+      for (const r of runs) {
+        const nm = r.name || r.display_title || 'build';
+        BUILDS[nm] = r.status !== 'completed' ? 'running' : r.conclusion;
+        if (r.status !== 'completed') info(`⏳ «${nm}» جارٍ (${r.status})`);
+        else if (r.conclusion === 'success') good(`«${nm}» نجح`);
+        else if (r.conclusion === 'skipped') info(`«${nm}» متروك`);
+        else {
+          fault(`«${nm}» انتهى بـ ${r.conclusion}: ${r.html_url}`);
+          const jr = await gh(`/actions/runs/${r.id}/jobs?per_page=30`);
+          const jobs = jr.ok && jr.data && Array.isArray(jr.data.jobs) ? jr.data.jobs.filter(j => j.conclusion && !['success', 'skipped', 'neutral'].includes(j.conclusion)) : [];
+          if (!jobs.length) say('      ← (تعذّرت قراءة مهامه: افتح الرابط)');
+          for (const j of jobs.slice(0, 3)) {
+            const st = (j.steps || []).filter(x => ['failure', 'cancelled', 'timed_out'].includes(x.conclusion));
+            say(`      ← «${j.name}»${st.length ? ` في خطوة «${st[0].name}»` : ''} (${j.conclusion})`);
+            const an = j.check_run_url ? await gh(j.check_run_url + '/annotations?per_page=50') : null;
+            const all = an && an.ok && Array.isArray(an.data) ? an.data.filter(a => a.annotation_level === 'failure') : [];
+            const useful = all.filter(a => !/^Process completed with exit code \d+\.?$/.test(String(a.message || '').trim()));
+            for (const a of (useful.length ? useful : all).slice(0, 5))
+              say(`      ← ${a.title && !/^(error|\.github)/i.test(a.title) ? a.title + ': ' : ''}${String(a.message || '').replace(/\s+/g, ' ').trim().slice(0, 240)}`);
+          }
+        }
+      }
+      if (runs.some(r => r.status !== 'completed')) note('البناء لم ينتهِ بعد: أعد الفحص بعد دقائق بـ  node tools/verify-deploy.mjs --wait  (ينتظر حتى ينتهي)');
+    }
+  }
+
+  // ---------- [6] ما سُلّم في v8.31 وv8.31.1 وv8.31.2: هل هو منشور؟ ----------
+  // من الفحوص أعلاه على الخادم والموقع نفسيهما، ومن البناء على هذا الجهاز (والموقع المنشور مطابق له بايتاً ببايت في [3]).
+  // لا يُعدّ شيء هنا مرة ثانية: ما فشل منها عُدّ في قسمه.
+  {
+    say('\n[6] ما سُلّم في v8.31 وv8.31.1 وv8.31.2: هل هو منشور؟');
+    const mark = v => (v === true ? '✓' : v === false ? '✗' : '·');
+    const line = (v, m, pend) => say(`  ${mark(v)} ${m}${v === undefined ? pend || ' (لم يُفحص هنا)' : ''}`);
+    const all = (...v) => (v.some(x => x === false) ? false : v.every(x => x === true) ? true : undefined);
+    const bool = v => (v === undefined ? undefined : !!v);
+    const Q = KB ? JSON.parse(read('dist/app/questions.json')).questions : [];
+    const single = Q.filter(q => Array.isArray(q.correct) && q.correct.length === 1), pos = [0, 0, 0, 0];
+    for (const q of single) pos[q.correct[0]]++;
+    const pct = pos.map(n => Math.round(100 * n / (single.length || 1))), oN = Q.filter(q => q.o).length;
+    const libJ = f => (exists('dist/site/lib/' + f) ? JSON.parse(read('dist/site/lib/' + f)) : null);
+    const a505 = ((libJ('doc.json') || {}).items || []).map(x => (Array.isArray(x) ? { n: x[0], text: x[3] } : x)).find(x => String(x.n) === '505');
+    const gl = ((libJ('gloss.json') || {}).terms || []).length;
+    const dlf = exists('dist/site/lib') ? fs.readdirSync(path.join(ROOT, 'dist', 'site', 'lib')).filter(f => /^dl-.+\.json$/.test(f)) : [];
+    const dlN = dlf.reduce((a, f) => a + ((libJ(f) || {}).items || []).length, 0);
+    const app = exists('dist/site/index.html') ? read('dist/site/index.html') : '', priv = exists('dist/site/privacy.html') ? read('dist/site/privacy.html') : '';
+    const site = CK.site;
+    say('  v8.31:');
+    line(all(CK.kb === undefined ? undefined : CK.kb === Q.length, site), `البنك ${Q.length} بنداً على الخادم وفي الموقع، ومنها أسئلة المواد التي ثبت نفاذها`);
+    line(all(CK.doc505, a505 && a505.text.includes('كان للبائع أن يحبسها') ? site : false), 'الفصل 505 من ق.ل.ع: «كان للبائع أن يحبسها» على الخادم وفي مكتبة التطبيق');
+    line(all(pct[0] < 40 && oN > 0, CK.o === undefined ? undefined : CK.o === oN),
+         `موضع الجواب الصحيح (البنود ذات الجواب الواحد): أ ${pct[0]}% ب ${pct[1]}% ج ${pct[2]}% د ${pct[3]}%؛ والخادم يحفظ الترتيب القديم لـ ${oN} بنداً لمن لم يحدّث التطبيق`);
+    line(all(bool(CK.syn), CK.hunt ? CK.hunt.every(g => g.hit >= 0) : undefined),
+         `TAHIRO AI يجد الموضوع دون رقم المادة: معجم مرادفات${CK.syn ? ` (${CK.syn} صورة)` : ''}، وجسر البنك، وأسئلة بالدارجة والفرنسية تجد موادها`);
+    line(all(['مادة اليوم', 'مدرّب الآجال', 'المصطلحات القانونية', 'الأكثر وروداً'].every(k => app.includes(k)) && gl > 0 && dlf.length > 0, site),
+         `«مادة اليوم»، و«مدرّب الآجال» (${dlN} أجلاً من ${dlf.length} قانوناً)، و«المصطلحات القانونية» (${gl})، و«الأكثر وروداً»: في التطبيق المنشور`);
+    line(all(app.includes('function openBranch') && app.includes('PK_MIN'), site), 'اختيار القانون في الفروع ذات القوانين المتعددة، و«مختلط»: في التطبيق المنشور');
+    line(all(['آخر قانون اخترته في كل فرع', 'the last law you picked in each branch', 'la dernière loi choisie dans chaque branche', 'la última ley que elegiste en cada rama'].every(k => priv.includes(k)), site),
+         'صفحة الخصوصية باللغات الأربع: آخر قانون اخترته، ونتائج «مدرّب الآجال»، و«مادة اليوم»');
+    say('  v8.31.1 وv8.31.2:');
+    line(all(CK.pack, CK.devPack), `«الدليل العملي لقانون المسطرة المدنية 58.25» في المكتبة الخاصة${CK.packN ? `: ${CK.packN} مقطعاً${CK.packDocs ? ` من ${CK.packDocs} أجزاء` : ''}` : ''} بنصه الجديد، ولا بقايا من نصه القديم (يقرؤه TAHIRO AI ولا يُعرض)`);
+    line(CK.gh, 'GitHub على آخر حزمة (والحارس يمنع من الآن نشر حزمة أقدم فوق أحدث)');
+    const b = k => (BUILDS[k] === undefined ? undefined : BUILDS[k] === 'running' ? undefined : BUILDS[k] === 'success');
+    const pend = k => (BUILDS[k] === 'running' ? ' ⏳ (لم ينتهِ بعد)' : undefined);
+    line(b('Bank and cloud tests'), 'الاختبارات على GitHub (البنك والحرّاس، ودوال الخادم على Postgres حقيقي)', pend('Bank and cloud tests'));
+    line(b('Android'), 'بناء تطبيق أندرويد؛ وتصل واجهته الجديدة مستخدميه حين ترفع ملف ‎.aab (Actions ← Android ← Artifacts ← gms-google-play-aab) إلى Google Play', pend('Android'));
+    line(b('iOS'), 'بناء تطبيق iPhone' + (BUILDS.iOS && !['success', 'running'].includes(BUILDS.iOS) ? ' — سبب فشله في [5] أعلاه' : ''), pend('iOS'));
   }
 
   say('\n' + (bad ? `✗ ${cnt(bad, 'مشكلة واحدة', 'مشكلتان', 'مشكلات', 'مشكلة')}: السطور التي تبدأ بـ ✗ أعلاه، وفي كل منها سببها وعلاجها.`

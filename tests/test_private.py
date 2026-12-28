@@ -44,6 +44,16 @@ ok("'private', 'doctrine-add'" in du and "qt_doc_pack_stamp" in du and "qt_doc_p
 m8311 = (ROOT / "supabase" / "migrations" / "20261228100000_qanoun_tahiro_v8311.sql").read_text(encoding="utf-8")
 ok("revoke execute on function public.qt_doc_pack_stamp(text), public.qt_doc_pack_prune(text,text) from public, anon, authenticated" in m8311,
    "هجرة v8.31.1: دالتا الحزم مفتوحتان للعميل")
+m8312 = (ROOT / "supabase" / "migrations" / "20261228200000_qanoun_tahiro_v8312.sql").read_text(encoding="utf-8")
+ok("revoke execute on function public.qt_doc_pack_claim(text, text[]) from public, anon, authenticated" in m8312
+   and "grant execute on function public.qt_doc_pack_claim(text, text[]) to service_role" in m8312,
+   "هجرة v8.31.2: دالة إحلال الحزمة محل النسخة القديمة مفتوحة للعميل")
+ok("qt_doc_pack_claim" in du and "!packDocs.has(r.doc)" in du and "!packDocs.has(d.doc)" in du,
+   "doctrine-upload.mjs: مراجع الحزم تُرفع مع المكتبة الأصلية، أو لا تُحذف نسختها القديمة (v8.31.2)")
+ok("libProblem(lib)" in du and "res.main = 'skipped'" in du and "res.packs[pack] = 'skipped'" in du,
+   "doctrine-upload.mjs: مكتبة ناقصة على الجهاز تُرفع فيحذف qt_doc_prune من الخادم ما ليس فيها (v8.31.2)")
+vd = (ROOT / "tools" / "verify-deploy.mjs").read_text(encoding="utf-8")
+ok("rm -f private" not in vd, "verify-deploy.mjs: ينصح بحذف ملفات المكتبة الخاصة")
 fn = (ROOT / "supabase" / "functions" / "qt-ai" / "index.ts").read_text(encoding="utf-8")
 data = fn[fn.index("  const guard = !chk.lib.length, aiGuard = !chk.ai.length;"):fn.index("// سؤال بالصوت")]
 ok("docs" not in data.split("const data = {")[1].split("};")[0], "qt-ai: المكتبة الخاصة في جواب العميل")

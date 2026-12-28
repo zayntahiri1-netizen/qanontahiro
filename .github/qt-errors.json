@@ -1,0 +1,11 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "qanoun-tahiro-x",
+      "severity": "error",
+      "pattern": [
+        { "regexp": "^\\s*✗\\s*(.+)$", "message": 1 }
+      ]
+    }
+  ]
+}

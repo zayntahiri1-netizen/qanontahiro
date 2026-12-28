@@ -72,6 +72,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Error lines (✗) as annotations (tools/verify-deploy.mjs prints them in Termux)
+        run: echo "::add-matcher::.github/qt-errors.json"
+
       - name: Build the bank and the app shell (build.py)
         run: python3 build.py
 
