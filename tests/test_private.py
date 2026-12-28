@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يحرس المكتبة الخاصة لـ TAHIRO AI (v8.12): مراجع يقرؤها الخادم وحده، فلا تصل إلى المستودع العام ولا إلى التطبيق ولا إلى الموقع.
+"""يحرس المكتبة الخاصة لـ TAHIRO AI (v8.12، والحزم الإضافية في v8.31.1): مراجع يقرؤها الخادم وحده، فلا تصل إلى المستودع العام ولا إلى التطبيق ولا إلى الموقع.
   • private/ في ‎.gitignore (وgit يتجاهله فعلاً)، وscripts/push-to-github.sh يرفض دفع أي ملف منه.
   • البناء (build.py) وتطبيق الهاتف (tools/cap-web.mjs) والاستضافة (firebase.json) لا تقرأ private/، والعميل لا يستدعي دوال qt_doc.
   • أداة النشر ترفعها بالخطوة 5د إلى qt_doc، والدالة لا تعيد منها شيئاً إلى العميل (لا عنوان ولا نص ولا عدد إلا لسرّ المؤلف).
@@ -22,6 +22,8 @@ ok(re.search(r"^/private/\s*$", gi, re.M), ".gitignore: السطر /private/ غ�
 try:
     r = subprocess.run(["git", "check-ignore", "-q", "private/doctrine/c00.json"], cwd=ROOT)
     ok(r.returncode == 0, "git لا يتجاهل private/doctrine")
+    r = subprocess.run(["git", "check-ignore", "-q", "private/doctrine-add/cpc5825/c00.json"], cwd=ROOT)
+    ok(r.returncode == 0, "git لا يتجاهل private/doctrine-add (الحزم الإضافية، v8.31.1)")
     tracked = subprocess.run(["git", "ls-files", "private"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     ok(not tracked, f"ملفات من private/ في المستودع: {tracked[:200]}")
 except FileNotFoundError:
@@ -34,7 +36,14 @@ for f in ("build.py", "tools/cap-web.mjs", "firebase.json", "src/app.html", "src
         t = p.read_text(encoding="utf-8")
         ok("private/" not in t and "qt_doc" not in t, f"{f}: يذكر private/ أو qt_doc")
 dc = (ROOT / "tools" / "deploy-cloud.mjs").read_text(encoding="utf-8")
-ok("step('5د'" in dc and "'private', 'doctrine'" in dc and "qt_doc_load" in dc and "qt_doc_prune" in dc, "deploy-cloud.mjs: لا خطوة 5د لرفع المكتبة الخاصة")
+du = (ROOT / "tools" / "doctrine-upload.mjs").read_text(encoding="utf-8")
+ok("step('5د'" in dc and "uploadDoctrine(" in dc and "'private', 'doctrine'" in du and "qt_doc_load" in du and "qt_doc_prune" in du,
+   "deploy-cloud.mjs: لا خطوة 5د لرفع المكتبة الخاصة")
+ok("'private', 'doctrine-add'" in du and "qt_doc_pack_stamp" in du and "qt_doc_pack_prune" in du,
+   "doctrine-upload.mjs: لا رفع للحزم الإضافية (v8.31.1)")
+m8311 = (ROOT / "supabase" / "migrations" / "20261228100000_qanoun_tahiro_v8311.sql").read_text(encoding="utf-8")
+ok("revoke execute on function public.qt_doc_pack_stamp(text), public.qt_doc_pack_prune(text,text) from public, anon, authenticated" in m8311,
+   "هجرة v8.31.1: دالتا الحزم مفتوحتان للعميل")
 fn = (ROOT / "supabase" / "functions" / "qt-ai" / "index.ts").read_text(encoding="utf-8")
 data = fn[fn.index("  const guard = !chk.lib.length, aiGuard = !chk.ai.length;"):fn.index("// سؤال بالصوت")]
 ok("docs" not in data.split("const data = {")[1].split("};")[0], "qt-ai: المكتبة الخاصة في جواب العميل")
@@ -45,8 +54,10 @@ ok("revoke all on public.qt_doc, public.qt_doc_src, public.qt_doc_df from anon, 
 # لا مقطع من المكتبة الخاصة في ملفات المستودع العام (إن كانت المكتبة على هذا الجهاز)
 pd = ROOT / "private" / "doctrine"
 n = 0
-if (pd / "index.json").exists():
-    rows = [r for f in sorted(pd.glob("c*.json")) for r in json.loads(f.read_text(encoding="utf-8"))]
+# المكتبة الأصلية والحزم الإضافية (v8.31.1)، ما كان منها على هذا الجهاز
+packs = [pd] + sorted((ROOT / "private" / "doctrine-add").glob("*/")) if (ROOT / "private" / "doctrine-add").exists() else [pd]
+if any((p / "index.json").exists() for p in packs):
+    rows = [r for p in packs if (p / "index.json").exists() for f in sorted(p.glob("c*.json")) for r in json.loads(f.read_text(encoding="utf-8"))]
     random.seed(7)
     probes = []
     for r in random.sample(rows, min(300, len(rows))):
@@ -74,6 +85,37 @@ if (pd / "index.json").exists():
     hits = [x for x in probes if x in big]
     n = len(probes)
     ok(not hits, f"{len(hits)} مقطعاً من المكتبة الخاصة في ملفات المستودع العام أو dist/: «{hits[0][:60] if hits else ''}»")
+
+# v8.31.1: أداة المكتبة الخاصة — حرف بلا مقابل داخل الكلمة، وفاصلة يقرؤها الـ OCR همزة، ورؤوس الصفحات التي شوّه الـ OCR حروفها
+sys.path.insert(0, str(ROOT / "tools"))
+import build_doctrine as BD  # noqa: E402
+ok(BD.fixtext("على عاتق القا\ufffdضي وحق التقا\ufffdضي") == "على عاتق القاضي وحق التقاضي" and "\ufffd" in BD.fixtext("\ufffd\ufffd abc"),
+   "build_doctrine: الحرف بلا مقابل داخل الكلمة العربية لا يُحذف أو يُحذف خارجها")
+BD.VOCAB.clear(); BD.VOCAB.update({"البيع", "المقدم", "جزء", "عبء", "القضاء"})
+ok(BD.ocr_fix("قبل البيعء بالثمن أو المقدمء القاضي. جزء من عبء الإثبات على القضاء.") ==
+   "قبل البيع، بالثمن أو المقدم، القاضي. جزء من عبء الإثبات على القضاء.", "build_doctrine: الفاصلة التي قرأها الـ OCR همزة")
+BD.VOCAB.update({"المسطري"})
+ok([BD.clean_line(x) for x in ("يرتب اقح ً لهؤلاء", "يحدد الوأ ً المختص", "الإجراء المسطري ً الجديد", "ً على عاتق القاضي")] ==
+   ["يرتب حقًا لهؤلاء", "يحدد أولًا المختص", "الإجراء المسطري الجديد", "على عاتق القاضي"], "build_doctrine: الكلمة ذات التنوين المقلوبة («اقح ً»)")
+BD.VOCAB.clear()
+body = "يقدم طلب إعادة النظر داخل الأجل القانوني من تاريخ تبليغ الحكم ويبين الطالب السبب الذي يستند إليه من الأسباب المحددة قانونا. "
+SENT = ["تبت المحكمة في الطلب بعد استدعاء الأطراف وتبليغهم بالمذكرات.", "لا يوقف الطلب تنفيذ الحكم ما لم تأمر المحكمة بإيقافه.",
+        "يرفق الطلب بنسخة من الحكم المطعون فيه وبما يثبت أداء الرسوم.", "يجوز للمحكمة أن تأمر بإجراء بحث أو خبرة قبل البت في الموضوع.",
+        "يعد الحكم الصادر في الطلب قابلا للطعن وفق القواعد العامة.", "تراعى في حساب الأجل أيام العطل الرسمية وفق القانون.",
+        "يقدم الطلب أمام المحكمة التي أصدرت الحكم المطعون فيه.", "يتعين على الطالب بيان السبب بوضوح ودقة في مقاله."]
+heads = ["المجلس الأعلى للسلطة القضائية", "العجلس الأعلى للسلطة القضائية", "القجلنس الأعلئ للسلطة القضائية"]
+pages = []
+for i in range(40):
+    top = ["القسم الثامن: إعادة النظر" if i % 4 else "القسم الثامن: إعادة النظم", f"المادة {400 + i}"] if i % 2 == 0 else [f"المادة {400 + i}"]
+    mid = [SENT[(i + k) % len(SENT)] for k in range(6)] + [body + f"فقرة {i}."]
+    pages.append("\n".join(top + mid + [f"{i} {heads[i % 3]}", "المعهد العالي للقضاء" if i % 3 else "المفهد العالي للقضاء"]))
+lines = [[l for l in (BD.clean_line(x) for x in p.split("\n")) if l] for p in pages]
+hd = BD.fuzzy_heads(lines)
+ok(all(hd(h) for h in heads + ["المعهد العالي للقضاء", "المفهد العالي للقضاء", "القسم الثامن: إعادة النظر"]) and not hd("المادة 412")
+   and not hd(body), "build_doctrine: رؤوس الصفحات المشوّهة وعنوان القسم المتناوب لا تُعرف، أو يُحذف معها عنوان المادة أو المتن")
+txt = " ".join(t for _, t in BD.chunk_doc(pages))
+ok("للسلطة" not in txt and "للقضاء" not in txt and "القسم الثامن" not in txt and "المادة 412" in txt and txt.count("فقرة") == 40,
+   "build_doctrine: المقاطع بلا رؤوس الصفحات، وبعناوين المواد ومتنها كاملاً")
 
 if fails:
     print(f"\n✗ {len(fails)} فحصاً فشل في حراسة المكتبة الخاصة")

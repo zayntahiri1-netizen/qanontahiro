@@ -87,7 +87,12 @@ FA = str.maketrans({"ی": "ي", "ې": "ي", "ے": "ي", "ک": "ك", "ھ": "ه", 
 ART = re.compile(r"اال|األ|اإل|اآل")     # «الا/الأ/الإ» بربطة لام-ألف مقلوبة («باالحتفاظ»، «األطراف»)
 
 
-def fixtext(t): return BJ.norm(BJ.pres(t).translate(FA))
+# v8.31.1: «القا�ضي»، «التقا�ضي»: خط InDesign يكتب ربطة «ضي» بحرف بلا مقابل قبلها (الدليل العملي للمسطرة المدنية 58.25)؛
+# بين حرفين عربيين يُحذف فتعود الكلمة («القاضي»). وفي غير ذلك يبقى، فتعرف به page_bad الخط الذي لم يُفك ترميزه
+FFFD_AR = re.compile("(?<=[\u0621-\u064A])\ufffd(?=[\u0621-\u064A])")
+
+
+def fixtext(t): return BJ.norm(FFFD_AR.sub("", BJ.pres(t).translate(FA)))
 
 
 def quality(t):
@@ -232,11 +237,24 @@ def ocr_stage(docs, work, n):
 BIDI = dict.fromkeys(map(ord, "\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\ufeff"), None)
 
 
+# v8.31.1: كلمة آخرها تنوين فتح وألف («حقًا»، «واجبًا»، «أولًا») يخرجها pdfium في خط InDesign مقلوبة والتنوين بعدها منفصلاً
+# («اقح ً»، «ابجاو ً»، «الوأ ً»): تُعاد إن لم تكن الكلمة كما خرجت في المعجم («المسطري ً» كلمة صحيحة تلتها تنوينة شاردة)؛
+# والتنوينة الشاردة وحدها تُحذف
+TAN_REV = re.compile(r"(?<![\u0621-\u064A])ا([\u0621-\u064A]{1,14}) ?\u064B(?![\u0621-\u064A])")
+LONE_TAN = re.compile(r"(?<![\u0621-\u064A])\u064B")
+
+
+def tan_fix(l):
+    if VOCAB:
+        l = TAN_REV.sub(lambda m: m.group(0) if ("ا" + m.group(1)).translate(NT) in VOCAB else m.group(1)[::-1] + "\u064Bا", l)
+    return re.sub(r"[ \t]{2,}", " ", LONE_TAN.sub("", l))
+
+
 def clean_line(l):
     l = unicodedata.normalize("NFKC", l).translate(BIDI).translate(FA)
     l = BJ.norm(l).strip()
     if "»" in l and "«" not in l: l = l.replace("»", "،")          # الفاصلة العربية يقرؤها OCR «»»
-    return l
+    return tan_fix(l).strip()
 
 
 def noisy(l):
@@ -296,6 +314,17 @@ def title_of(name):
     return re.sub(r"[\s_-]+", " ", t).strip()[:200]
 
 
+# v8.31.1: tesseract يقرأ الفاصلة العربية بعد الكلمة همزةً ملتصقة بها («البيعء»، «المقدمء»): تُعاد فاصلة إن كانت الكلمة دون الهمزة
+# في المعجم وهي بها ليست فيه («جزء» و«عبء» و«القضاء» تبقى)
+OCR_COMMA = re.compile(r"([\u0621-\u064A]{2,})ء(?=[\s.؛:،]|$)")
+
+
+def ocr_fix(t):
+    if not VOCAB: return t
+    return OCR_COMMA.sub(lambda m: m.group(1) + "،" if m.group(1).translate(NT) in VOCAB and (m.group(1) + "ء").translate(NT) not in VOCAB
+                         else m.group(0), t)
+
+
 def doc_pages(d, work):
     """نص كل صفحة: الـ OCR إن وُجد (الممسوح، والصور، والصفحات المشوهة)، وإلا الطبقة النصية — إلا أن تكون الطبقة النصية
     أصح منه بالمعجم بوضوح (صفحة عربية نظيفة أعيد OCR لها لعلة في صفحة أخرى من الملف)"""
@@ -308,8 +337,44 @@ def doc_pages(d, work):
         if so is not None and st is not None and VOCAB and len([w for w in vtoks(st) if len(w) >= 3]) >= 30 \
                 and known_rate(st) > known_rate(so) + 0.05:
             so = None
-        out.append(so if so is not None else (st or ""))
+        out.append(ocr_fix(so) if so is not None else (st or ""))
     return out
+
+
+# v8.31.1: رؤوس الصفحات وتذييلاتها التي شوّه الـ OCR حروفها فلا تتطابق حرفاً حرفاً («العجلس الأعلى»، «القجلنس الأعلئ»، «المفهد العالي
+# للقضاء»)، وعنوان القسم المتكرر أعلى صفحاته: تُجمع الأسطر الطرفية المتكررة بالتشابه، فما بلغ مجموعه ربع الصفحات، أو تكرر في صفحات
+# متقاربة (عنوان القسم أو الفصل في أعلى صفحاته، أو في صفحة دون صفحة)، حُذف هو وأشباهه من أطراف الصفحات. ولا يُحذف عنوان مادة أو فصل ولو تكرر
+KEEP_HEAD = re.compile(r"^(?:[•\-–]\s*)?(?:المادة|الفصل|المواد|الفصول|المادتان|الفصلان|art(?:icle)?s?)\b", re.I)
+SKEL = re.compile(r"[^\u0621-\u064Aa-zA-Z]+")
+
+
+def fuzzy_heads(lines):
+    import difflib
+    n = len(lines)
+    occ = collections.defaultdict(set)                   # الهيكل (الحروف وحدها) ← الصفحات التي جاء في طرفها
+    for pi, ls in enumerate(lines):
+        for l in set(ls[:3] + ls[-3:]):
+            k = SKEL.sub("", l)
+            if 8 <= len(k) <= 100 and not KEEP_HEAD.match(l): occ[k].add(pi)
+    freq = sorted((k for k, v in occ.items() if len(v) >= 3), key=lambda k: -len(occ[k]))[:60]
+    par = {k: k for k in freq}
+    def find(k):
+        while par[k] != k: par[k] = par[par[k]]; k = par[k]
+        return k
+    sim = lambda a, b: abs(len(a) - len(b)) <= max(6, len(b) // 3) and difflib.SequenceMatcher(None, a, b).ratio() >= 0.75
+    for i, a in enumerate(freq):
+        for b in freq[:i]:
+            if find(a) != find(b) and sim(a, b): par[find(a)] = find(b)
+    groups = collections.defaultdict(list)
+    for k in freq: groups[find(k)].append(k)
+    heads = []
+    for ks in groups.values():
+        pg = set().union(*(occ[k] for k in ks))
+        # في الكتب يتناوب الرأسان: عنوان القسم في صفحة وعنوان الكتاب في التي تليها، فالمتتالي هنا صفحة أو صفحتان
+        adj = sum(any(p + k in pg for k in (-2, -1, 1, 2)) for p in pg) / len(pg)
+        if len(pg) >= max(4, 0.25 * n) or (len(pg) >= max(6, 0.02 * n) and adj >= 0.8): heads += ks
+    if not heads: return lambda l: False
+    return lambda l: not KEEP_HEAD.match(l) and 8 <= len(SKEL.sub("", l)) <= 100 and any(sim(SKEL.sub("", l), h) for h in heads)
 
 
 def chunk_doc(pages, size=1200):
@@ -320,11 +385,13 @@ def chunk_doc(pages, size=1200):
     for ls in lines:
         for l in set(ls[:2] + ls[-2:]): edge[re.sub(r"\d+", "#", l)] += 1
     rep = {k for k, c in edge.items() if len(pages) >= 8 and c >= max(4, 0.25 * len(pages))}
+    head = fuzzy_heads(lines) if len(pages) >= 8 else (lambda l: False)
     paras = []                                           # (الصفحة، الفقرة)
     for pi, ls in enumerate(lines):
         buf = []
-        for l in ls:
-            if re.sub(r"\d+", "#", l) in rep or re.fullmatch(r"[\W\d_]*", l) or noisy(l): continue
+        for j, l in enumerate(ls):
+            if (re.sub(r"\d+", "#", l) in rep and not KEEP_HEAD.match(l)) or re.fullmatch(r"[\W\d_]*", l) or noisy(l): continue
+            if (j < 3 or j >= len(ls) - 3) and head(l): continue
             buf.append(l)
             if re.search(r"[.:؟?!؛]\s*$", l) or len(l) < 40:
                 paras.append((pi, " ".join(buf))); buf = []
