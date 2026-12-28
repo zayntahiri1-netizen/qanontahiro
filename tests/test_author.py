@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v8.26 (وv8.27 وv8.28 وv8.29) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
+"""v8.26 (وv8.27 وv8.28 وv8.29 وv8.30) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
 
 يُشغَّل بعد python3 build.py:  python3 tests/test_author.py
   • كل دفعة كتبتها الأداة (فيها حقل «tag») تجتاز قواعد الأداة نفسها: اقتباس حرفي من المادة المذكورة،
@@ -148,7 +148,7 @@ v828 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1349]
 b828 = [json.loads(f.read_text(encoding="utf-8")) for f in v828]
 n828 = sum(len(b["questions"]) for b in b828)
 ok(len(v828) >= 8 and n828 >= 218, f"دفعات v8.28 {len(v828)} وبنودها {n828} — يُنتظر 8 دفعات و218 بنداً على الأقل")
-ok(all(b["note"].startswith("v8.2") for b in b828), "ملاحظة دفعة من دفعات v8.28 بلا رقم إصدار")
+ok(all(re.match(r"v8\.\d", b["note"]) for b in b828), "ملاحظة دفعة من دفعات v8.28 بلا رقم إصدار")
 stems = [q["stem"] for b in b828 for q in b["questions"] if not q["correct"]]
 ok(len(set(stems)) == len(stems), "بندان «لا خيار صحيح» بالصيغة نفسها في دفعات v8.28")
 
@@ -178,6 +178,53 @@ split = [f.stem for f in sorted((ROOT / "data" / "corpus").glob("*.json"))
 ok(not split, f"الكلمات المفصولة نفسها ما زالت في نصوص المكتبة: {split}")
 ok(json.loads((ROOT / "data" / "laws.json").read_text(encoding="utf-8"))["laws"]["القانون 7.81"]["held"]["consolidated"]
    == "2026-02-23", "السجل: 7.81 بلا تاريخ الصيغة المحينة 2026-02-23")
+
+# ── 9. v8.30: عشرة آلاف بند، وموضع الصحيح في الدفعات الجديدة، والأرقام ذات الرقمين الفرعيين، وتصحيحات النصوص ──
+v830 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1358]
+b830 = [json.loads(f.read_text(encoding="utf-8")) for f in v830]
+n830 = sum(len(b["questions"]) for b in b830)
+ok(len(v830) >= 18 and n830 >= 699, f"دفعات v8.30 {len(v830)} وبنودها {n830} — يُنتظر 18 دفعة و699 بنداً على الأقل")
+ok(all(b["note"].startswith("v8.3") for b in b830), "ملاحظة دفعة من دفعات v8.30 بلا رقم إصدار")
+for b in b830:
+    one = [q for q in b["questions"] if len(q["correct"]) == 1]
+    for L in A.LETTERS:
+        k = sum(1 for q in one if A.LETTERS[q["correct"][0]] == L)
+        ok(len(one) < 12 or 0.12 <= k / len(one) <= 0.40,
+           f"الدفعة {b['batch']}: موضع الصحيح «{L}» في {k} من {len(one)} — التوزيع مختل")
+ok(len(qs) >= 10000, f"البنك المبني {len(qs)} بنداً — يُنتظر عشرة آلاف على الأقل")
+ok(A.arts_of("المادة 82-3-1") == ["82-3-1"] and A.arts_of("المادتان 647-12 و647-13") == ["647-12", "647-13"]
+   and A.arts_of("الفصل 106-4") == ["106-4"], "arts_of: الأرقام ذات الرقمين الفرعيين لا تُقرأ كاملة")
+app = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+ok("\\d+(?:-\\d+){0,2}" in app and "(?:-(\\d+))?(?:-(\\d+))?" in app, "التطبيق: artsOf وartKey لا يقرآن الرقمين الفرعيين")
+# المواد التي ينبه السجل إلى تجنبها، والفصل 505 من ق.ل.ع («للمشتري» في نصه العربي والمقصود البائع)
+AVOID = {"lawyers": {"12", "39"}, "prisons": {"177"}, "military_justice": {"11"}, "notaries": {"84"}, "doc": {"505"},
+         "consumer": {"95", "111", "130", "149", "158", "162", "163"}}
+for b in b830:
+    for q in b["questions"]:
+        sl = C.resolve(q["source"]["law"])
+        bad = set(A.arts_of(q["source"]["ref"])) & AVOID.get(sl, set())
+        ok(not bad, f"{q['id']}: مادة يُتجنَّب السؤال عنها ({sl} {sorted(bad)})")
+ok({C.resolve(q["source"]["law"]) for b in b830 for q in b["questions"]} >= {"lawyers", "prisons", "notaries", "doc", "consumer"},
+   "دفعات v8.30: أسماء القوانين لا تحيل على نصوصها")
+cp = json.loads((ROOT / "data" / "corpus" / "criminal_proc.json").read_text(encoding="utf-8"))
+txt = json.dumps(cp, ensure_ascii=False)
+ok(not any(re.search(r"(?<![\u0621-\u064A])" + w + r"(?![\u0621-\u064A])", txt)
+           for w in ("الاستئناف ات", "التصالح ية", "المعتقل ون", "طرأ ت", "النفس ان ية")),
+   "المسطرة الجنائية: كلمات فصلها الاستخراج ما زالت في النص")
+a5954 = next((a for a in cp["items"] if a["n"] == "595-4"), None)
+ok(a5954 is not None and "في المادة 595-1 أعلاه" in a5954["text"], "المسطرة الجنائية 595-4: الإحالة على المادة 595-1 معطوبة")
+bl = {a["n"]: a for a in json.loads((ROOT / "data" / "corpus" / "bailiffs.json").read_text(encoding="utf-8"))["items"]}
+ok(len(bl["175"]["text"]) < 400 and "ظهير" not in bl["175"]["text"], "46.21: نص ظهير زائد في آخر المادة 175")
+ok(not any("الجريدة " in bl[k]["text"] for k in ("21", "171")) and "وعضوين يعينهما" in bl["77"]["text"],
+   "46.21: رأس صفحة في المادتين 21 و171 أو كلمة المادة 77")
+dc = json.loads((ROOT / "data" / "corpus" / "doc.json").read_text(encoding="utf-8"))
+dn = {a["n"]: a for a in dc["items"]}
+ok(all(f"106-{k}" in dn and dn[f"106-{k}"]["label"] == f"الفصل 106-{k}" for k in range(9, 15)), "ق.ل.ع: الفصول 106-9 … 106-14 غير مستقلة")
+ok("10-106" not in dn["106-9"]["text"], "ق.ل.ع 106-9: ما زال يحمل الفصول التي بعده")
+ok(all("المسؤولية المدنية الناجمة عن المنتوجات المعيبة" in dn[str(k)]["path"] for k in range(107, 127))
+   and not any("الباب، إذا أثبت" in a["path"] for a in dc["items"]), "ق.ل.ع 107–126: مسار الباب الرابع معطوب")
+ix = {l["slug"]: l for l in json.loads((ROOT / "data" / "corpus" / "index.json").read_text(encoding="utf-8"))["laws"]}
+ok(ix["doc"]["articles"] == dc["articles"] == len(dc["items"]), f"ق.ل.ع: عدد الفصول في الفهرس {ix['doc']['articles']} وفي النص {len(dc['items'])}")
 
 if fails:
     print(f"✗ {len(fails)} فشلاً:")

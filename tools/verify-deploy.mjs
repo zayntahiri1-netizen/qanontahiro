@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.29.0';                      // آخر حزمة سُلّمت (v8.29، 26 دجنبر 2026)
+const LATEST = '8.30.0';                      // آخر حزمة سُلّمت (v8.30، 27 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -360,6 +360,12 @@ function docLocal() {
           if (yes(v825.bucket)) good('حاوية الصور الشخصية qt-avatars عامة في Supabase Storage');
           else note('حاوية الصور qt-avatars لم تُنشأ بعد: تُنشئها الدالة qt-ai مع أول صورة مقبولة');
         }
+        // v8.30: المشاركة دون كتابة، ومنشور متصدري الترتيب اليومي (جدول الأيام، ودالته، ولوحة المنشور)
+        const v830 = row(await sql("select to_regclass('public.qt_cm_daily') is not null as tbl, to_regprocedure('public.qt_cm_daily()') is not null as fn, exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'qt_cm_posts' and column_name = 'board') as col, position('v_bare' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.qt_cm_post_create(text,text,text,bigint,text,bigint,text,bigint)')), '')) > 0 as bare, (select count(*) from public.qt_cm_daily where post_id is not null)::int as days;"));
+        if (!v830) fault('تعذّر التحقق من هجرة v8.30 (المشاركة دون كتابة ومتصدري الترتيب): أعد خطوة الخادم');
+        else if (yes(v830.tbl) && yes(v830.fn) && yes(v830.col) && yes(v830.bare))
+          good(`v8.30 في القاعدة: المشاركة دون كتابة، ومنشور متصدري الترتيب كل يوم${Number(v830.days) ? ` (نُشر ${v830.days} يوماً)` : ' (يُنشر عند أول فتح للمجتمع في اليوم)'}`);
+        else fault('هجرة v8.30 ناقصة في القاعدة (المشاركة دون كتابة أو متصدرو الترتيب): أعد خطوة الخادم');
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);

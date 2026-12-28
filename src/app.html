@@ -1556,6 +1556,33 @@ body.vox-on #tokfab{bottom:calc(84px + var(--adh,0px) + var(--fcb,0px) + env(saf
 .cmht h2{color:var(--cm-title)}
 .cmhub::after{background:linear-gradient(90deg,transparent,var(--cm-blue) 30%,var(--cm-sky) 70%,transparent)}
 .avopt .avtag{background:var(--cm-grad);color:#fff}
+
+/* v8.30 — حوافز النشر: زر «المجتمع» في صفحة السؤال، واقتراح المشاركة بعد الجواب، ولوحة متصدري الترتيب في منشور اليوم */
+.qtools{flex-wrap:wrap;row-gap:7px}
+.aib.cmqb{border-color:color-mix(in srgb,var(--cm-blue) 55%,transparent);color:var(--cm-title);background:color-mix(in srgb,var(--cm-blue) 10%,transparent)}
+.aib.cmqb svg{width:16px;height:16px}
+.cmnds .cmnd{text-align:center;padding-top:4px}
+.cmnd .cmhi{margin:2px auto 10px}
+.cmnd h2{margin:0 0 6px;color:var(--cm-title)}
+.cmnd .cmndp{margin:0 0 10px;line-height:1.8;color:var(--txt2)}
+.cmnd .cmqq{text-align:start;margin:0 0 14px}
+.cmnd .btn,.cmnd .btn2{width:100%;max-width:none;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cmnd .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmnd .linkbtn{font-size:14px;color:var(--muted)}
+.cmboard{margin:6px 0 4px}
+.cmboard>.meta{margin:0 0 8px;font-size:14px}
+.cmboard h4{margin:12px 0 6px;font-size:14.5px;color:var(--cm-title)}
+.cmbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cmbl li{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:14px;border:1px solid var(--cm-stroke);background:var(--cm-glass2);min-width:0}
+.cmbl li bdi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.cmbl li>b{font-family:var(--display);font-variant-numeric:tabular-nums;color:var(--brass);white-space:nowrap}
+.cmbl li .rk{width:22px;text-align:center;flex:none;color:var(--muted);font-family:var(--display);font-size:13px}
+.cmbl.wk li{padding:6px 10px;font-size:14.5px}
+.cmbmv{font-style:normal;font-size:12px;border-radius:999px;padding:1px 7px;white-space:nowrap;flex:none}
+.cmbmv.up{color:#2E9E5B;background:color-mix(in srgb,#2E9E5B 14%,transparent)}
+.cmbmv.dn{color:#C2533A;background:color-mix(in srgb,#C2533A 14%,transparent)}
+.cmbmv.nw{color:var(--cm-title);background:color-mix(in srgb,var(--cm-blue) 16%,transparent)}
+.cmboard .btn2{margin-top:10px;width:100%;max-width:none;padding:8px 14px;font-size:14.5px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -2441,7 +2468,7 @@ Object.assign(T.ar, {
   cmGPrivPost:'سيظهر منشورك في الصفحة العامة ويقرؤه الجميع؛ والتعليق عليه والتفاعل معه لأعضاء المجموعة.', cmQuoteCmt:'تعليق على «{t}»', cmSavedPosts:'المنشورات', cmSavedCmts:'التعليقات', cmNoSavedC:'لا تعليقات محفوظة.',
   cmCmtShareMsg:'«{t}»\n— {n}، تعليق في «مجتمع القانونيين» على قانون تاهيرو', cmGiftQc:'أهدِ 1 توكن TAHIRO AI إلى {n} على تعليقه؟ رصيدك: {b}.', cmOpenPost:'افتح المنشور', cmHubLatest:'آخر المنشورات', cmK_comment:'تعليق', cmLive:'مباشر',
   cmErr_locked:'التفاعل مع منشورات هذه المجموعة الخاصة لأعضائها وحدهم.',
-  cmAgoNow:'الآن', cmAgoM:'منذ {n} د', cmAgoH:'منذ {n} س', cmAgoD:'منذ {n} ي', cmDiscuss:'ناقشه في المجتمع', cmShareCm:'شارك في المجتمع', cmRefPh:'علّق على ما تشاركه: سؤالك عنه، أو فهمك له، أو ما يستحق النقاش فيه…', cmAttachedArt:'المادة المرفقة', cmAttachedJu:'القرار المرفق', cmOpenArt:'افتح النص', cmOpenJu:'افتح القرار', cmRefGone:'النص المرفق لم يعد في مكتبة التطبيق.', cmErr_ref:'النص المرفق غير متاح في مكتبة التطبيق.',
+  cmAgoNow:'الآن', cmAgoM:'منذ {n} د', cmAgoH:'منذ {n} س', cmAgoD:'منذ {n} ي', cmDiscuss:'ناقشه في المجتمع', cmShareCm:'شارك في المجتمع', cmQBtn:'المجتمع', cmQBtnL:'شارك هذا السؤال في «مجتمع القانونيين»', cmNdT_bad:'سؤال يستحق النقاش', cmNd_bad:'أخطأت فيه؟ لست وحدك. اطرحه في «مجتمع القانونيين» ليناقشه زملاؤك، بتعليق منك أو دونه.', cmNdT_ok:'أحسنت!', cmNd_ok:'هذا سؤال صعب. شاركه في «مجتمع القانونيين» وتحدَّ به زملاءك، بتعليق منك أو دونه.', cmNdT_any:'ما رأي زملائك؟', cmNd_any:'شارك هذا السؤال في «مجتمع القانونيين» للنقاش، بتعليق منك أو دونه.', cmNdN:'ليس الآن', cmNdOff:'لا تقترح عليّ هذا مرة أخرى', cmNdOffT:'لن نقترح ذلك مجدداً، وزر «المجتمع» باقٍ في صفحة كل سؤال.', cmOptPh:'علّق على ما تشاركه إن شئت (اختياري): سؤالك عنه، أو فهمك له، أو ما يستحق النقاش فيه…', cmBoardT:'متصدرو الترتيب', cmBoardL:'الخمسة الأوائل في الترتيب العام، كما في زر «الترتيب».', cmBoardWk:'أوائل هذا الأسبوع', cmBoardNew:'جديد', cmBoardOpen:'افتح الترتيب', cmRefPh:'علّق على ما تشاركه: سؤالك عنه، أو فهمك له، أو ما يستحق النقاش فيه…', cmAttachedArt:'المادة المرفقة', cmAttachedJu:'القرار المرفق', cmOpenArt:'افتح النص', cmOpenJu:'افتح القرار', cmRefGone:'النص المرفق لم يعد في مكتبة التطبيق.', cmErr_ref:'النص المرفق غير متاح في مكتبة التطبيق.',
   cmErr_net:'تعذّر الاتصال. حاول مجدداً.', cmErr_auth:'سجّل الدخول أولاً.', cmErr_google:'يتطلب حساب Google.', cmErr_profile:'اختر اسمك في المجتمع أولاً.',
   cmErr_banned:'حسابك موقوف في المجتمع: لا نشر ولا تفاعل.', cmErr_eula:'وافق على قواعد المجتمع أولاً.',
   cmErr_link:'لا يُسمح بالروابط الخارجية في المجتمع؛ الرابط الوحيد المسموح رابط المنشور الرسمي.', cmErr_referral:'روابط الإحالة والتسويق ورموزها ممنوعة.',
@@ -2568,7 +2595,7 @@ Object.assign(T.fr, {
   cmGPrivPost:'Votre publication apparaîtra dans le fil public, lisible par tous ; les commentaires et interactions sont réservés aux membres du groupe.', cmQuoteCmt:'Commentaire sur « {t} »', cmSavedPosts:'Publications', cmSavedCmts:'Commentaires', cmNoSavedC:'Aucun commentaire enregistré.',
   cmCmtShareMsg:'« {t} »\n— {n}, commentaire dans la Communauté des juristes sur Qanoun Tahiro', cmGiftQc:'Offrir 1 jeton TAHIRO AI à {n} pour son commentaire ? Votre solde : {b}.', cmOpenPost:'Ouvrir la publication', cmHubLatest:'Dernières publications', cmK_comment:'Commentaire', cmLive:'En direct',
   cmErr_locked:'Interagir avec les publications de ce groupe privé est réservé à ses membres.',
-  cmAgoNow:'à l’instant', cmAgoM:'il y a {n} min', cmAgoH:'il y a {n} h', cmAgoD:'il y a {n} j', cmDiscuss:'En débattre dans la communauté', cmShareCm:'Partager dans la communauté', cmRefPh:'Commentez ce que vous partagez : votre question, votre lecture, ce qui mérite d’être discuté…', cmAttachedArt:'Article joint', cmAttachedJu:'Arrêt joint', cmOpenArt:'Ouvrir le texte', cmOpenJu:'Ouvrir l’arrêt', cmRefGone:'Le texte joint n’est plus dans la bibliothèque de l’application.', cmErr_ref:'Le texte joint n’est pas disponible dans la bibliothèque de l’application.',
+  cmAgoNow:'à l’instant', cmAgoM:'il y a {n} min', cmAgoH:'il y a {n} h', cmAgoD:'il y a {n} j', cmDiscuss:'En débattre dans la communauté', cmShareCm:'Partager dans la communauté', cmQBtn:'Communauté', cmQBtnL:'Partager cette question dans la « Communauté des juristes »', cmNdT_bad:'Une question à débattre', cmNd_bad:'Vous vous êtes trompé ? Vous n’êtes pas seul. Proposez-la dans la « Communauté des juristes » pour en débattre, avec ou sans commentaire.', cmNdT_ok:'Bravo !', cmNd_ok:'C’est une question difficile. Partagez-la dans la « Communauté des juristes » et lancez le défi à vos pairs, avec ou sans commentaire.', cmNdT_any:'Qu’en pensent vos pairs ?', cmNd_any:'Partagez cette question dans la « Communauté des juristes » pour en débattre, avec ou sans commentaire.', cmNdN:'Pas maintenant', cmNdOff:'Ne plus me le proposer', cmNdOffT:'Nous ne le proposerons plus ; le bouton « Communauté » reste sur chaque question.', cmOptPh:'Commentez ce que vous partagez si vous le souhaitez (facultatif) : votre question, votre lecture, ce qui mérite d’être discuté…', cmBoardT:'Les leaders du classement', cmBoardL:'Les cinq premiers du classement général, comme dans le bouton « Classement ».', cmBoardWk:'Les premiers de la semaine', cmBoardNew:'nouveau', cmBoardOpen:'Ouvrir le classement', cmRefPh:'Commentez ce que vous partagez : votre question, votre lecture, ce qui mérite d’être discuté…', cmAttachedArt:'Article joint', cmAttachedJu:'Arrêt joint', cmOpenArt:'Ouvrir le texte', cmOpenJu:'Ouvrir l’arrêt', cmRefGone:'Le texte joint n’est plus dans la bibliothèque de l’application.', cmErr_ref:'Le texte joint n’est pas disponible dans la bibliothèque de l’application.',
   cmErr_net:'Connexion impossible. Réessayez.', cmErr_auth:'Connectez-vous d’abord.', cmErr_google:'Compte Google requis.', cmErr_profile:'Choisissez d’abord votre nom dans la communauté.',
   cmErr_banned:'Votre compte est suspendu dans la communauté.', cmErr_eula:'Acceptez d’abord les règles de la communauté.',
   cmErr_link:'Les liens externes sont interdits ; seul le lien officiel de la publication est autorisé.', cmErr_referral:'Les liens et codes de parrainage ou marketing sont interdits.',
@@ -2695,7 +2722,7 @@ Object.assign(T.en, {
   cmGPrivPost:'Your post will appear in the public feed for anyone to read; comments and interactions are for group members.', cmQuoteCmt:'Comment on “{t}”', cmSavedPosts:'Posts', cmSavedCmts:'Comments', cmNoSavedC:'No saved comments.',
   cmCmtShareMsg:'“{t}”\n— {n}, a comment in the Legal Community on Qanoun Tahiro', cmGiftQc:'Give 1 TAHIRO AI token to {n} for this comment? Your balance: {b}.', cmOpenPost:'Open the post', cmHubLatest:'Latest posts', cmK_comment:'Comment', cmLive:'Live',
   cmErr_locked:'Interacting with this private group’s posts is for its members only.',
-  cmAgoNow:'just now', cmAgoM:'{n} min ago', cmAgoH:'{n} h ago', cmAgoD:'{n} d ago', cmDiscuss:'Discuss it in the community', cmShareCm:'Share in the community', cmRefPh:'Comment on what you are sharing: your question, your reading, what is worth discussing…', cmAttachedArt:'Attached article', cmAttachedJu:'Attached ruling', cmOpenArt:'Open the text', cmOpenJu:'Open the ruling', cmRefGone:'The attached text is no longer in the app’s library.', cmErr_ref:'The attached text is not available in the app’s library.',
+  cmAgoNow:'just now', cmAgoM:'{n} min ago', cmAgoH:'{n} h ago', cmAgoD:'{n} d ago', cmDiscuss:'Discuss it in the community', cmShareCm:'Share in the community', cmQBtn:'Community', cmQBtnL:'Share this question in the “Legal Community”', cmNdT_bad:'A question worth discussing', cmNd_bad:'Got it wrong? You are not alone. Post it in the “Legal Community” so your peers can discuss it, with or without a comment.', cmNdT_ok:'Well done!', cmNd_ok:'That is a hard one. Share it in the “Legal Community” and challenge your peers, with or without a comment.', cmNdT_any:'What do your peers think?', cmNd_any:'Share this question in the “Legal Community” for discussion, with or without a comment.', cmNdN:'Not now', cmNdOff:'Don’t suggest this again', cmNdOffT:'We won’t suggest it again; the “Community” button stays on every question.', cmOptPh:'Comment on what you are sharing if you like (optional): your question, your reading, what is worth discussing…', cmBoardT:'Ranking leaders', cmBoardL:'The top five of the overall ranking, as in the “Ranking” button.', cmBoardWk:'This week’s leaders', cmBoardNew:'new', cmBoardOpen:'Open the ranking', cmRefPh:'Comment on what you are sharing: your question, your reading, what is worth discussing…', cmAttachedArt:'Attached article', cmAttachedJu:'Attached ruling', cmOpenArt:'Open the text', cmOpenJu:'Open the ruling', cmRefGone:'The attached text is no longer in the app’s library.', cmErr_ref:'The attached text is not available in the app’s library.',
   cmErr_net:'Could not connect. Try again.', cmErr_auth:'Sign in first.', cmErr_google:'A Google account is required.', cmErr_profile:'Choose your community name first.',
   cmErr_banned:'Your community account is suspended.', cmErr_eula:'Accept the community rules first.',
   cmErr_link:'External links are not allowed; only the official link to a post is.', cmErr_referral:'Referral and marketing links and codes are not allowed.',
@@ -2955,15 +2982,16 @@ function artsOf(q){
   r=r.slice(m.index).replace(/\d+\.\d+/g,' ').replace(/الأولى|الاولى/g,'1');
   const cut=r.search(/\s(?:بتاريخ|عدد|ظهير)\s|[—(«]/);
   if(cut>0) r=r.slice(0,cut);
-  const nums=r.match(/\d+(?:-\d+)?(?:\s*مكرر(?:\s*(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات))?)?/g)||[];
+  // v8.30: والمواد ذات الرقمين الفرعيين (82-3-1، 647-12 …)
+  const nums=r.match(/\d+(?:-\d+){0,2}(?:\s*مكرر(?:\s*(?:مرتين|(?:ثلاث|أربع|خمس|ست) مرات))?)?/g)||[];
   return [...new Set(nums.map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>parseInt(x,10)<1500))].slice(0,4);
 }
 function artKey(a){
-  const m=String(a).match(/^(\d+)(?:-(\d+))?/);
+  const m=String(a).match(/^(\d+)(?:-(\d+))?(?:-(\d+))?/);
   const b=/مرتين/.test(a)?2:(/ثلاث/.test(a)?3:(/مكرر/.test(a)?1:0));
-  return m?[+m[1], m[2]?+m[2]:0, b]:[1e9,0,0];
+  return m?[+m[1], m[2]?+m[2]:0, m[3]?+m[3]:0, b]:[1e9,0,0,0];
 }
-const artCmp=(x,y)=>{ const a=artKey(x), b=artKey(y); return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]; };
+const artCmp=(x,y)=>{ const a=artKey(x), b=artKey(y); return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]; };
 function libIndex(){
   if(LIB) return LIB;
   LIB={};
@@ -3541,7 +3569,8 @@ function serve(){
       <div class="qtools"><span class="tag">${t(typ)}</span>${q.gen?`<span class="tag ai">${t('genTag')}</span>`:''}${title!==bName(b)?`<span class="tag br">${esc(bName(b))}</span>`:''}<span class="sp"></span>
         ${q.hint?`<button class="aib" id="qhn">${t('hintBtn')}</button>`:''}
         ${HAS_TTS||cloudAI()?`<button class="mini" id="qsp" data-vo="q:${esc(q.id)}" aria-label="${t('listen')}">${ICO.speak}</button>`:''}
-        ${isEx||s.gen?'':`<button class="mini" id="qsh" aria-label="${t('share')}">${ICO.share}</button>`}</div>
+        ${isEx||s.gen?'':`<button class="mini" id="qsh" aria-label="${t('share')}">${ICO.share}</button>`}
+        ${isEx||s.gen||s.bid==='cmch'||s.bid==='duel'||!cmLive()?'':`<button class="aib cmqb" id="qcm" aria-label="${esc(t('cmQBtnL'))}" title="${esc(t('cmQBtnL'))}">${ICO.people}<span>${esc(t('cmQBtn'))}</span></button>`}</div>
       <p class="stem">${md(q.stem)}</p>
       ${isSt?'':`<p class="hint" dir="auto">${t('multi')}</p>`}
       <div id="opts">${q.options.map((o,i)=>
@@ -3557,6 +3586,7 @@ function serve(){
   if($('#qhn')) $('#qhn').onclick=e=>{ e.currentTarget.remove(); $('#quiz .stem').insertAdjacentHTML('afterend', `<p class="qhint" dir="auto">${md(q.hint)}</p>`); };
   if($('#qsp')) $('#qsp').onclick=()=>speakQ(q);
   if($('#qsh')) $('#qsh').onclick=()=>shareQ(q);
+  if($('#qcm')) $('#qcm').onclick=()=>{ track('cm_qbtn', { answered:$('#quiz').classList.contains('locked') ? 1 : 0 }); cmCompose({ qid:q.id, from:'qbtn' }); };
   $('#quiz').classList.remove('hidden');
   if(s.bid==='duel') paintRivals();
   // يُنقل التركيز إلى نافذة السؤال: وإلا بقي على حقل البحث أو على بطاقة الفرع خلفها،
@@ -3645,6 +3675,7 @@ function grade(q, sel){
   go.onclick=()=>{ s.i++; serve(); };
   save();
   if(unlocked.length) setTimeout(()=>toast('🏅 '+unlocked[0][S.lang][0]),450);
+  else if(s.mode==='practice' && s.bid!=='cmch' && s.bid!=='duel') cmNudge(q, { exact, partial });
 }
 function checkAch(){
   const p=S.p, u=ACH.filter(a=>!p.ach.includes(a.id) && a.t(p));
@@ -8365,11 +8396,55 @@ async function cmResume(){
 function cmAfterGoogle(){ CM.me=null; CM.at=0; CM.preview=null; CM.previewAt=0; cmHubPaint(); cmResume(); }
 function cmBoot(){ if(!cmOn()) return; cmHubPaint(); cmResume(); }
 
+/* ----- v8.30: حوافز النشر — منشور متصدري الترتيب كل يوم، والاقتراح بعد الجواب ----- */
+// المجتمع يعمل الآن في هذه الجلسة (الشرط نفسه لبطاقة الردهة)
+const cmLive = () => cmOn() && !!S.p && CS.sb.st==='ok' && !!CS.auth;
+// أول جلسة تفتح المجتمع أو بطاقته في اليوم تُنشئ منشور الحساب الرسمي بمتصدري الترتيب (الخادم ينشئه مرة واحدة في اليوم)؛ مرة في اليوم من الجهاز
+async function cmDaily(){
+  const d=today(); if(CM.dailyDay===d || !cmOn()) return; CM.dailyDay=d;
+  try{ await Promise.race([cmCall('qt_cm_daily', {}), new Promise(r=>setTimeout(r, 2500))]); }catch(e){}
+}
+// لوحة المتصدرين في منشور اليوم: الترتيب العام (وفرق المرتبة عن المنشور السابق) وأوائل الأسبوع، وزر الترتيب
+function cmBoardHTML(bd){
+  const row=(x, wk)=>{ const r=x.r|0, d=x.d;
+    const mv=wk || !bd.cmp ? '' : d==null ? `<em class="cmbmv nw">${esc(t('cmBoardNew'))}</em>` : d>0 ? `<em class="cmbmv up">▲${d|0}</em>` : d<0 ? `<em class="cmbmv dn">▼${-d|0}</em>` : '';
+    return `<li>${r<=3 ? `<span class="medal m${r}">${r}</span>` : `<span class="rk">${r}</span>`}${uav(sdOf(x.s, x.a), wk ? 22 : 28)}<bdi>${esc(String(x.a||'').slice(0, 24))}</bdi>${mv}<b>${fmtN(x.p)}</b></li>`; };
+  return `<div class="cmboard"><p class="meta">${esc(t('cmBoardL'))}</p><ol class="cmbl">${(bd.all||[]).map(x=>row(x, false)).join('')}</ol>
+    ${(bd.week||[]).length ? `<h4>${esc(t('cmBoardWk'))}</h4><ol class="cmbl wk">${bd.week.map(x=>row(x, true)).join('')}</ol>` : ''}
+    <button class="btn2" data-a="board">${esc(t('cmBoardOpen'))}</button></div>`;
+}
+// اقتراح مشاركة السؤال بعد الجواب: أحياناً لا في كل سؤال — مرتان في اليوم على الأكثر، بعد اثني عشر جواباً من آخر اقتراح إن كان السؤال
+// يستحق النقاش (خطأ في سؤال متوسط فما فوق، أو صواب في سؤال صعب)، وإلا بعد ثلاثين؛ ولا للمبتدئ قبل ثمانية أجوبة؛ و«لا تقترح مجدداً»
+function cmNudge(q, res){
+  if(q.gen || !cmLive()) return;
+  const c=S.cfg.cmn || (S.cfg.cmn={ n:0, d:'', k:0, off:0 });
+  if(c.off) return;
+  const td=today(); if(c.d!==td){ c.d=td; c.k=0; }
+  c.n=(c.n|0)+1;
+  const kind=!res.exact && q.difficulty>=3 ? 'bad' : res.exact && q.difficulty>=4 ? 'ok' : 'any';
+  if(c.k>=2 || (S.p.answered|0)<8 || c.n<(kind==='any' ? 30 : 12)){ saveCfg(); return; }
+  c.n=0; c.k++; saveCfg();
+  setTimeout(()=>{ const s=S.sess; if(!s || s.queue[s.i]!==q || $('#sheets').children.length || $('#quiz').classList.contains('hidden')) return; cmNudgeSheet(q, kind); }, 900);
+}
+function cmNudgeSheet(q, kind){
+  const st=String(q.stem||'').replace(/\*\*/g,'').replace(/\s+/g,' ');
+  const w=sheet(`<div class="cmnd"><span class="cmhi" aria-hidden="true">${ICO.people}</span><h2 id="cmndH">${esc(t('cmNdT_'+kind))}</h2>
+    <p class="cmndp">${esc(t('cmNd_'+kind))}</p><div class="cmqq"><p dir="rtl">${esc(st.slice(0, 220))}${st.length>220 ? '…' : ''}</p></div>
+    <button class="btn" data-y>${ICO.people}<span>${esc(t('cmShareCm'))}</span></button>
+    <button class="btn2" data-n>${esc(t('cmNdN'))}</button><button class="linkbtn" data-off>${esc(t('cmNdOff'))}</button></div>`);
+  w.classList.add('cmnds'); w.firstElementChild.setAttribute('aria-labelledby', 'cmndH');
+  track('cm_nudge', { act:'show', kind });
+  w.querySelector('[data-y]').onclick=()=>{ w.remove(); track('cm_nudge', { act:'share', kind }); cmCompose({ qid:q.id, from:'nudge' }); };
+  w.querySelector('[data-n]').onclick=()=>{ w.remove(); track('cm_nudge', { act:'later', kind }); };
+  w.querySelector('[data-off]').onclick=()=>{ S.cfg.cmn.off=1; saveCfg(); w.remove(); track('cm_nudge', { act:'off', kind }); toast(t('cmNdOffT')); };
+}
+
 /* ----- بطاقة الردهة تحت بطاقات الفروع ----- */
 // مجموعة المنشور (v8.24): شارتها، وقفل للخاصة (تُقرأ في الصفحة العامة، والتفاعل لأعضائها)
 const cmGChip = p => p.gname ? `<em class="cmgchip${p.gvis==='private' ? ' priv' : ''}" title="${esc(t(p.gvis==='private' ? 'cmPrivBadge' : 'cmGPubL'))}">${p.gvis==='private' ? ICO.lock : ICO.people}<bdi>${esc(p.gname)}</bdi></em>` : '';
 function cmMiniHTML(p){
-  const head=p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 110);
+  const head=p.board && p.board.all ? t('cmBoardT')+' — '+fmtDate(p.board.day) : p.title || String(p.body||'').replace(/\s+/g,' ').slice(0, 110)
+             || (p.qid && IDX[p.qid] ? IDX[p.qid].stem.slice(0, 110) : '');
   return `<button class="cmmini" data-p="${p.id}"><span class="cmmu">${cmAv(p.seed, p.uid, 24)}<b><bdi>${esc(p.name)}</bdi></b>${cmOffB(p.uid)}<small>${esc(cmAgo(p.at))}</small>${cmGChip(p)}</span>
     <span class="cmmh" dir="auto">${esc(head)}</span>
     <small class="cmmn"><span class="cmk k-${esc(cmCatOf(p))}">${esc(t('cmK_'+cmCatOf(p)))}</span><span>${ICO.up}${fmtN(p.n.like)}</span><span>${ICO.chat}${fmtN(p.n.comment)}</span></small></button>`;
@@ -8403,7 +8478,7 @@ async function cmPreview(){
   if(CM.previewBusy || !cmOn()) return;
   CM.previewBusy=true;
   try{
-    await cmMe();
+    await cmMe(); await cmDaily();
     const r=await cmCall('qt_cm_feed', { p_scope:'all', p_cat:'', p_q:'', p_sort:'new', p_gid:null, p_uid:null, p_offset:0, p_limit:3 });
     if(r && r.ok){ CM.preview=(r.items||[]).slice(0,3); CM.previewAt=Date.now(); r.items.forEach(cmKeep); }
   }catch(e){ if(CM.preview===null) CM.preview=[]; }
@@ -8428,7 +8503,7 @@ async function cmOpen(o={}){
   const mo=new MutationObserver(()=>{ if(w.isConnected) return; mo.disconnect(); if(CM.w===w) CM.w=null; cmHubPaint(); });
   mo.observe($('#sheets'), { childList:true });
   track('cm_open', { from:o.from||'' });
-  await cmMe();
+  await cmMe(); await cmDaily();
   cmBadges();
   cmTab(o.tab && CM_TABS.includes(o.tab) ? o.tab : 'feed');
   if(o.post) cmPost(+o.post, +o.cid || 0);
@@ -8548,8 +8623,9 @@ function cmCardHTML(p, o={}){
       <span class="tag cmcat k-${esc(cmCatOf(p))}">${esc(t('cmK_'+cmCatOf(p)))}</span></header>
     ${p.gname ? `<div class="cmgrow">${cmGChip(p).replace('<em ', `<em data-a="group" data-g="${p.gid}" role="button" tabindex="0" `)}</div>` : ''}
     ${st ? `<p class="cmst k-${esc(st)}">${esc(t('cmSt_'+st))}${own.reason ? ' — '+esc(cmWhy(own.reason)) : ''}</p>` : ''}
-    ${p.title ? `<h3 dir="auto">${esc(p.title)}</h3>` : ''}
-    <div class="cmtx" dir="auto">${esc(body)}${p.long && !o.full ? `… <button class="linkbtn" data-a="open">${esc(t('cmReadMore'))}</button>` : ''}</div>
+    ${p.board && p.board.all ? `<h3 dir="auto">${esc(t('cmBoardT'))} — ${fmtDate(p.board.day)}</h3>${cmBoardHTML(p.board)}`
+      : `${p.title ? `<h3 dir="auto">${esc(p.title)}</h3>` : ''}
+    ${body ? `<div class="cmtx" dir="auto">${esc(body)}${p.long && !o.full ? `… <button class="linkbtn" data-a="open">${esc(t('cmReadMore'))}</button>` : ''}</div>` : ''}`}
     ${p.qid ? cmQHTML(p.qid) : ''}${p.ref ? cmRefHTML(p.ref) : ''}${p.type==='quote' ? cmQuoteHTML(p.quote) : ''}
     ${lk ? `<p class="cmlkn">${ICO.lock}<span>${esc(t('cmCmtLocked'))}</span><button class="linkbtn" data-a="group" data-g="${p.gid}">${esc(t('cmJoinToAct'))}</button></p>` : ''}
     <footer class="cmact">
@@ -8579,6 +8655,7 @@ async function cmAct(e){
   if(a==='qreport') return cmReport('post', +b.dataset.q, null);
   if(a==='qblock') return cmBlock(b.dataset.u, b.dataset.n);
   if(a==='oref') return b.dataset.k==='law' ? openTexts(b.dataset.s, b.dataset.n) : openJuris(b.dataset.id);
+  if(a==='board'){ track('cm_board', {}); return openBoard('all'); }
   if(!p) return;
   if(a==='more') return cmMenu(p);
   if(a==='like' || a==='dislike'){
@@ -8989,7 +9066,7 @@ async function cmCompose(o={}){
       <p class="meta cmwtd" id="cmwtd">${esc(t('cmTD_'+cat))}</p>
       <div class="cmwq ${cat==='qcm' ? '' : 'hidden'}" id="cmwq"></div>${ref ? `<div class="cmwr" id="cmwr"><p class="meta">${esc(t('cmLoad'))}</p></div>` : ''}
       <div class="field cmwtf${cat==='general' ? ' hidden' : ''}" id="cmwtf" style="max-width:none"><input id="cmwt" maxlength="120" autocomplete="off" dir="auto" placeholder="${esc(t('cmTitlePh'))}" value="${esc(draft.title||'')}"></div>`}
-    <textarea id="cmwb" class="cmta" dir="auto" maxlength="${qq ? 2000 : 6000}" rows="8" placeholder="${esc(t(qq ? 'cmQuotePh' : ref ? 'cmRefPh' : 'cmBodyPh'))}">${esc(qq || ref ? '' : draft.body||'')}</textarea>
+    <textarea id="cmwb" class="cmta" dir="auto" maxlength="${qq ? 2000 : 6000}" rows="8" placeholder="${esc(t(qq || ref || o.qid ? 'cmOptPh' : 'cmBodyPh'))}">${esc(qq || ref ? '' : draft.body||'')}</textarea>
     <div class="cmwf"><small id="cmwn" class="meta"></small><span class="meta">${esc(t('cmDisc'))}</span></div>
     <button class="btn" id="cmwS" style="width:100%;max-width:none;margin-top:10px">${esc(t('cmPostB'))}</button>`);
   w.classList.add('cmw'); w.firstElementChild.setAttribute('aria-labelledby', 'cmwH');
@@ -9018,7 +9095,8 @@ async function cmCompose(o={}){
   go.onclick=async()=>{
     if(CM.posting) return;
     const body=bb.value.trim(), title=tb && cat!=='general' ? tb.value.trim() : '';
-    if(body.length<(qq || ref ? 2 : 10)) return toast(cmErr('len'));
+    // v8.30: المشاركة بمرفق (سؤال من البنك أو مادة أو قرار أو اقتباس) لا تشترط كتابة؛ وغيرها عشرة أحرف على الأقل
+    if(!(qq || ref || (cat==='qcm' && qid)) && body.length<10) return toast(cmErr('len'));
     CM.posting=true; go.disabled=true; go.textContent=t('cmPosting');
     try{
       const r=await cmCall('qt_cm_post_create', { p_cat:qq ? 'quote' : cat, p_title:title, p_body:body, p_gid:o.gid || null, p_qid:cat==='qcm' && !ref ? qid : null,

@@ -21,18 +21,18 @@
 
 ### العربية (اللغة الافتراضية)
 - **App name** (≤30): `قانون تاهيرو: القانون المغربي`
-- **Short description** (≤80): `7408 أسئلة و60 قانوناً مغربياً بنصوصها، وTAHIRO AI يشرح ويصحّح ويحل النوازل`
+- **Short description** (≤80): `أكثر من 10000 سؤال و230 قانوناً مغربياً بنصوصها، وTAHIRO AI يشرح ويحل النوازل`
 - **Full description**:
 
 ```
 قانون تاهيرو: رفيقك في دراسة القانون المغربي والاستعداد للمباريات والامتحانات.
 
 ◆ بنك أسئلة كبير
-9310 سؤالاً ومسألة ونازلة ولغزاً في تسعة عشر فرعاً: الالتزامات والعقود، والتجارة، والأسرة، والشغل، والجنائي، والمسطرتين المدنية والجنائية، والحقوق العينية، والتنظيم القضائي، والدستور، والقانون الدولي الخاص، والمهن القانونية، والمالية العامة، والتأمين، والملكية الفكرية، والتعمير، وغيرها.
+أكثر من 10000 سؤال ومسألة ونازلة ولغز في تسعة عشر فرعاً: الالتزامات والعقود، والتجارة، والأسرة، والشغل، والجنائي، والمسطرتين المدنية والجنائية، والحقوق العينية، والتنظيم القضائي، والدستور، والقانون الدولي الخاص، والمهن القانونية، والمالية العامة، والتأمين، والملكية الفكرية، والتعمير، وغيرها.
 لكل خيار شرحه ومرجعه في القانون، ومراجعة متباعدة تعيد إليك ما أخطأت فيه في الوقت المناسب، وامتحانات بتوقيت، وتحديات مع الأصدقاء، ولوحة ترتيب.
 
 ◆ النصوص القانونية داخل التطبيق
-60 قانوناً مغربياً و11402 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
+230 قانوناً مغربياً و19204 مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال: ابحث في كل النصوص، أو اكتب رقم المادة، واحفظ ما تريد الرجوع إليه. وتحت كل سؤال زر يفتح نص مادته.
 
 ◆ TAHIRO AI: ذكاؤك القانوني، من النصوص أولاً
 فقاعة عائمة تفتح دردشة كاملة مع TAHIRO AI: يجيبك من نصوص التطبيق ومكتبته أولاً فيذكر المادة ويعرض نصها، ثم يشرح ويبسّط بالأمثلة، ثم يستعين بالمصادر الرسمية خارج التطبيق، ثم بالإنترنت آخراً بمصادره؛ ويتحقق من كل رقم مادة يذكره.
@@ -55,18 +55,18 @@
 
 ### Français
 - **App name**: `Qanoun Tahiro : droit marocain`
-- **Short description**: `7408 QCM, 60 lois marocaines en texte intégral et TAHIRO AI, votre IA juridique`
+- **Short description**: `10 000+ QCM, 230 lois marocaines en texte intégral et TAHIRO AI, l’IA juridique`
 - **Full description**:
 
 ```
 Qanoun Tahiro : votre compagnon pour étudier le droit marocain et préparer concours et examens.
 
 ◆ Une grande banque de questions
-9 310 QCM, cas pratiques, problèmes et énigmes dans dix-neuf branches : obligations et contrats, commerce, famille, travail, pénal, procédures civile et pénale, droits réels, organisation judiciaire, Constitution, droit international privé, professions juridiques, finances publiques, assurances, propriété intellectuelle, urbanisme…
+Plus de 10 000 QCM, cas pratiques, problèmes et énigmes dans dix-neuf branches : obligations et contrats, commerce, famille, travail, pénal, procédures civile et pénale, droits réels, organisation judiciaire, Constitution, droit international privé, professions juridiques, finances publiques, assurances, propriété intellectuelle, urbanisme…
 Chaque option est expliquée avec sa référence légale ; révision espacée, examens chronométrés, défis entre amis et classement.
 
 ◆ Les textes de loi dans l’application
-60 lois marocaines et 11 402 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
+230 lois marocaines et 19 204 articles dans leur version retenue, à lire et à chercher même hors ligne. Sous chaque question, un bouton ouvre le texte de l’article.
 
 ◆ TAHIRO AI : votre IA juridique, d’abord à partir des textes
 Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abord à partir des textes et de la bibliothèque de l’application (il cite l’article et en affiche le texte), puis explique et simplifie avec des exemples, puis consulte les sources officielles hors de l’application, et le web en dernier avec ses sources ; il vérifie chaque numéro d’article qu’il cite. Posez vos questions par écrit ou à voix haute, et écoutez réponses, articles et questions avec neuf voix au choix.
@@ -85,18 +85,18 @@ Conditions d’utilisation : https://qanon-47831.web.app/terms
 
 ### English
 - **App name**: `Qanoun Tahiro: Moroccan Law`
-- **Short description**: `7,408 questions, 60 Moroccan laws in full, and TAHIRO AI, your legal AI`
+- **Short description**: `10,000+ questions, 230 Moroccan laws in full, and TAHIRO AI, your legal AI`
 - **Full description**:
 
 ```
 Qanoun Tahiro: your companion for studying Moroccan law and preparing for competitive exams.
 
 ◆ A large question bank
-9,310 multiple-choice questions, problems, cases and riddles across nineteen branches: obligations and contracts, commercial, family, labour, criminal, civil and criminal procedure, property rights, judicial organisation, the Constitution, private international law, legal professions, public finance, insurance, intellectual property, urban planning and more.
+More than 10,000 multiple-choice questions, problems, cases and riddles across nineteen branches: obligations and contracts, commercial, family, labour, criminal, civil and criminal procedure, property rights, judicial organisation, the Constitution, private international law, legal professions, public finance, insurance, intellectual property, urban planning and more.
 Every option is explained with its legal reference; spaced review, timed exams, challenges with friends and a leaderboard.
 
 ◆ The law texts inside the app
-60 Moroccan laws and 11,402 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
+230 Moroccan laws and 19,204 articles in their adopted versions, to read and search even offline. Under every question, one tap opens the article’s text.
 
 ◆ TAHIRO AI: your legal AI, texts first
 A floating bubble opens a full chat: TAHIRO AI answers first from the app’s texts and library (citing the article and showing its text), then explains and simplifies with examples, then turns to official sources outside the app, and to the web last, with sources; it checks every article number it cites. Ask by typing or by voice, and listen to answers, articles and questions in nine voices of your choice.

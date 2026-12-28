@@ -134,7 +134,7 @@ const OLD_PAGE = `<!DOCTYPE html><html lang="ar"><meta charset="utf-8"><title>ol
     ok(new URL(p2.url()).pathname === '/' && new URL(p2.url()).hash === '#daily', `‎/app/#daily ← ‎/#daily (${p2.url()})`);
     const head = await p2.evaluate(() => ({ t: document.title, d: (document.querySelector('meta[name="description"]') || {}).content || '',
       og: (document.querySelector('meta[property="og:url"]') || {}).content || '', can: (document.querySelector('link[rel="canonical"]') || {}).href || '' }));
-    ok(head.t === 'قانون تاهيرو' && /7\d{3} سؤالاً/.test(head.d) && /\/$/.test(head.og) && /\/$/.test(head.can), 'الجذر: العنوان والوصف ومعاينة الرابط بالجذر');
+    ok(head.t === 'قانون تاهيرو' && /\d{4,} سؤالاً/.test(head.d) && /\/$/.test(head.og) && /\/$/.test(head.can), 'الجذر: العنوان والوصف ومعاينة الرابط بالجذر');
     await ctx2.close();
     await browser.close();
   } finally {
