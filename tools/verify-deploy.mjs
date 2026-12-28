@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.31.0';                      // آخر حزمة سُلّمت (v8.31، 28 دجنبر 2026)
+const LATEST = '8.31.1';                      // آخر حزمة سُلّمت (v8.31.1، 28 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -372,6 +372,11 @@ function docLocal() {
         else if (Number(v831.syn) > 1000 && yes(v831.hunt) && yes(v831.kbh) && yes(v831.plan))
           good(`v8.31 في القاعدة: البحث بالمعنى (${v831.syn} صورة في معجم المرادفات)${Number(v831.ls) ? `، وجسر البنك إلى ${v831.ls} سؤالاً، وترتيب الخيارات القديم لـ ${v831.o}` : '؛ والبنك لم يُحمَّل بعد بعمودي v8.31: أعد خطوة قاعدة المعرفة'}`);
         else fault('هجرة v8.31 ناقصة في القاعدة (المعجم أو دالتا البحث بالمعنى أو خطط الاستعلام): أعد خطوة الخادم');
+        // v8.31.1: الحزم الإضافية في المكتبة الخاصة (الدليل العملي لقانون المسطرة المدنية 58.25)، لا تحذفها المكتبة الأصلية
+        const v8311 = row(await sql("select to_regprocedure('public.qt_doc_pack_prune(text,text)') is not null as fn, (select count(*) from public.qt_doc where stamp like 'add:%')::int as add, (select count(distinct split_part(stamp, ':', 2)) from public.qt_doc where stamp like 'add:%')::int as packs, (select count(*) from public.qt_doc)::int as total;"));
+        if (!v8311) fault('تعذّر التحقق من هجرة v8.31.1 (حزم المكتبة الخاصة): أعد خطوة الخادم');
+        else if (!yes(v8311.fn)) fault('هجرة v8.31.1 ناقصة في القاعدة (حزم المكتبة الخاصة): أعد خطوة الخادم');
+        else good(`v8.31.1 في القاعدة: المكتبة الخاصة ${v8311.total} مقطعاً${Number(v8311.add) ? `، منها ${v8311.add} في ${v8311.packs === 1 ? 'حزمة إضافية' : v8311.packs + ' حزم إضافية'}` : ' (لا حزمة إضافية بعد: فك ملف الحزمة في مجلد المشروع ثم أعد النشر)'}`);
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);
