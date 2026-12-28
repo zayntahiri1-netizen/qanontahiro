@@ -123,7 +123,8 @@ const lastUser = c => { const m = msgs(c).filter(x => x.role === 'user'); return
 const mt = c => c.body.max_tokens || c.body.max_completion_tokens || 0;
 const preps = n => since(n).filter(c => /محرك تحضير بحث/.test(sysOf(c)));
 const mains = n => since(n).filter(c => c.p !== 'tavily' && !/محرك تحضير بحث/.test(sysOf(c)));
-const SEARCH = ['qt_law_find', 'qt_kb_find', 'qt_juris_find', 'qt_doc_find', 'qt_cm_find', 'qt_law_search', 'qt_kb_search', 'qt_juris_search', 'qt_doc_search'];
+const SEARCH = ['qt_law_find', 'qt_kb_find', 'qt_juris_find', 'qt_doc_find', 'qt_cm_find', 'qt_law_search', 'qt_kb_search', 'qt_juris_search', 'qt_doc_search',
+                'qt_law_hunt', 'qt_kb_hunt', 'qt_expand'];   // v8.31: البحث بالمعنى ومرادفاته
 let r0;
 
 // منشور عام في «مجتمع القانونيين» عن تجديد فترة الاختبار

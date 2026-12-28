@@ -25,6 +25,8 @@
 #        ونوع المنشور «عادي» دون عنوان، والنصف العلوي الجديد للردهة (والوضع الفاتح و320px)
 #   3ب10) tests/browser/e2e_v830.js: زر «المجتمع» في صفحة السؤال، والاقتراح بعد الجواب (أحياناً، وبحدّه، و«لا تقترح مجدداً»)، والمشاركة
 #        دون تعليق (تُنشر مباشرة)، ومنشور متصدري الترتيب اليومي لوحةً في الصفحة العامة وفي بطاقة الردهة، و320px
+#   3ب11) tests/browser/e2e_v831.js: دون اتصال: اختيار القانون في الفرع، والبحث بالمعنى في النصوص، و«مادة اليوم»، و«مدرّب الآجال»،
+#        و«المصطلحات القانونية»، والأكثر وروداً في المكتبة، وأجوبة التحدي بالترتيب الجديد (v:2)، وبثلاث لغات و320px
 #   3ج) tests/browser/e2e_v816.js : غرفة التحدي (ينتقل من فيها إلى الأسئلة معاً بعدٍّ تنازلي واحد، ثلاثة وأكثر، ومن يلحق بعد البدء)،
 #       و«ادعُ صديقاً» (الرمز ورابطه، و500 للصديق و500 للداعي، ونافذتاهما، وشاشة الدخول، والرفض للحساب القديم)
 #   4) tests/fn/run.mjs           : دالة النبض بشيفرتها نفسها
@@ -37,6 +39,7 @@
 #   5ب3) tests/fn/run-ai812.mjs  : v8.12 — المكتبة الخاصة: معارف فقهية داخلية دون عنوان ولا مؤلف، لا يصل منها شيء إلى التطبيق، ولا نقل حرفي
 #   5ب4) tests/fn/run-ai821.mjs  : v8.21 — فحص «مجتمع القانونيين»: النص من القاعدة، والحكم وتطبيقه، والإعادة ثم المراجعة، وما تأخر من غيره، بلا محفظة
 #   5ب5) tests/fn/bench-search.py: v8.23 — قياس دائم لبحث مكتبة القوانين بأسئلة البنك (المادة الصحيحة في العشر الأولى والأولى، وزمن البحث)
+#   5ب6) tests/fn/bench-topics.py: v8.31 — أسئلة طلبة دون رقم مادة بالفصحى والدارجة والفرنسية: البحث بالمعنى (qt_law_hunt) فوق حدوده
 #   5ب6) tests/fn/run-ai823.mjs  : v8.23 — المصادر السبعة بترتيب المؤلف، و«مجتمع القانونيين» مصدراً، والبحث الجديد، والتحية والسؤال القصير
 #   5ب7) tests/fn/run-ai824.mjs  : v8.24 — المحادثة المتصلة: «اعطني الخلاصة» على ما سبق ومصادره دون بحث جديد، والمتابعة بالسؤال السابق،
 #                                   والسؤال المستقل بلا سياق، والشكر و«نعم»، والتطبيق القديم، والمجتمع للتطبيق الذي يعرضه (cv)، وحدود السياق
@@ -74,6 +77,7 @@
 #    (الخاصة تُقرأ ويُقفل تفاعلها لغير أعضائها)، والحذف بالردود، والمحو، والصلاحيات،
 #    وbehave_v825.sql: الصورة المرفوعة (الحجز والتفعيل والإزالة والحذف، وحارس البذرة لصاحبها وحده، والحد اليومي، ولحساب Google)،
 #    ونوع المنشور «عادي»، والحساب الرسمي ومحتواه الأول ولا إهداء إليه، والصلاحيات،
+#    وbehave_v831.sql: المعجم ومرادفاته، والبحث بالمعنى وجسر البنك، وعمودا البنك ls وo، وأجوبة التحدي بمواضعها القديمة، وخطط الاستعلام؛
 #    وbehave_v830.sql: المشاركة دون كتابة (السؤال والمادة والاقتباس، والمشاركة بلا كلمة تُنشر مباشرة، وما فيه نص يُفحص)، ومتصدرو الترتيب
 #    كل يوم (منشور واحد للحساب الرسمي في اليوم من اللوحة نفسها، وأوائل الأسبوع، والمقارنة بالسابق، والمخفيون، واللوحة الفارغة)، والصلاحيات)
 # يُشغَّل بعد python3 build.py. المنافذ: Postgres 5439، التطبيق 8765، الموقع 8766.
@@ -110,6 +114,7 @@ $P -d qt -t -f tests/sql/behave_v823.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || {
 $P -d qt -t -f tests/sql/behave_v824.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.24"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v825.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.25"; exit 1; }
 $P -d qt -t -f tests/sql/behave_v830.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.30"; exit 1; }
+$P -d qt -t -f tests/sql/behave_v831.sql 2>&1 | grep -E "PASSED|FAIL|ERROR" || { echo "✗ فشل اختبار SQL v8.31"; exit 1; }
 echo "== دالة النبض =="
 PWD_ROOT=$(pwd)
 T=$(mktemp -d); cp tests/fn/*.mjs "$T"/
@@ -121,6 +126,7 @@ fresh
 echo "== TAHIRO AI =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
 python3 tests/fn/bench-search.py || exit 1
+python3 tests/fn/bench-topics.py || exit 1
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== TAHIRO AI v8.8: توليفة المزوّدين ومحفظة التوكن =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
@@ -143,6 +149,9 @@ fresh
 echo "== TAHIRO AI v8.23: المصادر السبعة بالترتيب، و«مجتمع القانونيين» مصدراً، والبحث الجديد =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py; python3 tests/fn/load-doctrine.py
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai823.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
+echo "== TAHIRO AI v8.31: الموضوع دون رقم المادة (المرادفات، والبحث بالمعنى، وجسر البنك، والتحضير بالعبارة القانونية) =="
+fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py
+( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai831.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
 echo "== TAHIRO AI v8.24: المحادثة المتصلة (الخلاصة والمتابعة ومصادر الجواب السابق)، والمجتمع للتطبيق الذي يعرضه =="
 fresh; python3 tests/fn/load-kb.py; python3 tests/fn/load-corpus.py; python3 tests/fn/load-juris.py; python3 tests/fn/load-doctrine.py
 ( cd "$T" && QT_REPO="$PWD_ROOT" node run-ai824.mjs 2>&1 | grep -E "^(✗|✓ TAHIRO AI)" )
@@ -170,6 +179,7 @@ node tests/browser/e2e_v823.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v824.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v825.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v830.js | grep -E "^(✗)|لا أخطاء|FAIL"
+node tests/browser/e2e_v831.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v816.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v5.js | grep -E "^(✗)|لا أخطاء|FAIL"
 node tests/browser/e2e_v82.js | grep -E "^(✗)|لا أخطاء|FAIL"

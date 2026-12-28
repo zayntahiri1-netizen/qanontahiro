@@ -45,6 +45,11 @@
 
 ◆ تدرّب بذكاء
 تحدي الدقيقة (60 ثانية من العبارات: صحيحة أم خاطئة؟)، وموعد امتحاني بعدّ تنازلي وهدف يومي، وملاحظاتي وعلاماتي على كل مادة.
+• اختر القانون الذي تتدرب عليه داخل كل فرع، أو «مختلط».
+• مادة اليوم: مادة كل يوم بنصها وأسئلتها.
+• مدرّب الآجال: آجال القوانين ومددها من النصوص، جدولاً وتدريباً.
+• المصطلحات القانونية بالعربية والفرنسية، واختبر نفسك فيها.
+• البحث بالمعنى: اكتب سؤالك بالدارجة أو بالفرنسية، فيجد لك المادة.
 
 ◆ خصوصيتك
 ادخل باسم مستعار دون بريد ولا هاتف، أو بحساب Google إن شئت. لا يحفظ التطبيق الصور ولا التسجيلات ولا وقائع النوازل بعد معالجتها، وسجل محادثاتك مع TAHIRO AI محفوظ على جهازك وحده. TAHIRO AI لمن بلغ 18 سنة.
@@ -75,6 +80,11 @@ Une bulle flottante ouvre une conversation complète : TAHIRO AI répond d’abo
 
 ◆ S’entraîner autrement
 Défi minute (60 secondes : vrai ou faux ?), compte à rebours de votre examen avec objectif quotidien, et vos notes sur chaque article.
+• Choisissez la loi à réviser dans chaque branche, ou « Mixte ».
+• Article du jour : un article par jour, avec son texte et ses questions.
+• Délais légaux : les délais et durées des lois, en tableau et en entraînement.
+• Lexique juridique arabe–français, avec un test.
+• Recherche par le sens : posez votre question en darija ou en français, l’app trouve l’article.
 
 ◆ Vie privée
 Pseudonyme sans e-mail ni téléphone, ou compte Google si vous le souhaitez. L’application ne conserve ni les photos, ni les enregistrements, ni les faits des cas après leur traitement, et l’historique de vos conversations avec TAHIRO AI reste sur votre appareil. TAHIRO AI est réservé aux 18 ans et plus.
@@ -105,6 +115,11 @@ A floating bubble opens a full chat: TAHIRO AI answers first from the app’s te
 
 ◆ Train smarter
 Minute sprint (60 seconds: true or false?), an exam countdown with a daily goal, and your own notes on every article.
+• Pick the law you want to practise in each branch, or “Mixed”.
+• Article of the day: one article a day, with its text and questions.
+• Deadlines: legal deadlines and periods, as a table and a drill.
+• Arabic–French legal glossary, with a quiz.
+• Search by meaning: ask in Darija or French and the app finds the article.
 
 ◆ Your privacy
 Use an alias with no e-mail or phone, or your Google account if you prefer. The app does not keep photos, recordings or case facts after processing them, and your TAHIRO AI chat history stays on your device. TAHIRO AI is for users aged 18+.

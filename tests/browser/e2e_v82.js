@@ -174,7 +174,8 @@ const fabBox = async page => page.$eval('#tfab .tfo', e => { const r = e.getBoun
   const tiles = await P.$$eval('#tools .tool', x => x.map(b => b.dataset.k + ':' + b.textContent.trim()));
   // v8.25.2: «سؤال اليوم» و«موعد امتحاني» أول قرصين، ثم «مراجعة اليوم» و«TAHIRO» بجانبها
   const iDue = tiles.findIndex(x => x.startsWith('due:'));
-  ok(tiles[0].startsWith('daily:') && tiles[1].startsWith('exam:') && iDue === 2 && tiles[iDue + 1] === 'ai:TAHIRO' && tiles.some(x => x.startsWith('sprint:تحدي الدقيقة')),
+  // v8.31: و«مادة اليوم» بعدهما إن كان في البنك ما تُختار منه، ثم «مراجعة اليوم»
+  ok(tiles[0].startsWith('daily:') && tiles[1].startsWith('exam:') && iDue === (tiles[2].startsWith('aod:') ? 3 : 2) && tiles[iDue + 1] === 'ai:TAHIRO' && tiles.some(x => x.startsWith('sprint:تحدي الدقيقة')),
      'أداة «TAHIRO» بجانب «مراجعة اليوم»، و«تحدي الدقيقة» في الأدوات (وقبلها «سؤال اليوم» و«موعد امتحاني»)');
   await P.waitForSelector('#tfab:not(.hidden)', { timeout: 6000 }); await sleep(700);
   const fb = await fabBox(P);

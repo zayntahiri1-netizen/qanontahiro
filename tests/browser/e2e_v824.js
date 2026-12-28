@@ -325,7 +325,7 @@ const clickV = (page, v) => page.evaluate(v => { const s = document.querySelecto
   await G.evaluate(() => taiSend('اعطني الخلاصة'));
   await G.waitForFunction(() => TAI.msgs.filter(m => m.r === 'a').length === 2 && !TAI.busy, null, { timeout: 10000 });
   const b2 = CHAT[1] || {}, tidy = await G.evaluate(s => aiTidy(s).slice(0, 1500), STORY);
-  ok(CHAT.length === 2 && b2.cv === 824 && CHAT[0].cv === 824, 'كل طلب يحمل نسخة التطبيق (cv = 824)');
+  ok(CHAT.length === 2 && b2.cv >= 824 && CHAT[0].cv === b2.cv, `كل طلب يحمل نسخة التطبيق (cv = ${b2.cv}، 824 فأحدث)`);   // v8.31: 831
   ok(STORY.length > 800 && Array.isArray(b2.hist) && b2.hist.length === 2 && b2.hist[0].r === 'u' && b2.hist[0].t === tidy && tidy.length > 800 && /الفصل 573/.test(tidy) && b2.hist[1].r === 'a',
      'والمتابعة تحمل السؤال السابق كاملاً (لا مقطوعاً عند 800 حرف)');
   ok(b2.ctx && Array.isArray(b2.ctx.a) && b2.ctx.a.includes('doc:573'), 'ومصادر الجواب السابق (مفتاح الفصل 573)');

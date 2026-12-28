@@ -2,7 +2,7 @@
 import json, os, subprocess, sys
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 d = json.load(open(os.path.join(root, 'dist', 'app', 'questions.json'), encoding='utf-8'))
-keep = ('id', 'branch', 'difficulty', 'type', 'stem', 'options', 'correct', 'explain', 'source', 'conf')
+keep = ('id', 'branch', 'difficulty', 'type', 'stem', 'options', 'correct', 'explain', 'source', 'conf', 'ls', 'o')   # ls وo: v8.31
 rows = [{k: q[k] for k in keep if k in q} for q in d['questions']]
 cmd = ['psql', '-h', os.environ.get('QT_PG_HOST', '/var/lib/postgresql'), '-p', os.environ.get('QT_PG_PORT', '5439'), '-U', 'postgres', '-d', 'qt', '-At', '-v', 'ON_ERROR_STOP=1']
 n = 0

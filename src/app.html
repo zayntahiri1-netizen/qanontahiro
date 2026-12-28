@@ -277,6 +277,31 @@ td.p{font-family:var(--display);font-variant-numeric:tabular-nums;color:var(--br
 .li .nm small{display:block;color:var(--muted);font-size:14px;margin-top:1px}
 .li .ct{font-size:14.5px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
 .li>svg{width:19px;height:19px;stroke:var(--brass);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aod{border:1px solid var(--line);border-inline-start:3px solid var(--ch);border-radius:14px;padding:12px 14px;margin:6px 0 10px;background:color-mix(in srgb,var(--ch) 5%,transparent)}
+.aod .aodl{display:block;font-family:var(--display);font-weight:600;font-size:18px}
+.aod small{display:block;color:var(--muted);font-size:13.5px;margin:2px 0 8px}
+.aod .aodt{font-size:16.5px;line-height:1.9;max-height:52vh;overflow:auto}
+.dlq{font-weight:600;margin:6px 0 4px}
+.dls{font-size:17px;line-height:1.95;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}
+.dlgap{display:inline-block;min-width:4.5em;border-bottom:2px dashed var(--brass);color:var(--brass);text-align:center}
+.dlo .opt{width:100%}
+.dlo .opt.ok{border-color:var(--zel);background:color-mix(in srgb,var(--zel) 14%,transparent)}
+.dlo .opt.bad{border-color:var(--qirmiz);background:color-mix(in srgb,var(--qirmiz) 12%,transparent)}
+.dlo .opt.dim{opacity:.55}
+.dlv{border-radius:12px;padding:10px 14px;margin-top:10px;border:1px solid var(--line)}
+.dlv.ok{border-color:var(--zel)} .dlv.bad{border-color:var(--qirmiz)}
+.dlv p{margin:6px 0;line-height:1.9}
+.dlv mark,.dlr mark,#txr mark{background:color-mix(in srgb,var(--brass) 28%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.dlr small{line-height:1.8}
+.dlend{display:flex;align-items:baseline;gap:12px;margin:14px 0 16px}
+.dlend b{font-family:var(--display);font-size:38px}
+.glfr{font-size:18px;margin:-6px 0 6px}
+.glterm{font-family:var(--display);font-size:22px;margin:4px 0 12px}
+.gl .ct small{max-width:7.5em;display:block;text-align:end;white-space:normal;line-height:1.3}
+.pks .pk .bar{margin-top:6px;height:3px}
+.pks .pk.mix .nm bdi{font-weight:600}
+.pks .pk.last{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ch) 9%,transparent))}
+.pks .pk small b{font-weight:600;color:var(--ch)}
 .jur{font-style:normal;font-size:12.5px;color:var(--fes);border:1px solid var(--fes-dim);border-radius:999px;padding:0 8px;margin-inline-start:6px;white-space:nowrap}
 .newtag{font-size:12px;color:var(--on-brass);background:var(--brass);border-radius:5px;padding:0 7px;margin-inline-start:6px;font-family:var(--display);flex:none}
 .back{color:var(--fes);font-size:15px;margin-bottom:8px;padding:4px 0}
@@ -1709,7 +1734,7 @@ const Store = {
 const T = {
   ar:{ dir:'rtl', title:'قانون تاهيرو', sub:'بنك أسئلة القانون المغربي',
     ph:'اسمك المستعار', enter:'ادخل', pts:'نقطة', acc:'دقة', stk:'سلسلة', ans:'سؤال',
-    pick:'اختر فرعاً', swipe:'اسحب للتصفح', mixed:'أسئلة مختلطة', all:'من جميع الفروع',
+    pick:'اختر فرعاً', swipe:'اسحب للتصفح', mixed:'أسئلة مختلطة', pkSub:'في هذا الفرع أكثر من قانون: اختر القانون الذي تتدرب عليه، أو «مختلط» لأسئلة الفرع كلها.', pkMix:'مختلط — كل قوانين الفرع', pkMixS:'عدد القوانين: {n}', pkOther:'نصوص أخرى في الفرع', pkOtherS:'قوانين قليلة الأسئلة في هذا الفرع', pkLast:'آخر اختيارك', pkDone:'أنهيتَ أسئلة هذا القانون. جرّب قانوناً آخر من الفرع أو «مختلط».', all:'من جميع الفروع',
     links:'روابط بين النصوص', linksSub:'أنماط تتكرر عبر فروع مختلفة',
     profile:'الملف الشخصي', stats:'الإحصائيات', mastery:'التمكّن حسب الفرع',
     ach:'الإنجازات', chal:'التحديات', board:'ترتيب المتنافسين', lang:'اللغة',
@@ -1805,7 +1830,10 @@ const T = {
     aiDay:'اليوم {d}', aiMin:'د', aiS_law:'قانون', aiS_branch:'فرع', aiS_due:'مراجعة اليوم', aiS_wrong:'أخطائي', aiS_exam:'امتحان', aiS_oral:'شفوي', aiS_daily:'سؤال اليوم',
     txT:'النصوص القانونية', txSub:'{n} قانوناً و{a} مادة بنصوصها كما في الصيغ المعتمدة، تقرؤها وتبحث فيها حتى دون اتصال.', txLawsH:'القوانين',
     txSearchPh:'ابحث في كل النصوص… مثال: سقوط الحضانة', txLawPh:'ابحث في هذا القانون، أو اكتب رقم المادة', txSearching:'جارٍ البحث في {n} قانوناً…',
-    txFail:'تعذّر تحميل النصوص. تحقق من الاتصال ثم أعد المحاولة.', txRetry:'أعد المحاولة', txNone:'لا نتيجة. جرّب كلمات أقل أو مرادفاً.', txHits:'{n} نتيجة', txNear:'نتائج قريبة (فيها بعض كلماتك):',
+    txFail:'تعذّر تحميل النصوص. تحقق من الاتصال ثم أعد المحاولة.', txRetry:'أعد المحاولة', txNone:'لا نتيجة. جرّب كلمات أقل أو مرادفاً.', txHits:'{n} نتيجة', txNear:'نتائج قريبة (فيها بعض كلماتك):', txSense:'بالمعنى والمرادفات (فهمتُ سؤالك بمصطلح النصوص):', txSenseEx:'بحثتُ أيضاً بـ:', libOrd:'بترتيب المواد', libHot:'الأكثر وروداً في الأسئلة',
+    aodT:'مادة اليوم', aodGo:'افتحها', aodDone:'قرأتها اليوم', aodNone:'تعذّر اختيار مادة اليوم الآن.', aodWhy:'عدد أسئلة البنك التي تحيل إليها: {n}', aodBank:'تدرّب على أسئلتها', aodRead:'اقرأها في قانونها', aodSave:'احفظها', aodSaved:'محفوظة', aodCm:'ناقشها في المجتمع',
+    dlT:'مدرّب الآجال', dlSub:'آجال القوانين ومددها من نصوص المكتبة حرفياً: جدولٌ لكل قانون، وتدريبٌ يُخفي الأجل لتتذكره.', dlFind:'ابحث عن قانون…', dlN:'عدد الآجال: {n}', dlAcc:'دقتك {p}%', dlDue:'للمراجعة: {n}', dlGo:'تدرّب (10 آجال)', dlTab:'جدول الآجال', dlQ:'ما الأجل أو المدة المحذوفة من النص؟', dlOpen:'افتح {a}', dlEnd:'أعد الجولة لتثبيت ما أخطأت فيه.', dlAll:'كلها صحيحة. أحسنت.', dlAgain:'جولة أخرى', dlOther:'قانون آخر', dlDisc:'الآجال مأخوذة حرفياً من نصوص المكتبة؛ اقرأ المادة كاملة قبل الاعتماد عليها في عمل.',
+    glT:'المصطلحات القانونية', glTile:'المصطلحات', glSub:'{n} مصطلحاً بالعربية ومقابله الفرنسي كما يرد في النصوص المغربية.', glFind:'ابحث بالعربية أو بالفرنسية…', glNone:'لا مصطلح يطابق بحثك.', glQuiz:'اختبر نفسك (10 أسئلة)', glQFr:'ما المقابل الفرنسي لهذا المصطلح؟', glQAr:'ما المصطلح العربي المقابل؟', glSearch:'ابحث عنه في النصوص', glAsk:'اسأل عنه TAHIRO AI', glAskQ:'ما معنى «{t}» ({f}) في القانون المغربي؟ وأي نص ينظمه؟', glList:'قائمة المصطلحات',
     txArts:'{n} مادة', txHeld:'آخر تحيين للنص المعتمد: {d}', txFavs:'محفوظاتي', txFav:'احفظ', txUnfav:'محفوظة', txPrev:'السابقة', txNext:'التالية',
     txExplain:'اشرح المادة', txCards:'بطاقات مراجعة', txBank:'أسئلة البنك ({n})', txAsk:'اسأل TAHIRO AI عنها', txCopy:'انسخ', txOpen:'افتح في النصوص', txRead:'نص المادة',
     txEmpty:'لا نص لهذه المادة في الصيغة المعتمدة (منسوخة أو فارغة).', txNoArt:'لم أجد المادة {n} في هذا القانون.', txAskQ:'بخصوص {a} من {l}: ',
@@ -1865,7 +1893,7 @@ const T = {
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI مشغول جداً الآن لكثرة الطلبات. عد إليه بعد قليل.', aiRate:'أرسلت طلبات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.', tSub:'النصوص القانونية أولاً · ثم بنك الأسئلة · ثم قرارات محكمة النقض · ثم المجتمع · ثم شرح TAHIRO AI · ثم الإنترنت', tSubL:'النصوص القانونية أولاً · ثم بنك الأسئلة · ثم قرارات محكمة النقض · ثم المجتمع · ثم شرح TAHIRO AI', tHello:'أهلاً، أنا TAHIRO AI', tHelloS:'أبحث لك أولاً في النصوص القانونية داخل التطبيق، ثم في بنك الأسئلة، ثم في قرارات محكمة النقض، ثم في نقاشات «مجتمع القانونيين»، ثم أشرح لك وأبسّط بالأمثلة من معرفتي، ثم أستعين بالإنترنت آخراً، والمصادر الرسمية فيه أولاً. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tHelloSL:'أبحث لك أولاً في النصوص القانونية داخل التطبيق، ثم في بنك الأسئلة، ثم في قرارات محكمة النقض، ثم في نقاشات «مجتمع القانونيين»، ثم أشرح لك وأبسّط بالأمثلة من معرفتي. وكل رقم مادة أو قانون أذكره أتحقق منه في نصوص التطبيق، وما لم أجده فيها أنبّهك إليه. اكتب سؤالك أو اضغط الميكروفون واسأل بصوتك.', tSug1:'ما الفرق بين البطلان والإبطال؟', tSug2:'متى تسقط الحضانة عن الأم؟', tSug3:'ما أجل الطعن بالاستئناف في المسطرة المدنية؟', tSug4:'اشرح لي الفصل التعسفي وآثاره في مدونة الشغل', tNewsChip:'آخر مستجدات القانون المغربي', tPh:'اكتب سؤالك لـ TAHIRO AI…', tMic:'اسأل بصوتك', tSend:'أرسل', tWeb:'الإنترنت', tWebOn:'يبحث في المصادر الرسمية ثم في الإنترنت عن آخر المستجدات', tWebOff:'من مكتبة التطبيق ومعرفته فقط', tNoWeb:'يجيب من مكتبة التطبيق أولاً ثم من معرفته', tvDev:'صوت الخدمة مشغول الآن، فيقرأ لك صوت جهازك.', tLib:'من نصوص التطبيق ومكتبته', tCmSec:'من مجتمع القانونيين', tCmNote:'نقاشات أعضاء المجتمع للتعلّم لا مصدر أحكام: النص القانوني المنشور في الجريدة الرسمية هو المرجع.', tCmPosts:'من مجتمع القانونيين', tCmRef:'منشور في المجتمع', tAI:'شرح TAHIRO AI', tWebSec:'من الإنترنت', tOffSec:'من المصادر الرسمية خارج التطبيق', tOffNote:'من موقع رسمي مغربي خارج التطبيق؛ والعبرة بالنص المنشور في الجريدة الرسمية.', tSrcOff:'رسمي', tSources:'المصادر', tAINote:'شرح من TAHIRO AI خارج نصوص المكتبة: تحقق منه قبل الاعتماد عليه.', tWebNote:'من مواقع غير رسمية على الإنترنت: تحقق منه، والعبرة بالنص المنشور في الجريدة الرسمية.', tGuard:'تنبيه: في هذا القسم رقم أو مرجع لم يرد في نصوص المكتبة؛ تحقق منه.', tWebBudget:'البحث في الإنترنت متوقف مؤقتاً اليوم؛ الجواب من المكتبة ومن معرفة TAHIRO AI.', tWebDown:'تعذّر البحث في الإنترنت هذه المرة؛ الجواب من المكتبة ومن معرفة TAHIRO AI. أعد السؤال بعد قليل لتصلك آخر المستجدات.', tS1:'يبحث في مكتبة القوانين…', tS2:'يقرأ المواد ذات الصلة…', tS3:'يبحث في الإنترنت عن آخر المستجدات…', tS4:'يصوغ الجواب…', tS5:'ما زال يعمل؛ الأسئلة المركّبة تأخذ وقتاً أطول…', tListen:'استمع', tStopL:'أوقف', tCopy:'انسخ', tRetry:'أعد المحاولة', tReadAll:'اقرأ المحادثة كاملة', tNew:'محادثة جديدة', tNewQ:'تبدأ محادثة جديدة وتُمسح هذه من جهازك. هل تتابع؟', tClose:'أغلق', tRecCancel:'إلغاء التسجيل', tRecSend:'أرسل التسجيل', tHeard:'لم أسمع كلاماً واضحاً. حاول مرة أخرى.', tTranscribing:'يحوّل صوتك إلى نص…', tVoiceMsg:'بالصوت', tRecMax:'دقيقة واحدة على الأكثر · اضغط ✓ للإرسال', tNewsQ:'مستجدات: {l}', tNewsAll:'آخر مستجدات القانون المغربي', tFab:'اسأل TAHIRO AI', tvT:'صوت TAHIRO AI', tvSub:'اختر صوت القراءة (رجالي أو نسائي) لأجوبة TAHIRO AI والمواد والأسئلة: يقرأ بصوت من الجنس الذي تختاره، وبالصوت نفسه حين يتاح. اضغط ▶ لتسمع عينة.', tvSpeed:'سرعة القراءة', tvAuto:'اقرأ الأجوبة تلقائياً', tvSample:'أهلاً بك، أنا TAHIRO AI. بهذا الصوت أقرأ لك المواد والأجوبة.', tvM:'رجالي', tvF:'نسائي', tvErr:'تعذّرت القراءة الآن. أعد المحاولة بعد قليل.', v_Charon:'رصين', vd_Charon:'هادئ إخباري، كمن يشرح درساً', v_Sadaltager:'واثق', vd_Sadaltager:'متمكّن ثابت النبرة', v_Iapetus:'صافٍ', vd_Iapetus:'نطق واضح دقيق', v_Algieba:'سلِس', vd_Algieba:'ناعم مريح للاستماع الطويل', v_Puck:'حيوي', vd_Puck:'نشيط متفائل', v_Kore:'حازمة', vd_Kore:'واضحة واثقة', v_Sulafat:'دافئة', vd_Sulafat:'قريبة ودودة', v_Vindemiatrix:'لطيفة', vd_Vindemiatrix:'هادئة رقيقة', v_Zephyr:'مشرقة', vd_Zephyr:'صافية مفعمة بالحيوية', voxPlaying:'يقرأ الآن', aiChatT:'اسأل TAHIRO AI', aiNews:'رادار المستجدات', aiNewsSub:'يبحث TAHIRO AI في الإنترنت عن آخر ما صدر في المغرب: تعديلات الجريدة الرسمية، والقوانين والمراسيم الجديدة، والمشاريع قيد الدراسة، وقرارات محكمة النقض، مقارنةً بالنص المعتمد في المكتبة.', aiNewsGo:'ابحث عن المستجدات', aiNewsAll:'كل القوانين (نظرة عامة)', txNews:'مستجدات هذا القانون', updAI:'ابحث عن أحدث المستجدات مع TAHIRO AI', aiMap:'خريطة ذهنية', aiMapSub:'يرسم TAHIRO AI خريطة ذهنية لموضوع أو لباب من قانون، من نصوص المكتبة: فروع وعُقد قصيرة، لكل عقدة مادتها، للمراجعة السريعة قبل الامتحان.', aiMapPh:'موضوع الخريطة… مثال: آجال الطعن في المسطرة المدنية', aiMapGo:'ارسم الخريطة', aiMapLib:'ولباب كامل من قانون: افتحه في «النصوص القانونية» واضغط «خريطة ذهنية» تحت الباب.', mapHook:'للحفظ', mapListen:'استمع للخريطة', mapGen:'اطلب تمارين على هذا القانون', txMap:'خريطة ذهنية', txListenCh:'استمع للباب', aiWeak:'دفتر أخطائي', aiWeakSub:'يجمع TAHIRO AI الأسئلة التي أخطأت فيها في محاور، ويشخّص الخلل المتكرر في كل محور، ويكتب لك درساً مصغّراً وحيلة حفظ، ثم تتدرب على المحور نفسه.', aiWeakN:'عدد الأسئلة التي لم تصحح خطأك فيها بعد: {n} (يُحلَّل آخرها، حتى 40).', aiWeakFew:'لا أخطاء كافية بعد (3 على الأقل). أجب عن مزيد من الأسئلة ثم عد.', aiWeakGo:'شخّص أخطائي', weakWhy:'موضع الخلل', weakLesson:'الدرس المصغّر', weakTip:'حيلة الحفظ', weakTrain:'تدرّب على أسئلة هذا المحور ({n})', weakMore:'اطلب تمارين مشابهة', weakListen:'استمع للدرس', spT:'تحدي الدقيقة', spSub:'60 ثانية: عبارة بعد عبارة من بنك الأسئلة، احكم عليها بسرعة: هل الخيار جواب صحيح عن السؤال؟ كل جواب صحيح نقطة، وبعد خمسة متتالية تصير النقطة نقطتين.', spGo:'ابدأ التحدي', spTrue:'صحيح', spFalse:'خطأ', spAsk:'هل هذا جواب صحيح عن السؤال؟', spBest:'أفضل نتيجة لك: {n}', spScore:'نتيجتك', spNewBest:'رقم قياسي جديد!', spAcc:'الدقة {p}٪', spAgain:'العب مجدداً', spMiss:'راجع ما أخطأت فيه', spOpen:'افتح السؤال كاملاً', spCombo:'سلسلة ×{n}', spShare:'شارك نتيجتي', spShareT:'حققت {n} من النقاط في «تحدي الدقيقة» على قانون تاهيرو. هل تتفوق علي؟', spWas:'الجواب الصحيح عن السؤال: {a}', exT:'موعد امتحاني', exSet:'حدّد موعد امتحانك أو مباراتك', exSub:'اكتب امتحانك أو مباراتك وتاريخها، فيعدّ لك التطبيق الأيام الباقية ويقترح هدفاً يومياً من الأسئلة يناسبها، وتراعيه «خطتي».', exName:'اسم الامتحان أو المباراة', exNamePh:'مثال: مباراة الملحقين القضائيين', exDate:'التاريخ', exTarget:'هدفي اليومي (عدد الأسئلة)', exSuggest:'هدف يومي مقترح: {n} من الأسئلة، لتمرّ على ما لم تجب عنه قبل الموعد.', exSave:'احفظ', exDel:'احذف الموعد', exPlan:'اطلب خطة لهذا الموعد', exLeft:'بعد {d}', exToday:'اليوم يومك، بالتوفيق!', exTodayS:'اليوم', exPast:'مضى الموعد: حدّد موعداً جديداً', exGoal:'هدف اليوم {a}/{b}', exDone:'حققت هدف اليوم', exBad:'اختر تاريخاً قادماً.', ntT:'ملاحظتي', ntAdd:'أضف ملاحظة', ntEdit:'عدّل', ntPh:'ملاحظتك على هذه المادة: فكرة، حيلة حفظ، ربط بمادة أخرى…', ntSave:'احفظ', ntDel:'احذف', ntSaved:'حُفظت الملاحظة', ntMine:'ملاحظاتي', ntCopyAll:'انسخ كل ملاحظاتي', ntMark:'علامة', ntM1:'مهمة', ntM2:'للمراجعة', ntM3:'فهمتها', ntM4:'صعبة', ntM0:'ملاحظة', },
   fr:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Banque de QCM du droit marocain',
     ph:'Votre pseudonyme', enter:'Entrer', pts:'points', acc:'précision', stk:'série', ans:'questions',
-    pick:'Choisissez une branche', swipe:'Balayez pour parcourir', mixed:'Questions mixtes', all:'Toutes branches',
+    pick:'Choisissez une branche', swipe:'Balayez pour parcourir', mixed:'Questions mixtes', pkSub:'Cette branche couvre plusieurs lois : choisissez celle que vous révisez, ou « Mixte » pour toute la branche.', pkMix:'Mixte — toutes les lois de la branche', pkMixS:'{n} lois ensemble', pkOther:'Autres textes de la branche', pkOtherS:'Lois avec peu de questions dans cette branche', pkLast:'votre dernier choix', pkDone:'Vous avez terminé les questions de cette loi. Essayez une autre loi de la branche ou « Mixte ».', all:'Toutes branches',
     links:'Liens entre textes', linksSub:'Motifs récurrents entre branches',
     profile:'Profil', stats:'Statistiques', mastery:'Maîtrise par branche',
     ach:'Réalisations', chal:'Défis', board:'Classement', lang:'Langue',
@@ -1961,7 +1989,10 @@ const T = {
     aiDay:'Jour {d}', aiMin:'min', aiS_law:'Loi', aiS_branch:'Branche', aiS_due:'Révision du jour', aiS_wrong:'Mes erreurs', aiS_exam:'Examen', aiS_oral:'Oral', aiS_daily:'Question du jour',
     txT:'Textes de loi', txSub:'{n} lois et {a} articles, dans leur version retenue, à lire et à chercher même hors ligne.', txLawsH:'Les lois',
     txSearchPh:'Rechercher dans tous les textes… ex. : déchéance de la garde', txLawPh:'Rechercher dans cette loi, ou taper un numéro d’article', txSearching:'Recherche dans {n} lois…',
-    txFail:'Impossible de charger les textes. Vérifiez la connexion puis réessayez.', txRetry:'Réessayer', txNone:'Aucun résultat. Essayez moins de mots ou un synonyme.', txHits:'{n} résultats', txNear:'Résultats proches (une partie de vos mots) :',
+    txFail:'Impossible de charger les textes. Vérifiez la connexion puis réessayez.', txRetry:'Réessayer', txNone:'Aucun résultat. Essayez moins de mots ou un synonyme.', txHits:'{n} résultats', txNear:'Résultats proches (une partie de vos mots) :', txSense:'Par le sens et les synonymes (votre question dans les termes des textes) :', txSenseEx:'Recherché aussi :', libOrd:'Par ordre des articles', libHot:'Les plus interrogés',
+    aodT:'Article du jour', aodGo:'Ouvrir', aodDone:'Lu aujourd’hui', aodNone:'Impossible de choisir l’article du jour pour le moment.', aodWhy:'Questions de la banque qui y renvoient : {n}', aodBank:'S’entraîner sur ses questions', aodRead:'Le lire dans sa loi', aodSave:'L’enregistrer', aodSaved:'Enregistré', aodCm:'En discuter dans la communauté',
+    dlT:'Délais légaux', dlSub:'Les délais et durées des lois, tirés mot pour mot des textes : un tableau par loi, et un entraînement qui masque le délai pour vous le faire retenir.', dlFind:'Chercher une loi…', dlN:'Délais : {n}', dlAcc:'réussite {p} %', dlDue:'à revoir : {n}', dlGo:'S’entraîner (10 délais)', dlTab:'Tableau des délais', dlQ:'Quel délai ou quelle durée manque dans le texte ?', dlOpen:'Ouvrir {a}', dlEnd:'Refaites une série pour fixer vos erreurs.', dlAll:'Tout juste. Bravo.', dlAgain:'Nouvelle série', dlOther:'Autre loi', dlDisc:'Délais tirés mot pour mot des textes de la bibliothèque ; lisez l’article entier avant de vous y fier.',
+    glT:'Termes juridiques', glTile:'Lexique', glSub:'{n} termes arabes avec leur équivalent français tel qu’il figure dans les textes marocains.', glFind:'Chercher en arabe ou en français…', glNone:'Aucun terme ne correspond.', glQuiz:'Testez-vous (10 questions)', glQFr:'Quel est l’équivalent français de ce terme ?', glQAr:'Quel est le terme arabe correspondant ?', glSearch:'Le chercher dans les textes', glAsk:'Demander à TAHIRO AI', glAskQ:'Que signifie « {t} » ({f}) en droit marocain, et quel texte le régit ?', glList:'Liste des termes',
     txArts:'{n} articles', txHeld:'Dernière mise à jour du texte retenu : {d}', txFavs:'Mes favoris', txFav:'Garder', txUnfav:'Gardé', txPrev:'Précédent', txNext:'Suivant',
     txExplain:'Expliquer l’article', txCards:'Fiches de révision', txBank:'Questions de la banque ({n})', txAsk:'Demander à TAHIRO AI', txCopy:'Copier', txOpen:'Ouvrir dans les textes', txRead:'Texte de l’article',
     txEmpty:'Pas de texte pour cet article dans la version retenue (abrogé ou vide).', txNoArt:'Article {n} introuvable dans cette loi.', txAskQ:'À propos de {a} de {l} : ',
@@ -2021,7 +2052,7 @@ const T = {
     aiTile:'TAHIRO', aiBudget:'TAHIRO AI est très sollicité en ce moment. Revenez dans un instant.', aiRate:'Trop de demandes en peu de temps. Patientez une minute puis réessayez.', tSub:'Les textes de loi d’abord · puis la banque de questions · puis les arrêts de la Cour de cassation · puis la communauté · puis l’explication de TAHIRO AI · puis Internet', tSubL:'Les textes de loi d’abord · puis la banque de questions · puis les arrêts de la Cour de cassation · puis la communauté · puis l’explication de TAHIRO AI', tHello:'Bonjour, je suis TAHIRO AI', tHelloS:'Je cherche d’abord dans les textes de loi de l’application, puis dans la banque de questions, puis dans les arrêts de la Cour de cassation, puis dans les discussions de la « Communauté des juristes » ; ensuite j’explique et je simplifie avec des exemples, et je consulte Internet en dernier, les sources officielles en premier. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tHelloSL:'Je cherche d’abord dans les textes de loi de l’application, puis dans la banque de questions, puis dans les arrêts de la Cour de cassation, puis dans les discussions de la « Communauté des juristes » ; ensuite j’explique et je simplifie avec des exemples. Chaque numéro d’article ou de loi que je cite est vérifié dans les textes de l’application ; ce que je n’y trouve pas, je vous le signale. Écrivez votre question ou touchez le micro pour la poser à voix haute.', tSug1:'Quelle différence entre nullité absolue et nullité relative ?', tSug2:'Quand la mère perd-elle la garde (hadana) ?', tSug3:'Quel est le délai d’appel en procédure civile ?', tSug4:'Explique-moi le licenciement abusif et ses effets', tNewsChip:'Dernières nouveautés du droit marocain', tPh:'Posez votre question à TAHIRO AI…', tMic:'Parler', tSend:'Envoyer', tWeb:'Internet', tWebOn:'Cherche les dernières nouveautés dans les sources officielles, puis sur Internet', tWebOff:'Bibliothèque de l’application et connaissances seulement', tNoWeb:'Répond d’abord avec la bibliothèque de l’application, puis avec ses connaissances', tvDev:'La voix du service est occupée : la voix de votre appareil prend le relais.', tLib:'Textes et bibliothèque de l’application', tCmSec:'De la communauté des juristes', tCmNote:'Discussions de membres de la communauté, pour apprendre et non une source de règles : le texte publié au Bulletin officiel fait foi.', tCmPosts:'De la communauté des juristes', tCmRef:'publication de la communauté', tAI:'Explication de TAHIRO AI', tWebSec:'Depuis Internet', tOffSec:'Sources officielles hors de l’application', tOffNote:'D’un site officiel marocain hors de l’application ; seul fait foi le texte publié au Bulletin officiel.', tSrcOff:'officiel', tSources:'Sources', tAINote:'Explication de TAHIRO AI hors des textes de la bibliothèque : vérifiez-la avant de vous y fier.', tWebNote:'Depuis des sites non officiels : vérifiez-le ; seul fait foi le texte publié au Bulletin officiel.', tGuard:'Attention : cette section contient un numéro ou une référence absents des textes de la bibliothèque ; vérifiez-le.', tWebBudget:'La recherche Internet est suspendue pour aujourd’hui ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI.', tWebDown:'La recherche Internet n’a pas abouti cette fois ; réponse issue de la bibliothèque et des connaissances de TAHIRO AI. Reposez la question dans un instant pour obtenir les nouveautés.', tS1:'Recherche dans la bibliothèque…', tS2:'Lecture des articles pertinents…', tS3:'Recherche des nouveautés sur Internet…', tS4:'Rédaction de la réponse…', tS5:'Toujours en cours ; les questions complexes prennent plus de temps…', tListen:'Écouter', tStopL:'Arrêter', tCopy:'Copier', tRetry:'Réessayer', tReadAll:'Lire toute la conversation', tNew:'Nouvelle conversation', tNewQ:'Une nouvelle conversation commence et celle-ci est effacée de votre appareil. Continuer ?', tClose:'Fermer', tRecCancel:'Annuler l’enregistrement', tRecSend:'Envoyer l’enregistrement', tHeard:'Je n’ai rien entendu de clair. Réessayez.', tTranscribing:'Transcription de votre voix…', tVoiceMsg:'À voix haute', tRecMax:'Une minute au plus · touchez ✓ pour envoyer', tNewsQ:'Nouveautés : {l}', tNewsAll:'Dernières nouveautés du droit marocain', tFab:'Demander à TAHIRO AI', tvT:'Voix de TAHIRO AI', tvSub:'Choisissez la voix de lecture (masculine ou féminine) des réponses, des articles et des questions : TAHIRO AI lit avec une voix du même genre, et avec cette voix précise quand elle est disponible. Touchez ▶ pour un extrait.', tvSpeed:'Vitesse de lecture', tvAuto:'Lire les réponses automatiquement', tvSample:'Bonjour, je suis TAHIRO AI. C’est avec cette voix que je vous lirai les articles et les réponses.', tvM:'Masculine', tvF:'Féminine', tvErr:'Lecture impossible pour le moment. Réessayez bientôt.', v_Charon:'Posé', vd_Charon:'calme et informatif, comme pour expliquer un cours', v_Sadaltager:'Assuré', vd_Sadaltager:'maîtrisé, au ton ferme', v_Iapetus:'Clair', vd_Iapetus:'diction nette et précise', v_Algieba:'Fluide', vd_Algieba:'doux, pour les longues écoutes', v_Puck:'Dynamique', vd_Puck:'énergique et enjoué', v_Kore:'Ferme', vd_Kore:'claire et assurée', v_Sulafat:'Chaleureuse', vd_Sulafat:'proche et bienveillante', v_Vindemiatrix:'Douce', vd_Vindemiatrix:'calme et délicate', v_Zephyr:'Lumineuse', vd_Zephyr:'claire et pleine d’entrain', voxPlaying:'Lecture en cours', aiChatT:'Demander à TAHIRO AI', aiNews:'Radar des nouveautés', aiNewsSub:'TAHIRO AI cherche sur Internet les dernières nouveautés au Maroc : modifications au Bulletin officiel, nouvelles lois et décrets, projets en cours d’examen et arrêts de la Cour de cassation, par rapport au texte de la bibliothèque.', aiNewsGo:'Chercher les nouveautés', aiNewsAll:'Toutes les lois (vue d’ensemble)', txNews:'Nouveautés de cette loi', updAI:'Chercher les plus récentes avec TAHIRO AI', aiMap:'Carte mentale', aiMapSub:'TAHIRO AI dessine une carte mentale d’un thème ou d’un chapitre de loi, à partir des textes de la bibliothèque : branches et nœuds courts, chacun avec son article, pour réviser vite avant l’examen.', aiMapPh:'Thème de la carte… ex. : délais de recours en procédure civile', aiMapGo:'Dessiner la carte', aiMapLib:'Pour un chapitre entier : ouvrez la loi dans « Textes juridiques » et touchez « Carte mentale » sous le chapitre.', mapHook:'À retenir', mapListen:'Écouter la carte', mapGen:'Demander des exercices sur cette loi', txMap:'Carte mentale', txListenCh:'Écouter le chapitre', aiWeak:'Carnet d’erreurs', aiWeakSub:'TAHIRO AI regroupe vos erreurs par axes, diagnostique la confusion récurrente de chaque axe, vous écrit une mini-leçon et une astuce, puis vous entraîne sur cet axe.', aiWeakN:'{n} questions où votre erreur n’est pas encore corrigée (les 40 dernières sont analysées).', aiWeakFew:'Pas encore assez d’erreurs (3 au moins). Répondez à d’autres questions puis revenez.', aiWeakGo:'Diagnostiquer mes erreurs', weakWhy:'La confusion', weakLesson:'Mini-leçon', weakTip:'Astuce', weakTrain:'M’entraîner sur cet axe ({n})', weakMore:'Demander des exercices similaires', weakListen:'Écouter la leçon', spT:'Défi minute', spSub:'60 secondes : énoncé après énoncé tiré de la banque, jugez vite : l’option est-elle une bonne réponse à la question ? Chaque bonne réponse vaut 1 point, puis 2 après cinq d’affilée.', spGo:'Lancer le défi', spTrue:'Vrai', spFalse:'Faux', spAsk:'Est-ce une bonne réponse à la question ?', spBest:'Votre record : {n}', spScore:'Votre score', spNewBest:'Nouveau record !', spAcc:'Précision {p} %', spAgain:'Rejouer', spMiss:'Revoir vos erreurs', spOpen:'Ouvrir la question complète', spCombo:'Série ×{n}', spShare:'Partager mon score', spShareT:'J’ai fait {n} points au « Défi minute » de Qanoun Tahiro. Saurez-vous faire mieux ?', spWas:'Bonne réponse à la question : {a}', exT:'Mon examen', exSet:'Fixez la date de votre examen ou concours', exSub:'Indiquez votre examen ou concours et sa date : l’application compte les jours restants, propose un objectif quotidien de questions adapté, et « Mon plan » en tient compte.', exName:'Nom de l’examen ou du concours', exNamePh:'ex. : concours des attachés de justice', exDate:'Date', exTarget:'Mon objectif quotidien (questions)', exSuggest:'Suggestion : {n} questions par jour pour parcourir ce qui vous reste avant la date.', exSave:'Enregistrer', exDel:'Supprimer la date', exPlan:'Demander un plan pour cette date', exLeft:'dans {d}', exToday:'C’est le jour J, bonne chance !', exTodayS:'Jour J', exPast:'Date passée : fixez-en une nouvelle', exGoal:'Objectif du jour {a}/{b}', exDone:'Objectif du jour atteint', exBad:'Choisissez une date à venir.', ntT:'Ma note', ntAdd:'Ajouter une note', ntEdit:'Modifier', ntPh:'Votre note sur cet article : idée, astuce, lien avec un autre article…', ntSave:'Enregistrer', ntDel:'Supprimer', ntSaved:'Note enregistrée', ntMine:'Mes notes', ntCopyAll:'Copier toutes mes notes', ntMark:'Marque', ntM1:'Important', ntM2:'À revoir', ntM3:'Compris', ntM4:'Difficile', ntM0:'Note', },
   en:{ dir:'ltr', title:'Qanoun Tahiro', sub:'Moroccan law MCQ bank',
     ph:'Your alias', enter:'Enter', pts:'points', acc:'accuracy', stk:'streak', ans:'answered',
-    pick:'Pick a branch', swipe:'Swipe to browse', mixed:'Mixed questions', all:'All branches',
+    pick:'Pick a branch', swipe:'Swipe to browse', mixed:'Mixed questions', pkSub:'This branch covers several laws: pick the one you want to practise, or “Mixed” for the whole branch.', pkMix:'Mixed — all laws in the branch', pkMixS:'{n} laws together', pkOther:'Other texts in the branch', pkOtherS:'Laws with few questions in this branch', pkLast:'your last choice', pkDone:'You finished this law’s questions. Try another law in the branch or “Mixed”.', all:'All branches',
     links:'Cross-text links', linksSub:'Patterns recurring across branches',
     profile:'Profile', stats:'Statistics', mastery:'Mastery by branch',
     ach:'Achievements', chal:'Challenges', board:'Leaderboard', lang:'Language',
@@ -2117,7 +2148,10 @@ const T = {
     aiDay:'Day {d}', aiMin:'min', aiS_law:'Law', aiS_branch:'Branch', aiS_due:'Today’s review', aiS_wrong:'My mistakes', aiS_exam:'Exam', aiS_oral:'Oral', aiS_daily:'Daily question',
     txT:'Law texts', txSub:'{n} laws and {a} articles in their adopted versions, to read and search even offline.', txLawsH:'Laws',
     txSearchPh:'Search all texts… e.g. loss of custody', txLawPh:'Search this law, or type an article number', txSearching:'Searching {n} laws…',
-    txFail:'Could not load the texts. Check your connection and try again.', txRetry:'Try again', txNone:'No results. Try fewer words or a synonym.', txHits:'{n} results', txNear:'Close matches (some of your words):',
+    txFail:'Could not load the texts. Check your connection and try again.', txRetry:'Try again', txNone:'No results. Try fewer words or a synonym.', txHits:'{n} results', txNear:'Close matches (some of your words):', txSense:'By meaning and synonyms (your question in the legal terms):', txSenseEx:'Also searched:', libOrd:'In article order', libHot:'Most tested',
+    aodT:'Article of the day', aodGo:'Open', aodDone:'Read today', aodNone:'Couldn’t pick today’s article right now.', aodWhy:'Bank questions that cite it: {n}', aodBank:'Practise its questions', aodRead:'Read it in its law', aodSave:'Save it', aodSaved:'Saved', aodCm:'Discuss in the community',
+    dlT:'Deadlines', dlSub:'Legal deadlines and periods, quoted word for word from the texts: a table for each law, and a drill that hides the deadline so you remember it.', dlFind:'Find a law…', dlN:'Deadlines: {n}', dlAcc:'accuracy {p}%', dlDue:'to review: {n}', dlGo:'Practise (10 deadlines)', dlTab:'Deadline table', dlQ:'Which deadline or period is missing from the text?', dlOpen:'Open {a}', dlEnd:'Do another round to fix your mistakes.', dlAll:'All correct. Well done.', dlAgain:'Another round', dlOther:'Another law', dlDisc:'Deadlines are quoted word for word from the library texts; read the whole article before relying on them.',
+    glT:'Legal terms', glTile:'Glossary', glSub:'{n} Arabic legal terms with their French equivalents as used in Moroccan texts.', glFind:'Search in Arabic or French…', glNone:'No term matches.', glQuiz:'Test yourself (10 questions)', glQFr:'What is the French equivalent of this term?', glQAr:'What is the matching Arabic term?', glSearch:'Search the texts for it', glAsk:'Ask TAHIRO AI', glAskQ:'What does “{t}” ({f}) mean in Moroccan law, and which text governs it?', glList:'Term list',
     txArts:'{n} articles', txHeld:'Adopted text last updated: {d}', txFavs:'Saved', txFav:'Save', txUnfav:'Saved', txPrev:'Previous', txNext:'Next',
     txExplain:'Explain this article', txCards:'Review cards', txBank:'Bank questions ({n})', txAsk:'Ask TAHIRO AI', txCopy:'Copy', txOpen:'Open in law texts', txRead:'Article text',
     txEmpty:'No text for this article in the adopted version (repealed or empty).', txNoArt:'Article {n} not found in this law.', txAskQ:'About {a} of {l}: ',
@@ -3314,6 +3348,8 @@ function paintTools(){
     {k:'sprint', ic:rico('torch', ICO.bolt),    b:t('spT'),     tc:'var(--brass)'},
     {k:'lib',    ic:rico('books', ICO.lib),     b:t('libT'),    tc:'var(--fes)'},
     {k:'texts',  ic:rico('lawbook', ICO.book),  b:t('txT'),     tc:'var(--brass)'},
+    {k:'dl',     ic:rico('stampdoc', ICO.due),  b:t('dlT'),     tc:'var(--zel)'},      // v8.31: مدرّب الآجال
+    {k:'gl',     ic:rico('reading', ICO.book),  b:t('glTile'),  tc:'var(--qt-a2)'},    // v8.31: المصطلحات القانونية
     {k:'juris',  ic:rico('gavel', ICO.gavel),   b:t('juTile'),  tc:'var(--qirmiz)'},
     {k:'duel',   ic:rico('shield', ICO.duel),   b:t('duelT'),   tc:'var(--qirmiz)'},
     {k:'bm',     ic:rico('ribbonbook', ICO.bm), b:t('bmT'),     n:bm, tc:'var(--qt-a2)'}
@@ -3341,6 +3377,9 @@ function paintTools(){
       ttl:[ex.name, ex.days>0 ? t('exLeft').replace('{d}', daysTxt(ex.days)) : ex.days===0 ? t('exToday') : t('exPast'),
            ex.days>=0 ? (ex.done>=ex.target ? t('exDone') : t('exGoal').replace('{a}', ex.done).replace('{b}', ex.target)) : ''].filter(Boolean).join(' · ')});
   } else pre.push({k:'exam', ic:ICO.cal, b:t('exT'), tc:'var(--qt-a1)', ttl:t('exSet')});
+  // v8.31: «مادة اليوم» بعد «سؤال اليوم» و«موعد امتحاني» (يبقيان أول الأقراص): نقطة حتى تُفتح في اليوم، ثم علامة
+  if(aodPool().length) pre.push({k:'aod', ic:rico('paragraph', ICO.book), b:t('aodT'), tc:'var(--brass)', st:S.p.aod===today() ? 'ok' : 'nw',
+    ttl:[t('aodT'), S.p.aod===today() ? t('aodDone') : t('aodGo')].join(' · ')});
   tiles.unshift(...pre);
   // v8.25.1: أقراص دائرية تحت كل منها اسمها، كلها ظاهرة دون تمرير (fitTools يوزعها صفوفاً متوازنة)
   $('#tools').classList.add('tg');
@@ -3348,7 +3387,7 @@ function paintTools(){
   $('#tools').querySelectorAll('.tool').forEach(el=>el.onclick=()=>({
     daily:openDaily, exam:openExam,
     due:openDue, custom:openBuilder, sprint:openSprint, lib:openLibrary, texts:()=>openTexts(), juris:()=>openJuris(), duel:openDuel, bm:openBookmarks, ai:()=>openAI(),
-    notes:()=>openNotes(), ref:()=>openInvite({ from:'tile' }) })[el.dataset.k]());
+    notes:()=>openNotes(), ref:()=>openInvite({ from:'tile' }), aod:openAod, dl:()=>openDeadlines(), gl:openGlossary })[el.dataset.k]());
   fitTools();
 }
 // عدد الأقراص في الصف بحسب العرض (من 4 إلى 6)، وصفوف متوازنة كل منها في الوسط: 10 أدوات صفّان من 5 حيث يتسع الاسم،
@@ -3483,7 +3522,7 @@ function buildRail(){
   requestAnimationFrame(()=>{ rw = tr.scrollWidth/2; fitBooks(tr); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>fitBooks(tr)).catch(()=>{});
   if(railOn) return; railOn=true;
-  tr.onclick = e=>{ const c=e.target.closest('.card'); if(c && !rDrag) openQuiz(c.dataset.b); };
+  tr.onclick = e=>{ const c=e.target.closest('.card'); if(c && !rDrag) openBranch(c.dataset.b); };   // v8.31: اختيار القانون في الفرع المتعدد القوانين
   const down = x=>{ rDrag={x0:x,r0:rx,moved:false}; tr.classList.add('drag'); };
   const move = x=>{ if(!rDrag)return; const dx=x-rDrag.x0; if(Math.abs(dx)>5)rDrag.moved=true; rx=rDrag.r0-dx; };
   const up = ()=>{ tr.classList.remove('drag'); const m=rDrag&&rDrag.moved; setTimeout(()=>rDrag=null,m?60:0); if(!m)rDrag=null; };
@@ -3535,7 +3574,42 @@ function openQuiz(bid){
   startSess({ bid, mode:'practice', queue:q,
               title: bid==='wrong'?t('review'):(bid==='mixed'?t('mixed'):null) });
 }
-function endMsg(s){ if(s.gen) return t('genEnd').replace('{c}', s.answers.filter(a=>a.exact).length).replace('{n}', s.answers.length); return (s.bid==='wrong'||s.bid==='due') ? t('noMist') : (byId(s.bid) ? t('done') : t('sessDone')); }
+function endMsg(s){ if(s.gen) return t('genEnd').replace('{c}', s.answers.filter(a=>a.exact).length).replace('{n}', s.answers.length); return (s.bid==='wrong'||s.bid==='due') ? t('noMist') : s.law ? t('pkDone') : (byId(s.bid) ? t('done') : t('sessDone')); }
+
+/* ---------- v8.31: الفرع الذي فيه أكثر من قانون: يختار الطالب القانون الذي يتدرب عليه، أو «مختلط» لكل قوانين الفرع ----------
+   القوانين من فهرس البنك (libIndex)، وأسئلة اجتهاد محكمة النقض في القانون معه: ما ورد منه ثمانية أسئلة فأكثر بندٌ وحده، والباقي
+   «نصوص أخرى في الفرع» إن بلغ خمسة (وهو في «مختلط» دائماً). فرع بقانون واحد يُفتح مباشرة كما كان. ويُذكر آخر اختيار في كل فرع */
+const PK_MIN=8;
+function branchLaws(bid){
+  const by=new Map();
+  for(const g of Object.values(libIndex()[bid]||{})){
+    const e=by.get(g.name) || { name:g.name, li:g.li, qs:[] }; e.qs=e.qs.concat(g.qs); if(e.li==null) e.li=g.li; by.set(g.name, e); }
+  const all=[...by.values()].sort((a,b)=>b.qs.length-a.qs.length || a.name.localeCompare(b.name));
+  const laws=all.filter(e=>e.qs.length>=PK_MIN), rest=all.filter(e=>e.qs.length<PK_MIN).flatMap(e=>e.qs);
+  if(rest.length>=5) laws.push({ name:t('pkOther'), key:'+', other:true, qs:rest });
+  laws.forEach(l=>{ if(!l.key) l.key='L:'+l.name; });
+  return laws;
+}
+const pickQueue = qs => { const fresh=qs.filter(q=>!S.p.seen[q.id]); return (fresh.length?fresh:qs).slice().sort(byDiff); };
+function openBranch(bid){
+  const b=byId(bid); if(!b) return openQuiz(bid);
+  const laws=branchLaws(bid); if(laws.length<2) return openQuiz(bid);
+  const all=BANK.questions.filter(q=>q.branch===bid), last=(S.p.pick||{})[bid], col=hue(b.hue);
+  const row=(k, name, qs, sub, cls)=>{ const seen=qs.filter(q=>S.p.seen[q.id]).length, pct=Math.round(seen/qs.length*100), on=last===k;
+    return `<button class="li pk${cls||''}${on?' last':''}" data-k="${esc(k)}"${on?' aria-current="true"':''}><span class="nm"><bdi>${esc(name)}</bdi>
+      <small>${esc(sub)}${on?` · <b>${esc(t('pkLast'))}</b>`:''}</small><span class="bar"><i style="width:${pct}%;background:${col}"></i></span></span><span class="ct">${fmtN(seen)}/${fmtN(qs.length)}</span></button>`; };
+  const subOf=l=>l.other ? t('pkOtherS') : (l.li!=null && LAWS[l.li] && LAWS[l.li].c ? `${t('libHeld')}: ${fmtDate(LAWS[l.li].c)}` : `${fmtN(l.qs.length)} ${t('qs')}`);
+  const w=sheet(`<h2>${esc(bName(b))}</h2><p class="meta sub">${esc(t('pkSub'))}</p>
+    <div class="pks" style="--ch:${col}">${row('*', t('pkMix'), all, t('pkMixS').replace('{n}', laws.filter(l=>!l.other).length), ' mix')}${laws.map(l=>row(l.key, l.name, l.qs, subOf(l))).join('')}</div>`);
+  w.classList.add('pkw');
+  w.querySelectorAll('.pk').forEach(el=>el.onclick=()=>{
+    const k=el.dataset.k; (S.p.pick||(S.p.pick={}))[bid]=k; save(); w.remove();
+    track('law_pick', { branch:bid, mix:k==='*'?1:0 });
+    if(k==='*') return openQuiz(bid);
+    const l=laws.find(x=>x.key===k); if(!l) return openQuiz(bid);
+    startSess({ bid, mode:'practice', queue:pickQueue(l.qs), title:l.other ? bName(b)+' — '+t('pkOther') : l.name, law:k });
+  });
+}
 
 const HAS_TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 function hush(){ try{ if(HAS_TTS) speechSynthesis.cancel(); }catch(e){} if(VOX.owner.startsWith('q:')) voxStop(); }
@@ -3829,7 +3903,7 @@ function practiceList(qs, title){
 }
 function studyList(qs, title){ startSess({ bid:'lib', mode:'study', queue:qs.slice().sort(byDiff), title }); }
 function openLibrary(){
-  const st={ br:null, law:null };
+  const st={ br:null, law:null, hot:false };   // v8.31: hot = المواد الأكثر وروداً في الأسئلة أولاً
   const w=sheet(`<div id="libv"></div>`), v=w.querySelector('#libv');
   const paint=()=>{
     const L=libIndex();
@@ -3846,6 +3920,7 @@ function openLibrary(){
       v.querySelectorAll('.li').forEach(el=>el.onclick=()=>{ st.law=groups[+el.dataset.i].g; paint(); w.firstElementChild.scrollTop=0; });
     } else {
       const g=st.law, Lw=g.li!=null?LAWS[g.li]:null, keys=Object.keys(g.arts).sort(artCmp);
+      if(st.hot) keys.sort((x,y)=>(x==='—')-(y==='—') || g.arts[y].length-g.arts[x].length || artCmp(x,y));
       const last = Lw && Lw.a.length ? Lw.a.slice().sort((a,b)=>a.d<b.d?1:-1)[0] : null;
       v.innerHTML=`<button class="back" id="lbk">${document.body.dir==='rtl'?'→':'←'} ${t('back')}</button>
         <h2><bdi>${esc(g.name)}</bdi>${g.jur?`<em class="jur">${t('libJur')}</em>`:''}</h2>
@@ -3853,9 +3928,11 @@ function openLibrary(){
         ${last?`<p class="meta" style="margin:0 0 4px">${t('libLast')}: ${esc(lawLabel(last.l))} (${fmtDate(last.d)})${last.s?' — '+esc(last.s):''}</p>`:''}
         <div class="duo" style="margin:14px 0 4px"><button class="btn" id="lpr">${t('practice')} · ${g.qs.length}</button><button class="btn2" id="lst">${t('study')}</button></div>
         <h3>${t('libArts')}</h3>
+        <div class="chips" style="margin:-4px 0 10px"><button class="chip" data-o="" aria-pressed="${!st.hot}">${esc(t('libOrd'))}</button><button class="chip" data-o="hot" aria-pressed="${st.hot}">${esc(t('libHot'))}</button></div>
         <div class="arts">${keys.map((k,i)=>{ const qs=g.arts[k], seen=qs.filter(q=>S.p.seen[q.id]).length;
           return `<button class="art${seen===qs.length?' done':''}" data-k="${i}">${k==='—'?t('libOther'):esc(k)}<small>${seen}/${qs.length}</small></button>`; }).join('')}</div>`;
       v.querySelector('#lbk').onclick=()=>{ st.law=null; paint(); };
+      v.querySelectorAll('[data-o]').forEach(c=>c.onclick=()=>{ st.hot=!!c.dataset.o; paint(); });
       v.querySelector('#lpr').onclick=()=>{ w.remove(); practiceList(g.qs, g.name); };
       v.querySelector('#lst').onclick=()=>{ w.remove(); studyList(g.qs, g.name); };
       v.querySelectorAll('.art').forEach(el=>el.onclick=()=>{
@@ -3868,6 +3945,222 @@ function openLibrary(){
     }
   };
   paint();
+}
+
+/* ---------- v8.31: «مادة اليوم» ----------
+   مادة واحدة في اليوم للجميع (فيتناقشها الطلبة في المجتمع): من المواد التي تحيل إليها ثلاثة أسئلة فأكثر في البنك (q.ls ومواد المرجع)،
+   بترتيب ثابت مخلوط، فتدور المواد كلها قبل أن تعود. تُعرض بنصها من المكتبة، ومعها: تدرّب على أسئلتها، واقرأها في قانونها، واحفظها،
+   وناقشها في المجتمع. والمادة المعلَّمة في المكتبة (stale) أو الغائبة تُترك إلى التي تليها */
+let AOD=null;
+function aodPool(){
+  if(AOD) return AOD;
+  const by=new Map();
+  for(const q of BANK.questions){ if(!q.ls) continue;
+    for(const n of artsOf(q)){ const k=q.ls+'|'+n, e=by.get(k) || { k, slug:q.ls, n, qs:[] }; e.qs.push(q); by.set(k, e); } }
+  AOD=[...by.values()].filter(e=>e.qs.length>=3).sort((a,b)=>hash(a.k+'·aod')-hash(b.k+'·aod') || (a.k<b.k?-1:1));
+  return AOD;
+}
+async function aodToday(){
+  const P=aodPool(); if(!P.length) return null;
+  const ix=await txIndex();
+  for(let i=0; i<Math.min(P.length, 40); i++){
+    const e=P[(dnum()+i)%P.length], L=(ix.laws||[]).find(l=>l.slug===e.slug);
+    if(!L || (L.stale||[]).map(String).includes(e.n)) continue;
+    const law=await txLaw(e.slug).catch(()=>null), a=law && law.byN[e.n];
+    if(a && a.t) return { e, L, a };
+  }
+  return null;
+}
+async function openAod(){
+  const w=sheet(`<div id="aodv">${shimHTML()}</div>`), v=w.querySelector('#aodv');
+  try{
+    const r=await aodToday(); if(!r){ v.innerHTML=`<p class="empty">${esc(t('aodNone'))}</p>`; return; }
+    const { e, L, a }=r, fk=e.slug+'|'+e.n;
+    if(S.p.aod!==today()){ S.p.aod=today(); save(); paintTools(); }
+    const favB=()=>{ const on=!!txFavs()[fk]; return `${on?'★':'☆'} ${esc(t(on?'aodSaved':'aodSave'))}`; };
+    v.innerHTML=`<h2>${esc(t('aodT'))}</h2><p class="meta sub">${fmtDate(today())}</p>
+      <div class="aod" style="--ch:var(--brass)"><b class="aodl">${esc(a.l)}</b><small><bdi>${esc(L.title)}</bdi></small>
+        <div class="aodt" dir="rtl">${esc(a.t).replace(/\n/g,'<br>')}</div></div>
+      <p class="meta">${esc(t('aodWhy').replace('{n}', e.qs.length))}</p>
+      <div class="duo"><button class="btn" data-k="bank">${esc(t('aodBank'))} · ${e.qs.length}</button><button class="btn2" data-k="read">${esc(t('aodRead'))}</button></div>
+      <div class="duo" style="margin-top:8px"><button class="btn2" data-k="fav" aria-pressed="${!!txFavs()[fk]}">${favB()}</button>${cmLive()?`<button class="btn2" data-k="cm">${esc(t('aodCm'))}</button>`:''}</div>`;
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
+      if(k==='bank'){ w.remove(); return practiceList(e.qs, a.l+' — '+(L.short||L.title)); }
+      if(k==='read'){ w.remove(); return openTexts(e.slug, e.n); }
+      if(k==='fav'){ const F=txFavs(); if(F[fk]) delete F[fk]; else F[fk]=1; save(); b.setAttribute('aria-pressed', String(!!F[fk])); b.innerHTML=favB(); return; }
+      if(k==='cm'){ w.remove(); return cmCompose({ ref:'law:'+e.slug+':'+e.n, from:'aod' }); }
+    });
+    track('aod', { law:e.slug });
+  }catch(err){ v.innerHTML=`<p class="empty">${esc(t('txFail'))}</p>`; }
+}
+
+/* ---------- v8.31: «مدرّب الآجال» ----------
+   آجال القوانين ومددها من نصوص المكتبة حرفياً (lib/dl-<قانون>.json من tools/deadlines.py: الجملة، وموضع الأجل فيها، وعدده ووحدته).
+   «جدول الآجال»: كل جملة فيها أجل والأجل مظلَّل، وتفتح المادة. «تدرّب»: عشر جمل يُخفى منها الأجل ويختار الطالب مدته من أربع، بصيغة
+   واحدة للخيارات كلها (فلا يدل شكل الخيار على جوابه)، والبدائل بقيم مختلفة من آجال القانون نفسه ثم من الآجال الشائعة.
+   وما أخطأ فيه يعود أولاً في الجولة التالية. لا نقاط ولا ترتيب: تمرين حفظ */
+const DLF={ h:1, d:24, w:168, m:720, y:8760 };
+const DLW={ h:['ساعة واحدة','ساعتان','ساعات','ساعة'], d:['يوم واحد','يومان','أيام','يوماً'], w:['أسبوع واحد','أسبوعان','أسابيع','أسبوعاً'],
+            m:['شهر واحد','شهران','أشهر','شهراً'], y:['سنة واحدة','سنتان','سنوات','سنة'] };
+const dlName=(c, u)=>{ const W=DLW[u] || DLW.d; return c===1 ? W[0] : c===2 ? W[1] : c<=10 ? c+' '+W[2] : c+' '+W[3]; };
+const DL_POOL=[[3,'d'],[5,'d'],[8,'d'],[10,'d'],[15,'d'],[30,'d'],[60,'d'],[90,'d'],[2,'m'],[3,'m'],[6,'m'],[1,'y'],[2,'y'],[3,'y'],[4,'y'],[5,'y'],[10,'y'],[15,'y'],[24,'h'],[48,'h'],[72,'h']];
+const DLC={};
+const dlLaw = slug => DLC[slug] || (DLC[slug]=txGet('dl-'+slug+'.json').then(d=>d.items||[]).catch(e=>{ delete DLC[slug]; throw e; }));
+const dlKey = r => r[0]+'|'+r[2];
+function dlOpts(r, rows){
+  const hv=x=>x[0]*(DLF[x[1]]||0), seen=new Set([hv([r[4], r[5]])]), out=[[r[4], r[5]]];
+  const own=rows.map(x=>[x[4], x[5]]);
+  for(const g of [own.filter(x=>x[1]===r[5]), DL_POOL.filter(x=>x[1]===r[5]), own, DL_POOL])
+    for(const c of shuffle(g)){ if(out.length>=4) break; const v=hv(c); if(v>0 && !seen.has(v)){ seen.add(v); out.push(c); } }
+  return shuffle(out);
+}
+const dlStat = slug => { const P=S.p.dl || (S.p.dl={}); return P[slug] || (P[slug]={ a:0, c:0, w:[] }); };
+const dlMark = (r, html) => esc(r[1].slice(0, r[2]))+html+esc(r[1].slice(r[3]));
+async function openDeadlines(slug0){
+  const w=sheet(`<div id="dlv">${shimHTML()}</div>`), v=w.querySelector('#dlv'), box=w.firstElementChild;
+  let ix; try{ ix=await txIndex(); }catch(e){ v.innerHTML=`<p class="empty">${esc(t('txFail'))}</p>`; return; }
+  const laws=(ix.laws||[]).filter(l=>l.dl>0).sort((a,b)=>b.dl-a.dl || String(a.title).localeCompare(String(b.title), 'ar'));
+  const back=f=>`<button class="back" data-bk>${document.body.dir==='rtl'?'→':'←'} ${t('back')}</button>`;
+  const onBack=f=>{ const b=v.querySelector('[data-bk]'); if(b) b.onclick=f; };
+  const accTxt=st=>st.a ? ' · '+t('dlAcc').replace('{p}', Math.round(st.c/st.a*100)) : '';
+  let q='';
+  const home=()=>{
+    const L=laws.filter(l=>!q || arN(l.title).includes(arN(q)) || arN(l.short||'').includes(arN(q)));
+    v.innerHTML=`<h2>${esc(t('dlT'))}</h2><p class="meta sub">${esc(t('dlSub'))}</p>
+      <input class="inp" id="dlq" type="search" autocomplete="off" placeholder="${esc(t('dlFind'))}" value="${esc(q)}" style="width:100%">
+      <div id="dll">${L.map(l=>{ const st=(S.p.dl||{})[l.slug];
+        return `<button class="li" data-s="${esc(l.slug)}"><span class="nm"><bdi>${esc(l.title)}</bdi><small>${esc(t('dlN').replace('{n}', l.dl))}${st?esc(accTxt(st)):''}</small></span><span class="ct">›</span></button>`; }).join('') || `<p class="empty">${esc(t('txNone'))}</p>`}</div>
+      <p class="disc">${esc(t('dlDisc'))}</p>`;
+    const qi=v.querySelector('#dlq'); qi.oninput=()=>{ q=qi.value; const pos=qi.selectionStart; home(); const n=v.querySelector('#dlq'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+    v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>law(b.dataset.s));
+  };
+  const law=async slug=>{
+    const L=laws.find(l=>l.slug===slug); if(!L) return home();
+    v.innerHTML=shimHTML(); box.scrollTop=0;
+    let rows; try{ rows=await dlLaw(slug); }catch(e){ v.innerHTML=`${back()}<p class="empty">${esc(t('txFail'))}</p>`; onBack(home); return; }
+    const st=dlStat(slug);
+    v.innerHTML=`${back()}<h2><bdi>${esc(L.title)}</bdi></h2>
+      <p class="meta">${esc(t('dlN').replace('{n}', rows.length))}${esc(accTxt(st))}${st.w.length?' · '+esc(t('dlDue').replace('{n}', st.w.length)):''}</p>
+      <div class="duo" style="margin:12px 0 4px"><button class="btn" data-k="go">${esc(t('dlGo'))}</button><button class="btn2" data-k="tab">${esc(t('dlTab'))}</button></div>`;
+    onBack(home);
+    v.querySelector('[data-k="go"]').onclick=()=>drill(L, rows);
+    v.querySelector('[data-k="tab"]').onclick=()=>table(L, rows);
+    track('dl_law', { law:slug });
+  };
+  const table=(L, rows)=>{
+    box.scrollTop=0;
+    v.innerHTML=`${back()}<h2>${esc(t('dlTab'))}</h2><p class="meta sub"><bdi>${esc(L.title)}</bdi></p>
+      ${rows.map(r=>`<button class="li dlr" data-n="${esc(r[0])}"><span class="nm"><b>${esc((L.word||'المادة')+' '+r[0])}</b><small dir="rtl">${dlMark(r, `<mark>${esc(r[1].slice(r[2], r[3]))}</mark>`)}</small></span></button>`).join('')}`;
+    onBack(()=>law(L.slug));
+    v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openTexts(L.slug, b.dataset.n));
+  };
+  const drill=(L, rows)=>{
+    const st=dlStat(L.slug), bad=new Set(st.w);
+    const Q=shuffle(rows.filter(r=>bad.has(dlKey(r)))).concat(shuffle(rows.filter(r=>!bad.has(dlKey(r))))).slice(0, 10);
+    let i=0, ok=0;
+    const one=()=>{
+      box.scrollTop=0;
+      if(i>=Q.length){
+        v.innerHTML=`<h2>${esc(t('dlT'))}</h2><p class="meta sub"><bdi>${esc(L.title)}</bdi></p>
+          <div class="dlend"><b>${ok}/${Q.length}</b><span>${esc(t(ok===Q.length?'dlAll':'dlEnd'))}</span></div>
+          <div class="duo"><button class="btn" data-k="again">${esc(t('dlAgain'))}</button><button class="btn2" data-k="tab">${esc(t('dlTab'))}</button></div>
+          <button class="linkbtn" data-k="other" style="margin-top:10px">${esc(t('dlOther'))}</button>`;
+        v.querySelector('[data-k="again"]').onclick=()=>drill(L, rows);
+        v.querySelector('[data-k="tab"]').onclick=()=>table(L, rows);
+        v.querySelector('[data-k="other"]').onclick=home;
+        track('dl_round', { law:L.slug, n:Q.length, ok });
+        return;
+      }
+      const r=Q[i], opts=dlOpts(r, rows), lt=lts();
+      v.innerHTML=`<p class="meta">${i+1}/${Q.length} · <bdi>${esc(L.short||L.title)}</bdi> · ${esc((L.word||'المادة')+' '+r[0])}</p>
+        <p class="dlq">${esc(t('dlQ'))}</p>
+        <p class="dls" dir="rtl">${dlMark(r, '<span class="dlgap">……</span>')}</p>
+        <div class="dlo">${opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="ltr">${lt[j]}</span><span class="tx">${esc(dlName(o[0], o[1]))}</span></button>`).join('')}</div>
+        <div id="dlvd"></div>`;
+      v.querySelectorAll('.dlo .opt').forEach(b=>b.onclick=()=>{
+        if(v.querySelector('.dlo').dataset.done) return; v.querySelector('.dlo').dataset.done='1';
+        const j=+b.dataset.j, right=opts.findIndex(o=>o[0]*DLF[o[1]]===r[4]*DLF[r[5]]), hit=j===right, k=dlKey(r);
+        v.querySelectorAll('.dlo .opt').forEach((x,m)=>x.classList.add(m===right ? 'ok' : m===j ? 'bad' : 'dim'));
+        st.a++; if(hit){ st.c++; ok++; st.w=st.w.filter(x=>x!==k); } else if(!st.w.includes(k)){ st.w.push(k); if(st.w.length>200) st.w.shift(); }
+        save();
+        v.querySelector('#dlvd').innerHTML=`<div class="dlv ${hit?'ok':'bad'}"><b>${esc(t(hit?'right':'wrong'))}</b>
+          <p dir="rtl">${dlMark(r, `<mark>${esc(r[1].slice(r[2], r[3]))}</mark>`)}</p>
+          <button class="linkbtn" data-k="open">${esc(t('dlOpen').replace('{a}', (L.word||'المادة')+' '+r[0]))}</button></div>
+          <button class="btn" data-k="next" style="width:100%;margin-top:10px">${esc(t(i+1<Q.length?'next':'finish'))}</button>`;
+        v.querySelector('[data-k="open"]').onclick=()=>openTexts(L.slug, r[0]);
+        v.querySelector('[data-k="next"]').onclick=()=>{ i++; one(); };
+      });
+    };
+    one();
+  };
+  if(slug0 && laws.some(l=>l.slug===slug0)) law(slug0); else home();
+}
+
+/* ---------- v8.31: «المصطلحات القانونية» بالعربية والفرنسية ----------
+   data/glossary.json ← lib/gloss.json: المصطلح كما يرد في النصوص المغربية ومقابله في صيغها الفرنسية، بالفرع. بحث بالعربية أو بالفرنسية
+   (دون تشكيل ولا نبر)، ومصفاة بالفرع، ولكل مصطلح: ابحث عنه في النصوص (البحث بالمعنى)، واسأل عنه TAHIRO AI؛ و«اختبر نفسك»: عشرة أسئلة،
+   مصطلح عربي فمقابله الفرنسي، ثم العكس، والبدائل من الفرع نفسه */
+let GL=null;
+const glLoad = () => GL || (GL=txGet('gloss.json').then(d=>(d.terms||[]).map(([ar, fr, b], i)=>({ ar, fr, b, i, na:arN(ar), nf:synN(fr) }))).catch(e=>{ GL=null; throw e; }));
+async function openGlossary(){
+  const w=sheet(`<div id="glv">${shimHTML()}</div>`), v=w.querySelector('#glv'), box=w.firstElementChild;
+  let T; try{ T=await glLoad(); }catch(e){ v.innerHTML=`<p class="empty">${esc(t('txFail'))}</p>`; return; }
+  const st={ q:'', b:'' }, brs=BANK.branches.filter(b=>T.some(x=>x.b===b.id));
+  const rows=()=>{ const q=st.q.trim(), qa=arN(q), qf=synN(q);
+    const R=T.filter(x=>(!st.b || x.b===st.b) && (!q || x.na.includes(qa) || (!!qf && x.nf.includes(qf))));
+    return R.length ? R.map(x=>`<button class="li gl" data-i="${x.i}"><span class="nm"><bdi>${esc(x.ar)}</bdi><small dir="ltr" lang="fr">${esc(x.fr)}</small></span><span class="ct"><small>${esc(bName(byId(x.b)))}</small></span></button>`).join('')
+      : `<p class="empty">${esc(t('glNone'))}</p>`; };
+  const bindRows=()=>v.querySelectorAll('.gl').forEach(b=>b.onclick=()=>term(T[+b.dataset.i]));
+  const home=()=>{
+    v.innerHTML=`<h2>${esc(t('glT'))}</h2><p class="meta sub">${esc(t('glSub').replace('{n}', T.length))}</p>
+      <input class="inp" id="glq" type="search" autocomplete="off" placeholder="${esc(t('glFind'))}" value="${esc(st.q)}" style="width:100%">
+      <div class="chips hs" style="margin-top:10px"><button class="chip" data-b="" aria-pressed="${!st.b}">${esc(t('libAll'))}</button>${brs.map(b=>
+        `<button class="chip" data-b="${b.id}" aria-pressed="${st.b===b.id}">${esc(bName(b))}</button>`).join('')}</div>
+      <button class="btn" id="glquiz" style="width:100%;max-width:none;margin:12px 0 4px">${esc(t('glQuiz'))}</button>
+      <div id="gll">${rows()}</div>`;
+    const qi=v.querySelector('#glq');
+    qi.oninput=()=>{ st.q=qi.value; v.querySelector('#gll').innerHTML=rows(); bindRows(); };
+    v.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ st.b=c.dataset.b; home(); });
+    v.querySelector('#glquiz').onclick=()=>quiz();
+    bindRows();
+  };
+  const term=x=>{
+    const m=sheet(`<h2><bdi>${esc(x.ar)}</bdi></h2><p class="glfr" dir="ltr" lang="fr">${esc(x.fr)}</p><p class="meta">${esc(bName(byId(x.b)))}</p>
+      <div class="duo"><button class="btn2" data-k="tx">${esc(t('glSearch'))}</button>${cloudAI()?`<button class="btn2" data-k="ai">${esc(t('glAsk'))}</button>`:''}</div>`);
+    m.querySelector('[data-k="tx"]').onclick=()=>{ m.remove(); openTexts(null, null, x.ar); };
+    const ai=m.querySelector('[data-k="ai"]'); if(ai) ai.onclick=()=>{ m.remove(); openTahiro({ q:t('glAskQ').replace('{t}', x.ar).replace('{f}', x.fr), from:'gloss' }); };
+  };
+  const quiz=()=>{
+    const pool=st.b ? T.filter(x=>x.b===st.b) : T, Q=shuffle(pool).slice(0, 10);
+    let i=0, ok=0;
+    const one=()=>{
+      box.scrollTop=0;
+      if(i>=Q.length){
+        v.innerHTML=`<h2>${esc(t('glT'))}</h2><div class="dlend"><b>${ok}/${Q.length}</b><span>${esc(t(ok===Q.length?'dlAll':'dlEnd'))}</span></div>
+          <div class="duo"><button class="btn" data-k="again">${esc(t('dlAgain'))}</button><button class="btn2" data-k="home">${esc(t('glList'))}</button></div>`;
+        v.querySelector('[data-k="again"]').onclick=quiz; v.querySelector('[data-k="home"]').onclick=home;
+        track('gloss_quiz', { n:Q.length, ok });
+        return;
+      }
+      const x=Q[i], fr=i%2===0, same=T.filter(y=>y.b===x.b && y!==x), others=shuffle(same.length>=3 ? same : T.filter(y=>y!==x));
+      const seen=new Set([fr ? x.nf : x.na]), opts=[x];
+      for(const y of others){ if(opts.length>=4) break; const k=fr ? y.nf : y.na; if(!seen.has(k)){ seen.add(k); opts.push(y); } }
+      const O=shuffle(opts), lt=lts();
+      v.innerHTML=`<p class="meta">${i+1}/${Q.length} · ${esc(bName(byId(x.b)))}</p><p class="dlq">${esc(t(fr?'glQFr':'glQAr'))}</p>
+        <p class="glterm" ${fr?'dir="rtl"':'dir="ltr" lang="fr"'}>${esc(fr ? x.ar : x.fr)}</p>
+        <div class="dlo">${O.map((y,j)=>`<button class="opt" data-j="${j}"><span class="ltr">${lt[j]}</span><span class="tx" ${fr?'dir="ltr" lang="fr"':'dir="rtl"'}>${esc(fr ? y.fr : y.ar)}</span></button>`).join('')}</div><div id="glvd"></div>`;
+      v.querySelectorAll('.dlo .opt').forEach(b=>b.onclick=()=>{
+        if(v.querySelector('.dlo').dataset.done) return; v.querySelector('.dlo').dataset.done='1';
+        const j=+b.dataset.j, right=O.indexOf(x), hit=j===right; if(hit) ok++;
+        v.querySelectorAll('.dlo .opt').forEach((y,m)=>y.classList.add(m===right ? 'ok' : m===j ? 'bad' : 'dim'));
+        v.querySelector('#glvd').innerHTML=`<div class="dlv ${hit?'ok':'bad'}"><b>${esc(t(hit?'right':'wrong'))}</b><p><bdi>${esc(x.ar)}</bdi> — <span dir="ltr" lang="fr">${esc(x.fr)}</span></p></div>
+          <button class="btn" data-k="next" style="width:100%;margin-top:10px">${esc(t(i+1<Q.length?'next':'finish'))}</button>`;
+        v.querySelector('[data-k="next"]').onclick=()=>{ i++; one(); };
+      });
+    };
+    one();
+  };
+  home();
 }
 
 /* ---------- الامتحان المخصص ---------- */
@@ -5291,8 +5584,9 @@ const AI_FREE = ['q', 'answer', 'text', 'topic', 'a', 'b'];
 // حدّ النص في الطلب الواحد كما في الخادم (LIMITS في qt-ai)
 const AI_MAX = { chat:1500, case:1500, essay:6000, drill:4000, oral:1500 };
 const AI_MEMO = /^(why|twin|explain|compare|cards|map|weak|essay|case)$/, AIC = new Map(), AIF = new Map();
-// ما يعرضه هذا التطبيق من جواب TAHIRO AI (v8.24): 824 = قسم «من مجتمع القانونيين» ومفاتيح [cm:…] (فلا يُرسلها الخادم إلى نسخة أقدم)
-const AI_CV = 824;
+// ما يعرضه هذا التطبيق من جواب TAHIRO AI (v8.24): 824 = قسم «من مجتمع القانونيين» ومفاتيح [cm:…] (فلا يُرسلها الخادم إلى نسخة أقدم)؛
+// 831 = خيارات البنك بترتيبها الجديد (v8.31)، فلا يترجم الخادم اختيار الطالب من الترتيب القديم
+const AI_CV = 831;
 async function aiCall(kind, payload){
   if(!CLOUD || !CLOUD.supabase) throw Object.assign(new Error('off'), { code:'off' });
   const body=Object.assign({ kind, lang:S.lang, cv:AI_CV }, payload||{});
@@ -6741,8 +7035,8 @@ function txLaw(slug){
 }
 const arN = s => String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
   .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
-const txToks = q => [...new Set(arN(q).split(/[\s،,.;:؟?!«»"'()\[\]]+/).filter(w=>w.length>1)
-  .map(w=>w.length>4 ? w.replace(/^(وال|بال|فال|كال|لل|ال)/,'') : w).filter(w=>w.length>1))].slice(0,8);
+const txToks = (q, n=8) => [...new Set(arN(q).split(/[\s،,.;:؟?!«»"'()\[\]]+/).filter(w=>w.length>1)
+  .map(w=>w.length>4 ? w.replace(/^(وال|بال|فال|كال|لل|ال)/,'') : w).filter(w=>w.length>1))].slice(0,n);
 const txRx = toks => toks.length ? new RegExp('('+toks.map(w=>w.split('').map(c=>({'ا':'[اأإآٱ]','ي':'[يىئ]','ه':'[هة]','و':'[وؤ]'}[c]
   || c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))).join('[\\u064B-\\u065F\\u0670\\u0640]*')).join('|')+')', 'g') : null;
 // كل الكلمات أولاً (full)؛ ومعها، إن طُلب، ما ينقصه كلمة واحدة (صيغ الاشتقاق: «سقوط» و«تسقط» مثلاً)
@@ -6761,6 +7055,63 @@ function txFind(law, toks, lim=40, partial=false){
 // النتائج الكاملة، ثم القريبة إن قلّت الكاملة
 const txMerge = (hits, cap=60) => { hits.sort((x,y)=>y.sc-x.sc); const full=hits.filter(h=>h.full);
   return full.length>=10 ? full.slice(0, cap) : full.concat(hits.filter(h=>!h.full).slice(0, Math.max(0, Math.min(cap, 40)-full.length))); };
+/* v8.31 — البحث بالمعنى في المكتبة، دون اتصال: كلام السائل (الدارجة والفرنسية والفصحى العامة) يُوسَّع بمصطلح النصوص من معجم
+   المكتبة (syn في lib/index.json، من data/syn.json كما في بحث TAHIRO AI)، ثم تُوزن كل كلمة بندرتها في المواد (IDF): تتقدم المادة
+   التي تجمع أندر الكلمات، ولا تُحسب كلمة ترد في أكثر من عُشر المواد. يُلجأ إليه إن قلّت نتائج الكلمات كلها */
+const synN = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/ٱ/g,'ا').replace(/[ىی]/g,'ي').replace(/[ةۀ]/g,'ه').replace(/ک/g,'ك').replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[^0-9a-z\u0621-\u064A]+/g,' ').trim();
+// صور العبارة بسوابقها، كما في tools/gen_syn.py: «وال/بال/فال/كال/لل» لما بدأ بأداة التعريف، و«و/ل/ب/ف» لغيره
+const synVar = k => { const i=k.indexOf(' '), f=i<0 ? k : k.slice(0,i), tail=i<0 ? '' : k.slice(i);
+  if(!/^[\u0621-\u064A]/.test(f)) return [k];
+  return f.startsWith('ال') && f.length>3 ? [k, ...['و','ب','ف','ك'].map(p=>p+f+tail), 'لل'+f.slice(2)+tail] : [k, ...['و','ل','ب','ف'].map(p=>p+f+tail)]; };
+let TXS=null;
+function txSyn(ix){
+  if(TXS && TXS.ix===ix) return TXS;
+  const m=new Map(); let n=1;
+  for(const g of (ix && ix.syn) || []){ const [forms, e]=g;
+    for(const f of forms || []) for(const k of synVar(String(f))){ const a=m.get(k) || []; if(!a.includes(e)) a.push(e); m.set(k, a); n=Math.max(n, k.split(' ').length); } }
+  return (TXS={ ix, m, n });
+}
+// ما تُوسَّع به عبارات السؤال (كل عبارة من كلمة إلى أطول صورة في المعجم)
+function txExpand(ix, q){
+  const { m, n }=txSyn(ix), w=synN(q).split(' ').filter(Boolean), out=new Set();
+  for(let i=0; i<w.length; i++) for(let k=1; k<=n && i+k<=w.length; k++){ const e=m.get(w.slice(i, i+k).join(' ')); if(e) e.forEach(x=>out.add(x)); }
+  return [...out].join(' ');
+}
+// مصطلح النصوص الذي بُحث به، للعرض: كلمة لكل جذر، دون الأدوات
+const TX_STOP = new Set(['عن','بعد','دون','على','في','من','الى','او','ان','التي','الذي','غير','كل','خلال','بين','قبل','عند','مع']);
+const txExWords = ex => { const seen=new Set(), out=[];
+  for(const w of String(ex).split(/\s+/)){ const k=txToks(w)[0]; if(!k || TX_STOP.has(arN(w)) || seen.has(k)) continue; seen.add(k); out.push(w); if(out.length>=8) break; }
+  return out.join('، '); };
+async function txSense(laws, toks, lim=30, skip=null, stale=()=>false){
+  const T=toks.slice(0, 24), K=T.length; if(!K) return [];
+  const df=new Array(K).fill(0), rows=[]; let N=0, j=0;
+  for(const law of laws){
+    for(const a of law.items){
+      if(!a.t) continue; N++;
+      const s=a.nt || (a.nt=arN(a.l+' '+a.t)); let m=0;
+      for(let i=0; i<K; i++) if(s.indexOf(T[i])>=0){ df[i]++; m|=1<<i; }
+      if(m) rows.push([a, law, m]);
+    }
+    if(++j%25===0){ await new Promise(r=>setTimeout(r, 0)); if(stale()) return []; }
+  }
+  const idf=df.map(d=>d && d<=Math.max(3, N*.1) ? Math.log(1+N/d) : 0), live=idf.filter(Boolean).length, tot=idf.reduce((x,y)=>x+y, 0);
+  if(!tot) return [];
+  const out=[];
+  for(const [a, law, m] of rows){
+    let sc=0, c=0; for(let i=0; i<K; i++) if((m>>i)&1 && idf[i]){ sc+=idf[i]; c++; }
+    if(c>=Math.min(2, live) && sc>=tot*.2 && !(skip && skip.has(law.slug+'|'+a.n))) out.push({ a, law, sc, full:false, sense:true });
+  }
+  return out.sort((x,y)=>y.sc-x.sc).slice(0, lim);
+}
+// نتائج الكلمات كلها (وما ينقصه كلمة)، ثم إن قلّت: نتائج المعنى. وإن وُجد للسؤال مرادف قُدّمت على النتائج القريبة
+async function txWithSense(ix, laws, q, hits, few, stale){
+  if(hits.filter(h=>h.full).length>=few) return hits;
+  const ex=txExpand(ix, q), st=txToks(q+' '+ex, 20), skip=new Set(hits.map(h=>h.law.slug+'|'+h.a.n));
+  const sense=(await txSense(laws, st, 30, skip, stale)).map(h=>Object.assign(h, { toks:st, ex }));
+  return ex ? hits.filter(h=>h.full).concat(sense, hits.filter(h=>!h.full)) : hits.concat(sense);
+}
 function txSnip(a, toks){
   const s=a.nt || arN(a.l+' '+a.t), f=toks.map(w=>s.indexOf(w)).filter(k=>k>=0), k=Math.max(0, (f.length ? Math.min(...f) : 0) - a.l.length - 1);
   const from=Math.max(0, k-70), sn=(from?'… ':'')+a.t.slice(from, from+220)+(a.t.length>from+220?' …':'');
@@ -6780,7 +7131,7 @@ function bankFor(meta, n){
   return re ? BANK.questions.filter(q=>re.test(q.source.law||'') && artsOf(q).includes(n)) : [];
 }
 const txFavs = () => S.p.txFav || (S.p.txFav={});
-async function openTexts(slug0, n0){
+async function openTexts(slug0, n0, q0){   // v8.31: q0 بحث يبدأ به (من «المصطلحات القانونية»)
   const w=sheet(`<div id="txv" class="txv"></div><div class="adwh"></div>`), v=w.querySelector('#txv'), box=w.firstElementChild, ah=w.querySelector('.adwh');
   const hist=[]; let cur=null, seq=0;
   const go=(st, push=true)=>{ if(push && cur) hist.push(cur); cur=st; box.scrollTop=0; paint(); };
@@ -6790,8 +7141,10 @@ async function openTexts(slug0, n0){
     bindBack(); const r=v.querySelector('[data-rt]'); if(r) r.onclick=()=>paint(); };
   const lawLi=l=>`<button class="li" data-law="${esc(l.slug)}"><span class="nm"><bdi>${esc(l.title)}</bdi><small>${esc(t('txArts').replace('{n}', l.n))}${l.consolidated?' · '+esc(fmtDate(l.consolidated)):''}</small></span><span class="ct">›</span></button>`;
   const bindLaws=()=>v.querySelectorAll('[data-law]').forEach(b=>b.onclick=()=>go({ v:'law', slug:b.dataset.law }));
-  const hitsHTML=hits=>{ const nf=hits.filter(h=>h.full).length;
-    return `<p class="meta">${esc(t('txHits').replace('{n}', nf))}</p>` + hits.map((h,i)=>(i===nf?`<p class="meta" style="margin-top:12px">${esc(t('txNear'))}</p>`:'')+
+  // v8.31: ثلاث مجموعات: الكلمات كلها، ثم القريبة (ينقصها كلمة)، ثم بالمعنى والمرادفات (ومعها مصطلح النصوص الذي بُحث به)
+  const hitsHTML=hits=>{ const nf=hits.filter(h=>h.full).length, s0=hits.find(h=>h.sense), ex=s0 && s0.ex ? txExWords(s0.ex) : '';
+    return `<p class="meta">${esc(t('txHits').replace('{n}', nf))}</p>` + hits.map((h,i)=>(!h.full && !h.sense && (i===0 || hits[i-1].full || hits[i-1].sense)?`<p class="meta" style="margin-top:12px">${esc(t('txNear'))}</p>`:'')+
+      (h===s0?`<p class="meta" style="margin-top:12px">${esc(t('txSense'))}${ex ? `<br><small>${esc(t('txSenseEx'))} <bdi>${esc(ex)}</bdi></small>` : ''}</p>`:'')+
       `<button class="hit" data-a="${esc(h.law.slug)}|${esc(h.a.n)}"><b>${esc(h.a.l)}</b> <small><bdi>${esc(h.law.title)}</bdi></small><span>${txSnip(h.a, h.toks)}</span></button>`).join(''); };
   const bindHits=root=>root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const [s,n]=b.dataset.a.split('|'); go({ v:'art', slug:s, n }); });
   const paint=async()=>{
@@ -6826,8 +7179,10 @@ async function openTexts(slug0, n0){
             if(!TX.laws[ix.laws[Math.min(done, ix.laws.length-1)].slug]) await new Promise(r=>setTimeout(r, 0));
           }
           hits=txMerge(hits);
+          hits=await txWithSense(ix, ix.laws.map(L=>TX.laws[L.slug]).filter(Boolean), q, hits, 10, ()=>mine!==seq);
+          if(mine!==seq) return;
           res.innerHTML=hits.length ? hitsHTML(hits) : `<p class="empty">${esc(t('txNone'))}</p>`;
-          bindHits(res); track('tx_search', { n:hits.length });
+          bindHits(res); track('tx_search', { n:hits.length, sense:hits.filter(h=>h.sense).length });
         };
         f.onsubmit=e=>{ e.preventDefault(); qi.blur(); search(); };
         if(s.q) search();
@@ -6858,9 +7213,10 @@ async function openTexts(slug0, n0){
           voxPaint(); }));
         if(groups.length===1){ const d=v.querySelector('.txg'); if(d) d.open=true; }
         const lf=v.querySelector('#tlf'), lq=v.querySelector('#tlq'), lr=v.querySelector('#tlr');
-        lf.onsubmit=e=>{ e.preventDefault(); const q=lq.value.trim(); if(!q){ lr.innerHTML=''; return; }
+        lf.onsubmit=async e=>{ e.preventDefault(); const q=lq.value.trim(); if(!q){ lr.innerHTML=''; return; }
           if(isArtNo(q)){ const n=normArtNo(q); if(law.byN[n]) return go({ v:'art', slug:s.slug, n }); toast(t('txNoArt').replace('{n}', n)); return; }
-          const toks=txToks(q), hits=txMerge(txFind(law, toks, 80, true).map(h=>Object.assign(h, { toks })));
+          const toks=txToks(q), mine=seq, hits=await txWithSense(ix, [law], q, txMerge(txFind(law, toks, 80, true).map(h=>Object.assign(h, { toks }))), 5, ()=>mine!==seq);
+          if(mine!==seq) return;
           lr.innerHTML=hits.length?hitsHTML(hits):`<p class="empty">${esc(t('txNone'))}</p>`; bindHits(lr); };
         return;
       }
@@ -6899,7 +7255,7 @@ async function openTexts(slug0, n0){
       track('tx_art', { law:s.slug });
     }catch(e){ if(my===seq) fail(e); }
   };
-  go(slug0 ? (n0 ? { v:'art', slug:slug0, n:String(n0) } : { v:'law', slug:slug0 }) : { v:'home' });
+  go(slug0 ? (n0 ? { v:'art', slug:slug0, n:String(n0) } : { v:'law', slug:slug0 }) : { v:'home', q:q0 || '' });
 }
 
 /* ---------- قرارات محكمة النقض (v8.11): مكتبة القرارات داخل التطبيق، تعمل دون اتصال ----------
@@ -9456,13 +9812,13 @@ async function cmChPlay(id){
 }
 function cmChQuit(s){
   if(!s || s.bid!=='cmch' || s.over || !s.answers.length || !s.chId) return;
-  const secs=Math.round((Date.now()-s.t0)/1000), ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [] }));
+  const secs=Math.round((Date.now()-s.t0)/1000), ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [], v:2 }));
   cmCall('qt_cm_ch_submit', { p_id:s.chId, p_ans:ans, p_secs:secs }).then(()=>{ CM.at=0; }).catch(()=>{});
 }
 async function cmChFinish(s, ok, n, secs){
   const box=$('#cmchres'); if(!box) return;
   box.innerHTML=`<p class="meta">${esc(t('cmChSubmit'))}</p>`;
-  const ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [] }));
+  const ans=s.answers.map(a=>({ id:a.id, sel:Array.isArray(a.sel) ? a.sel : [], v:2 }));
   let r=null;
   for(let i=0;i<3 && !r;i++){ try{ r=await cmCall('qt_cm_ch_submit', { p_id:s.chId, p_ans:ans, p_secs:secs }); }catch(e){ r=null; await tokSleep(1500); } }
   if(!box.isConnected) return;

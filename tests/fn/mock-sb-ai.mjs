@@ -9,7 +9,8 @@ const lit = v => v === null || v === undefined ? 'null' : typeof v === 'number' 
   : typeof v === 'object' ? `$j$${JSON.stringify(v)}$j$::jsonb` : `$q$${String(v)}$q$`;
 const TABLE_FNS = new Set(['qt_kb_search', 'qt_law_search', 'qt_law_get', 'qt_law_near', 'qt_law_pick', 'qt_law_sample',
   'qt_juris_search', 'qt_juris_get', 'qt_juris_num', 'qt_doc_search',
-  'qt_law_find', 'qt_kb_find', 'qt_juris_find', 'qt_doc_find', 'qt_cm_find']);           // v8.23: البحث الجديد
+  'qt_law_find', 'qt_kb_find', 'qt_juris_find', 'qt_doc_find', 'qt_cm_find',             // v8.23: البحث الجديد
+  'qt_law_hunt', 'qt_kb_hunt']);                                                          // v8.31: البحث بالمعنى
 export const USERS = new Map();      // رمز الجلسة ← { id, is_anonymous }
 export const RPC = [];               // v8.24: أسماء الدوال التي استدعتها الدالة بالترتيب (للفحص: لا بحث جديد في الطلب على ما سبق)
 // v8.25: حاوية Supabase Storage: الملفات (الحاوية/المسار ← محتواها ونوعها)، والحاويات الموجودة، وما أُنشئ منها، وأعطال مبرمجة
@@ -19,7 +20,9 @@ function builder(table) {
   const run = async () => {
     const w = st.where.length ? ' where ' + st.where.map(([c, v, op]) => op === 'in' ? `${c} in (${(v.length ? v : [null]).map(x => lit(x)).join(', ')})` : `${c} = ${lit(v)}`).join(' and ') : '';
     if (st.op === 'select') {
-      const out = sql(`select coalesce(jsonb_agg(x), '[]') from (select ${st.cols} from public.${table}${w}) x`);
+      // v8.31: خطأ القاعدة (عمود غائب مثلاً) يعود في error كما في supabase-js، لا استثناءً
+      let out; try { out = sql(`select coalesce(jsonb_agg(x), '[]') from (select ${st.cols} from public.${table}${w}) x`); }
+      catch (e) { return { data: null, error: { message: String(e?.stderr || e?.message || e).slice(0, 200) } }; }
       const rows = JSON.parse(out.split('\n').pop());
       return { data: st.one ? (rows[0] ?? null) : rows, error: null };
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v8.26 (وv8.27 وv8.28 وv8.29 وv8.30) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
+"""v8.26 (وv8.27 وv8.28 وv8.29 وv8.30 وv8.31) — اختبار دائم لبنود أداة التأليف (tools/author.py) وللفروع الجديدة وللألغاز.
 
 يُشغَّل بعد python3 build.py:  python3 tests/test_author.py
   • كل دفعة كتبتها الأداة (فيها حقل «tag») تجتاز قواعد الأداة نفسها: اقتباس حرفي من المادة المذكورة،
@@ -180,7 +180,7 @@ ok(json.loads((ROOT / "data" / "laws.json").read_text(encoding="utf-8"))["laws"]
    == "2026-02-23", "السجل: 7.81 بلا تاريخ الصيغة المحينة 2026-02-23")
 
 # ── 9. v8.30: عشرة آلاف بند، وموضع الصحيح في الدفعات الجديدة، والأرقام ذات الرقمين الفرعيين، وتصحيحات النصوص ──
-v830 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1358]
+v830 = [f for f in tagged if 1358 <= int(f.stem.split("-")[1]) <= 1375]   # v8.31 من 1376 (القسم 10)
 b830 = [json.loads(f.read_text(encoding="utf-8")) for f in v830]
 n830 = sum(len(b["questions"]) for b in b830)
 ok(len(v830) >= 18 and n830 >= 699, f"دفعات v8.30 {len(v830)} وبنودها {n830} — يُنتظر 18 دفعة و699 بنداً على الأقل")
@@ -225,6 +225,39 @@ ok(all("المسؤولية المدنية الناجمة عن المنتوجات
    and not any("الباب، إذا أثبت" in a["path"] for a in dc["items"]), "ق.ل.ع 107–126: مسار الباب الرابع معطوب")
 ix = {l["slug"]: l for l in json.loads((ROOT / "data" / "corpus" / "index.json").read_text(encoding="utf-8"))["laws"]}
 ok(ix["doc"]["articles"] == dc["articles"] == len(dc["items"]), f"ق.ل.ع: عدد الفصول في الفهرس {ix['doc']['articles']} وفي النص {len(dc['items'])}")
+
+# ── 10. v8.31: الفصل 505 مصحَّحاً وأسئلته، والمواد التي تحقق من نفاذها، وموضع الصحيح في الدفعات القديمة ──────────
+v831 = [f for f in tagged if int(f.stem.split("-")[1]) >= 1376]
+b831 = [json.loads(f.read_text(encoding="utf-8")) for f in v831]
+q831 = [q for b in b831 for q in b["questions"]]
+ok(len(v831) >= 1 and len(q831) >= 14, f"دفعات v8.31 {len(v831)} وبنودها {len(q831)} — يُنتظر دفعة و14 بنداً على الأقل")
+ok(all(b["note"].startswith("v8.3") for b in b831), "ملاحظة دفعة من دفعات v8.31 بلا رقم إصدار")
+ok("كان للبائع أن يحبسها" in dn["505"]["text"] and "للمشتري أن يحبسها" not in dn["505"]["text"],
+   "ق.ل.ع 505: حق الحبس للبائع (النص العربي المنشور يقول «للمشتري» خطأً)")
+ok("كان للبائع أن يحبسها" in (ROOT / "tools" / "build_corpus.py").read_text(encoding="utf-8"), "build_corpus.py: تصحيح الفصل 505 غائب")
+refs = {(C.resolve(q["source"]["law"]), a) for q in q831 for a in A.arts_of(q["source"]["ref"])}
+ok({("doc", "505"), ("military_justice", "11"), ("notaries", "84")} <= refs, f"دفعة v8.31: المواد التي تحقق من نفاذها غائبة {sorted(refs)[:8]}")
+# موقوفة النفاذ أو تحيل إلى نص منسوخ: 66.23 (12 و39)، و10.23 (177)، و31.08 (المواد المسطرية)؛ و32.09-84 بجملتها الأولى وحدها
+AV831 = {"lawyers": {"12", "39"}, "prisons": {"177"}, "consumer": {"95", "111", "130", "149", "158", "162", "163"},
+         "work_accidents": {str(k) for k in range(132, 180)}}
+for q in q831:
+    sl = C.resolve(q["source"]["law"])
+    bad = set(A.arts_of(q["source"]["ref"])) & AV831.get(sl, set())
+    ok(not bad, f"{q['id']}: مادة يُتجنَّب السؤال عنها ({sl} {sorted(bad)})")
+    if sl == "notaries" and "84" in A.arts_of(q["source"]["ref"]):
+        body = q["stem"] + " ".join(q["options"]) + q["explain"]
+        ok("41.90" not in body and "إيقاف تنفيذها" not in body, f"{q['id']}: الجملة الثانية من المادة 84 (تحيل إلى القانون 41.90)")
+# إعادة توزيع موضع الصحيح في الدفعات القديمة (tools/rebalance.py): o تبديلٌ لا هوية، و«فالصحيح» يطابق الخيارات الصحيحة
+R = _mod("qt_rebalance", ROOT / "tools" / "rebalance.py")
+moved = 0
+for f in sorted((ROOT / "data").glob("batch-*.json")) + [ROOT / "data" / "questions.json"]:
+    for q in json.loads(f.read_text(encoding="utf-8"))["questions"]:
+        if "o" not in q:
+            continue
+        moved += 1
+        ok(sorted(q["o"]) == [0, 1, 2, 3] and q["o"] != [0, 1, 2, 3], f"{q['id']}: o ليس تبديلاً للخيارات الأربعة")
+        ok(R.consistent(q), f"{q['id']}: «فالصحيح» لا يطابق الخيارات الصحيحة بعد إعادة التوزيع")
+ok(moved >= 7000, f"البنود التي أعيد توزيع خياراتها {moved} — يُنتظر 7000 على الأقل")
 
 if fails:
     print(f"✗ {len(fails)} فشلاً:")

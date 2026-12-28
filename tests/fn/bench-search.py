@@ -44,10 +44,10 @@ for q in qs:
     if s and nums and len(q['stem']) > 25: by[q['branch']].append((q, s, nums))
 data = []
 for b, xs in sorted(by.items()): data += random.sample(xs, min(23, len(xs)))
-def run(rows):
+def run(rows, fn='qt_law_find'):
     body = json.dumps([{'id': q['id'], 'q': t, 'g': s, 'gn': nums} for (q, s, nums), t in rows], ensure_ascii=False)
     sql = f"""create temp table ev as select * from jsonb_to_recordset($ev${body}$ev$::jsonb) as x(id text, q text, g text, gn text[]);
-select jsonb_build_object('id', e.id, 'r', (select coalesce(jsonb_agg(f.slug || ':' || f.n), '[]') from qt_law_find(e.q, 10) f))::text from ev e;"""
+select jsonb_build_object('id', e.id, 'r', (select coalesce(jsonb_agg(f.slug || ':' || f.n), '[]') from {fn}(e.q, 10) f))::text from ev e;"""
     t0 = time.time()
     r = subprocess.run(PSQL, input='set role service_role;\n' + sql, capture_output=True, text=True)
     if r.returncode: sys.exit('✗ البحث: ' + r.stderr[:400])
@@ -62,6 +62,9 @@ ready = subprocess.run(PSQL, input="set role service_role;\nselect coalesce((sel
 if not ready or ready == '0': sys.exit('✗ البحث الجديد غير مفعّل (تواتر الكلمات غير محسوب): هل حُمّلت المكتبة بـ load-corpus.py؟')
 noref, t1 = run([(d, strip_refs(d[0]['stem'])) for d in data])
 short, t2 = run([(d, ' '.join(strip_laws(strip_refs(d[0]['stem'])).split()[:10])) for d in data])
+# v8.31: البحث بالمعنى (qt_law_hunt) على العينة نفسها: لا يقل عن البحث بالكلمات فيما يحسنه (أسئلة البنك بلغتها القانونية)
+has_hunt = subprocess.run(PSQL, input="select count(*) from pg_proc where proname = 'qt_law_hunt';", capture_output=True, text=True).stdout.strip() not in ('', '0')
+hunt = run([(d, strip_refs(d[0]['stem'])) for d in data], 'qt_law_hunt')[0] if has_hunt else None
 LIM = {'noref10': 0.78, 'noref1': 0.55, 'short10': 0.58, 'ms': 400}
 msg = (f"{len(data)} سؤالاً — دون أرقام: العشر الأولى {noref[10]:.0%}، والأولى {noref[1]:.0%}؛ مقتضباً دون اسم القانون: العشر الأولى {short[10]:.0%}؛ "
        f"{(t1 + t2) / 2 * 1000:.0f} م.ث للبحث")
@@ -70,6 +73,10 @@ if noref[10] < LIM['noref10']: bad.append(f"العشر الأولى دون أر�
 if noref[1] < LIM['noref1']: bad.append(f"الأولى دون أرقام {noref[1]:.0%} < {LIM['noref1']:.0%}")
 if short[10] < LIM['short10']: bad.append(f"العشر الأولى مقتضباً {short[10]:.0%} < {LIM['short10']:.0%}")
 if (t1 + t2) / 2 * 1000 > LIM['ms']: bad.append(f"البحث بطيء: {(t1 + t2) / 2 * 1000:.0f} م.ث > {LIM['ms']}")
+if hunt:
+    # (جسر البنك يجد السؤال نفسه هنا فيرتفع الرقم؛ المقصود ألا يضعف البحث، وقياسه الحق في tests/fn/bench-topics.py)
+    msg += f"؛ وبالمعنى (qt_law_hunt، وجسر البنك يجد السؤال نفسه هنا): العشر الأولى {hunt[10]:.0%}، والأولى {hunt[1]:.0%}"
+    if hunt[10] < noref[10] - 0.03: bad.append(f"البحث بالمعنى أضعف في أسئلة البنك: {hunt[10]:.0%} < {noref[10]:.0%}")
 if bad:
     print('✗ بحث مكتبة القوانين دون حدوده: ' + '؛ '.join(bad) + ' — ' + msg)
     sys.exit(1)

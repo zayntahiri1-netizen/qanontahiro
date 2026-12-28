@@ -114,8 +114,10 @@ def validate(bank):
         if q.get("type") not in TYPES:
             E(f"{qid}: نوع غير معروف « {q.get('type')} »")
         # حقل غير معرَّف في المخطط: يمرّ صامتاً ويوهم بأن له أثراً وهو مُهمَل
+        # "o" (v8.31): الترتيب القديم للخيارات بعد tools/rebalance.py — o[الموضع الجديد] = القديم؛ تقرؤه qt_cm_ch_submit
+        # لتطابق أجوبة النسخ القديمة من التطبيق
         extra = set(q) - {"id","branch","difficulty","type","conf","src","stem",
-                          "options","correct","source","explain","hint","_src"}
+                          "options","correct","source","explain","hint","_src","o"}
         if extra:
             W(f"{qid}: حقول غير معرَّفة في المخطط: {', '.join(sorted(extra))}")
         # تناقض: قُرئ في نص رسمي ومع ذلك مرجعه «يحتاج تثبيتاً».
@@ -484,6 +486,27 @@ def write_review(rev):
 UNSURE = re.compile(r"مدقق|لم يُقرأ|لم يقرأ|لم يُتحقق|لم يتحقق|لم يتأكد|لم يُنشر|مشروع|على الأقل")
 INNOTE = re.compile(r"\s*\((?:[^()]*?(?:بين يديّ|بين يدي|رفعها|فُحصت|فحصت|adala|مدقق|يُتحقق|يتحقق|منقول|قُرئ|قرئ)[^()]*)\)")
 
+_LIBX = None
+
+
+def lib_slug(law):
+    """أول نص في فهرس المكتبة (data/corpus/index.json) يطابق نمطُه «bank» اسمَ القانون — كما في tools/author.py (resolve)."""
+    global _LIBX
+    if _LIBX is None:
+        _LIBX, ix = [], ROOT / "data" / "corpus" / "index.json"
+        if ix.exists():
+            for L in json.loads(ix.read_text(encoding="utf-8"))["laws"]:
+                try:
+                    if L.get("bank"):
+                        _LIBX.append((L["slug"], re.compile(L["bank"])))
+                except re.error:
+                    continue
+    for slug, rx in _LIBX:
+        if rx.search(law or ""):
+            return slug
+    return None
+
+
 def laws_payload(bank):
     if not LAWS.exists():
         return [], {}
@@ -740,10 +763,57 @@ def lib_payload():
         laws.append({"slug": L["slug"], "title": L["title"], "short": L.get("key") or L["title"], "word": L.get("word") or "المادة",
                      "n": len(items), "branch": L.get("branch"), "consolidated": L.get("consolidated"), "stale": L.get("stale") or [],
                      "bank": L.get("bank")})
-    index = json.dumps({"built": ix.get("built"), "laws": laws}, ensure_ascii=False, separators=(",", ":"))
+    # v8.31: «مدرّب الآجال»: جمل الآجال من نص كل قانون حرفياً (tools/deadlines.py)، ملفاً لكل قانون (dl-<قانون>.json)
+    # يُجلب حين يختاره الطالب، وعددها في الفهرس (dl)
+    for slug, rows in dl_payload().items():
+        body = json.dumps({"slug": slug, "items": rows}, ensure_ascii=False, separators=(",", ":"))
+        files[f"dl-{slug}.json"] = body
+        h.update(body.encode("utf-8"))
+        for L in laws:
+            if L["slug"] == slug:
+                L["dl"] = len(rows)
+    # v8.31: «المصطلحات القانونية» بالعربية والفرنسية (data/glossary.json)، ملفاً واحداً يُجلب حين تُفتح
+    gl = ROOT / "data" / "glossary.json"
+    ngl = 0
+    if gl.exists():
+        terms = [t for t in json.loads(gl.read_text(encoding="utf-8"))["terms"] if len(t) == 3 and t[0].strip() and t[1].strip()]
+        body = json.dumps({"terms": terms}, ensure_ascii=False, separators=(",", ":"))
+        files["gloss.json"] = body
+        h.update(body.encode("utf-8"))
+        ngl = len(terms)
+    # v8.31: معجم المرادفات (data/syn.json) للبحث بالمعنى في المكتبة داخل التطبيق، دون اتصال: صور كلام الطالب مطبّعة كما في
+    # tools/gen_syn.py (ويولّد التطبيق سوابقها)، وما تُوسَّع به كما هو
+    index = json.dumps({"built": ix.get("built"), "laws": laws, "syn": syn_payload(), "gloss": ngl}, ensure_ascii=False, separators=(",", ":"))
     files["index.json"] = index
     h.update(index.encode("utf-8"))
     return files, h.hexdigest()[:10]
+
+
+def _tool(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def dl_payload():
+    """v8.31: {قانون: [[المادة، الجملة، بداية الأجل، نهايته، العدد، الوحدة]…]} من tools/deadlines.py."""
+    return _tool("deadlines").payload(CORPUS)["laws"]
+
+
+def syn_payload():
+    """v8.31: [[صور مطبّعة…]، التوسيع] لكل مجموعة من data/syn.json (فارغ إن غاب الملف)."""
+    src = ROOT / "data" / "syn.json"
+    if not src.exists():
+        return []
+    g = _tool("gen_syn")
+    out = []
+    for forms, exp in g.groups():          # data/syn.json ومقابلات المصطلحات الفرنسية (tools/gen_syn.py)
+        fs = [f for f in dict.fromkeys(g.n2(x) for x in forms) if len(f) >= 2]
+        if fs and exp.strip():
+            out.append([fs, exp.strip()])
+    return out
 
 
 def write_lib(files):
@@ -1219,6 +1289,12 @@ def main():
         ship = [q for q in ship if q.get("conf") != "r"]
         print(f"\n--strict: استُبعد {len(bank['questions'])-len(ship)} سؤالاً من الناتج.")
     ship = [{k: v for k, v in q.items() if k != "_src"} for q in ship]
+    # v8.31: نص المكتبة الذي يستند إليه السؤال («ls»: أول نص يطابق نمطُه «bank» اسمَ القانون في المصدر، كما يفعل txFor في
+    # التطبيق وitemArts في الخادم): تقرؤه qt_law_hunt جسراً من أسئلة البنك القريبة إلى موادها
+    for q in ship:
+        sl = lib_slug(q.get("source", {}).get("law", ""))
+        if sl:
+            q["ls"] = sl
     laws, lawof = laws_payload(bank)
     out = dict(bank, questions=ship, laws=laws, lawOf=lawof)
     payload = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
@@ -1258,7 +1334,9 @@ def main():
     print(f"\nسجل النصوص في التطبيق: {len(laws)} نصاً، {sum(len(L['a']) for L in laws)} تعديلاً معتبراً، "
           f"و{len(lawof)} اسم مصدر مربوطاً بنصه · ملفات التثبيت: {n_icons} أيقونة، الإصدار {version} · صور التطبيق (المحفظة وأغلفة الفروع والأيقونات): {n_imgs}")
     if lib_files:
-        print(f"مكتبة النصوص القانونية في التطبيق: {len(lib_files) - 1} قانوناً في app/lib/ ({lib_bytes / 1048576:.1f} م.ب، تُجلب عند الحاجة)")
+        ndl = sum(1 for k in lib_files if k.startswith("dl-"))
+        print(f"مكتبة النصوص القانونية في التطبيق: {len(lib_files) - 1 - ndl - ('gloss.json' in lib_files)} قانوناً في app/lib/ ({lib_bytes / 1048576:.1f} م.ب، تُجلب عند الحاجة)"
+              + (f"، وآجال {ndl} قانوناً لمدرّب الآجال" if ndl else ""))
     if juris_files:
         jn = json.loads(juris_files["index.json"])["n"]
         print(f"مكتبة قرارات محكمة النقض في التطبيق: {jn} قراراً في app/juris/ ({juris_bytes / 1048576:.1f} م.ب، فهرس و{len(juris_files) - 1} أجزاء تُجلب عند الحاجة)")

@@ -1258,9 +1258,19 @@ async function stt1(slot: string, audio: string, mime: string, stop: number): Pr
 
 // ---------- الأدوات ----------
 async function item(id: string): Promise<Item | null> {
-  const { data } = await sb.from("qt_kb").select("id, branch, type, conf, stem, options, correct, explain, law, ref").eq("id", id).maybeSingle();
+  // v8.31: ومعه ترتيب خياراته القديم (o) لترجمة اختيار تطبيق لم يُحدَّث؛ وإن غاب العمود (هجرة v8.31 لم تُطبَّق) فبدونه
+  const COLS = "id, branch, type, conf, stem, options, correct, explain, law, ref";
+  let { data, error } = await sb.from("qt_kb").select(COLS + ", o").eq("id", id).maybeSingle();
+  if (error) ({ data } = await sb.from("qt_kb").select(COLS).eq("id", id).maybeSingle());
   return (data as Item) ?? null;
 }
+// v8.31: أعيد توزيع مواضع الجواب الصحيح في الدفعات القديمة؛ o[الموضع الجديد] = الموضع القديم.
+// تطبيق أقدم من 8.31 (cv < 831) يعرض الترتيب القديم، فيُترجم اختياره إلى الترتيب الجديد الذي في القاعدة
+const newPos = (q: Item, sel: number[], cv: number) => {
+  const o = (q as Json).o;
+  if (cv >= 831 || !Array.isArray(o) || o.length !== 4) return sel;
+  return [...new Set(sel.map((s) => (o as number[]).indexOf(s)).filter((i) => i >= 0))].sort();
+};
 async function cacheGet(key: string) {
   const { data } = await sb.from("qt_ai_cache").select("payload, hits").eq("key", key).maybeSingle();
   if (data) await sb.from("qt_ai_cache").update({ hits: (data.hits ?? 0) + 1 }).eq("key", key);
@@ -1386,15 +1396,48 @@ async function rpcNew<T>(fn: string, args: Json, old: string, oldArgs: Json): Pr
   }
   try { const { data, error } = await sb.rpc(old, oldArgs); return error ? [] : (data ?? []) as T[]; } catch { return []; }
 }
-// p_slugs حصرٌ في قوانين بأعيانها، وprefer ترجيحٌ لها دون حصر (القانون الذي يقترحه التحضير قد يخطئ)
-async function lawSearch(q: string, limit: number, slugs: string[], prefer: string[] = []): Promise<Art[]> {
-  if (!q.trim()) return [];
-  const t = q.slice(0, 4000);
-  return await rpcNew<Art>("qt_law_find", { p_q: t, p_limit: limit, p_slugs: slugs.length ? slugs : null, p_prefer: prefer.length ? prefer : null },
-                           "qt_law_search", { p_q: t, p_limit: limit, p_slugs: slugs.length ? slugs : prefer.length ? prefer : null });
+// p_slugs حصرٌ في قوانين بأعيانها، وprefer ترجيحٌ لها دون حصر (القانون الذي يقترحه التحضير قد يخطئ).
+// v8.31: البحث بالمعنى (qt_law_hunt، هجرة v8.31): كلام الطالب، ومرادفاته من معجم qt_syn (الدارجة والفرنسية والكلام العام ← المصطلح
+// القانوني)، وعبارات التحضير كلٌّ وحدها (terms)، وأسئلة البنك القريبة جسراً إلى موادها، مدموجة بالرتب. قِيس بأسئلة طلبة دون رقم مادة:
+// المادة الصحيحة في العشر الأولى لـ 84٪ بدل 37٪ دون النموذج (tests/fn/bench-topics.py). وإن غابت الدالة (هجرة لم تُطبَّق) أو تعثرت
+// فالبحث السابق (qt_law_find ثم qt_law_search) كما كان.
+async function lawSearch(q: string, limit: number, slugs: string[], prefer: string[] = [], terms: string[] = []): Promise<Art[]> {
+  const t = q.slice(0, 4000), tm = terms.map((x) => clip(x, 120)).filter(Boolean).slice(0, 8);
+  if (!t.trim() && !tm.length) return [];
+  if (!NOFN.has("qt_law_hunt")) {
+    try {
+      const { data, error } = await sb.rpc("qt_law_hunt", { p_q: t, p_limit: limit, p_slugs: slugs.length ? slugs : null,
+        p_prefer: prefer.length ? prefer : null, p_terms: tm.length ? tm : null });
+      if (!error) return (data ?? []) as Art[];
+      if (fnMissing(error)) NOFN.add("qt_law_hunt");
+    } catch (e) { if (fnMissing(e)) NOFN.add("qt_law_hunt"); }
+  }
+  const t2 = t.trim() ? t : tm.join(" ");
+  return await rpcNew<Art>("qt_law_find", { p_q: t2, p_limit: limit, p_slugs: slugs.length ? slugs : null, p_prefer: prefer.length ? prefer : null },
+                           "qt_law_search", { p_q: t2, p_limit: limit, p_slugs: slugs.length ? slugs : prefer.length ? prefer : null });
 }
-const kbFind = (q: string, limit: number, branch: string | null) =>
-  rpcNew<Item>("qt_kb_find", { p_q: q.slice(0, 4000), p_limit: limit, p_branch: branch }, "qt_kb_search", { p_q: q.slice(0, 4000), p_limit: limit, p_branch: branch });
+// v8.31: أسئلة البنك بكلام الطالب ومرادفاته (qt_kb_hunt)، ثم البحث السابق إن غابت الدالة
+async function kbFind(q: string, limit: number, branch: string | null): Promise<Item[]> {
+  const args = { p_q: q.slice(0, 4000), p_limit: limit, p_branch: branch };
+  if (!NOFN.has("qt_kb_hunt")) {
+    try {
+      const { data, error } = await sb.rpc("qt_kb_hunt", args);
+      if (!error) return (data ?? []) as Item[];
+      if (fnMissing(error)) NOFN.add("qt_kb_hunt");
+    } catch (e) { if (fnMissing(e)) NOFN.add("qt_kb_hunt"); }
+  }
+  return await rpcNew<Item>("qt_kb_find", args, "qt_kb_search", args);
+}
+// v8.31: مرادفات كلام الطالب من معجم qt_syn: بها تُبحث القرارات والمكتبة الخاصة والمجتمع مع كلامه (والمكتبة والبنك تأخذانها في دالتيهما)
+async function synOf(q: string): Promise<string> {
+  if (NOFN.has("qt_expand") || !q.trim()) return "";
+  try {
+    const { data, error } = await sb.rpc("qt_expand", { p: q.slice(0, 4000) });
+    if (!error) return clip(typeof data === "string" ? data : "", 1200);
+    if (fnMissing(error)) NOFN.add("qt_expand");
+  } catch (e) { if (fnMissing(e)) NOFN.add("qt_expand"); }
+  return "";
+}
 async function lawNear(slug: string, n: string, k: number): Promise<Art[]> {
   const { data } = await sb.rpc("qt_law_near", { p_slug: slug, p_n: n, p_k: k });
   return ((data ?? []) as Art[]).filter((a) => a.body);
@@ -1423,19 +1466,20 @@ async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
   const nums = refNums(text);
   const exact = mentioned.length === 1 ? nums.map((n) => ({ slug: mentioned[0], n })) : [];
   const first = await lawSearch(text, 10, [], mentioned);
-  let prep = { laws: [] as string[], terms: [] as string[], refs: [] as { slug: string; n: string }[] }, tokIn = 0, tokOut = 0, prepOk = false;
+  let prep = { laws: [] as string[], terms: [] as string[], refs: [] as { slug: string; n: string }[], ask: "" }, tokIn = 0, tokOut = 0, prepOk = false;
   if (laws.length) {
     try {
       const short = [...new Set([...mentioned, ...first.map((a) => a.slug), ...CORE])].filter((x) => valid.has(x)).slice(0, 32);
       const list = short.map((x) => `${x}: ${laws.find((l) => l.slug === x)?.title ?? x}`).join("\n");
       const prompt = `قوانين من المكتبة قد تحكم الكلام (المعرّف: العنوان):\n${list}\n\n<user>${text}</user>\n\n` +
         `laws: معرّفات القوانين التي يرجح أن تحكم ${kind === "case" ? "هذه النازلة" : "هذا السؤال"}، من القائمة وحدها، ثلاثة على الأكثر، الأرجح أولاً. ` +
-        `terms: من 4 إلى 12 عبارة بحث قصيرة بالمصطلحات القانونية المغربية كما ترد في نصوص القوانين (مثل «الفصل التعسفي»، «فترة الاختبار»، «سقوط الحضانة»)، لا بكلام المستخدم. ` +
+        `ask: ${kind === "case" ? "المسألة القانونية في هذه النازلة" : "السؤال نفسه"} بعبارة قانونية عربية فصيحة كما يصوغها أستاذ قانون مغربي، في جملة واحدة، ولو كتبه المستخدم بالدارجة أو الفرنسية أو بكلام عامّ (مثل «طردني الباطرون بلا سبب» ← «ما حقوق الأجير المفصول دون مبرر مقبول؟»). ` +
+        `terms: من 4 إلى 12 عبارة بحث قصيرة بالمصطلحات القانونية المغربية كما ترد في نصوص القوانين (مثل «الفصل التعسفي»، «فترة الاختبار»، «سقوط الحضانة»)، لا بكلام المستخدم؛ وما كتبه بالدارجة أو الفرنسية فبمقابله في النصوص العربية (licenciement ← الفصل، الكرا ← الكراء، الباطرون ← المشغل، garde à vue ← الحراسة النظرية)، ومعه ما يقاربه من المفاهيم التي يرجح أن تحكم المسألة. ` +
         `refs: مواد تعرف يقيناً أنها تحكم المسألة، بصورة {slug, n} حيث n رقم المادة كما يُكتب ("41" أو "82-3")؛ وإن لم تكن متيقناً فاتركها فارغة. ` +
-        `وإن لم يكن الكلام سؤالاً قانونياً (تحية، أو شكر، أو كلام عام) فأعد القوائم الثلاث فارغة.`;
+        `وإن لم يكن الكلام سؤالاً قانونياً (تحية، أو شكر، أو كلام عام) فأعد القوائم الثلاث فارغة وask فارغاً.`;
       // تحضير اختياري بالمسار الخفيف: مهلة قصيرة (12 ثانية للمحاولة و16 للسلسلة)، فإن تعذر كفى البحث بالجذور ولم يتأخر الجواب
       const pm = num("QT_AI_PREP_MS", 12000);
-      const sch = S({ laws: ARR(STR), terms: ARR(STR), refs: ARR(S({ slug: STR, n: STR })) });
+      const sch = S({ laws: ARR(STR), terms: ARR(STR), refs: ARR(S({ slug: STR, n: STR })), ask: STR });
       const out = await llm("light", prompt, sch, 450, { system: PREP, ms: pm, budget: pm + 4000, detail: false });
       tokIn += out.inTok; tokOut += out.outTok;
       const o = (fit(parse(out.text) ?? {}, sch) ?? {}) as Json;
@@ -1443,6 +1487,7 @@ async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
         laws: ((o.laws as string[]) ?? []).filter((x) => valid.has(x)).slice(0, 3),
         terms: ((o.terms as string[]) ?? []).map((x) => clip(x, 80)).filter(Boolean).slice(0, 12),
         refs: ((o.refs as Json[]) ?? []).map((r) => ({ slug: clip(r.slug, 40), n: clip(r.n, 20) })).filter((r) => valid.has(r.slug) && r.n).slice(0, 6),
+        ask: clip(o.ask, 400),
       };
       prepOk = !!out.text && !!parse(out.text);
     } catch (e) {
@@ -1452,13 +1497,15 @@ async function retrieve(text: string, kind: "ask" | "case", cap0?: number) {
   }
   // التحضير قال إن الكلام ليس سؤالاً قانونياً (القوائم الثلاث فارغة) ولا مادة مذكورة برقمها: لا يُرفق ما جاء به البحث بالكلمات وحدها
   // (وصفة طبخ تطابق كلمةً في قانون ما)، فيبقى الجواب المجاني «لم تغطه النصوص» كما كان
+  // (وask وحده لا يجعل الكلام قانونياً: قد يعيد النموذج صوغ سؤال الطبخ نفسه)
   const nonLegal = prepOk && !prep.laws.length && !prep.terms.length && !prep.refs.length && !exact.length;
   if (nonLegal) return { arts: [] as Art[], tokIn, tokOut, prep, prepOk, nonLegal };
   const prefer = [...new Set([...mentioned, ...prep.laws])];
   const cap = cap0 ?? (kind === "case" ? mx(9, 12) : mx(7, 10));            // أقل مواد في الوضع الموجز: رموز دخل أقل
+  // v8.31: البحث الثاني بالسؤال بعبارته القانونية (ask) وكل عبارة من عبارات التحضير وحدها (qt_law_hunt)
   const [E, A] = await Promise.all([
     lawGet([...exact, ...prep.refs]),
-    prep.terms.length ? lawSearch(prep.terms.join(" "), 8, [], prefer) : Promise.resolve([] as Art[]),
+    prep.terms.length || prep.ask.trim() ? lawSearch(prep.ask.trim() || text, 8, [], prefer, prep.terms) : Promise.resolve([] as Art[]),
   ]);
   // نتائج البحث الأول مرتبة من جديد بترجيح قوانين التحضير، ثم تُناوَب مع نتائج عباراته: الأولى من هذه، فالأولى من تلك، وهكذا
   const sc = (a: Art) => Number((a as Json).score ?? 0) * (prep.laws.includes(a.slug) && !mentioned.includes(a.slug) ? 1.3 : 1);
@@ -1478,7 +1525,7 @@ const NOT_COVERED = { covered: false, arts: [], articles: [], followups: [] };
 
 async function doWhy(b: Json, lang: string) {
   const q = await item(clip(b.id, 40)); if (!q) return { error: "notfound" };
-  const sel = [...new Set((Array.isArray(b.sel) ? b.sel : []).map(Number).filter((i) => i >= 0 && i < 4))].sort();
+  const sel = newPos(q, [...new Set((Array.isArray(b.sel) ? b.sel : []).map(Number).filter((i) => i >= 0 && i < 4))].sort(), Number(b.cv ?? 0));
   const key = `why:${V}:${lang}:${isDetail() ? "d:" : ""}${q.id}:${sel.join("") || "-"}`;
   const hit = await cacheGet(key); if (hit) return { data: hit, cached: true };
   const chosen = sel.length ? sel.map((i) => L[i]).join(" + ") : "لا شيء منها صحيح";
@@ -2336,13 +2383,16 @@ async function jurRpc(fn: string, args: Json): Promise<Jur[]> {
 const yearOk = (j: Jur, y: string) => !y || j.date.startsWith(y);
 const jurFind = async (q: string, limit: number) => jurRows(await rpcNew<Jur>("qt_juris_find", { p_q: q, p_limit: limit, p_ch: null },
                                                                               "qt_juris_search", { p_q: q, p_limit: limit, p_ch: null }));
-async function jurisFor(q: string, seed: string): Promise<{ list: Jur[]; asked: Jur[] }> {
+async function jurisFor(q: string, seed: string, syn = ""): Promise<{ list: Jur[]; asked: Jur[] }> {
   const refs = decRefs(q);
-  const [a, s] = await Promise.all([refs.length ? jurRpc("qt_juris_num", { p_refs: refs }) : Promise.resolve([] as Jur[]),
-                                    jurFind(seed, mx(3, 4))]);
+  const [a, s, s2] = await Promise.all([refs.length ? jurRpc("qt_juris_num", { p_refs: refs }) : Promise.resolve([] as Jur[]),
+                                        jurFind(seed, mx(3, 4)),
+                                        syn ? jurFind(`${seed}\n${syn}`, mx(3, 4)) : Promise.resolve([] as Jur[])]);   // v8.31: ومعه مرادفاته
   const asked = a.filter((j) => refs.some((r) => num0(r.num) === num0(j.num) && yearOk(j, r.year))).slice(0, 3);
   const list = [...asked];
-  for (const j of s) if (!list.some((x) => x.id === j.id)) list.push(j);
+  for (let i = 0; i < Math.max(s.length, s2.length); i++) {
+    for (const j of [s[i], s2[i]]) if (j && !list.some((x) => x.id === j.id)) list.push(j);
+  }
   return { list: list.slice(0, mx(3, 4)), asked };
 }
 const jurText = (j: Jur) => [j.title, j.principle, j.body].filter(Boolean).join("\n");
@@ -2498,7 +2548,8 @@ async function doChat(b: Json, lang: string, uid: string) {
   } else if (!news && !chit) {
     // السؤال الجديد بكلامه هو؛ والمتابعة (والطلب على ما سبق من تطبيق قديم لا يرسل مصادره) بالسؤال السابق كاملاً ومعه الجديد
     const seed = kind === "new" ? q : kind === "meta" ? lastU : [lastU, q].filter(Boolean).join("\n");
-    const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), kbFind(seed, 3, null), jurisFor(q, seed)]);
+    const syn = await synOf(seed);                                     // v8.31: مرادفات كلام الطالب للقرارات والمكتبة الخاصة
+    const [lib, kb, ju] = await Promise.all([retrieve(seed, "ask", mx(6, 10)), kbFind(seed, 3, null), jurisFor(q, seed, syn)]);
     arts = lib.arts; items = kind === "meta" ? [] : kb.slice(0, mx(2, 3)); tokIn += lib.tokIn; tokOut += lib.tokOut;
     jus = ju.list; askedJ = ju.asked;                                   // قرارات محكمة النقض (v8.11)
     if (prev.arts.length) arts = uniq([...prev.arts.slice(0, 4), ...arts], mx(7, 10));     // المتابعة تبقى على مصادر ما قبلها
@@ -2511,7 +2562,9 @@ async function doChat(b: Json, lang: string, uid: string) {
     // المكتبة الخاصة (v8.12) و«مجتمع القانونيين» (v8.23): لسؤال قانوني وحده، لا للتحية والشكر وإعادة الشرح والطلب على ما سبق
     const legal = !notLegal && (arts.length || items.length || jus.length || pr.terms.length >= 2);
     if (legal && kind !== "meta" && q.replace(/\s+/g, "").length >= 12 && !RE_EXPLAIN.test(q.trim())) {
-      [docs, cms] = await Promise.all([docFor(kind === "new" ? q : seed, pr.terms), cmOk ? cmFor([q, ...pr.terms].join(" "), uid) : Promise.resolve([] as Cm[])]);
+      [docs, cms] = await Promise.all([docFor(kind === "new" ? q : seed, [...pr.terms, syn].filter(Boolean)),
+                                       // المجتمع بكلام الطالب وعبارات التحضير وحدها (لا بالمرادفات): منشور يخص سؤاله لا ما يقاربه
+                                       cmOk ? cmFor([q, ...pr.terms].filter(Boolean).join(" "), uid) : Promise.resolve([] as Cm[])]);
     }
   }
   // تحية أو كلام عام: المسار الخفيف دون بحث في الإنترنت وبسقف قصير. v8.23: يُعرف بالتحية نفسها أو بحكم التحضير، لا بأن البحث لم يجد شيئاً
@@ -2545,7 +2598,10 @@ async function doChat(b: Json, lang: string, uid: string) {
   // المرفقات بترتيب المصادر (v8.23): النصوص القانونية، فأسئلة البنك، فالقرارات، فالمعارف الفقهية الداخلية، فنقاشات المجتمع
   const ctx = news ? newsCard(law)
     : chit ? ""
-    : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n" : "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n") +
+    : (arts.length ? artsBlock(arts, mx(1200, 1600)) + "\n\n"
+      // v8.31: سؤال قانوني لم تُجد له مادة: لا وقوف عند «لم أجد»؛ وما ليس سؤالاً قانونياً (بحكم التحضير) يبقى على الجملة القديمة
+      : notLegal ? "النصوص القانونية: لم يُعثر في مكتبة التطبيق على مواد تطابق السؤال.\n\n"
+      : "النصوص القانونية: لم يجد البحث في مكتبة التطبيق مادة تطابق السؤال بكلماته ومرادفاته. فلا تقف عند «لم أجد»: أجب من أسئلة البنك والقرارات المرفقة إن وُجدت، ثم في قسم [[AI]] من معرفتك بالقانون المغربي مع اسم القانون الذي يرجح أنه يحكم المسألة، دون رقم مادة لم يرد في المرفق، واقترح على الطالب عبارتين يبحث بهما في مكتبة النصوص.\n\n") +
       (items.length ? `أسئلة من بنك «قانون تاهيرو» بمراجعها وتعليلاتها:\n\n${items.map(itemText).join("\n\n")}\n\n` : "") +
       (jus.length ? jurBlock(jus, mx(700, 1200)) + "\n" : "") +
       (docs.length ? docBlock(docs, mx(1000, 1800)) + "\n" : "") +

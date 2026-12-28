@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = ',' + (process.env.QT_SKIP || '') + ',';
-const LATEST = '8.30.0';                      // آخر حزمة سُلّمت (v8.30، 27 دجنبر 2026)
+const LATEST = '8.31.0';                      // آخر حزمة سُلّمت (v8.31، 28 دجنبر 2026)
 const SELF = 'tools/verify-deploy.mjs';       // الأداة نفسها قد تكون أحدث مما على GitHub: تدخل مع الدفع القادم
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'cloud.json'), 'utf8'));
 const SITE = (process.env.QT_SITE_URL || CFG.site || 'https://qanon-47831.web.app').replace(/\/+$/, '');
@@ -366,6 +366,12 @@ function docLocal() {
         else if (yes(v830.tbl) && yes(v830.fn) && yes(v830.col) && yes(v830.bare))
           good(`v8.30 في القاعدة: المشاركة دون كتابة، ومنشور متصدري الترتيب كل يوم${Number(v830.days) ? ` (نُشر ${v830.days} يوماً)` : ' (يُنشر عند أول فتح للمجتمع في اليوم)'}`);
         else fault('هجرة v8.30 ناقصة في القاعدة (المشاركة دون كتابة أو متصدرو الترتيب): أعد خطوة الخادم');
+        // v8.31: البحث بالمعنى (المعجم ودالتا البحث وجسر البنك)، وعمودا البنك، وخطط الاستعلام المخصصة
+        const v831 = row(await sql("select (select count(*) from public.qt_syn)::int as syn, to_regprocedure('public.qt_law_hunt(text,int,text[],text[],text[])') is not null as hunt, to_regprocedure('public.qt_kb_hunt(text,int,text)') is not null as kbh, (select count(*) from public.qt_kb where ls is not null)::int as ls, (select count(*) from public.qt_kb where o is not null)::int as o, coalesce((select proconfig from pg_proc where oid = to_regprocedure('public.qt_kb_find(text,int,text)')), '{}') @> array['plan_cache_mode=force_custom_plan'] as plan;"));
+        if (!v831) fault('تعذّر التحقق من هجرة v8.31 (البحث بالمعنى): أعد خطوة الخادم');
+        else if (Number(v831.syn) > 1000 && yes(v831.hunt) && yes(v831.kbh) && yes(v831.plan))
+          good(`v8.31 في القاعدة: البحث بالمعنى (${v831.syn} صورة في معجم المرادفات)${Number(v831.ls) ? `، وجسر البنك إلى ${v831.ls} سؤالاً، وترتيب الخيارات القديم لـ ${v831.o}` : '؛ والبنك لم يُحمَّل بعد بعمودي v8.31: أعد خطوة قاعدة المعرفة'}`);
+        else fault('هجرة v8.31 ناقصة في القاعدة (المعجم أو دالتا البحث بالمعنى أو خطط الاستعلام): أعد خطوة الخادم');
         // v8.21.2: التسجيل بالبريد وبالهاتف مقفل، والدخول المجهول مفتوح (الكتابة في المجتمع بحساب Google وحده)
         const ac = await call('GET', API + '/config/auth', { token });
         if (!ac.ok || !ac.data) fault(`تعذّرت قراءة إعدادات المصادقة (${ac.status}): ${short(ac.data)}`);

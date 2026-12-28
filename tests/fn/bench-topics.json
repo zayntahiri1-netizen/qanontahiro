@@ -1,0 +1,691 @@
+{
+ "note": "v8.31 — أسئلة طلبة كما يكتبونها، دون رقم مادة ولا اسم قانون غالباً، بالفصحى والدارجة والفرنسية؛ والمعيار أن تأتي إحدى مواد gold في النتائج. تقيسها tests/fn/bench-topics.py على qt_law_find (البحث القديم) وqt_law_hunt (v8.31). والبنود ذات held: true أضيفت بعد ضبط المعجم أول مرة (ثم وُسّع المعجم بالمفردات العامة)، وذات held: 2 أضيفت بعد توسيعه ولم يُضبط عليها شيء: تقيس التعميم.",
+ "items": [
+  {
+   "q": "شحال كتكون مدة العدة ديال المرأة المطلقة؟",
+   "gold": [
+    "family:136"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "واش الأم كتفقد الحضانة إلى تزوجات من جديد؟",
+   "gold": [
+    "family:175",
+    "family:174"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "شنو هو السن القانوني للزواج فالمغرب؟",
+   "gold": [
+    "family:19",
+    "family:20"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "كيف يتم إنهاء الزواج باتفاق الزوجين؟",
+   "gold": [
+    "family:114"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "إلى متى يبقى الأب ملزماً بالإنفاق على أولاده؟",
+   "gold": [
+    "family:198"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "pension alimentaire des enfants jusqu'à quel âge",
+   "gold": [
+    "family:198"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "واش الزوجة عندها الحق فالأملاك اللي تشراو مدة الزواج؟",
+   "gold": [
+    "family:49"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "partage des biens acquis pendant le mariage",
+   "gold": [
+    "family:49"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "طردني الباطرون بلا سبب، شنو حقي فالتعويض؟",
+   "gold": [
+    "labour:35",
+    "labour:41",
+    "labour:39",
+    "labour:43"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "licenciement abusif indemnité du salarié",
+   "gold": [
+    "labour:41",
+    "labour:35",
+    "labour:39"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "شحال مدة فترة التجربة ديال الخدام فالشركة؟",
+   "gold": [
+    "labour:13",
+    "labour:14"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "كم عدد ساعات العمل القانونية في الأسبوع؟",
+   "gold": [
+    "labour:184"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شحال من نهار ديال الكونجي فالعام؟",
+   "gold": [
+    "labour:231"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "ما هو السن الأدنى لتشغيل الأطفال؟",
+   "gold": [
+    "labour:143"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "خدعني البائع بحيلة فالعقد، واش نقدر نبطل البيع؟",
+   "gold": [
+    "doc:52",
+    "doc:53"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "شحال مدة التقادم العادي ديال الديون؟",
+   "gold": [
+    "doc:387"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "هل يبطل العقد إذا وقع غلط في الشيء المبيع؟",
+   "gold": [
+    "doc:40",
+    "doc:41"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شكون المسؤول إلى الكلب ديال الجار عضني؟",
+   "gold": [
+    "doc:86"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "conditions de validité du contrat",
+   "gold": [
+    "doc:2"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "صاحب العمل لم ينفذ التزامه، كيف يقدر القاضي التعويض عن الضرر؟",
+   "gold": [
+    "doc:264",
+    "doc:263"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شنو العقوبة ديال السرقة؟",
+   "gold": [
+    "criminal:505"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "متى يعتبر الشخص في حالة دفاع عن النفس؟",
+   "gold": [
+    "criminal:124",
+    "criminal:125"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "عقوبة الموظف اللي ياخذ الرشوة",
+   "gold": [
+    "criminal:248"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "escroquerie peine au Maroc",
+   "gold": [
+    "criminal:540"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "عطيت لصاحبي أمانة وما رجعهاش، شنو الجريمة؟",
+   "gold": [
+    "criminal:547"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "ما هي العقوبات البديلة؟",
+   "gold": [
+    "criminal:35-1",
+    "criminal:35-2"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شحال مدة الحراسة النظرية فالكوميسارية؟",
+   "gold": [
+    "criminal_proc:66",
+    "criminal_proc:80"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "garde à vue durée maximale",
+   "gold": [
+    "criminal_proc:66",
+    "criminal_proc:80"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "شحال عندي من الوقت باش نستأنف حكم صدر فجنحة؟",
+   "gold": [
+    "criminal_proc:400"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "متى تتقادم الدعوى العمومية في الجنايات؟",
+   "gold": [
+    "criminal_proc:5"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شروط قبول الدعوى أمام المحكمة",
+   "gold": [
+    "civil_proc:11"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "délai d'appel en matière civile",
+   "gold": [
+    "civil_proc:204"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "شنو هو الأصل التجاري؟",
+   "gold": [
+    "commerce:79",
+    "commerce:80"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "واش التاجر ملزم يمسك الحسابات؟",
+   "gold": [
+    "commerce:19"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "البيانات الإلزامية في الكمبيالة",
+   "gold": [
+    "commerce:159"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "متى تكسب الحيازة ملكية العقار غير المحفظ؟",
+   "gold": [
+    "real_rights:250",
+    "real_rights:239",
+    "real_rights:240"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شريكي فالأرض باع حصتو لواحد براني، واش نقدر نسترجعها؟",
+   "gold": [
+    "real_rights:292",
+    "real_rights:293",
+    "real_rights:304"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "أجل التعرض على مطلب التحفيظ",
+   "gold": [
+    "land_registry:24"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "مول الدار بغا يخرجني باش يسكن فيها ولدو، واش عندو الحق؟",
+   "gold": [
+    "residential_lease:45",
+    "residential_lease:44"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "expulsion du locataire commercial indemnité",
+   "gold": [
+    "commercial_lease:7"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "متى يجوز لصاحب الدار يزيد فالكرا؟",
+   "gold": [
+    "rent_revision:2"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "حق التراجع في الشراء عبر الإنترنت",
+   "gold": [
+    "consumer:36",
+    "consumer:37"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "droit de rétractation du consommateur",
+   "gold": [
+    "consumer:36",
+    "consumer:37"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "الشروط التعسفية في عقود الاستهلاك",
+   "gold": [
+    "consumer:15",
+    "consumer:18"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "شكون كيعين رئيس الحكومة؟",
+   "gold": [
+    "constitution:47"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "مدة ولاية أعضاء مجلس النواب",
+   "gold": [
+    "constitution:62"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "العقوبات التأديبية اللي يمكن تطبق على الموظف",
+   "gold": [
+    "civil_service:66"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "كيفاش الأجنبية المتزوجة بمغربي تاخذ الجنسية المغربية؟",
+   "gold": [
+    "nationality:10"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "capital minimum d'une société anonyme",
+   "gold": [
+    "sa:6"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "شروط كفالة طفل مهمل",
+   "gold": [
+    "kafala:9"
+   ],
+   "lang": "ar"
+  },
+  {
+   "q": "تعرضت لحادثة فالخدمة، شحال عند المشغل باش يصرح بيها؟",
+   "gold": [
+    "work_accidents:15"
+   ],
+   "lang": "dar"
+  },
+  {
+   "q": "accident du travail délai de déclaration par l'employeur",
+   "gold": [
+    "work_accidents:15"
+   ],
+   "lang": "fr"
+  },
+  {
+   "q": "شنو هي الوصية وشروطها؟",
+   "gold": [
+    "family:277"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "واش يمكن للقاصر يتزوج قبل 18 عام؟",
+   "gold": [
+    "family:20",
+    "family:21"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "متى يحق للزوجة طلب التطليق للضرر؟",
+   "gold": [
+    "family:99",
+    "family:100"
+   ],
+   "lang": "ar",
+   "held": true
+  },
+  {
+   "q": "كيفاش ننهي عقد الشغل بالاستقالة؟",
+   "gold": [
+    "labour:34"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "faux en écriture publique peine",
+   "gold": [
+    "criminal:351",
+    "criminal:352",
+    "criminal:353"
+   ],
+   "lang": "fr",
+   "held": true
+  },
+  {
+   "q": "شنو هو التزوير في الوثائق؟",
+   "gold": [
+    "criminal:351"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "الأب ما بغاش يخلص النفقة اللي حكمات بها المحكمة، شنو العقوبة؟",
+   "gold": [
+    "criminal:480",
+    "criminal:479"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "متى يجوز للشرطة تفتيش المنزل؟",
+   "gold": [
+    "criminal_proc:62",
+    "criminal_proc:59",
+    "criminal_proc:60"
+   ],
+   "lang": "ar",
+   "held": true
+  },
+  {
+   "q": "perquisition heures légales domicile",
+   "gold": [
+    "criminal_proc:62"
+   ],
+   "lang": "fr",
+   "held": true
+  },
+  {
+   "q": "شنو هو الإيجار المفضي إلى تملك العقار؟",
+   "gold": [
+    "rent_to_own:2",
+    "rent_to_own:1"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "délai de prescription des obligations commerciales",
+   "gold": [
+    "commerce:5"
+   ],
+   "lang": "fr",
+   "held": true
+  },
+  {
+   "q": "شنو هي الكفالة في الدين؟",
+   "gold": [
+    "doc:1117"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "متى تنتهي الوكالة؟",
+   "gold": [
+    "doc:929"
+   ],
+   "lang": "ar",
+   "held": true
+  },
+  {
+   "q": "كيفاش نأسس جمعية؟",
+   "gold": [
+    "associations:5",
+    "associations:2"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "واش يمكن يستعملو المعطيات الشخصية ديالي بلا موافقتي؟",
+   "gold": [
+    "personal_data:4"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "شحال أقصى مدة الاعتقال الاحتياطي فالجنح؟",
+   "gold": [
+    "criminal_proc:176"
+   ],
+   "lang": "dar",
+   "held": true
+  },
+  {
+   "q": "détention préventive durée maximale délit",
+   "gold": [
+    "criminal_proc:176"
+   ],
+   "lang": "fr",
+   "held": true
+  },
+  {
+   "q": "الحق في الحصول على المعلومات",
+   "gold": [
+    "access_info:1",
+    "access_info:3"
+   ],
+   "lang": "ar",
+   "held": true
+  },
+  {
+   "q": "شنو هي شروط الخلع؟",
+   "gold": [
+    "family:115",
+    "family:116",
+    "family:118",
+    "family:120"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "واش يمكن للراجل يتزوج مرا ثانية؟",
+   "gold": [
+    "family:40",
+    "family:41"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "conditions de la polygamie au Maroc",
+   "gold": [
+    "family:40",
+    "family:41"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "شكون اللي خاصو يوفر السكن للأولاد المحضونين؟",
+   "gold": [
+    "family:168"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "متى يمكن فصل الأجير دون إخطار ولا تعويض؟",
+   "gold": [
+    "labour:61",
+    "labour:39"
+   ],
+   "lang": "ar",
+   "held": 2
+  },
+  {
+   "q": "faute grave licenciement sans indemnité",
+   "gold": [
+    "labour:61",
+    "labour:39"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "abus de faiblesse du consommateur",
+   "gold": [
+    "consumer:59"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "واش البائع كيضمن العيوب اللي فالسلعة؟",
+   "gold": [
+    "doc:549",
+    "doc:550"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "شنو هي الشركة ذات المسؤولية المحدودة؟",
+   "gold": [
+    "companies_other:44"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "شروط اكتساب الجنسية المغربية بالتجنيس",
+   "gold": [
+    "nationality:11"
+   ],
+   "lang": "ar",
+   "held": 2
+  },
+  {
+   "q": "conditions de naturalisation marocaine",
+   "gold": [
+    "nationality:11"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "المسؤولية الجنائية للقاصر",
+   "gold": [
+    "criminal:138",
+    "criminal:139",
+    "criminal:140"
+   ],
+   "lang": "ar",
+   "held": 2
+  },
+  {
+   "q": "responsabilité pénale du mineur",
+   "gold": [
+    "criminal:138",
+    "criminal:139",
+    "criminal:140"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "واش القاضي يقدر يخفف العقوبة على المتهم؟",
+   "gold": [
+    "criminal:146",
+    "criminal:147"
+   ],
+   "lang": "dar",
+   "held": 2
+  },
+  {
+   "q": "circonstances atténuantes peine",
+   "gold": [
+    "criminal:146",
+    "criminal:147"
+   ],
+   "lang": "fr",
+   "held": 2
+  },
+  {
+   "q": "واش الخدام عندهم الحق يديرو الإضراب؟",
+   "gold": [
+    "strike:1",
+    "strike:2",
+    "strike:3"
+   ],
+   "lang": "dar",
+   "held": 2
+  }
+ ]
+}

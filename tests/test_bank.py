@@ -37,10 +37,13 @@ for x in qs:
 # COM-001 كان [2] (عشرون سنة) حتى 31/08/2026، ثم صُحّح إلى [0] (ثماني عشرة سنة)
 # بعد قراءة المادة 15 المعدَّلة بالقانون 54.17 في نص مدونة التجارة. تغيير مقصود.
 # FAM-019 مرساة جديدة: المفقود = سنة واحدة (المادة 327)، بعد تصحيح خطأ الأربع سنوات.
+# v8.31: أعادت tools/rebalance.py ترتيب الخيارات في البنك القديم، فالمرساة موضع الجواب في الترتيب الأصلي، يُنقل بـ o
+# (o[الموضع الجديد] = الموضع القديم): الجواب نفسه في موضعه الجديد.
+_pos = lambda x, exp: sorted(x["o"].index(e) for e in exp) if x.get("o") else exp
 for qid, exp in [("COM-001", [0]), ("LAB-018", [0]), ("PEN-009", [0]),
                  ("CIV-001", [0]), ("PRC-001", [1]), ("FAM-001", [1]),
                  ("FAM-019", [0]), ("CIV-013", [0])]:
-    ok(qid in q and q[qid]["correct"] == exp, f"{qid}: الجواب الصحيح تغيّر")
+    ok(qid in q and q[qid]["correct"] == _pos(q[qid], exp), f"{qid}: الجواب الصحيح تغيّر")
 
 # منطق التصحيح المطبق في المحرك
 grade = lambda cor, sel: len([i for i in sel if i in cor]) == len(cor) == len(sel)
@@ -55,10 +58,19 @@ for x in qs:
 
 # المخطط مغلق: أي حقل زائد يعني إما خطأ كتابة أو ميزة يظنها المؤلف عاملة وهي مُهمَلة
 # «hint» (v8.26): تلميح اختياري يُكشف بزر «تلميح» قبل الجواب، أكثر ما يكون في الألغاز
-SCHEMA = {"id","branch","difficulty","type","conf","src","stem","options","correct","source","explain","hint"}
+# «o» (v8.31): ترتيب الخيارات القديم بعد tools/rebalance.py (o[الموضع الجديد] = القديم)، تقرؤه qt_cm_ch_submit
+# «ls» (v8.31): نص المكتبة الذي يستند إليه السؤال، يضيفه البناء (build.py: lib_slug) ولا يُكتب في الدفعات
+SCHEMA = {"id","branch","difficulty","type","conf","src","stem","options","correct","source","explain","hint","o","ls"}
 for x in qs:
     extra = set(x) - SCHEMA
     ok(not extra, f"{x['id']}: حقول غير معرَّفة {sorted(extra)}")
+    if "o" in x:
+        ok(sorted(x["o"]) == [0, 1, 2, 3] and x["o"] != [0, 1, 2, 3], f"{x['id']}: حقل o ليس ترتيباً لأربعة خيارات")
+
+# موضع الجواب الصحيح (v8.31): لا يكون الموضع نفسه دليلاً على الجواب
+one = [x["correct"][0] for x in qs if len(x["correct"]) == 1]
+share = [one.count(i) / len(one) for i in range(4)]
+ok(max(share) <= 0.34, "موضع الجواب الواحد مختل: " + " · ".join(f"{'أبجد'[i]} {100 * share[i]:.0f}%" for i in range(4)))
 
 # شارة المصدر في التطبيق تُشتق من conf و src. الأولوية للتحفّظ:
 # سؤال conf=r يجب أن يظهر بشارة «يحتاج تثبيتاً» ولو كان src=text،

@@ -450,6 +450,8 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
 
   // ===== حذف البيانات بحساب Google: الحساب نفسه يُحذف من المصادقة وتُمسح جلسته من الجهاز =====
   const uidL = sql(`select owner from qt_profiles where alias = 'ليلى'`);
+  // التقدم الذي على الجهاز قبل الحذف (3 أجوبة من الجهاز 1، و4 إن دفع الجهاز 2 جوابه الرابع قبل أن يدخل هذا: يتوقف على التوقيت)
+  const before = await C.evaluate(() => S.p.answered);
   let delMsg = ''; C.once('dialog', d => { delMsg = d.message(); });
   await C.evaluate(() => openCloud()); await C.waitForSelector('#cld'); await C.click('#cld');
   await C.waitForFunction(() => window.CS && CS.google === false, null, { timeout: 8000 }).catch(() => null);
@@ -459,8 +461,8 @@ const answerN = async (page, n) => { for (let i = 0; i < n; i++) { await page.cl
   // الخروج والرسم بعد الحذف غير متزامنين: ينتظر الفحص استقرار الحالة (5 ثوان على الأكثر)، ويذكر الحالة إن فشل
   const delState = () => C.evaluate(async () => ({ auth: !!(await Store.get('sb:qt-auth')), google: !!CS.google, answered: S.p.answered }));
   let ds = await delState();
-  for (let i = 0; i < 25 && (ds.auth || ds.google || ds.answered !== 3); i++) { await sleep(200); ds = await delState(); }
-  ok(!ds.auth && !ds.google && ds.answered === 3, 'وتُمسح جلسته من الجهاز ويبقى التقدم محلياً' + (ds.auth || ds.google || ds.answered !== 3 ? ` (${JSON.stringify(ds)})` : ''));
+  for (let i = 0; i < 25 && (ds.auth || ds.google || ds.answered !== before); i++) { await sleep(200); ds = await delState(); }
+  ok(before >= 3 && !ds.auth && !ds.google && ds.answered === before, 'وتُمسح جلسته من الجهاز ويبقى التقدم محلياً' + (ds.auth || ds.google || ds.answered !== before ? ` (${JSON.stringify(ds)}، قبل الحذف ${before})` : ''));
   await C.keyboard.press('Escape');
 
   // ===== الجهاز 4: مستخدم جديد يختار Google وحده — لا يُطلب منه اسم مستعار =====

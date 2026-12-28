@@ -354,8 +354,9 @@ const NATIVE_CB = 'com.qanontahiro.app://auth-callback';
   if (!fs.existsSync(bankPath)) fail('لا يوجد dist/app/questions.json: شغّل python3 build.py أولاً');
   const raw = fs.readFileSync(bankPath, 'utf8');
   const stamp = crypto.createHash('sha1').update(raw).digest('hex').slice(0, 12);
+  // v8.31: ls (نص المكتبة الذي يستند إليه السؤال: جسر qt_law_hunt إلى مواده) وo (ترتيب الخيارات القديم: qt_cm_ch_submit)
   const qs = JSON.parse(raw).questions.map(q => ({ id: q.id, branch: q.branch, difficulty: q.difficulty, type: q.type, conf: q.conf,
-    stem: q.stem, options: q.options, correct: q.correct, explain: q.explain, source: q.source }));
+    stem: q.stem, options: q.options, correct: q.correct, explain: q.explain, source: q.source, ls: q.ls ?? null, o: q.o ?? null }));
   const have2 = await sqlq(token, `select count(*)::int as n from public.qt_kb where stamp = '${stamp}'`);
   if (have2.ok && Array.isArray(have2.data) && have2.data[0].n === qs.length) say(`  · ${qs.length} سؤالاً محمّلة من قبل (النسخة ${stamp})`);
   else {
